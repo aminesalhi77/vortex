@@ -15,6 +15,7 @@ extends RefCounted
 # ============================================================
 
 const DEPTH := 1024
+var depth: int = DEPTH
 
 var seed_value: int
 

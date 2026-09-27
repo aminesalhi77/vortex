@@ -12,7 +12,7 @@ extends Node2D
 
 enum Kind { OAK, PINE, PALM, DEAD, MUSHROOM, CRYSTAL }
 
-const TREE_CHANCE := 0.10
+const TREE_CHANCE := 0.02
 const UNDERGROUND_CHANCE := 0.02
 const SHADOW_COLOR := Color(0, 0, 0, 0.30)
 const UNLOAD_PADDING := 2	# chunks of extra margin before despawning
