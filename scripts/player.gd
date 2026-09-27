@@ -2,12 +2,12 @@ class_name VortexPlayer
 extends CharacterBody2D
 
 # ============================================================
-#	Vortex player — top-down isometric
+#	Vortex player — 8-direction isometric with depth tracking
 # ============================================================
 #	Movement is SCREEN-relative (WASD moves in screen directions).
-#	Facing is tracked from the last movement vector and shown via
-#	a small direction marker on the sprite.
-#	Sprite has a soft shadow underneath that matches the trees.
+#	We track a tile-space (x, y) and resolve the surface Z from the
+#	world data each frame, so walking over hills raises/lowers the
+#	player sprite automatically.
 # ============================================================
 
 const WALK_SPEED := 110.0
@@ -20,7 +20,6 @@ const FACING_MARKER_OFFSET := 6.0
 const BOB_AMPLITUDE := 0.8
 const BOB_SPEED := 9.0
 
-# Palette
 const BODY_COLOR := Color(0.36, 0.58, 0.90)
 const BODY_DARK := Color(0.16, 0.28, 0.50)
 const BODY_LIGHT := Color(0.66, 0.82, 1.00)
@@ -36,6 +35,13 @@ var camera: Camera2D
 var facing: Vector2 = Vector2.DOWN
 var bob_phase := 0.0
 
+# Reference to the world so we can resolve surface Z
+var world: WorldData = null
+
+# Tile-space position — the actual game-logic coordinates
+var tile_pos: Vector2 = Vector2.ZERO
+var current_z: int = 0
+
 
 func _ready() -> void:
 	z_as_relative = false
@@ -43,41 +49,52 @@ func _ready() -> void:
 
 
 func _build() -> void:
-	# Collision
 	var col := CollisionShape2D.new()
 	var shape := CircleShape2D.new()
 	shape.radius = SPRITE_RADIUS * 0.55
 	col.shape = shape
 	add_child(col)
 
-	# Shadow (drawn under everything else on this node)
 	shadow = Sprite2D.new()
 	shadow.texture = _make_shadow_texture(int(SPRITE_RADIUS * 2.6), int(SPRITE_RADIUS * 1.2))
 	shadow.position = Vector2(0, 2)
 	shadow.z_index = -1
 	add_child(shadow)
 
-	# Body sprite
 	sprite = Sprite2D.new()
 	sprite.texture = _make_body_texture()
 	sprite.position = Vector2(0, -SPRITE_RADIUS * 0.6)
 	add_child(sprite)
 
-	# Facing marker (arrow on the front of the body)
 	marker = Sprite2D.new()
 	marker.texture = _make_marker_texture()
 	marker.position = sprite.position + facing * FACING_MARKER_OFFSET
-	marker.rotation = facing.angle() + PI * 0.5
 	marker.z_index = 1
 	add_child(marker)
 
-	# Camera
 	camera = Camera2D.new()
 	camera.position_smoothing_enabled = true
 	camera.position_smoothing_speed = 8.0
 	camera.zoom = Vector2(1.3, 1.3)
 	add_child(camera)
 	camera.make_current()
+
+
+# ============================================================
+#	Public API
+# ============================================================
+
+func get_tile_pos() -> Vector2:
+	return tile_pos
+
+
+func set_tile_pos(p: Vector2) -> void:
+	tile_pos = p
+	_refresh_screen_position(true)
+
+
+func get_surface_z() -> int:
+	return current_z
 
 
 # ============================================================
@@ -100,7 +117,33 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 
-	# Bob animation — subtle up/down when moving
+	# Convert screen movement back to tile movement
+	# Screen X maps to (tile_x - tile_y) / 2
+	# Screen Y maps to (tile_x + tile_y) / 2
+	# So:
+	#   tile_x += (screen_dx + screen_dy) / TILE_W... let's do it properly:
+	var screen_vel := velocity * delta
+	# Screen offset → tile offset:
+	#   tile_dx =  screen_dx / TILE_W  +  screen_dy / TILE_H
+	#   tile_dy = -screen_dx / TILE_W  +  screen_dy / TILE_H
+	var tile_dx := screen_vel.x / float(Constants.TILE_W) + screen_vel.y / float(Constants.TILE_H)
+	var tile_dy := -screen_vel.x / float(Constants.TILE_W) + screen_vel.y / float(Constants.TILE_H)
+	tile_pos.x += tile_dx
+	tile_pos.y += tile_dy
+
+	# Clamp to world
+	if world != null:
+		tile_pos.x = clampf(tile_pos.x, 0.0, float(world.width - 1))
+		tile_pos.y = clampf(tile_pos.y, 0.0, float(world.height - 1))
+		# Resolve surface Z at new position
+		var cx := int(floor(tile_pos.x))
+		var cy := int(floor(tile_pos.y))
+		current_z = world.get_top_solid_z(cx, cy) + 1
+
+	# Snap the node position to the tile-space derived screen position
+	_refresh_screen_position(false)
+
+	# Bob + facing
 	var moving := velocity.length_squared() > 100.0
 	if moving:
 		bob_phase += delta * BOB_SPEED
@@ -109,12 +152,30 @@ func _physics_process(delta: float) -> void:
 
 	var bob := sin(bob_phase) * BOB_AMPLITUDE if moving else 0.0
 
-	# Update sprite + marker position with bob applied to sprite only
 	sprite.position = Vector2(0, -SPRITE_RADIUS * 0.6 + bob)
 	marker.position = sprite.position + facing * FACING_MARKER_OFFSET
+	marker.rotation = facing.angle() + PI * 0.5
 
-	# Shadow stays under, slightly shrinks when moving (illusion of lift)
 	shadow.scale = Vector2(1.0 - absf(bob) * 0.02, 1.0) if moving else Vector2.ONE
+
+
+func _refresh_screen_position(snap_camera: bool) -> void:
+	var cx := int(floor(tile_pos.x))
+	var cy := int(floor(tile_pos.y))
+	var frac_x := tile_pos.x - float(cx)
+	var frac_y := tile_pos.y - float(cy)
+
+	# Interpolate between column top centers for smooth motion
+	var z_here := 0
+	if world != null:
+		z_here = world.get_top_solid_z(cx, cy)
+	var base_pos := Constants.iso_to_screen(cx, cy, z_here)
+
+	# Screen delta per tile fraction
+	var dx_screen := frac_x * float(Constants.TILE_W) * 0.5 + frac_y * -float(Constants.TILE_W) * 0.5
+	var dy_screen := frac_x * float(Constants.TILE_H) * 0.5 + frac_y * float(Constants.TILE_H) * 0.5
+
+	position = base_pos + Vector2(dx_screen, dy_screen)
 
 
 # ============================================================
@@ -143,7 +204,6 @@ func _make_body_texture() -> Texture2D:
 				img.set_pixel(x, y, OUTLINE)
 				continue
 
-			# Simulated shading — light comes from top-left
 			var shade: float = clampf(0.5 - (dx + dy) / (r * 2.4), 0.0, 1.0)
 			var c: Color = BODY_DARK.lerp(BODY_LIGHT, shade)
 			c = c.lerp(BODY_COLOR, 0.5)
@@ -153,7 +213,6 @@ func _make_body_texture() -> Texture2D:
 
 
 func _make_marker_texture() -> Texture2D:
-	# Small triangular arrow, pointing UP (rotated via marker.rotation)
 	var w := 6
 	var h := 4
 	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
@@ -161,12 +220,10 @@ func _make_marker_texture() -> Texture2D:
 
 	for y in h:
 		for x in w:
-			# Triangle: wider at bottom, point at top
 			var half := float(y) * 0.5 + 0.5
 			var cx := float(w) * 0.5
 			var dx: float = absf(float(x) - cx + 0.5)
 			if dx <= half:
-				# Outline top edge for readability
 				if y == 0:
 					continue
 				img.set_pixel(x, y, MARKER_COLOR)

@@ -1,8 +1,13 @@
 extends Node2D
 
+# ============================================================
+#	Vortex — main scene (infinite world)
+# ============================================================
+
 const WORLD_SEED := 20260227
 
-var heightmap: Heightmap
+var world: WorldData
+var chunk_manager: ChunkManager
 var world_renderer: WorldRenderer
 var tree_layer: TreeLayer
 var entities_root: Node2D
@@ -13,40 +18,58 @@ var selector_label: Label
 var coord_label: Label
 
 var selected_tile: int = Constants.T_GRASS
-var hover_cell: Vector2i = Vector2i(-9999, -9999)
+var hover_cell: Vector3i = Vector3i(-9999, -9999, -9999)
 
 const TILE_PALETTE := [
 	Constants.T_GRASS, Constants.T_DIRT, Constants.T_STONE,
 	Constants.T_SAND, Constants.T_WOOD, Constants.T_COPPER,
-	Constants.T_IRON, Constants.T_ROCK, Constants.T_SNOW, Constants.T_ROAD,
+	Constants.T_IRON, Constants.T_ROCK, Constants.T_SNOW,
+	Constants.T_ROAD, Constants.T_GRAVEL, Constants.T_GOLD,
+	Constants.T_CRYSTAL, Constants.T_OBSIDIAN,
 ]
 
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(Constants.SKY_COLOR)
-	_generate_world()
+
+	print("[Vortex] initializing infinite world...")
+	var t0 := Time.get_ticks_msec()
+	world = WorldData.new(WORLD_SEED)
+	var t1 := Time.get_ticks_msec()
+	print("[Vortex] world ready in %d ms" % (t1 - t0))
+
+	chunk_manager = ChunkManager.new(world)
+
 	_build_renderer()
 	_build_entities()
 	_build_player()
 	_build_hover_overlay()
 	_build_hud()
-	print("[Vortex] world ready — %dx%d" % [Constants.MAP_W, Constants.MAP_H])
+
+	_update_chunks()
+	_sync_view_z()
+
+	print("[Vortex] boot complete")
 
 
 func _process(_delta: float) -> void:
+	_update_chunks()
+	_sync_view_z()
 	_update_hover()
+	if tree_layer != null:
+		tree_layer.update()
 
 
-func _generate_world() -> void:
-	heightmap = Heightmap.new(Constants.MAP_W, Constants.MAP_H, WORLD_SEED)
-
+# ============================================================
+#	Build
+# ============================================================
 
 func _build_renderer() -> void:
 	world_renderer = WorldRenderer.new()
 	world_renderer.name = "WorldRenderer"
 	world_renderer.z_index = -10
 	add_child(world_renderer)
-	world_renderer.setup(heightmap)
+	world_renderer.setup(world, chunk_manager)
 
 
 func _build_entities() -> void:
@@ -57,23 +80,20 @@ func _build_entities() -> void:
 
 	tree_layer = TreeLayer.new()
 	tree_layer.name = "TreeLayer"
-	tree_layer.setup(heightmap, WORLD_SEED)
+	tree_layer.setup(world, chunk_manager, entities_root, WORLD_SEED)
 	add_child(tree_layer)
-
-	for t in tree_layer.trees:
-		if is_instance_valid(t):
-			t.reparent(entities_root)
-	tree_layer.trees.clear()
 
 
 func _build_player() -> void:
-	var spawn_cell := heightmap.find_spawn()
-	var sh := heightmap.get_height(spawn_cell.x, spawn_cell.y)
-	var spawn_pos := Constants.iso_to_screen(spawn_cell.x, spawn_cell.y, sh)
+	var spawn: Vector3i = world.find_spawn()
+	var spawn_screen := Constants.iso_to_screen(spawn.x, spawn.y, spawn.z)
+	print("[Vortex] spawn at (%d, %d, %d)" % [spawn.x, spawn.y, spawn.z])
 
 	player = VortexPlayer.new()
 	player.name = "Player"
-	player.position = spawn_pos
+	player.world = world
+	player.set_tile_pos(Vector2(float(spawn.x), float(spawn.y)))
+	player.current_z = spawn.z
 	entities_root.add_child(player)
 
 
@@ -82,7 +102,7 @@ func _build_hover_overlay() -> void:
 	hover_overlay.name = "HoverOverlay"
 	hover_overlay.z_index = 100
 	add_child(hover_overlay)
-	hover_overlay.setup(heightmap)
+	hover_overlay.setup(world)
 
 
 func _build_hud() -> void:
@@ -90,11 +110,11 @@ func _build_hud() -> void:
 	canvas.name = "HUD"
 	add_child(canvas)
 
-	hud_label = _make_hud_label(Vector2(16, 12), 14)
+	hud_label = _make_label(Vector2(16, 12), 14)
 	canvas.add_child(hud_label)
-	selector_label = _make_hud_label(Vector2(16, 36), 14)
+	selector_label = _make_label(Vector2(16, 36), 14)
 	canvas.add_child(selector_label)
-	coord_label = _make_hud_label(Vector2(16, 60), 13)
+	coord_label = _make_label(Vector2(16, 60), 13)
 	canvas.add_child(coord_label)
 
 	var timer := Timer.new()
@@ -104,7 +124,7 @@ func _build_hud() -> void:
 	add_child(timer)
 
 
-func _make_hud_label(pos: Vector2, size: int) -> Label:
+func _make_label(pos: Vector2, size: int) -> Label:
 	var l := Label.new()
 	l.position = pos
 	l.add_theme_font_size_override("font_size", size)
@@ -114,18 +134,53 @@ func _make_hud_label(pos: Vector2, size: int) -> Label:
 	return l
 
 
+# ============================================================
+#	Per-frame updates
+# ============================================================
+
+func _update_chunks() -> void:
+	if player == null:
+		return
+	var p := player.get_tile_pos()
+	chunk_manager.update(int(floor(p.x)), int(floor(p.y)), player.current_z)
+
+
+func _sync_view_z() -> void:
+	if world_renderer == null or player == null:
+		return
+	world_renderer.set_view_z(player.current_z)
+
+
+func _update_hover() -> void:
+	if world_renderer == null:
+		return
+	var world_mouse := get_global_mouse_position()
+	hover_cell = world_renderer.pick_cell(world_mouse)
+	if hover_overlay != null:
+		hover_overlay.set_cell(hover_cell, selected_tile)
+
+
+# ============================================================
+#	HUD
+# ============================================================
+
 func _update_hud() -> void:
 	if player == null:
 		return
-	hud_label.text = "Vortex  |	 FPS: %d" % Engine.get_frames_per_second()
-	var tile_name := "?"
-	if Constants.has_palette(selected_tile):
-		tile_name = _tile_display_name(selected_tile)
-	selector_label.text = "Selected: %s	 |	[1-9,0] switch	[Q/E] cycle	 [LMB] dig	[RMB] place" % tile_name
+	var fps := Engine.get_frames_per_second()
+	var p := player.get_tile_pos()
+	hud_label.text = "Vortex | FPS: %d | Pos: (%.1f, %.1f) Z %d | %s" % [
+		fps, p.x, p.y, player.current_z, chunk_manager.get_stats()
+	]
+
+	var tile_name := _tile_display_name(selected_tile)
+	selector_label.text = "Selected: %s | [1-9,0,Q,E] | [LMB] dig | [RMB] place" % tile_name
+
 	if hover_cell.x > -1000:
-		var t := heightmap.get_tile(hover_cell.x, hover_cell.y)
-		var h := heightmap.get_height(hover_cell.x, hover_cell.y)
-		coord_label.text = "Cell: (%d, %d)	height: %d	tile: %s" % [hover_cell.x, hover_cell.y, h, _tile_display_name(t)]
+		var t := world.get_tile(hover_cell.x, hover_cell.y, hover_cell.z)
+		coord_label.text = "Hover: (%d, %d) Z %d | %s" % [
+			hover_cell.x, hover_cell.y, hover_cell.z, _tile_display_name(t)
+		]
 	else:
 		coord_label.text = ""
 
@@ -145,17 +200,17 @@ func _tile_display_name(t: int) -> String:
 		Constants.T_ROCK: return "Rock"
 		Constants.T_SNOW: return "Snow"
 		Constants.T_ROAD: return "Road"
+		Constants.T_GRAVEL: return "Gravel"
+		Constants.T_GOLD: return "Gold"
+		Constants.T_CRYSTAL: return "Crystal"
+		Constants.T_OBSIDIAN: return "Obsidian"
+		Constants.T_BEDROCK: return "Bedrock"
 	return "Unknown"
 
 
-func _update_hover() -> void:
-	if world_renderer == null:
-		return
-	var world_mouse := get_global_mouse_position()
-	hover_cell = world_renderer.pick_cell(world_mouse)
-	if hover_overlay != null:
-		hover_overlay.set_cell(hover_cell, selected_tile)
-
+# ============================================================
+#	Input
+# ============================================================
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
@@ -173,21 +228,21 @@ func _unhandled_input(event: InputEvent) -> void:
 		if not k.pressed or k.echo:
 			return
 		match k.keycode:
-			KEY_1: _select_by_index(0)
-			KEY_2: _select_by_index(1)
-			KEY_3: _select_by_index(2)
-			KEY_4: _select_by_index(3)
-			KEY_5: _select_by_index(4)
-			KEY_6: _select_by_index(5)
-			KEY_7: _select_by_index(6)
-			KEY_8: _select_by_index(7)
-			KEY_9: _select_by_index(8)
-			KEY_0: _select_by_index(9)
+			KEY_1: _select_index(0)
+			KEY_2: _select_index(1)
+			KEY_3: _select_index(2)
+			KEY_4: _select_index(3)
+			KEY_5: _select_index(4)
+			KEY_6: _select_index(5)
+			KEY_7: _select_index(6)
+			KEY_8: _select_index(7)
+			KEY_9: _select_index(8)
+			KEY_0: _select_index(9)
 			KEY_Q: _cycle(-1)
 			KEY_E: _cycle(1)
 
 
-func _select_by_index(i: int) -> void:
+func _select_index(i: int) -> void:
 	if i < 0 or i >= TILE_PALETTE.size():
 		return
 	selected_tile = TILE_PALETTE[i]
@@ -201,33 +256,15 @@ func _cycle(dir: int) -> void:
 	selected_tile = TILE_PALETTE[idx]
 
 
-func _dig_at(cell: Vector2i) -> void:
-	if cell.x < -1000: return
-	if not heightmap.in_bounds(cell.x, cell.y): return
-	var t := heightmap.get_tile(cell.x, cell.y)
-	if t == Constants.T_AIR: return
-	if not Constants.is_breakable(t): return
-	heightmap.set_tile(cell.x, cell.y, Constants.T_AIR)
-	var h := heightmap.get_height(cell.x, cell.y)
-	heightmap.set_height(cell.x, cell.y, maxi(Constants.MIN_HEIGHT, h - 1))
-	world_renderer.redraw_all()
+func _dig_at(cell: Vector3i) -> void:
+	if cell.x < -1000:
+		return
+	if world.dig(cell.x, cell.y, cell.z):
+		world_renderer.request_redraw()
 
 
-func _place_at(cell: Vector2i) -> void:
-	if cell.x < -1000: return
-	if not heightmap.in_bounds(cell.x, cell.y): return
-	var t := heightmap.get_tile(cell.x, cell.y)
-	if t != Constants.T_AIR: return
-	heightmap.set_tile(cell.x, cell.y, selected_tile)
-	var avg_h := 0
-	var count := 0
-	for dy in range(-1, 2):
-		for dx in range(-1, 2):
-			if dx == 0 and dy == 0: continue
-			if not heightmap.in_bounds(cell.x + dx, cell.y + dy): continue
-			avg_h += heightmap.get_height(cell.x + dx, cell.y + dy)
-			count += 1
-	if count > 0:
-		avg_h = int(float(avg_h) / float(count))
-	heightmap.set_height(cell.x, cell.y, avg_h)
-	world_renderer.redraw_all()
+func _place_at(cell: Vector3i) -> void:
+	if cell.x < -1000:
+		return
+	if world.place(cell.x, cell.y, cell.z, selected_tile):
+		world_renderer.request_redraw()

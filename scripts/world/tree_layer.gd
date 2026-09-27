@@ -2,21 +2,21 @@ class_name TreeLayer
 extends Node2D
 
 # ============================================================
-#	Tree layer — upright trees with Y-sorting and shadows
+#	Tree layer — infinite trees that stream with the player
 # ============================================================
-#	For each tree:
-#	  - A shadow ellipse on the ground below the base
-#	  - A trunk sprite (brown)
-#	  - A canopy sprite (green, varies by type)
-#	  - Node Y position = tile base center → YSort handles ordering
+#	Trees spawn only in the loaded chunks around the player.
+#	Trees outside the unload radius get freed. Since placement is
+#	deterministic (hash of x, y), walking back over the same area
+#	re-creates the same trees.
 # ============================================================
 
-enum Kind { OAK, PINE, PALM, DEAD }
+enum Kind { OAK, PINE, PALM, DEAD, MUSHROOM, CRYSTAL }
 
-const TREE_COUNT_FACTOR := 0.08	  # ~8% of eligible grass tiles get a tree
-const SHADOW_COLOR := Color(0, 0, 0, 0.28)
+const TREE_CHANCE := 0.10
+const UNDERGROUND_CHANCE := 0.02
+const SHADOW_COLOR := Color(0, 0, 0, 0.30)
+const UNLOAD_PADDING := 2	# chunks of extra margin before despawning
 
-# Texture caches — built once, reused for every tree
 static var _tex_trunk_oak: Texture2D
 static var _tex_trunk_pine: Texture2D
 static var _tex_trunk_palm: Texture2D
@@ -25,138 +25,222 @@ static var _tex_canopy_oak: Texture2D
 static var _tex_canopy_pine: Texture2D
 static var _tex_canopy_palm: Texture2D
 static var _tex_canopy_dead: Texture2D
+static var _tex_mushroom: Texture2D
+static var _tex_crystal: Texture2D
 static var _tex_shadow: Texture2D
 static var _tex_ready := false
 
-var heightmap: Heightmap
-var rng: RandomNumberGenerator
-var trees: Array = []  # list of Node2D, stored for potential unload
+var world: WorldData
+var chunk_manager: ChunkManager
+var entities_root: Node2D
+
+# Tracks spawned trees by cell key Vector2i(x, y)
+var spawned: Dictionary = {}
 
 
 func _ready() -> void:
 	y_sort_enabled = true
 
 
-func setup(hm: Heightmap, seed_val: int) -> void:
-	heightmap = hm
-	rng = RandomNumberGenerator.new()
-	rng.seed = seed_val + 9001
+func setup(world_ref: WorldData, manager_ref: ChunkManager, entities: Node2D, seed_val: int) -> void:
+	world = world_ref
+	chunk_manager = manager_ref
+	entities_root = entities
 	_ensure_textures()
-	_generate_trees()
+
+
+# Called every frame from main.gd
+func update() -> void:
+	if world == null or chunk_manager == null:
+		return
+	if chunk_manager.get_version() != _last_version:
+		_last_version = chunk_manager.get_version()
+		_spawn_around_player()
+
+
+var _last_version: int = -1
 
 
 # ============================================================
-#	Public
+#	Spawn / despawn
 # ============================================================
 
-func clear_all() -> void:
-	for t in trees:
-		if is_instance_valid(t):
-			t.queue_free()
-	trees.clear()
+func _spawn_around_player() -> void:
+	var loaded: Array = chunk_manager.get_loaded_chunks()
+
+	# 1) Spawn new trees in cells not yet processed
+	for coord in loaded:
+		var c: Vector2i = coord
+		var x0: int = c.x * Constants.CHUNK_X
+		var y0: int = c.y * Constants.CHUNK_Y
+		for ly in Constants.CHUNK_Y:
+			for lx in Constants.CHUNK_X:
+				var wx := x0 + lx
+				var wy := y0 + ly
+				var key := Vector2i(wx, wy)
+				if spawned.has(key):
+					continue
+				_try_place_at(wx, wy, key)
+
+	# 2) Despawn trees in cells no longer within 1 chunk of loaded set
+	var to_remove: Array = []
+	for key in spawned.keys():
+		var c := Vector2i(
+			int(floor(float(key.x) / float(Constants.CHUNK_X))),
+			int(floor(float(key.y) / float(Constants.CHUNK_Y))),
+		)
+		if not chunk_manager.is_chunk_loaded(c.x, c.y):
+			to_remove.append(key)
+
+	for key in to_remove:
+		var node = spawned[key]
+		if is_instance_valid(node):
+			node.queue_free()
+		spawned.erase(key)
 
 
 # ============================================================
-#	Generation
+#	Try place at (x, y)
 # ============================================================
 
-func _generate_trees() -> void:
-	clear_all()
-	for y in heightmap.height:
-		for x in heightmap.width:
-			var tile := heightmap.get_tile(x, y)
-			if tile != Constants.T_GRASS and tile != Constants.T_SNOW:
+func _try_place_at(x: int, y: int, key: Vector2i) -> void:
+	# Determine what's on top of this column right now
+	var top_z := world.get_top_solid_z(x, y)
+	if top_z <= 0:
+		return
+	var top_tile := world.get_tile(x, y, top_z)
+	if top_tile == Constants.T_AIR:
+		return
+	if top_tile == Constants.T_WATER:
+		return
+
+	# Deterministic roll
+	var roll := world._hash(x, y, 0, 9001)
+
+	# Surface trees
+	if top_tile == Constants.T_GRASS or top_tile == Constants.T_SNOW:
+		if roll < TREE_CHANCE:
+			# Skip if adjacent cell also has a tree — avoids clumps
+			if _has_tree_in_neighbors(x, y):
+				return
+			var kind := _pick_kind(x, y, top_tile)
+			_spawn_tree(x, y, top_z, kind, key)
+		return
+
+	# Underground flora
+	if top_tile == Constants.T_STONE or top_tile == Constants.T_GRAVEL:
+		if top_z < 200 and roll < UNDERGROUND_CHANCE * 0.7:
+			_spawn_underground(x, y, top_z, Kind.CRYSTAL, key)
+		elif top_z < 500 and roll < UNDERGROUND_CHANCE:
+			_spawn_underground(x, y, top_z, Kind.MUSHROOM, key)
+
+
+func _has_tree_in_neighbors(x: int, y: int) -> bool:
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			if dx == 0 and dy == 0:
 				continue
-
-			# Don't cluster — check that no neighbor already has a tree
-			var skip := false
-			for dy in range(-1, 2):
-				for dx in range(-1, 2):
-					if dx == 0 and dy == 0:
-						continue
-					if _has_tree_at(x + dx, y + dy):
-						skip = true
-						break
-				if skip:
-					break
-			if skip:
-				continue
-
-			if rng.randf() > TREE_COUNT_FACTOR:
-				continue
-
-			var biome := heightmap.get_biome(x, y)
-			var kind := _pick_kind(biome, tile)
-			_spawn_tree(x, y, kind)
-
-
-func _has_tree_at(x: int, y: int) -> bool:
-	# Cheap check — look through existing trees
-	for t in trees:
-		if not is_instance_valid(t):
-			continue
-		if int(t.get_meta("cell_x", -9999)) == x and int(t.get_meta("cell_y", -9999)) == y:
-			return true
+			if spawned.has(Vector2i(x + dx, y + dy)):
+				return true
 	return false
 
 
-func _pick_kind(biome: int, tile: int) -> int:
-	if tile == Constants.T_SNOW or biome == 3:
+func _pick_kind(x: int, y: int, tile: int) -> int:
+	if tile == Constants.T_SNOW:
 		return Kind.PINE
-	if biome == 2:
+	var h := world._hash(x, y, 0, 42)
+	if h < 0.25:
 		return Kind.DEAD
-	if biome == 1:
+	if h < 0.65:
 		return Kind.OAK
-	# Plains — mix oak and pine
-	return Kind.OAK if rng.randf() < 0.65 else Kind.PINE
-
-
-func _spawn_tree(x: int, y: int, kind: int) -> void:
-	var h := heightmap.get_height(x, y)
-	var base := Constants.iso_to_screen(x, y, h)
-
-	var node := Node2D.new()
-	node.position = base
-	node.set_meta("cell_x", x)
-	node.set_meta("cell_y", y)
-
-	# Shadow — flat ellipse, drawn as a wide thin sprite offset below the trunk
-	var shadow := Sprite2D.new()
-	shadow.texture = _tex_shadow
-	shadow.position = Vector2(0, 0)
-	shadow.z_index = -1
-	shadow.modulate = SHADOW_COLOR
-	shadow.scale = Vector2(rng.randf_range(0.9, 1.2), 1.0)
-	node.add_child(shadow)
-
-	# Trunk
-	var trunk_tex := _trunk_tex_for(kind)
-	var trunk := Sprite2D.new()
-	trunk.texture = trunk_tex
-	# Offset so the base of the trunk sits at the tree's origin
-	trunk.position = Vector2(0, -float(trunk_tex.get_height()) * 0.5)
-	trunk.scale = Vector2(rng.randf_range(0.9, 1.15), rng.randf_range(0.9, 1.15))
-	node.add_child(trunk)
-
-	# Canopy
-	var canopy_tex := _canopy_tex_for(kind)
-	var canopy := Sprite2D.new()
-	canopy.texture = canopy_tex
-	var trunk_h := float(trunk_tex.get_height()) * trunk.scale.y
-	var canopy_offset_y := -trunk_h - float(canopy_tex.get_height()) * 0.35
-	canopy.position = Vector2(0, canopy_offset_y)
-	canopy.scale = Vector2(rng.randf_range(0.85, 1.15), rng.randf_range(0.85, 1.15))
-	# Flip canopy horizontally for variety
-	if rng.randf() < 0.5:
-		canopy.scale.x *= -1.0
-	node.add_child(canopy)
-
-	add_child(node)
-	trees.append(node)
+	return Kind.PINE
 
 
 # ============================================================
-#	Texture generation (once per game run)
+#	Spawn helpers
+# ============================================================
+
+func _spawn_tree(x: int, y: int, top_z: int, kind: int, key: Vector2i) -> void:
+	var base := Constants.iso_to_screen(x, y, top_z)
+
+	var node := Node2D.new()
+	node.position = base
+
+	var shadow := Sprite2D.new()
+	shadow.texture = _tex_shadow
+	shadow.modulate = SHADOW_COLOR
+	shadow.z_index = -1
+	shadow.scale = Vector2(_hash01(x, y, 11) * 0.3 + 0.9, 1.0)
+	node.add_child(shadow)
+
+	var trunk_tex := _trunk_tex_for(kind)
+	var trunk := Sprite2D.new()
+	trunk.texture = trunk_tex
+	trunk.position = Vector2(0, -float(trunk_tex.get_height()) * 0.5)
+	var sc := _hash01(x, y, 12) * 0.25 + 0.9
+	trunk.scale = Vector2(sc, sc)
+	node.add_child(trunk)
+
+	var canopy_tex := _canopy_tex_for(kind)
+	var canopy := Sprite2D.new()
+	canopy.texture = canopy_tex
+	var trunk_h := float(trunk_tex.get_height()) * sc
+	canopy.position = Vector2(0, -trunk_h - float(canopy_tex.get_height()) * 0.35)
+	var csc := _hash01(x, y, 13) * 0.3 + 0.85
+	canopy.scale = Vector2(csc, csc)
+	if _hash01(x, y, 14) < 0.5:
+		canopy.scale.x *= -1.0
+	node.add_child(canopy)
+
+	# Darken if underground
+	if top_z < Constants.MIN_SURFACE_Z - 30:
+		var dark := Constants.depth_darken(top_z)
+		trunk.modulate = Color(dark, dark, dark, 1.0)
+		canopy.modulate = Color(dark, dark, dark, 1.0)
+		shadow.modulate = Color(0, 0, 0, 0.15)
+
+	entities_root.add_child(node)
+	spawned[key] = node
+
+
+func _spawn_underground(x: int, y: int, top_z: int, kind: int, key: Vector2i) -> void:
+	var base := Constants.iso_to_screen(x, y, top_z)
+
+	var node := Node2D.new()
+	node.position = base
+
+	var shadow := Sprite2D.new()
+	shadow.texture = _tex_shadow
+	shadow.modulate = Color(0, 0, 0, 0.18)
+	shadow.z_index = -1
+	shadow.scale = Vector2(0.6, 0.6)
+	node.add_child(shadow)
+
+	var tex: Texture2D
+	if kind == Kind.MUSHROOM:
+		tex = _tex_mushroom
+	else:
+		tex = _tex_crystal
+
+	var spr := Sprite2D.new()
+	spr.texture = tex
+	spr.position = Vector2(0, -float(tex.get_height()) * 0.5)
+	var s := _hash01(x, y, 15) * 0.5 + 0.8
+	spr.scale = Vector2(s, s)
+	if kind == Kind.CRYSTAL:
+		spr.modulate = Color(0.85, 0.95, 1.0, 1.0)
+	node.add_child(spr)
+
+	entities_root.add_child(node)
+	spawned[key] = node
+
+
+func _hash01(x: int, y: int, salt: int) -> float:
+	return world._hash(x, y, 0, salt)
+
+
+# ============================================================
+#	Textures (unchanged)
 # ============================================================
 
 func _ensure_textures() -> void:
@@ -172,6 +256,9 @@ func _ensure_textures() -> void:
 	_tex_canopy_pine = _make_canopy_texture(48, Color(0.16, 0.34, 0.18), Color(0.10, 0.24, 0.12), true)
 	_tex_canopy_palm = _make_canopy_texture(60, Color(0.30, 0.52, 0.22), Color(0.20, 0.38, 0.16), false, true)
 	_tex_canopy_dead = _make_canopy_texture(32, Color(0.40, 0.36, 0.30), Color(0.28, 0.24, 0.20))
+
+	_tex_mushroom = _make_mushroom_texture()
+	_tex_crystal = _make_crystal_texture()
 	_tex_ready = true
 
 
@@ -197,7 +284,6 @@ func _make_trunk_texture(w: int, h: int, base_color: Color) -> Texture2D:
 	var dark := base_color.darkened(0.25)
 	var light := base_color.lightened(0.15)
 	for y in h:
-		# Slight taper — trunk is narrower at the top
 		var t := float(y) / float(h - 1)
 		var half_w := (1.0 - t * 0.15) * float(w) * 0.5
 		var cx := float(w) * 0.5
@@ -205,7 +291,7 @@ func _make_trunk_texture(w: int, h: int, base_color: Color) -> Texture2D:
 			var dx := absf(float(x) - cx + 0.5)
 			if dx > half_w:
 				continue
-			var side := dx / half_w	 # 0 center, 1 edge
+			var side := dx / half_w
 			var c := base_color
 			if side > 0.65:
 				c = dark
@@ -228,35 +314,25 @@ func _make_canopy_texture(diameter: int, base_color: Color, dark_color: Color, c
 			var dx := float(x) - cx + 0.5
 			var dy := float(y) - cy + 0.5
 			var dist := sqrt(dx * dx + dy * dy) / r
-
 			var inside := false
 			if conical:
-				# Pine: cone shape — wide at bottom, narrow at top
-				var ny := (float(y) - cy) / r  # -1 top, +1 bottom
-				var width_at_y := (ny + 1.0) * 0.5	# 0 top, 1 bottom
+				var ny := (float(y) - cy) / r
+				var width_at_y := (ny + 1.0) * 0.5
 				inside = absf(dx / r) <= width_at_y
 			elif spiky:
-				# Palm: 6 fronds radiating from center
 				var ang := atan2(dy, dx)
-				var lobes := 6.0
-				var lobe := 0.65 + 0.35 * cos(ang * lobes)
+				var lobe := 0.65 + 0.35 * cos(ang * 6.0)
 				inside = dist <= lobe
 			else:
-				# Oak: roundish blob with some irregularity
 				var wobble := 0.85 + 0.15 * sin(atan2(dy, dx) * 5.0)
 				inside = dist <= wobble
-
 			if not inside:
 				continue
-
-			# Shade: lighter on top-left (sun), darker on bottom-right
 			var shade := clampf(0.5 + (dx * -0.35 + dy * -0.55) / r, 0.0, 1.0)
 			var c := dark_color.lerp(base_color, shade)
-			# Darken deep bottom
 			if dy > r * 0.4:
 				c = c.darkened(0.15)
 			img.set_pixel(x, y, c)
-
 	return ImageTexture.create_from_image(img)
 
 
@@ -276,4 +352,52 @@ func _make_shadow_texture(w: int, h: int) -> Texture2D:
 				continue
 			var a := (1.0 - d) * 0.7
 			img.set_pixel(x, y, Color(0, 0, 0, a))
+	return ImageTexture.create_from_image(img)
+
+
+func _make_mushroom_texture() -> Texture2D:
+	var w := 12
+	var h := 14
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	for y in range(h - 6, h):
+		for x in range(w / 2 - 1, w / 2 + 1):
+			img.set_pixel(x, y, Color(0.85, 0.82, 0.72))
+	var cap_cy := float(h - 6)
+	for y in range(0, h - 6):
+		for x in w:
+			var dx := (float(x) - float(w) * 0.5) / 5.0
+			var dy := (float(y) - cap_cy + 2.0) / 4.0
+			if dx * dx + dy * dy <= 1.0:
+				var c := Color(0.72, 0.22, 0.22)
+				if (x * 7 + y * 11) % 23 < 2:
+					c = Color(0.94, 0.90, 0.85)
+				img.set_pixel(x, y, c)
+	return ImageTexture.create_from_image(img)
+
+
+func _make_crystal_texture() -> Texture2D:
+	var w := 14
+	var h := 20
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var cx := float(w) * 0.5
+	for y in h:
+		for x in w:
+			var t := float(y) / float(h - 1)
+			var half_w := (1.0 - t) * 3.5
+			var dx := absf(float(x) - cx + 0.5)
+			if dx > half_w:
+				continue
+			var edge := dx / maxf(half_w, 0.1)
+			var c := Color(0.55, 0.78, 0.92)
+			if edge > 0.7:
+				c = Color(0.32, 0.55, 0.78)
+			elif edge < 0.3:
+				c = Color(0.88, 0.96, 1.0)
+			img.set_pixel(x, y, c)
+	for y in range(h - 12, h):
+		for x in range(0, 5):
+			if absf(float(x) - 2.0) <= 1.5:
+				img.set_pixel(x, y, Color(0.50, 0.72, 0.88))
 	return ImageTexture.create_from_image(img)

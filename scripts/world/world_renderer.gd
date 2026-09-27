@@ -2,85 +2,162 @@ class_name WorldRenderer
 extends Node2D
 
 # ============================================================
-#	World renderer — isometric with height, side walls, sunlight
+#	World renderer — infinite isometric with Z window
 # ============================================================
-#	Draws each column as a top diamond + side walls going down.
-#	Only redraws when queue_redraw() is explicitly called, so
-#	the terrain doesn't re-render every frame.
+#	Only draws tiles within a Z window around the player. The
+#	window is [player_z - VIEW_DEPTH_BELOW, player_z + VIEW_DEPTH_ABOVE].
+#	Above that is sky (nothing), below that is hidden by the
+#	deepest wall.
 # ============================================================
 
 const TILE_W := Constants.TILE_W
 const TILE_H := Constants.TILE_H
 const ELEV := Constants.TILE_ELEV
 
-var heightmap: Heightmap
-var draw_order: Array = []
+# How many Z levels above/below the player we render
+const VIEW_DEPTH_BELOW := 40
+const VIEW_DEPTH_ABOVE := 25
+
+var world: WorldData
+var chunk_manager: ChunkManager
+
+var view_z_min: int = 0
+var view_z_max: int = 1024
+
+var draw_list: Array = []
+var last_drawn_version: int = -1
+var last_view_z_min: int = -1
+var last_view_z_max: int = -1
+var needs_redraw: bool = false
 
 
-func setup(hm: Heightmap) -> void:
-	heightmap = hm
-	_build_draw_order()
-	queue_redraw()
+func setup(world_ref: WorldData, manager_ref: ChunkManager) -> void:
+	world = world_ref
+	chunk_manager = manager_ref
+	request_redraw()
 
 
-func _build_draw_order() -> void:
-	draw_order.clear()
-	for y in heightmap.height:
-		for x in heightmap.width:
-			draw_order.append(Vector2i(x, y))
-	draw_order.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
-		var sa := a.x + a.y
-		var sb := b.x + b.y
-		if sa != sb:
-			return sa < sb
-		var ha := heightmap.get_height(a.x, a.y)
-		var hb := heightmap.get_height(b.x, b.y)
-		return ha < hb
-	)
+func request_redraw() -> void:
+	needs_redraw = true
 
 
 func redraw_all() -> void:
-	_build_draw_order()
-	queue_redraw()
+	needs_redraw = true
 
+
+# Called by main each frame with the player Z to shift the view window
+func set_view_z(player_z: int) -> void:
+	var new_min := clampi(player_z - VIEW_DEPTH_BELOW, 0, world.depth - 1)
+	var new_max := clampi(player_z + VIEW_DEPTH_ABOVE, 0, world.depth - 1)
+	if new_min != view_z_min or new_max != view_z_max:
+		view_z_min = new_min
+		view_z_max = new_max
+		needs_redraw = true
+
+
+func _process(_delta: float) -> void:
+	if chunk_manager == null or world == null:
+		return
+	if chunk_manager.get_version() != last_drawn_version:
+		needs_redraw = true
+
+	if needs_redraw:
+		_build_draw_list()
+		last_drawn_version = chunk_manager.get_version()
+		needs_redraw = false
+		queue_redraw()
+
+
+# ============================================================
+#	Draw list
+# ============================================================
+
+func _build_draw_list() -> void:
+	draw_list.clear()
+
+	var chunk_coords: Array = chunk_manager.get_loaded_chunks()
+	var chunk_x := Constants.CHUNK_X
+	var chunk_y := Constants.CHUNK_Y
+
+	var zmin := view_z_min
+	var zmax := view_z_max
+
+	for coord in chunk_coords:
+		var c: Vector2i = coord
+		var x0: int = c.x * chunk_x
+		var y0: int = c.y * chunk_y
+
+		for ly in chunk_y:
+			for lx in chunk_x:
+				var wx := x0 + lx
+				var wy := y0 + ly
+
+				# Find the top solid tile inside the current Z window.
+				# Start at the window top and scan down.
+				var top_z := -1
+				var top_tile := Constants.T_AIR
+				for z in range(zmax, zmin - 1, -1):
+					var t := world.get_tile(wx, wy, z)
+					if t == Constants.T_AIR:
+						continue
+					top_z = z
+					top_tile = t
+					break
+
+				if top_z < 0:
+					continue
+
+				draw_list.append({
+					"x": wx, "y": wy, "z": top_z, "tile": top_tile,
+				})
+
+	draw_list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var sa: int = int(a["x"]) + int(a["y"])
+		var sb: int = int(b["x"]) + int(b["y"])
+		if sa != sb:
+			return sa < sb
+		return int(a["z"]) < int(b["z"])
+	)
+
+
+# ============================================================
+#	Drawing
+# ============================================================
 
 func _draw() -> void:
-	if heightmap == null:
+	if world == null:
 		return
-	for cell in draw_order:
-		_draw_column(cell.x, cell.y)
+	for entry in draw_list:
+		_draw_column(entry["x"], entry["y"], entry["z"], entry["tile"])
 
 
-func _draw_column(x: int, y: int) -> void:
-	var tile := heightmap.get_tile(x, y)
-	if tile == Constants.T_AIR:
-		return
-
-	var h := heightmap.get_height(x, y)
+func _draw_column(x: int, y: int, z: int, tile: int) -> void:
 	var top_color := Constants.top_color(tile)
+	var side_color := Constants.side_color(tile)
 
-	var h_up_left := heightmap.get_height(x - 1, y - 1)
-	var h_down_left := heightmap.get_height(x - 1, y)
-	var h_down_right := heightmap.get_height(x, y + 1)
+	var nz_dl := _neighbor_top_z(x - 1, y)
+	var nz_dr := _neighbor_top_z(x, y + 1)
+	var nz_ul := _neighbor_top_z(x - 1, y - 1)
 
-	var center := Constants.iso_to_screen(x, y, h)
+	var center := Constants.iso_to_screen(x, y, z)
 
 	var top_pt := center + Vector2(0, -TILE_H * 0.5)
 	var right_pt := center + Vector2(TILE_W * 0.5, 0)
 	var bottom_pt := center + Vector2(0, TILE_H * 0.5)
 	var left_pt := center + Vector2(-TILE_W * 0.5, 0)
 
-	var lower_left_h := minf(float(h_down_left), float(h))
-	var lower_right_h := minf(float(h_down_right), float(h))
+	# Side wall depth — how far down to draw
+	# Use the max of (neighbor top) and (view_z_min) so walls don't
+	# run off the bottom of the visible window
+	var wall_bottom_z := maxi(view_z_min, mini(nz_dl, z))
+	var drop_left_px := float(z - wall_bottom_z) * ELEV
 
-	var drop_left_px := (float(h) - lower_left_h) * ELEV
-	var drop_right_px := (float(h) - lower_right_h) * ELEV
-
-	var side_color_base := Constants.side_color(tile)
+	var wall_bottom_z_r := maxi(view_z_min, mini(nz_dr, z))
+	var drop_right_px := float(z - wall_bottom_z_r) * ELEV
 
 	if drop_left_px > 0.5:
-		var c := Constants.apply_side_sun(side_color_base, h)
-		c = Color(c.r * 0.85, c.g * 0.85, c.b * 0.9, c.a)
+		var c := Constants.apply_side_sun(side_color, z)
+		c = Color(c.r * 0.85, c.g * 0.85, c.b * 0.90, c.a)
 		var quad := PackedVector2Array([
 			left_pt,
 			bottom_pt,
@@ -90,7 +167,7 @@ func _draw_column(x: int, y: int) -> void:
 		draw_colored_polygon(quad, c)
 
 	if drop_right_px > 0.5:
-		var c := Constants.apply_side_sun(side_color_base, h)
+		var c := Constants.apply_side_sun(side_color, z)
 		var quad := PackedVector2Array([
 			bottom_pt,
 			right_pt,
@@ -99,27 +176,63 @@ func _draw_column(x: int, y: int) -> void:
 		])
 		draw_colored_polygon(quad, c)
 
-	var shaded_top := Constants.apply_top_sun(top_color, h, h_up_left)
+	var shaded_top := Constants.apply_top_sun(top_color, z, nz_ul)
 	var top_quad := PackedVector2Array([top_pt, right_pt, bottom_pt, left_pt])
 	draw_colored_polygon(top_quad, shaded_top)
 
-	var edge := Color(0, 0, 0, 0.06)
-	draw_polyline(PackedVector2Array([top_pt, right_pt, bottom_pt, left_pt, top_pt]), edge, 1.0, false)
+
+func _neighbor_top_z(nx: int, ny: int) -> int:
+	# Clamp to view window so we don't draw walls taller than the view
+	var t := world.get_top_solid_z(nx, ny)
+	if t < view_z_min:
+		return view_z_min
+	if t > view_z_max:
+		return view_z_max
+	return t
 
 
-func pick_cell(screen_pos: Vector2) -> Vector2i:
-	for i in range(draw_order.size() - 1, -1, -1):
-		var cell: Vector2i = draw_order[i]
-		if _hit_test(cell.x, cell.y, screen_pos):
-			return cell
-	return Vector2i(-1, -1)
+# ============================================================
+#	Fast picking
+# ============================================================
 
+func pick_cell(screen_pos: Vector2) -> Vector3i:
+	if chunk_manager == null or world == null:
+		return Vector3i(-1, -1, -1)
 
-func _hit_test(x: int, y: int, p: Vector2) -> bool:
-	var h := heightmap.get_height(x, y)
-	var center := Constants.iso_to_screen(x, y, h)
-	var dx := absf(p.x - center.x)
-	var dy := absf(p.y - center.y)
-	var nx := dx / (TILE_W * 0.5)
-	var ny := dy / (TILE_H * 0.5)
-	return nx + ny <= 1.0
+	# Compute approximate cell from the mouse position assuming
+	# the mid-Z of the view window as anchor.
+	var mid_z := (view_z_min + view_z_max) / 2
+	var iso := Constants.screen_to_iso(screen_pos + Vector2(0, float(mid_z) * ELEV))
+	var base_x := int(floor(iso.x))
+	var base_y := int(floor(iso.y))
+
+	var best := Vector3i(-1, -1, -1)
+	var best_dist := 999999.0
+
+	# Check a 7x7 neighborhood around the estimate
+	for dy in range(-3, 4):
+		for dx in range(-3, 4):
+			var tx := base_x + dx
+			var ty := base_y + dy
+
+			# Find top within the Z window
+			var tz := -1
+			for z in range(view_z_max, view_z_min - 1, -1):
+				if world.get_tile(tx, ty, z) != Constants.T_AIR:
+					tz = z
+					break
+			if tz < 0:
+				continue
+
+			var c := Constants.iso_to_screen(tx, ty, tz)
+			var ddx := absf(c.x - screen_pos.x)
+			var ddy := absf(c.y - screen_pos.y)
+			var nx := ddx / (float(TILE_W) * 0.5)
+			var ny := ddy / (float(TILE_H) * 0.5)
+			if nx + ny <= 1.0:
+				var dist := ddx + ddy
+				if dist < best_dist:
+					best_dist = dist
+					best = Vector3i(tx, ty, tz)
+
+	return best
