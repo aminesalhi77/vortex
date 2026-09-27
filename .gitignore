@@ -1,0 +1,10 @@
+.godot/
+build/
+export/
+export_presets.cfg
+.mono/
+data_*/
+.DS_Store
+Thumbs.db
+*~saves/
+saves/
