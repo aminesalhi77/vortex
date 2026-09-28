@@ -1,6 +1,7 @@
 extends Control
 
-# Main menu. Load and Settings stay disabled until save/load (roadmap phase 20).
+# Main menu. Load stays disabled until save/load (roadmap phase 20);
+# Settings opens the keybind menu.
 
 const BUTTON_SIZE := Vector2(360.0, 46.0)
 const FONT_TITLE := 76
@@ -42,7 +43,7 @@ func _build() -> void:
 
 	_add_button(column, "New World", _on_new_world_pressed)
 	_add_button(column, "Load", Callable(), true)
-	_add_button(column, "Settings", Callable(), true)
+	_add_button(column, "Settings", _on_settings_pressed)
 	_add_button(column, "Credits", _on_credits_pressed)
 	_add_button(column, "Quit", _on_quit_pressed)
 
@@ -157,6 +158,10 @@ func _make_credits_panel() -> PanelContainer:
 
 func _on_new_world_pressed() -> void:
 	GameSession.go_to(GameSession.WORLD_CREATE_SCENE)
+
+
+func _on_settings_pressed() -> void:
+	GameSession.go_to(GameSession.KEYBIND_MENU_SCENE)
 
 
 func _on_credits_pressed() -> void:

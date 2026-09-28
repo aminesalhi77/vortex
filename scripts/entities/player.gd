@@ -12,8 +12,21 @@ const FRICTION := 1500.0
 
 const SPRITE_RADIUS := 9.0
 
+# Exponential smoothing rate for the rendered Z (1/e in ~100ms).
+const SMOOTH_SPEED := 10.0
+
+const ZOOM_MIN := 0.7
+const ZOOM_MAX := 2.5
+const ZOOM_STEP := 0.1
+const ZOOM_DEFAULT := 1.3
+const ZOOM_SMOOTH := 20.0
+
 const SHADOW_COLOR := Color(0, 0, 0, 0.32)
 const SPRITE_SCRIPT := preload("res://scripts/entities/player_sprite.gd")
+
+signal zoom_changed
+signal inventory_toggle_requested
+signal drop_requested(item_id: String)
 
 var sprite: Sprite2D
 var shadow: Sprite2D
@@ -28,10 +41,61 @@ var world: WorldData = null
 var tile_pos: Vector2 = Vector2.ZERO
 var current_z: int = 0
 
+# Smoothed render Z — current_z is logical (chunks, Z-window); visual_z drives
+# the sprite and camera Y so terrain steps glide instead of snapping 14px.
+var visual_z: float = 0.0
+
+var zoom_target: float = ZOOM_DEFAULT
+
+var inventory: PlayerInventory = PlayerInventory.new()
+
 
 func _ready() -> void:
 	z_as_relative = false
 	_build()
+	visual_z = float(current_z)
+	_refresh_screen_position()
+	# Restored zoom applies instantly — no glide on load.
+	zoom_target = clampf(float(InputBindings.get_setting("zoom", ZOOM_DEFAULT)), ZOOM_MIN, ZOOM_MAX)
+	camera.zoom = Vector2.ONE * zoom_target
+
+
+func _process(delta: float) -> void:
+	visual_z = lerpf(visual_z, float(current_z), 1.0 - exp(-SMOOTH_SPEED * delta))
+	_refresh_screen_position()
+	camera.zoom = camera.zoom.lerp(Vector2.ONE * zoom_target, 1.0 - exp(-ZOOM_SMOOTH * delta))
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("inventory"):
+		inventory_toggle_requested.emit()
+		return
+	if event.is_action_pressed("drop"):
+		var dropped: Variant = inventory.drop_from_hotbar()
+		if dropped != null:
+			drop_requested.emit(str((dropped as Dictionary)["item_id"]))
+		return
+	if event.is_action_pressed("zoom_in"):
+		_step_zoom(1.0)
+		return
+	if event.is_action_pressed("zoom_out"):
+		_step_zoom(-1.0)
+		return
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_step_zoom(1.0)
+		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_step_zoom(-1.0)
+
+
+func _step_zoom(dir: float) -> void:
+	var next: float = clampf(zoom_target + dir * ZOOM_STEP, ZOOM_MIN, ZOOM_MAX)
+	if is_equal_approx(next, zoom_target):
+		return
+	zoom_target = next
+	InputBindings.set_setting("zoom", zoom_target)
+	zoom_changed.emit()
 
 
 func _build() -> void:
@@ -57,7 +121,7 @@ func _build() -> void:
 	camera = Camera2D.new()
 	camera.position_smoothing_enabled = true
 	camera.position_smoothing_speed = 8.0
-	camera.zoom = Vector2(1.3, 1.3)
+	camera.zoom = Vector2.ONE * ZOOM_DEFAULT
 	add_child(camera)
 	camera.make_current()
 
@@ -72,7 +136,16 @@ func get_tile_pos() -> Vector2:
 
 func set_tile_pos(p: Vector2) -> void:
 	tile_pos = p
+	if world != null:
+		var cx := int(floor(tile_pos.x))
+		var cy := int(floor(tile_pos.y))
+		current_z = world.get_top_solid_z(cx, cy) + 1
+	_snap_visual_z()
 	_refresh_screen_position()
+
+
+func _snap_visual_z() -> void:
+	visual_z = float(current_z)
 
 
 func get_surface_z() -> int:
@@ -127,10 +200,13 @@ func _refresh_screen_position() -> void:
 	var frac_x := tile_pos.x - float(cx)
 	var frac_y := tile_pos.y - float(cy)
 
-	var z_here := 0
-	if world != null:
-		z_here = world.get_top_solid_z(cx, cy)
-	var base_pos := Constants.iso_to_screen(cx, cy, z_here)
+	var base_pos := Constants.iso_to_screen(cx, cy, 0)
+	# current_z is top_solid_z + 1; the -1.0 keeps the exact rest pose of the
+	# previous top_solid_z-based formula while letting Z drift smoothly.
+	var render_z: float = visual_z - 1.0
+	if world == null:
+		render_z = 0.0
+	base_pos.y -= render_z * float(Constants.TILE_ELEV)
 
 	var dx_screen := frac_x * float(Constants.TILE_W) * 0.5 + frac_y * -float(Constants.TILE_W) * 0.5
 	var dy_screen := frac_x * float(Constants.TILE_H) * 0.5 + frac_y * float(Constants.TILE_H) * 0.5

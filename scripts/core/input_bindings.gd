@@ -1,0 +1,130 @@
+extends Node
+# ============================================================
+#	InputBindings — custom keybinds + sole owner of user://settings.json
+#	No class_name: it is registered as an autoload singleton.
+# ============================================================
+
+const SETTINGS_PATH := "user://settings.json"
+
+# Logical keycodes (label-based) so the key LABELLED "Z" is Z on any layout
+# (AZERTY friendly, and identical to the bindings already in project.godot).
+const DEFAULT_BINDINGS := {
+	"move_up": KEY_Z,
+	"move_down": KEY_S,
+	"move_left": KEY_Q,
+	"move_right": KEY_D,
+	"sprint": KEY_SHIFT,
+	"jump": KEY_SPACE,
+	"inventory": KEY_E,
+	"drop": KEY_A,
+	"interact": KEY_F,
+	"cycle_tile": KEY_R,
+	"pause": KEY_ESCAPE,
+	"zoom_in": KEY_EQUAL,
+	"zoom_out": KEY_MINUS,
+}
+
+var bindings: Dictionary = {}
+
+var _settings: Dictionary = {}
+
+
+func _ready() -> void:
+	_settings = _read_file()
+	_load_bindings()
+	_apply_all()
+
+
+# ============================================================
+#	Bindings
+# ============================================================
+
+func get_binding(action: String) -> int:
+	return bindings.get(action, 0)
+
+
+func set_binding(action: String, keycode: int) -> void:
+	bindings[action] = keycode
+	_settings["keybinds"] = bindings
+	_flush()
+	_apply_action(action)
+
+
+func reset_defaults() -> void:
+	bindings = DEFAULT_BINDINGS.duplicate()
+	_settings["keybinds"] = bindings
+	_flush()
+	_apply_all()
+
+
+func is_action_pressed(action: String) -> bool:
+	return Input.is_action_pressed(action)
+
+
+func is_action_just_pressed(action: String) -> bool:
+	return Input.is_action_just_pressed(action)
+
+
+# ============================================================
+#	Generic settings (zoom uses this)
+# ============================================================
+
+func get_setting(key: String, default_value: Variant) -> Variant:
+	return _settings.get(key, default_value)
+
+
+func set_setting(key: String, value: Variant) -> void:
+	_settings[key] = value
+	_flush()
+
+
+# ============================================================
+#	Internals
+# ============================================================
+
+func _load_bindings() -> void:
+	bindings = DEFAULT_BINDINGS.duplicate()
+	var saved: Variant = _settings.get("keybinds", null)
+	if not (saved is Dictionary):
+		return
+	var saved_d: Dictionary = saved
+	for action: String in DEFAULT_BINDINGS.keys():
+		var code: Variant = saved_d.get(action, null)
+		# JSON numbers come back as float, so accept both.
+		if typeof(code) == TYPE_INT or typeof(code) == TYPE_FLOAT:
+			bindings[action] = int(code)
+
+
+func _apply_all() -> void:
+	for action: String in DEFAULT_BINDINGS.keys():
+		_apply_action(action)
+
+
+func _apply_action(action: String) -> void:
+	if not InputMap.has_action(action):
+		InputMap.add_action(action)
+	InputMap.action_erase_events(action)
+	var ev := InputEventKey.new()
+	ev.keycode = get_binding(action)
+	InputMap.action_add_event(action, ev)
+
+
+func _read_file() -> Dictionary:
+	if not FileAccess.file_exists(SETTINGS_PATH):
+		return {}
+	var text: String = FileAccess.get_file_as_string(SETTINGS_PATH)
+	if text.is_empty():
+		return {}
+	var parsed: Variant = JSON.parse_string(text)
+	if parsed is Dictionary:
+		var data: Dictionary = parsed
+		return data
+	return {}
+
+
+func _flush() -> void:
+	var f := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
+	if f == null:
+		return
+	f.store_string(JSON.stringify(_settings, "\t"))
+	f.close()

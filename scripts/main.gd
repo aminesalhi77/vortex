@@ -5,6 +5,9 @@ extends Node2D
 # ============================================================
 
 const WORLD_SEED := 20260227
+const DROPPED_ITEM_SCENE := preload("res://scenes/entities/dropped_item.tscn")
+const INVENTORY_UI_SCENE := "res://scenes/ui/inventory_ui.tscn"
+const ZOOM_REDRAW_DELAY := 0.2
 
 var world: WorldData
 var chunk_manager: ChunkManager
@@ -13,12 +16,15 @@ var tree_layer: TreeLayer
 var entities_root: Node2D
 var player: VortexPlayer
 var hover_overlay: HoverOverlay
+var inventory_ui: Control
 var hud_label: Label
 var selector_label: Label
 var coord_label: Label
 
 var selected_tile: int = Constants.T_GRASS
 var hover_cell: Vector3i = Vector3i(-9999, -9999, -9999)
+
+var _zoom_timer: Timer
 
 const TILE_PALETTE := [
 	Constants.T_GRASS, Constants.T_DIRT, Constants.T_STONE,
@@ -94,6 +100,9 @@ func _build_player() -> void:
 	player.world = world
 	player.set_tile_pos(Vector2(float(spawn.x), float(spawn.y)))
 	player.current_z = spawn.z
+	player.inventory_toggle_requested.connect(_on_inventory_toggle_requested)
+	player.drop_requested.connect(_on_drop_requested)
+	player.zoom_changed.connect(_on_zoom_changed)
 	entities_root.add_child(player)
 
 
@@ -116,6 +125,16 @@ func _build_hud() -> void:
 	canvas.add_child(selector_label)
 	coord_label = _make_label(Vector2(16, 60), 13)
 	canvas.add_child(coord_label)
+
+	inventory_ui = load(INVENTORY_UI_SCENE).instantiate()
+	inventory_ui.visible = false
+	canvas.add_child(inventory_ui)
+	inventory_ui.call("setup", player)
+
+	var hotbar := Hotbar.new()
+	hotbar.name = "Hotbar"
+	canvas.add_child(hotbar)
+	hotbar.setup(player)
 
 	var timer := Timer.new()
 	timer.wait_time = 0.25
@@ -174,7 +193,7 @@ func _update_hud() -> void:
 	]
 
 	var tile_name := _tile_display_name(selected_tile)
-	selector_label.text = "Selected: %s | [1-9,0,Q,E] | [LMB] dig | [RMB] place" % tile_name
+	selector_label.text = "Selected: %s | [R] cycle | [E] inventory | [A] drop | [1-0] hotbar | [wheel] zoom | [LMB] dig | [RMB] place" % tile_name
 
 	if hover_cell.x > -1000:
 		var t := world.get_tile(hover_cell.x, hover_cell.y, hover_cell.z)
@@ -213,6 +232,10 @@ func _tile_display_name(t: int) -> String:
 # ============================================================
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("cycle_tile"):
+		_cycle(1)
+		return
+
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if not mb.pressed:
@@ -221,31 +244,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			_dig_at(hover_cell)
 		elif mb.button_index == MOUSE_BUTTON_RIGHT:
 			_place_at(hover_cell)
-		return
-
-	if event is InputEventKey:
-		var k := event as InputEventKey
-		if not k.pressed or k.echo:
-			return
-		match k.keycode:
-			KEY_1: _select_index(0)
-			KEY_2: _select_index(1)
-			KEY_3: _select_index(2)
-			KEY_4: _select_index(3)
-			KEY_5: _select_index(4)
-			KEY_6: _select_index(5)
-			KEY_7: _select_index(6)
-			KEY_8: _select_index(7)
-			KEY_9: _select_index(8)
-			KEY_0: _select_index(9)
-			KEY_Q: _cycle(-1)
-			KEY_E: _cycle(1)
-
-
-func _select_index(i: int) -> void:
-	if i < 0 or i >= TILE_PALETTE.size():
-		return
-	selected_tile = TILE_PALETTE[i]
 
 
 func _cycle(dir: int) -> void:
@@ -259,12 +257,53 @@ func _cycle(dir: int) -> void:
 func _dig_at(cell: Vector3i) -> void:
 	if cell.x < -1000:
 		return
+	var tile: int = world.get_tile(cell.x, cell.y, cell.z)
 	if world.dig(cell.x, cell.y, cell.z):
 		world_renderer.request_redraw()
+		var item_id: String = ItemRegistry.item_for_tile(tile)
+		if not item_id.is_empty():
+			_spawn_drop(item_id, cell)
 
 
 func _place_at(cell: Vector3i) -> void:
 	if cell.x < -1000:
 		return
 	if world.place(cell.x, cell.y, cell.z, selected_tile):
+		world_renderer.request_redraw()
+
+
+func _spawn_drop(item_id: String, cell: Vector3i) -> void:
+	var item: Node2D = DROPPED_ITEM_SCENE.instantiate()
+	entities_root.add_child(item)
+	item.call("setup", item_id, 1, cell, world, player)
+
+
+func _on_inventory_toggle_requested() -> void:
+	if inventory_ui == null:
+		return
+	inventory_ui.visible = not inventory_ui.visible
+	if inventory_ui.visible:
+		inventory_ui.call("refresh")
+
+
+func _on_drop_requested(item_id: String) -> void:
+	var tp: Vector2 = player.get_tile_pos()
+	var cell := Vector3i(int(floor(tp.x)), int(floor(tp.y)), player.current_z)
+	_spawn_drop(item_id, cell)
+
+
+func _on_zoom_changed() -> void:
+	# Zooming out widens the visible rect past the built mesh; the renderer only
+	# rebuilds on camera movement, so nudge it once the zoom gesture settles.
+	if _zoom_timer == null:
+		_zoom_timer = Timer.new()
+		_zoom_timer.one_shot = true
+		_zoom_timer.wait_time = ZOOM_REDRAW_DELAY
+		_zoom_timer.timeout.connect(_on_zoom_redraw_timer)
+		add_child(_zoom_timer)
+	_zoom_timer.start(ZOOM_REDRAW_DELAY)
+
+
+func _on_zoom_redraw_timer() -> void:
+	if world_renderer != null:
 		world_renderer.request_redraw()

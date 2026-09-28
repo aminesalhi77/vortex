@@ -1,0 +1,27 @@
+{
+	"items": [
+		{ "id": "grass", "name": "Grass", "icon_color": "#7ba85c", "category": "block" },
+		{ "id": "dirt", "name": "Dirt", "icon_color": "#855c38", "category": "block" },
+		{ "id": "stone", "name": "Stone", "icon_color": "#8a8a92", "category": "block" },
+		{ "id": "sand", "name": "Sand", "icon_color": "#dbc08a", "category": "block" },
+		{ "id": "wood", "name": "Wood", "icon_color": "#755231", "category": "block" },
+		{ "id": "leaves", "name": "Leaves", "icon_color": "#437f38", "category": "block" },
+		{ "id": "snow", "name": "Snow", "icon_color": "#eef2f8", "category": "block" },
+		{ "id": "gravel", "name": "Gravel", "icon_color": "#706b66", "category": "block" },
+		{ "id": "road", "name": "Road", "icon_color": "#595453", "category": "block" },
+		{ "id": "obsidian", "name": "Obsidian", "icon_color": "#33294d", "category": "block" },
+		{ "id": "bedrock", "name": "Bedrock", "icon_color": "#1f1a24", "category": "block" },
+
+		{ "id": "copper_ore", "name": "Copper Ore", "icon_color": "#bd8057", "category": "ore" },
+		{ "id": "iron_ore", "name": "Iron Ore", "icon_color": "#b8b8c2", "category": "ore" },
+		{ "id": "gold_ore", "name": "Gold Ore", "icon_color": "#eac252", "category": "ore" },
+		{ "id": "crystal_ore", "name": "Crystal Ore", "icon_color": "#9fd1eb", "category": "ore" },
+
+		{ "id": "copper_pickaxe", "name": "Copper Pickaxe", "icon_color": "#bd8057", "stack_size": 1, "category": "tool" },
+		{ "id": "iron_pickaxe", "name": "Iron Pickaxe", "icon_color": "#b8b8c2", "stack_size": 1, "category": "tool" },
+		{ "id": "copper_sword", "name": "Copper Sword", "icon_color": "#bd8057", "stack_size": 1, "category": "tool" },
+		{ "id": "iron_sword", "name": "Iron Sword", "icon_color": "#b8b8c2", "stack_size": 1, "category": "tool" },
+		{ "id": "wooden_axe", "name": "Wooden Axe", "icon_color": "#755231", "stack_size": 1, "category": "tool" }
+	]
+}
+

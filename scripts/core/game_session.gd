@@ -7,6 +7,7 @@ extends Node
 const MAIN_MENU_SCENE := "res://scenes/ui/main_menu.tscn"
 const WORLD_CREATE_SCENE := "res://scenes/ui/world_create.tscn"
 const CHARACTER_SELECT_SCENE := "res://scenes/ui/character_select.tscn"
+const KEYBIND_MENU_SCENE := "res://scenes/ui/keybind_menu.tscn"
 const LOADING_SCENE := "res://scenes/ui/loading_screen.tscn"
 const GAMEPLAY_SCENE := "res://scenes/main.tscn"
 

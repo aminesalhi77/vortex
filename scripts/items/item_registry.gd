@@ -1,0 +1,70 @@
+class_name ItemRegistry
+extends RefCounted
+
+# Static registry over data/items.json. Also owns the tile -> item mapping used
+# when digging spawns a dropped item. Tiles absent from the map (rock, water,
+# air) drop nothing.
+
+const ITEMS_PATH := "res://data/items.json"
+
+const TILE_ITEMS := {
+	Constants.T_GRASS: "grass",
+	Constants.T_DIRT: "dirt",
+	Constants.T_STONE: "stone",
+	Constants.T_SAND: "sand",
+	Constants.T_WOOD: "wood",
+	Constants.T_LEAVES: "leaves",
+	Constants.T_SNOW: "snow",
+	Constants.T_GRAVEL: "gravel",
+	Constants.T_ROAD: "road",
+	Constants.T_COPPER: "copper_ore",
+	Constants.T_IRON: "iron_ore",
+	Constants.T_GOLD: "gold_ore",
+	Constants.T_CRYSTAL: "crystal_ore",
+	Constants.T_OBSIDIAN: "obsidian",
+	Constants.T_BEDROCK: "bedrock",
+}
+
+static var _items: Dictionary = {}
+
+
+static func get_item(id: String) -> ItemDef:
+	_ensure_loaded()
+	var found: Variant = _items.get(id, null)
+	if found == null:
+		return null
+	var def: ItemDef = found
+	return def
+
+
+static func has_item(id: String) -> bool:
+	return get_item(id) != null
+
+
+static func item_for_tile(tile: int) -> String:
+	var found: Variant = TILE_ITEMS.get(tile, "")
+	return str(found)
+
+
+static func _ensure_loaded() -> void:
+	if not _items.is_empty():
+		return
+	if not FileAccess.file_exists(ITEMS_PATH):
+		push_error("[Vortex] item file missing: %s" % ITEMS_PATH)
+		return
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(ITEMS_PATH))
+	if not (parsed is Dictionary):
+		push_error("[Vortex] item file is not a JSON object: %s" % ITEMS_PATH)
+		return
+	var list: Variant = (parsed as Dictionary).get("items", null)
+	if not (list is Array):
+		push_error("[Vortex] item file has no 'items' array: %s" % ITEMS_PATH)
+		return
+	var entries: Array = list
+	for entry: Variant in entries:
+		if not (entry is Dictionary):
+			continue
+		var record: Dictionary = entry
+		var def: ItemDef = ItemDef.from_json(record)
+		_items[def.id] = def
+
