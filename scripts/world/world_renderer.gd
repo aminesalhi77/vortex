@@ -8,34 +8,13 @@ const ELEV := Constants.TILE_ELEV
 const VIEW_DEPTH_BELOW := 40
 const VIEW_DEPTH_ABOVE := 25
 
-const KENNEY_W := 132
-const KENNEY_SCALE := 64.0 / 132.0
-
-# Anchor: the diamond center inside the Kenney sprite.
-# Flat tiles are 83px tall with the diamond occupying the top 66px.
-const ANCHOR := Vector2(66.0, 33.0) * KENNEY_SCALE
-
-# ============================================================
-#	TILE MAPPING — edit these numbers to change appearance
-# ============================================================
-# Try different numbers to find the grass/stone/dirt/snow tiles.
-# Flat tiles are 83px tall, wall tiles are 99 or 131px.
-const MAP_GRASS_FLAT := 0
-const MAP_GRASS_WALL_N := 1
-const MAP_GRASS_WALL_S := 2
-const MAP_GRASS_WALL_E := 3
-const MAP_GRASS_WALL_W := 4
-
-const MAP_DIRT_FLAT := 16
-const MAP_STONE_FLAT := 32
-const MAP_SNOW_FLAT := 48
-const MAP_SAND_FLAT := 64
+# The diamond center inside the generated top texture.
+const TOP_ANCHOR := Vector2(32.0, 16.0)
 
 # ============================================================
 
 var world: WorldData
 var chunk_manager: ChunkManager
-var tileset: KenneyTileset
 
 var view_z_min: int = 0
 var view_z_max: int = 1024
@@ -47,7 +26,7 @@ var needs_redraw: bool = false
 func setup(world_ref: WorldData, manager_ref: ChunkManager) -> void:
 	world = world_ref
 	chunk_manager = manager_ref
-	tileset = KenneyTileset.new()
+	TileGenerator.build()
 	request_redraw()
 
 func request_redraw() -> void: needs_redraw = true
@@ -73,6 +52,7 @@ func _process(_delta: float) -> void:
 
 func _build_draw_list() -> void:
 	draw_list.clear()
+	var z_by_column: Dictionary = {}
 	var chunk_coords: Array = chunk_manager.get_loaded_chunks()
 	for coord in chunk_coords:
 		var c: Vector2i = coord
@@ -91,49 +71,68 @@ func _build_draw_list() -> void:
 					top_tile = t
 					break
 				if top_z < 0: continue
-				draw_list.append({"x": wx, "y": wy, "z": top_z, "tile": top_tile})
+				draw_list.append({"x": wx, "y": wy, "z": top_z, "tile": top_tile, "wall": 0})
+				z_by_column[Vector2i(wx, wy)] = top_z
 	draw_list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		var sa: int = int(a["x"]) + int(a["y"])
 		var sb: int = int(b["x"]) + int(b["y"])
 		if sa != sb: return sa < sb
 		return int(a["z"]) < int(b["z"]))
+	for entry in draw_list:
+		var e: Dictionary = entry
+		var z: int = int(e["z"])
+		var front_a: int = int(z_by_column.get(Vector2i(int(e["x"]) + 1, int(e["y"])), z))
+		var front_b: int = int(z_by_column.get(Vector2i(int(e["x"]), int(e["y"]) + 1), z))
+		e["wall"] = TileGenerator.wall_px_for(maxi(z - mini(front_a, front_b), 0))
 
 func _draw() -> void:
-	if world == null or tileset == null: return
+	if world == null: return
 	for entry in draw_list:
-		_draw_column(entry["x"], entry["y"], entry["z"], entry["tile"])
+		var e: Dictionary = entry
+		_draw_column(int(e["x"]), int(e["y"]), int(e["z"]), int(e["tile"]), int(e["wall"]))
 
-func _draw_column(x: int, y: int, z: int, tile: int) -> void:
-	var idx := _tile_index_for(tile)
-	var tex := tileset.get_tile(idx)
-	if tex == null: return
 
+func _draw_column(x: int, y: int, z: int, tile: int, wall: int) -> void:
+	var variant := TileGenerator.variant_for(x, y)
 	var center := Constants.iso_to_screen(x, y, z)
-	var sprite_pos := center - ANCHOR
-	var sprite_size := Vector2(float(tex.get_width()) * KENNEY_SCALE, float(tex.get_height()) * KENNEY_SCALE)
+	var half_w := float(TILE_W) * 0.5
+	if wall > 0:
+		var side_tex := TileGenerator.side_texture(tile, variant)
+		if side_tex != null:
+			var side_h := float(TILE_H) * 0.5 + float(wall)
+			draw_texture_rect_region(
+				side_tex,
+				Rect2(center + Vector2(-half_w, 0.0), Vector2(float(TILE_W), side_h)),
+				Rect2(0.0, 0.0, float(TILE_W), side_h),
+				_side_modulate(z)
+			)
+		draw_polyline(PackedVector2Array([
+			center + Vector2(-half_w, float(wall)),
+			center + Vector2(0.0, float(TILE_H) * 0.5 + float(wall)),
+			center + Vector2(half_w, float(wall)),
+		]), TileGenerator.OUTLINE, 1.0, true)
+	var top_tex := TileGenerator.top_texture(tile, variant)
+	if top_tex == null: return
+	draw_texture_rect(
+		top_tex,
+		Rect2(center - TOP_ANCHOR, Vector2(float(TILE_W), float(TILE_H))),
+		false,
+		_top_modulate(z)
+	)
 
-	draw_texture_rect(tex, Rect2(sprite_pos, sprite_size), false)
 
-func _tile_index_for(tile: int) -> int:
-	match tile:
-		Constants.T_GRASS: return MAP_GRASS_FLAT
-		Constants.T_DIRT: return MAP_DIRT_FLAT
-		Constants.T_STONE: return MAP_STONE_FLAT
-		Constants.T_SAND: return MAP_SAND_FLAT
-		Constants.T_SNOW: return MAP_SNOW_FLAT
-		Constants.T_WOOD: return MAP_DIRT_FLAT
-		Constants.T_LEAVES: return MAP_GRASS_FLAT
-		Constants.T_GRAVEL: return MAP_STONE_FLAT
-		Constants.T_ROCK: return MAP_STONE_FLAT
-		Constants.T_COPPER: return MAP_STONE_FLAT
-		Constants.T_IRON: return MAP_STONE_FLAT
-		Constants.T_GOLD: return MAP_STONE_FLAT
-		Constants.T_CRYSTAL: return MAP_STONE_FLAT
-		Constants.T_OBSIDIAN: return MAP_STONE_FLAT
-		Constants.T_BEDROCK: return MAP_STONE_FLAT
-		Constants.T_ROAD: return MAP_DIRT_FLAT
-		Constants.T_AIR: return -1
-	return -1
+# ============================================================
+#	Shading
+# ============================================================
+
+func _top_modulate(z: int) -> Color:
+	return Constants.apply_top_sun(Color(1, 1, 1), z, z)
+
+
+func _side_modulate(z: int) -> Color:
+	var tint := Color(1, 1, 1).lerp(Constants.AMBIENT_TINT, 0.30)
+	var depth := Constants.depth_darken(z)
+	return Color(tint.r * depth, tint.g * depth, tint.b * depth)
 
 func pick_cell(screen_pos: Vector2) -> Vector3i:
 	if chunk_manager == null or world == null: return Vector3i(-1, -1, -1)

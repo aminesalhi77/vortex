@@ -1,0 +1,64 @@
+# Vortex — Project Rules for Cline
+
+## What this is
+2D isometric survival-crafting game built in Godot 4.7 (GDScript only).
+Inspired by Terraria systems + Project Zomboid mood.
+Full design in PROJECT_BRIEF.md — read it before any task.
+
+## Directory layout
+- `scripts/core/` — constants, types, RNG, save (no scene deps)
+- `scripts/world/` — WorldData, ChunkManager, WorldRenderer, TreeLayer
+- `scripts/entities/` — Player, enemies, NPCs, pets, mounts
+- `scripts/items/` — item registry, item defs
+- `scripts/crafting/` — recipes, stations
+- `scripts/combat/` — damage, projectiles, status effects
+- `scripts/fx/` — particles, screen shake, damage numbers
+- `scripts/ui/` — menus, HUD, inventory, crafting UI
+- `scripts/world/tile_generator.gd` — procedural tile art (17 types x 3 variants, palette from Constants.PALETTES, no image assets)
+- `data/` — JSON content (items, recipes, enemies, bosses, pets, mounts)
+- `scenes/` — Godot .tscn files
+
+## Core architecture
+- `WorldData.get_tile(x, y, z)` — pure function, works for ANY integer (x, y). Infinite world.
+- Player edits stored in a sparse `edits: Dictionary` keyed by `Vector3i(x, y, z)`.
+- `ChunkManager` tracks XY chunks around player. Keys are `Vector2i`. No Z chunking.
+- `WorldRenderer` draws only the view Z window (player Z ±40 tiles).
+- `Constants` in `scripts/core/constants.gd`:
+  - TILE_W = 64, TILE_H = 32, TILE_ELEV = 14
+  - WORLD_DEPTH = 1024, MIN_SURFACE_Z = 890, MAX_SURFACE_Z = 940
+  - CHUNK_X = 16, CHUNK_Y = 16, LOAD_RADIUS_X = 2, LOAD_RADIUS_Y = 2
+
+## GDScript 4.7 strictness rules (CRITICAL)
+1. Every `var x := value` needs a resolvable type. Dictionary lookups return Variant → use explicit `: type` annotations.
+2. `abs()` returns Variant → use `absf()` for floats, `absi()` for ints.
+3. `const X := Vector2(...).normalized()` fails → pre-compute the value as a literal.
+4. Single-line `if x: statement` fails → expand to a proper indented block.
+5. Empty `.tscn` files crash the project — never `touch` a scene file.
+6. Never use `class_name` that collides with a Godot native class (Tree, Sky, Node, Viewport, CanvasItem, Resource, RefCounted, MeshInstance3D, etc.).
+7. Use **TABS** for indentation, NOT spaces.
+8. Type everything: `var x: float = 0.0`, not `var x = 0.0`.
+
+## Code style
+- Type everything.
+- Prefer `Dictionary` over `Array` when keys are non-sequential.
+- No comments unless the "why" is non-obvious.
+- One responsibility per file.
+
+## What NOT to do
+- Do NOT invent Godot API methods. Verify they exist in Godot 4.7.
+- Do NOT rewrite files that already work — make surgical edits.
+- Do NOT touch `.godot/` or `saves/`.
+- Do NOT add features not asked for.
+- Do NOT refactor unrelated code "while you're at it".
+- Do NOT use `class_name` that collides with Godot natives.
+- Do NOT use 3D rendering (game is 2D sprites only).
+
+## Visual style reminder
+- 2D isometric sprites, 64×32 diamond tile base
+- Rich saturated palette (like Terraria, not flat)
+- Three-tone shading per tile (top brightest, sides darker)
+- 1-pixel dark indigo outline on all sprites (`#1a1a2e`)
+- Distance darkens, depth darkens
+- NOT chunky pixel art, NOT flat colors, NOT 3D
+
+## Test workflow after any edit
