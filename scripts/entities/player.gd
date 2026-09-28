@@ -11,24 +11,17 @@ const ACCEL := 900.0
 const FRICTION := 1500.0
 
 const SPRITE_RADIUS := 9.0
-const FACING_MARKER_OFFSET := 6.0
-const BOB_AMPLITUDE := 0.8
-const BOB_SPEED := 9.0
 
-const BODY_COLOR := Color(0.36, 0.58, 0.90)
-const BODY_DARK := Color(0.16, 0.28, 0.50)
-const BODY_LIGHT := Color(0.66, 0.82, 1.00)
-const OUTLINE := Color(0.05, 0.08, 0.14)
-const MARKER_COLOR := Color(1.00, 0.94, 0.72)
 const SHADOW_COLOR := Color(0, 0, 0, 0.32)
+const SPRITE_SCRIPT := preload("res://scripts/entities/player_sprite.gd")
 
 var sprite: Sprite2D
-var marker: Sprite2D
 var shadow: Sprite2D
 var camera: Camera2D
 
 var facing: Vector2 = Vector2.DOWN
-var bob_phase := 0.0
+
+var anim: PlayerAnimation
 
 var world: WorldData = null
 
@@ -55,15 +48,11 @@ func _build() -> void:
 	add_child(shadow)
 
 	sprite = Sprite2D.new()
-	sprite.texture = _make_body_texture()
-	sprite.position = Vector2(0, -SPRITE_RADIUS * 0.6)
+	anim = PlayerAnimation.new()
+	anim.update(0.0, facing, false)
+	sprite.texture = anim.texture()
+	sprite.position = Vector2(0.0, -float(SPRITE_SCRIPT.H) * 0.5)
 	add_child(sprite)
-
-	marker = Sprite2D.new()
-	marker.texture = _make_marker_texture()
-	marker.position = sprite.position + facing * FACING_MARKER_OFFSET
-	marker.z_index = 1
-	add_child(marker)
 
 	camera = Camera2D.new()
 	camera.position_smoothing_enabled = true
@@ -127,20 +116,9 @@ func _physics_process(delta: float) -> void:
 
 	_refresh_screen_position()
 
-	# Bob + facing
 	var moving := velocity.length_squared() > 100.0
-	if moving:
-		bob_phase += delta * BOB_SPEED
-	else:
-		bob_phase = lerpf(bob_phase, 0.0, delta * 6.0)
-
-	var bob := sin(bob_phase) * BOB_AMPLITUDE if moving else 0.0
-
-	sprite.position = Vector2(0, -SPRITE_RADIUS * 0.6 + bob)
-	marker.position = sprite.position + facing * FACING_MARKER_OFFSET
-	marker.rotation = facing.angle() + PI * 0.5
-
-	shadow.scale = Vector2(1.0 - absf(bob) * 0.02, 1.0) if moving else Vector2.ONE
+	anim.update(delta, facing, moving)
+	sprite.texture = anim.texture()
 
 
 func _refresh_screen_position() -> void:
@@ -158,59 +136,6 @@ func _refresh_screen_position() -> void:
 	var dy_screen := frac_x * float(Constants.TILE_H) * 0.5 + frac_y * float(Constants.TILE_H) * 0.5
 
 	position = base_pos + Vector2(dx_screen, dy_screen)
-
-
-# ============================================================
-#	Texture generation
-# ============================================================
-
-func _make_body_texture() -> Texture2D:
-	var size := int(SPRITE_RADIUS * 2.0) + 4
-	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
-	img.fill(Color(0, 0, 0, 0))
-
-	var cx: float = float(size) * 0.5
-	var cy: float = float(size) * 0.5
-	var r: float = SPRITE_RADIUS
-
-	for y in size:
-		for x in size:
-			var dx: float = float(x) - cx + 0.5
-			var dy: float = float(y) - cy + 0.5
-			var dist: float = sqrt(dx * dx + dy * dy)
-
-			if dist > r + 0.8:
-				continue
-
-			if dist > r - 1.0:
-				img.set_pixel(x, y, OUTLINE)
-				continue
-
-			var shade: float = clampf(0.5 - (dx + dy) / (r * 2.4), 0.0, 1.0)
-			var c: Color = BODY_DARK.lerp(BODY_LIGHT, shade)
-			c = c.lerp(BODY_COLOR, 0.5)
-			img.set_pixel(x, y, c)
-
-	return ImageTexture.create_from_image(img)
-
-
-func _make_marker_texture() -> Texture2D:
-	var w := 6
-	var h := 4
-	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
-	img.fill(Color(0, 0, 0, 0))
-
-	for y in h:
-		for x in w:
-			var half := float(y) * 0.5 + 0.5
-			var cx := float(w) * 0.5
-			var dx: float = absf(float(x) - cx + 0.5)
-			if dx <= half:
-				if y == 0:
-					continue
-				img.set_pixel(x, y, MARKER_COLOR)
-
-	return ImageTexture.create_from_image(img)
 
 
 func _make_shadow_texture(w: int, h: int) -> Texture2D:
