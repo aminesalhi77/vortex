@@ -11,10 +11,10 @@ const VIEW_DEPTH_ABOVE := 25
 # The diamond center inside the generated top texture.
 const TOP_ANCHOR := Vector2(32.0, 16.0)
 
-# Atlas layout: white cell + (17 tile types x 3 variants) x (top+side).
+# Atlas layout: white cell + (24 tile types x 3 variants) x (top+side).
 const ATLAS_COLS := 6
 const CELL_PAD := 2
-const TILE_COUNT := 17
+const TILE_COUNT := 24
 const VARIANT_COUNT := 3
 
 # Perf probe (temporary instrumentation, removed after the before/after compare).
@@ -374,9 +374,31 @@ func _make_mesh(
 
 
 func _draw() -> void:
+	_draw_background()
 	if _mesh == null or _atlas == null:
 		return
 	draw_mesh(_mesh, _atlas)
+
+
+# The clear color is sky-blue, so open cave would otherwise show daylight. Fill
+# the whole visible canvas with a void color chosen from the view Z before the
+# mesh goes down; tiles are opaque and simply cover it.
+func _draw_background() -> void:
+	var vp_rect := get_viewport_rect()
+	var xform := get_canvas_transform()
+	# Corners of the viewport mapped into this node's local space.
+	var corners := [
+		xform.affine_inverse() * Vector2(0.0, 0.0),
+		xform.affine_inverse() * Vector2(vp_rect.size.x, 0.0),
+		xform.affine_inverse() * Vector2(0.0, vp_rect.size.y),
+		xform.affine_inverse() * Vector2(vp_rect.size.x, vp_rect.size.y),
+	]
+	var bounds := Rect2(corners[0], Vector2.ZERO)
+	for i in range(1, 4):
+		bounds = bounds.expand(corners[i] as Vector2)
+	bounds = bounds.grow(4.0)
+	var view_z: int = (view_z_min + view_z_max) / 2
+	draw_rect(bounds, Constants.background_color_for_z(view_z), true)
 
 # ============================================================
 #	Perf probe

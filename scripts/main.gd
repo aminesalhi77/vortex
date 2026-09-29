@@ -34,6 +34,9 @@ const TILE_PALETTE := [
 	Constants.T_IRON, Constants.T_ROCK, Constants.T_SNOW,
 	Constants.T_ROAD, Constants.T_GRAVEL, Constants.T_GOLD,
 	Constants.T_CRYSTAL, Constants.T_OBSIDIAN,
+	# Cave blocks. T_LAVA and T_BEDROCK stay out: both are unbreakable.
+	Constants.T_MOSS_STONE, Constants.T_DARK_STONE, Constants.T_DEEP_STONE,
+	Constants.T_CAVE_GRAVEL, Constants.T_GLOW_MUSHROOM, Constants.T_CRYSTAL_FORMATION,
 ]
 
 
@@ -213,26 +216,7 @@ func _update_hud() -> void:
 
 
 func _tile_display_name(t: int) -> String:
-	match t:
-		Constants.T_AIR: return "Air"
-		Constants.T_GRASS: return "Grass"
-		Constants.T_DIRT: return "Dirt"
-		Constants.T_STONE: return "Stone"
-		Constants.T_SAND: return "Sand"
-		Constants.T_WOOD: return "Wood"
-		Constants.T_LEAVES: return "Leaves"
-		Constants.T_WATER: return "Water"
-		Constants.T_COPPER: return "Copper"
-		Constants.T_IRON: return "Iron"
-		Constants.T_ROCK: return "Rock"
-		Constants.T_SNOW: return "Snow"
-		Constants.T_ROAD: return "Road"
-		Constants.T_GRAVEL: return "Gravel"
-		Constants.T_GOLD: return "Gold"
-		Constants.T_CRYSTAL: return "Crystal"
-		Constants.T_OBSIDIAN: return "Obsidian"
-		Constants.T_BEDROCK: return "Bedrock"
-	return "Unknown"
+	return Constants.tile_name(t)
 
 
 # ============================================================

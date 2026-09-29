@@ -23,7 +23,9 @@ const TYPES := [
 	Constants.T_SNOW, Constants.T_WOOD, Constants.T_LEAVES, Constants.T_WATER,
 	Constants.T_GRAVEL, Constants.T_ROCK, Constants.T_ROAD, Constants.T_COPPER,
 	Constants.T_IRON, Constants.T_GOLD, Constants.T_CRYSTAL, Constants.T_OBSIDIAN,
-	Constants.T_BEDROCK,
+	Constants.T_BEDROCK, Constants.T_MOSS_STONE, Constants.T_DARK_STONE,
+	Constants.T_DEEP_STONE, Constants.T_CAVE_GRAVEL, Constants.T_GLOW_MUSHROOM,
+	Constants.T_CRYSTAL_FORMATION, Constants.T_LAVA,
 ]
 
 static var _tops: Dictionary = {}
@@ -167,6 +169,14 @@ static func _is_ore(tile: int) -> bool:
 	return false
 
 
+# Emissive cave tiles keep their own hue instead of borrowing stone's grey.
+static func _is_glow(tile: int) -> bool:
+	match tile:
+		Constants.T_GLOW_MUSHROOM, Constants.T_CRYSTAL_FORMATION, Constants.T_LAVA:
+			return true
+	return false
+
+
 static func _base_color(tile: int) -> Color:
 	if _is_ore(tile):
 		return Constants.top_color(Constants.T_STONE)
@@ -210,6 +220,11 @@ static func _build_side(tile: int, variant: int) -> Image:
 	var right_face := base.darkened(0.18)
 	var streak := base.darkened(0.30)
 	var salt := 977 * tile + 31 + 1009 * variant
+	# Emissive tiles keep a bright band at the top of the wall so a mushroom
+	# cluster or lava pool still reads once the depth curve has dimmed it.
+	var glow := Color(0, 0, 0, 0)
+	if _is_glow(tile):
+		glow = base.lightened(0.35)
 	for x in SIDE_W:
 		var top_y := _v_top(x)
 		var y0 := int(ceil(top_y))
@@ -220,6 +235,10 @@ static func _build_side(tile: int, variant: int) -> Image:
 		if x >= SIDE_W / 2:
 			face = right_face
 		img.fill_rect(Rect2i(x, y0, 1, y1 - y0 + 1), face)
+		if _is_glow(tile):
+			var band := mini(y0 + 3, y1)
+			for y in range(y0, band + 1):
+				img.set_pixel(x, y, glow)
 		if x == 0 or x == SIDE_W - 1:
 			for y in range(y0, y1 + 1):
 				img.set_pixel(x, y, OUTLINE)
@@ -270,6 +289,20 @@ static func _detail(img: Image, tile: int, salt: int) -> void:
 			_detail_bedrock(img, salt)
 		Constants.T_COPPER, Constants.T_IRON, Constants.T_GOLD, Constants.T_CRYSTAL, Constants.T_OBSIDIAN:
 			_detail_ore(img, Constants.top_color(tile), salt)
+		Constants.T_MOSS_STONE:
+			_detail_moss_stone(img, salt)
+		Constants.T_DARK_STONE:
+			_detail_veined_stone(img, Constants.T_DARK_STONE, salt, 4, 0.30)
+		Constants.T_DEEP_STONE:
+			_detail_veined_stone(img, Constants.T_DEEP_STONE, salt, 6, 0.22)
+		Constants.T_CAVE_GRAVEL:
+			_detail_cave_gravel(img, salt)
+		Constants.T_GLOW_MUSHROOM:
+			_detail_glow_mushroom(img, salt)
+		Constants.T_CRYSTAL_FORMATION:
+			_detail_crystal_formation(img, salt)
+		Constants.T_LAVA:
+			_detail_lava(img, salt)
 
 
 static func _detail_blades(img: Image, base: Color, salt: int, count: int) -> void:
@@ -426,3 +459,91 @@ static func _detail_bedrock(img: Image, salt: int) -> void:
 		_brick(img, _rnd(i, 120, salt, 8, TOP_W - 16), _rnd(i, 121, salt, 10, TOP_H - 10), 5 + _rnd(i, 123, salt, 0, 3), 3 + _rnd(i, 124, salt, 0, 2), color)
 	for i in 4:
 		_crack(img, _rnd(i, 125, salt, 8, TOP_W - 8), _rnd(i, 126, salt, 9, TOP_H - 9), 5, salt + i, crack)
+
+
+# Cave stone: same fracture language as surface stone, tinted by the palette
+# entry so dark and deep stone read as colder and older rather than just dimmer.
+static func _detail_veined_stone(img: Image, tile: int, salt: int, cracks: int, fleck_count: int) -> void:
+	var base := Constants.top_color(tile)
+	var crack := base.darkened(0.35)
+	var fleck := base.lightened(0.20)
+	for i in cracks:
+		_crack(img, _rnd(i, 130, salt, 8, TOP_W - 8), _rnd(i, 131, salt, 9, TOP_H - 9), 5 + _rnd(i, 132, salt, 0, 6), salt + i, crack)
+	for i in fleck_count:
+		_px(img, _rnd(i, 133, salt, 10, TOP_W - 10), _rnd(i, 134, salt, 11, TOP_H - 11), fleck)
+
+
+static func _detail_moss_stone(img: Image, salt: int) -> void:
+	var base := Constants.top_color(Constants.T_MOSS_STONE)
+	var stone := Constants.top_color(Constants.T_DARK_STONE)
+	var crack := stone.darkened(0.30)
+	var moss := base.lightened(0.16)
+	var moss_dark := base.darkened(0.20)
+	for i in 4:
+		_crack(img, _rnd(i, 140, salt, 8, TOP_W - 8), _rnd(i, 141, salt, 9, TOP_H - 9), 4 + _rnd(i, 142, salt, 0, 5), salt + i, crack)
+	for i in 6:
+		var px := _rnd(i, 143, salt, 7, TOP_W - 7)
+		var py := _rnd(i, 144, salt, 8, TOP_H - 8)
+		if not _inside_face(px, py, 2):
+			continue
+		var r := 2 + _rnd(i, 145, salt, 0, 2)
+		_blob(img, px, py, r, moss)
+		_blob(img, px, py - 1, maxi(r - 1, 1), moss_dark)
+
+
+static func _detail_cave_gravel(img: Image, salt: int) -> void:
+	var base := Constants.top_color(Constants.T_CAVE_GRAVEL)
+	var tones := [base.lightened(0.14), base, base.darkened(0.22)]
+	for i in 46:
+		var px := _rnd(i, 150, salt, 4, TOP_W - 6)
+		var py := _rnd(i, 151, salt, 6, TOP_H - 6)
+		if not _inside_face(px, py, 1):
+			continue
+		var c: Color = tones[_rnd(i, 152, salt, 0, 2)]
+		_blob(img, px, py, 1 + _rnd(i, 153, salt, 0, 1), c)
+		_px(img, px, py - 1, base.lightened(0.22))
+
+
+static func _detail_glow_mushroom(img: Image, salt: int) -> void:
+	var base := Constants.top_color(Constants.T_GLOW_MUSHROOM)
+	var gill := Color(0.98, 0.86, 0.62)
+	var spot := base.darkened(0.42)
+	var rim := base.lightened(0.24)
+	for i in 5:
+		var px := _rnd(i, 160, salt, 7, TOP_W - 7)
+		var py := _rnd(i, 161, salt, 8, TOP_H - 8)
+		if not _inside_face(px, py, 2):
+			continue
+		_blob(img, px, py, 1 + _rnd(i, 162, salt, 0, 1), spot)
+		_px(img, px, py - 1, rim)
+	_detail_patches(img, gill, salt, 3)
+
+
+static func _detail_crystal_formation(img: Image, salt: int) -> void:
+	var base := Constants.top_color(Constants.T_CRYSTAL_FORMATION)
+	var deep := base.darkened(0.40)
+	var hot := base.lightened(0.28)
+	var shards := 5
+	for i in shards:
+		var px := _rnd(i, 170, salt, 9, TOP_W - 9)
+		var py := _rnd(i, 171, salt, 10, TOP_H - 9)
+		if not _inside_face(px, py, 2):
+			continue
+		var height := 4 + _rnd(i, 172, salt, 0, 4)
+		_line(img, px, py, height, 0, -1, deep)
+		_px(img, px + 1, py, base)
+		_px(img, px + 1, py - height + 1, hot)
+
+
+static func _detail_lava(img: Image, salt: int) -> void:
+	var base := Constants.top_color(Constants.T_LAVA)
+	var crust := base.darkened(0.58)
+	var hot := Color(1.0, 0.85, 0.42)
+	for i in 7:
+		_crack(img, _rnd(i, 180, salt, 7, TOP_W - 7), _rnd(i, 181, salt, 8, TOP_H - 8), 5 + _rnd(i, 182, salt, 0, 6), salt + i, crust)
+	for i in 4:
+		var px := _rnd(i, 183, salt, 7, TOP_W - 7)
+		var py := _rnd(i, 184, salt, 8, TOP_H - 8)
+		if not _inside_face(px, py, 2):
+			continue
+		_blob(img, px, py, 1 + _rnd(i, 185, salt, 0, 1), hot)

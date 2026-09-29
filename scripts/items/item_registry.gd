@@ -23,6 +23,14 @@ const TILE_ITEMS := {
 	Constants.T_CRYSTAL: "crystal_ore",
 	Constants.T_OBSIDIAN: "obsidian",
 	Constants.T_BEDROCK: "bedrock",
+	Constants.T_MOSS_STONE: "moss_stone",
+	Constants.T_DARK_STONE: "dark_stone",
+	Constants.T_DEEP_STONE: "deep_stone",
+	Constants.T_CAVE_GRAVEL: "cave_gravel",
+	Constants.T_GLOW_MUSHROOM: "glow_mushroom",
+	Constants.T_CRYSTAL_FORMATION: "crystal_formation",
+	# T_LAVA is deliberately absent: it is unbreakable, so digging never
+	# succeeds and no drop is ever requested. The item def exists for later use.
 }
 
 static var _items: Dictionary = {}

@@ -62,3 +62,18 @@ Full design in PROJECT_BRIEF.md — read it before any task.
 - NOT chunky pixel art, NOT flat colors, NOT 3D
 
 ## Test workflow after any edit
+1. Import so new/renamed scripts get their `.uid` and class registry entries:
+   `godot --headless --import` (must print no SCRIPT ERROR).
+2. Run the regression suite:
+   `godot --headless -s res://tests/cave_probe.gd`
+   It prints `PASS=n FAIL=n` and exits non-zero on any failure.
+   Expect `FAIL=0`. The full sweep takes ~90 s, so give it a generous timeout.
+3. Boot the real scene to catch autoload/resource errors the probe cannot see:
+   `godot --headless --quit-after 400`
+
+Notes:
+- `godot --headless --check-only --script res://<file>` is NOT a valid gate.
+  Autoload singletons (`GameSession`, `InputBindings`) are not registered in
+  that mode, so every script touching them reports a false
+  "Identifier not found" compile error. Use step 3 instead.
+- Visual checks render PNGs to a scratch dir; see the Phase 7 art harness notes.

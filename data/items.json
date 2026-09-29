@@ -12,6 +12,14 @@
 		{ "id": "obsidian", "name": "Obsidian", "icon_color": "#33294d", "category": "block" },
 		{ "id": "bedrock", "name": "Bedrock", "icon_color": "#1f1a24", "category": "block" },
 
+		{ "id": "moss_stone", "name": "Moss Stone", "icon_color": "#5a7a3a", "stack_size": 99, "category": "block" },
+		{ "id": "dark_stone", "name": "Dark Stone", "icon_color": "#4a4a52", "stack_size": 99, "category": "block" },
+		{ "id": "deep_stone", "name": "Deep Stone", "icon_color": "#2a2a3a", "stack_size": 99, "category": "block" },
+		{ "id": "cave_gravel", "name": "Cave Gravel", "icon_color": "#5a5548", "stack_size": 99, "category": "block" },
+		{ "id": "glow_mushroom", "name": "Glow Mushroom", "icon_color": "#e8a870", "stack_size": 99, "category": "block" },
+		{ "id": "crystal_formation", "name": "Crystal Formation", "icon_color": "#7ec8e8", "stack_size": 99, "category": "block" },
+		{ "id": "lava", "name": "Lava", "icon_color": "#ff5a2a", "stack_size": 1, "category": "special" },
+
 		{ "id": "copper_ore", "name": "Copper Ore", "icon_color": "#bd8057", "category": "ore" },
 		{ "id": "iron_ore", "name": "Iron Ore", "icon_color": "#b8b8c2", "category": "ore" },
 		{ "id": "gold_ore", "name": "Gold Ore", "icon_color": "#eac252", "category": "ore" },

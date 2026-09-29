@@ -47,6 +47,13 @@ const T_GOLD := 13
 const T_CRYSTAL := 14
 const T_OBSIDIAN := 15
 const T_BEDROCK := 16
+const T_MOSS_STONE := 17
+const T_DARK_STONE := 18
+const T_DEEP_STONE := 19
+const T_CAVE_GRAVEL := 20
+const T_GLOW_MUSHROOM := 21
+const T_CRYSTAL_FORMATION := 22
+const T_LAVA := 23
 
 # --- Sun / lighting ---
 const SUN_DIR := Vector2(-0.5524, -0.8336)
@@ -55,6 +62,42 @@ const SUN_INTENSITY := 0.35
 const AMBIENT_TINT := Color(0.72, 0.78, 0.92)
 const SKY_COLOR := Color(0.16, 0.22, 0.34)
 const CAVE_DARKEN := 0.55	# multiply factor for tiles deep underground
+
+# Underground backdrop. Blended by view Z between BG_FADE_TOP_Z and
+# BG_FADE_BOTTOM_Z so a cave shows a void instead of sky-blue clear color.
+const BG_FADE_TOP_Z := 890
+const BG_FADE_BOTTOM_Z := 700
+const CAVE_BG_MID := Color(0.043, 0.071, 0.149)
+const CAVE_BG_DEEP := Color(0.020, 0.020, 0.063)
+
+# Depth-darkening curve. Fits surface 1.00, z=700 ~0.35, z=400 ~0.21, floor 0.15.
+const DARKNESS_SPAN := 740.0
+const DARKNESS_FLOOR := 0.15
+const DARKNESS_CURVE := 0.238
+
+# --- Cave carving ---
+const CAVE_THRESHOLD := 0.062		# |noise| below this becomes air
+const CAVE_WARP_AMPLITUDE := 8.0
+const CAVE_VERTICAL_COMPRESS := 0.8	# <1 flattens chambers into wide rooms
+const CAVE_SURFACE_CAP := 3			# never carve the top N tiles of a column
+const CAVE_ENTRANCE_CHANCE := 0.10
+const CAVE_ENTRANCE_ORIGIN_GUARD := 8	# no entrance this close to spawn
+const CAVE_ENTRANCE_DEPTH := 3		# entrance shaft depth
+const CAVE_CEILING_MOSS := true
+const CAVE_CEILING_MOSS_CHANCE := 0.35
+
+# --- Cave biome bands (depth below the local surface, not absolute Z) ---
+const CAVE_STONE_START_DEPTH := 20
+const CAVE_CRYSTAL_DEPTH_MIN := 250
+const CAVE_CRYSTAL_DEPTH_MAX := 500
+const CAVE_CRYSTAL_CHANCE := 0.05
+const CAVE_MUSHROOM_DEPTH_MIN := 500
+const CAVE_MUSHROOM_DEPTH_MAX := 700
+const CAVE_MUSHROOM_CHANCE := 0.03
+const CAVE_DEEP_DEPTH := 500
+const CAVE_LAVA_DEPTH_MIN := 700
+const CAVE_LAVA_DEPTH_MAX := 900
+const CAVE_LAVA_CHANCE := 0.04
 
 # --- Tile palettes ---
 const PALETTES := {
@@ -75,6 +118,13 @@ const PALETTES := {
 	T_CRYSTAL:	{ "top": Color(0.62, 0.82, 0.92), "side": Color(0.42, 0.60, 0.72) },
 	T_OBSIDIAN: { "top": Color(0.20, 0.16, 0.30), "side": Color(0.12, 0.10, 0.20) },
 	T_BEDROCK:	{ "top": Color(0.12, 0.10, 0.14), "side": Color(0.06, 0.05, 0.08) },
+	T_MOSS_STONE:	{ "top": Color(0.353, 0.478, 0.227), "side": Color(0.227, 0.290, 0.165) },
+	T_DARK_STONE:	{ "top": Color(0.290, 0.290, 0.322), "side": Color(0.165, 0.165, 0.196) },
+	T_DEEP_STONE:	{ "top": Color(0.165, 0.165, 0.227), "side": Color(0.082, 0.082, 0.125) },
+	T_CAVE_GRAVEL:	{ "top": Color(0.353, 0.333, 0.282), "side": Color(0.227, 0.208, 0.157) },
+	T_GLOW_MUSHROOM:	{ "top": Color(0.910, 0.659, 0.439), "side": Color(0.541, 0.353, 0.227) },
+	T_CRYSTAL_FORMATION: { "top": Color(0.494, 0.784, 0.910), "side": Color(0.290, 0.541, 0.690) },
+	T_LAVA:		{ "top": Color(1.0, 0.353, 0.165), "side": Color(0.541, 0.125, 0.063) },
 }
 
 # --- Layer depth ranges (relative to surface Z of a column) ---
@@ -83,12 +133,21 @@ const LAYER_DIRT_THICKNESS := 6		 # dirt extends Z-0 to Z-6 below surface
 const LAYER_GRAVEL_THICKNESS := 10	 # gravel transition Z-6 to Z-16
 # Below that is stone until Z 0
 
-# --- Ore placement (absolute Z ranges) ---
-const ORE_COPPER := { "z_min": 860, "z_max": 890, "chance": 0.03 }
-const ORE_IRON	 := { "z_min": 780, "z_max": 860, "chance": 0.025 }
-const ORE_GOLD	 := { "z_min": 620, "z_max": 780, "chance": 0.012 }
-const ORE_CRYSTAL := { "z_min": 300, "z_max": 620, "chance": 0.008 }
-const ORE_OBSIDIAN := { "z_min": 100, "z_max": 300, "chance": 0.006 }
+# --- Ore veins (depth-relative: offset below the column's surface Z) ---
+# The surface varies MIN_SURFACE_Z..MAX_SURFACE_Z, so absolute Z bands would
+# bias every ore toward one part of the world.
+const ORE_REGION_SIZE := 16	# one vein candidate per ore type per 16x16 column region
+const ORE_VEIN_MIN_SIZE := 3	# tiles in the smallest vein
+const ORE_VEIN_MAX_SIZE := 8	# tiles in the largest vein
+const ORE_VEIN_REACH := 2	# max offset from a vein anchor, in tiles
+const ORE_VEIN_CHANCE := 0.5	# chance a region hosts a vein of a given ore
+const ORE_BANDS := {
+	Constants.T_COPPER:	{ "depth_min": 10,	"depth_max": 40,	"chance": 0.60, "salt": 100 },
+	Constants.T_IRON:	{ "depth_min": 40,	"depth_max": 100,	"chance": 0.55, "salt": 200 },
+	Constants.T_GOLD:	{ "depth_min": 100,	"depth_max": 250,	"chance": 0.48, "salt": 300 },
+	Constants.T_CRYSTAL:	{ "depth_min": 250,	"depth_max": 500,	"chance": 0.42, "salt": 400 },
+	Constants.T_OBSIDIAN:	{ "depth_min": 500,	"depth_max": 900,	"chance": 0.38, "salt": 500 },
+}
 
 # --- Naming ---
 const NAME := "Vortex"
@@ -127,7 +186,38 @@ static func is_breakable(tile: int) -> bool:
 	if tile == T_AIR: return false
 	if tile == T_WATER: return false
 	if tile == T_BEDROCK: return false
+	if tile == T_LAVA: return false
 	return true
+
+
+static func tile_name(tile: int) -> String:
+	match tile:
+		T_AIR: return "Air"
+		T_GRASS: return "Grass"
+		T_DIRT: return "Dirt"
+		T_STONE: return "Stone"
+		T_SAND: return "Sand"
+		T_WOOD: return "Wood"
+		T_LEAVES: return "Leaves"
+		T_WATER: return "Water"
+		T_COPPER: return "Copper"
+		T_IRON: return "Iron"
+		T_ROCK: return "Rock"
+		T_SNOW: return "Snow"
+		T_ROAD: return "Road"
+		T_GRAVEL: return "Gravel"
+		T_GOLD: return "Gold"
+		T_CRYSTAL: return "Crystal"
+		T_OBSIDIAN: return "Obsidian"
+		T_BEDROCK: return "Bedrock"
+		T_MOSS_STONE: return "Moss Stone"
+		T_DARK_STONE: return "Dark Stone"
+		T_DEEP_STONE: return "Deep Stone"
+		T_CAVE_GRAVEL: return "Cave Gravel"
+		T_GLOW_MUSHROOM: return "Glow Mushroom"
+		T_CRYSTAL_FORMATION: return "Crystal Formation"
+		T_LAVA: return "Lava"
+	return "Unknown"
 
 
 # Convert isometric grid coords to screen position
@@ -149,10 +239,28 @@ static func screen_to_iso(screen: Vector2) -> Vector2:
 
 
 # Multiplier for how dark a tile should be based on its depth.
-# Surface is fully lit, bedrock is 45% brightness.
+# Surface is fully lit, bedrock is 15% brightness. The curve is a power law so
+# the first few hundred tiles below the surface darken fast, then it flattens
+# instead of fading forever.
 static func depth_darken(z: int) -> float:
-	var t: float = clampf(float(z) / float(MAX_SURFACE_Z), 0.0, 1.0)
-	return lerpf(CAVE_DARKEN, 1.0, t)
+	var d: float = clampf(
+		(float(MAX_SURFACE_Z) - float(z)) / DARKNESS_SPAN, 0.0, 1.0
+	)
+	var factor: float = 1.0 - (1.0 - DARKNESS_FLOOR) * pow(d, DARKNESS_CURVE)
+	return clampf(factor, DARKNESS_FLOOR, 1.0)
+
+
+# Backdrop behind the tile mesh. Sits under everything, so an open cave shows a
+# void instead of the sky-blue clear color. Blended on the view Z the player
+# is actually looking at, not per tile.
+static func background_color_for_z(z: int) -> Color:
+	if z >= BG_FADE_TOP_Z:
+		return SKY_COLOR
+	if z <= BG_FADE_BOTTOM_Z:
+		return CAVE_BG_DEEP
+	var t: float = float(z - BG_FADE_BOTTOM_Z) / float(BG_FADE_TOP_Z - BG_FADE_BOTTOM_Z)
+	# Two stops so the void darkens fast and the last stretch eases into sky.
+	return CAVE_BG_DEEP.lerp(CAVE_BG_MID, minf(t * 2.0, 1.0)).lerp(SKY_COLOR, maxf((t - 0.5) * 2.0, 0.0))
 
 
 # Shade a tile's top face by how much sun it receives
