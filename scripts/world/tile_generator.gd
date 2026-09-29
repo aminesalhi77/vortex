@@ -26,6 +26,8 @@ const TYPES := [
 	Constants.T_BEDROCK, Constants.T_MOSS_STONE, Constants.T_DARK_STONE,
 	Constants.T_DEEP_STONE, Constants.T_CAVE_GRAVEL, Constants.T_GLOW_MUSHROOM,
 	Constants.T_CRYSTAL_FORMATION, Constants.T_LAVA,
+	Constants.T_COPPER_EXPOSED, Constants.T_IRON_EXPOSED, Constants.T_GOLD_EXPOSED,
+	Constants.T_CRYSTAL_EXPOSED, Constants.T_OBSIDIAN_EXPOSED,
 ]
 
 static var _tops: Dictionary = {}
@@ -166,6 +168,10 @@ static func _is_ore(tile: int) -> bool:
 	match tile:
 		Constants.T_COPPER, Constants.T_IRON, Constants.T_GOLD, Constants.T_CRYSTAL, Constants.T_OBSIDIAN:
 			return true
+		# The exposed variants paint over the stone body, so they want the same
+		# grey base as a buried vein rather than their own tinted palette.
+		Constants.T_COPPER_EXPOSED, Constants.T_IRON_EXPOSED, Constants.T_GOLD_EXPOSED, Constants.T_CRYSTAL_EXPOSED, Constants.T_OBSIDIAN_EXPOSED:
+			return true
 	return false
 
 
@@ -289,6 +295,16 @@ static func _detail(img: Image, tile: int, salt: int) -> void:
 			_detail_bedrock(img, salt)
 		Constants.T_COPPER, Constants.T_IRON, Constants.T_GOLD, Constants.T_CRYSTAL, Constants.T_OBSIDIAN:
 			_detail_ore(img, Constants.top_color(tile), salt)
+		Constants.T_COPPER_EXPOSED:
+			_detail_exposed_ore(img, Constants.top_color(Constants.T_COPPER), salt)
+		Constants.T_IRON_EXPOSED:
+			_detail_exposed_ore(img, Constants.top_color(Constants.T_IRON), salt)
+		Constants.T_GOLD_EXPOSED:
+			_detail_exposed_ore(img, Constants.top_color(Constants.T_GOLD), salt)
+		Constants.T_CRYSTAL_EXPOSED:
+			_detail_exposed_ore(img, Constants.top_color(Constants.T_CRYSTAL), salt)
+		Constants.T_OBSIDIAN_EXPOSED:
+			_detail_exposed_ore(img, Constants.top_color(Constants.T_OBSIDIAN), salt)
 		Constants.T_MOSS_STONE:
 			_detail_moss_stone(img, salt)
 		Constants.T_DARK_STONE:
@@ -445,6 +461,28 @@ static func _detail_ore(img: Image, metal: Color, salt: int) -> void:
 			continue
 		_blob(img, px, py, 1 + _rnd(i, 115, salt, 0, 1), metal)
 		_px(img, px - 1, py - 1, light)
+
+
+# An exposed vein is the stone body with the metal breaking through the surface:
+# the same fracture language as _detail_ore, but the ore reads as horizontal
+# streaks with a lit edge rather than as blobs sitting inside the rock.
+static func _detail_exposed_ore(img: Image, metal: Color, salt: int) -> void:
+	var crack := Constants.top_color(Constants.T_STONE).darkened(0.35)
+	var light := metal.lightened(0.30)
+	var shadow := metal.darkened(0.35)
+	for i in 3:
+		_crack(img, _rnd(i, 200, salt, 8, TOP_W - 8), _rnd(i, 201, salt, 9, TOP_H - 9), 5 + _rnd(i, 202, salt, 0, 6), salt + i, crack)
+	for i in 4:
+		var px := _rnd(i, 203, salt, 8, TOP_W - 13)
+		var py := _rnd(i, 204, salt, 10, TOP_H - 10)
+		if not _inside_face(px, py, 3):
+			continue
+		var length := 4 + _rnd(i, 205, salt, 0, 5)
+		_line(img, px, py, length, 1, 0, shadow)
+		_line(img, px, py - 1, length, 1, 0, metal)
+		_px(img, px + length, py - 1, light)
+	_px(img, _rnd(0, 206, salt, 14, TOP_W - 14), _rnd(0, 207, salt, 14, TOP_H - 14), light)
+	_px(img, _rnd(1, 208, salt, 12, TOP_W - 12), _rnd(1, 209, salt, 15, TOP_H - 12), light)
 
 
 static func _detail_bedrock(img: Image, salt: int) -> void:

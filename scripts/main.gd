@@ -6,6 +6,10 @@ extends Node2D
 
 const WORLD_SEED := 20260227
 const DROPPED_ITEM_SCENE := preload("res://scenes/entities/dropped_item.tscn")
+const CHEST_SCENE := preload("res://scenes/entities/treasure_chest.tscn")
+const CHEST_SCAN_INTERVAL := 30
+const CHEST_SCAN_RADIUS := 20
+const CHEST_DESPAWN_RADIUS := 40
 const INVENTORY_UI_SCENE := "res://scenes/ui/inventory_ui.tscn"
 const CRAFTING_UI_SCENE := "res://scenes/ui/crafting_ui.tscn"
 const ZOOM_REDRAW_DELAY := 0.2
@@ -27,6 +31,8 @@ var selected_tile: int = Constants.T_GRASS
 var hover_cell: Vector3i = Vector3i(-9999, -9999, -9999)
 
 var _zoom_timer: Timer
+var _chest_tick: int = 0
+var _chests: Dictionary = {}	# Vector3i cell → TreasureChest node
 
 const TILE_PALETTE := [
 	Constants.T_GRASS, Constants.T_DIRT, Constants.T_STONE,
@@ -69,6 +75,9 @@ func _process(_delta: float) -> void:
 	_update_hover()
 	if tree_layer != null:
 		tree_layer.update()
+	_chest_tick += 1
+	if _chest_tick % CHEST_SCAN_INTERVAL == 0:
+		_spawn_treasure_chests_near_player()
 
 
 # ============================================================
@@ -311,3 +320,41 @@ func _on_zoom_changed() -> void:
 func _on_zoom_redraw_timer() -> void:
 	if world_renderer != null:
 		world_renderer.request_redraw()
+
+
+# Chests come from the world, not from a hand-placed list: the world answers with
+# the chamber chest cells around the player and this keeps one node alive per
+# cell. The scan runs on a frame counter because the player has to walk 30 tiles
+# to reach a new chamber, and chests further than CHEST_DESPAWN_RADIUS view tiles
+# are released again — their opened flag lives in the world, so a return trip
+# respawns them in the state they were left in.
+func _spawn_treasure_chests_near_player() -> void:
+	if world == null or player == null or entities_root == null:
+		return
+
+	var tp: Vector2 = player.get_tile_pos()
+	var px := int(floor(tp.x))
+	var py := int(floor(tp.y))
+
+	var found: Array[Vector3i] = world.treasure_chests_in_region(
+		px - CHEST_SCAN_RADIUS, py - CHEST_SCAN_RADIUS,
+		px + CHEST_SCAN_RADIUS, py + CHEST_SCAN_RADIUS
+	)
+	for cell: Vector3i in found:
+		if _chests.has(cell):
+			continue
+		var chest: Node2D = CHEST_SCENE.instantiate()
+		chest.call("setup", cell, world, player)
+		entities_root.add_child(chest)
+		_chests[cell] = chest
+
+	for cell_key: Variant in _chests.keys():
+		var cell: Vector3i = cell_key
+		var node: Variant = _chests[cell]
+		if not is_instance_valid(node):
+			_chests.erase(cell)
+			continue
+		if absi(cell.x - px) > CHEST_DESPAWN_RADIUS or absi(cell.y - py) > CHEST_DESPAWN_RADIUS:
+			var live: Node = node
+			live.queue_free()
+			_chests.erase(cell)

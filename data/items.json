@@ -55,7 +55,8 @@
 		{ "id": "gold_sword", "name": "Gold Sword", "icon_color": "#eac252", "stack_size": 1, "category": "tool" },
 
 		{ "id": "healing_potion", "name": "Healing Potion", "icon_color": "#e05a6a", "stack_size": 1, "category": "material" },
-		{ "id": "crystal_tonic", "name": "Crystal Tonic", "icon_color": "#7fd4f0", "stack_size": 1, "category": "material" }
+		{ "id": "crystal_tonic", "name": "Crystal Tonic", "icon_color": "#7fd4f0", "stack_size": 1, "category": "material" },
+		{ "id": "chamber_token", "name": "Chamber Token", "icon_color": "#e8d878", "stack_size": 99, "category": "special" }
 	]
 }
 

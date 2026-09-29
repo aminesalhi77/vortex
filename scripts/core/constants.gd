@@ -54,6 +54,11 @@ const T_CAVE_GRAVEL := 20
 const T_GLOW_MUSHROOM := 21
 const T_CRYSTAL_FORMATION := 22
 const T_LAVA := 23
+const T_COPPER_EXPOSED := 24
+const T_IRON_EXPOSED := 25
+const T_GOLD_EXPOSED := 26
+const T_CRYSTAL_EXPOSED := 27
+const T_OBSIDIAN_EXPOSED := 28
 
 # --- Sun / lighting ---
 const SUN_DIR := Vector2(-0.5524, -0.8336)
@@ -76,7 +81,7 @@ const DARKNESS_FLOOR := 0.15
 const DARKNESS_CURVE := 0.238
 
 # --- Cave carving ---
-const CAVE_THRESHOLD := 0.062		# |noise| below this becomes air
+const CAVE_TUNNEL_THRESHOLD := 0.048		# |noise| below this becomes air
 const CAVE_WARP_AMPLITUDE := 8.0
 const CAVE_VERTICAL_COMPRESS := 0.8	# <1 flattens chambers into wide rooms
 const CAVE_SURFACE_CAP := 3			# never carve the top N tiles of a column
@@ -85,6 +90,41 @@ const CAVE_ENTRANCE_ORIGIN_GUARD := 8	# no entrance this close to spawn
 const CAVE_ENTRANCE_DEPTH := 3		# entrance shaft depth
 const CAVE_CEILING_MOSS := true
 const CAVE_CEILING_MOSS_CHANCE := 0.35
+
+# --- Cave systems (Phase 7.8) ---
+# Four overlapping fields replace the single carve noise. Frequency sets the
+# feature size and the threshold sets how much of the field opens up, so one
+# coarse high-threshold field gives caverns and a fine low one gives tunnels.
+# cave_size_at() reports which system owns a cell, so consumers never have to
+# guess the system from a tile id.
+const CAVE_NONE := 0
+const CAVE_POCKET := 1
+const CAVE_TUNNEL := 2
+const CAVE_CHAMBER := 3
+const CAVE_CAVERN := 4
+
+const CAVE_POCKET_FREQ := 0.12
+const CAVE_POCKET_THRESHOLD := 0.007
+const CAVE_TUNNEL_FREQ := 0.06
+const CAVE_CHAMBER_FREQ := 0.03
+const CAVE_CHAMBER_THRESHOLD := 0.020
+const CAVE_CHAMBER_MIN_DEPTH := 50
+const CAVE_CAVERN_FREQ := 0.012
+const CAVE_CAVERN_THRESHOLD := 0.007
+const CAVE_CAVERN_MIN_DEPTH := 200
+
+# Chamber features key off a coarse cell, so one room gets one cluster, one lake
+# and one chest roll however many tiles it spans.
+const CAVE_CELL := 32
+const CAVE_CLUSTER_CHANCE := 0.15
+const CAVE_CLUSTER_ORE_RATIO := 0.70
+const CAVE_CLUSTER_PLATE_SHARE := 0.6
+const CAVE_LAKE_CHANCE := 0.10
+const CAVE_LAKE_DEPTH_MIN := 300
+const CAVE_LAKE_DEPTH_MAX := 500
+const CAVE_LAKE_DEEP_CHANCE := 0.5
+const CAVE_CHEST_CHANCE := 0.005
+const CAVE_CHEST_OPENED := 1
 
 # --- Cave biome bands (depth below the local surface, not absolute Z) ---
 const CAVE_STONE_START_DEPTH := 20
@@ -125,6 +165,13 @@ const PALETTES := {
 	T_GLOW_MUSHROOM:	{ "top": Color(0.910, 0.659, 0.439), "side": Color(0.541, 0.353, 0.227) },
 	T_CRYSTAL_FORMATION: { "top": Color(0.494, 0.784, 0.910), "side": Color(0.290, 0.541, 0.690) },
 	T_LAVA:		{ "top": Color(1.0, 0.353, 0.165), "side": Color(0.541, 0.125, 0.063) },
+	# Exposed ore: the stone body with the vein showing through, tinted to the
+	# metal so the two read apart at a glance in a dark tunnel.
+	T_COPPER_EXPOSED:	{ "top": Color(0.404, 0.361, 0.353), "side": Color(0.243, 0.216, 0.212) },
+	T_IRON_EXPOSED:		{ "top": Color(0.396, 0.404, 0.412), "side": Color(0.238, 0.243, 0.247) },
+	T_GOLD_EXPOSED:		{ "top": Color(0.451, 0.416, 0.322), "side": Color(0.271, 0.250, 0.192) },
+	T_CRYSTAL_EXPOSED:	{ "top": Color(0.373, 0.435, 0.475), "side": Color(0.224, 0.263, 0.286) },
+	T_OBSIDIAN_EXPOSED:	{ "top": Color(0.318, 0.294, 0.361), "side": Color(0.190, 0.176, 0.216) },
 }
 
 # --- Layer depth ranges (relative to surface Z of a column) ---
@@ -136,17 +183,19 @@ const LAYER_GRAVEL_THICKNESS := 10	 # gravel transition Z-6 to Z-16
 # --- Ore veins (depth-relative: offset below the column's surface Z) ---
 # The surface varies MIN_SURFACE_Z..MAX_SURFACE_Z, so absolute Z bands would
 # bias every ore toward one part of the world.
-const ORE_REGION_SIZE := 16	# one vein candidate per ore type per 16x16 column region
-const ORE_VEIN_MIN_SIZE := 3	# tiles in the smallest vein
-const ORE_VEIN_MAX_SIZE := 8	# tiles in the largest vein
+const ORE_REGION_SIZE := 32	# every ore seeds its veins inside a region this wide
+const ORE_VEIN_MIN_SIZE := 1	# tiles in the smallest vein of any band
+const ORE_VEIN_MAX_SIZE := 5	# tiles in the largest vein of any band
 const ORE_VEIN_REACH := 2	# max offset from a vein anchor, in tiles
-const ORE_VEIN_CHANCE := 0.5	# chance a region hosts a vein of a given ore
 const ORE_BANDS := {
-	Constants.T_COPPER:	{ "depth_min": 10,	"depth_max": 40,	"chance": 0.60, "salt": 100 },
-	Constants.T_IRON:	{ "depth_min": 40,	"depth_max": 100,	"chance": 0.55, "salt": 200 },
-	Constants.T_GOLD:	{ "depth_min": 100,	"depth_max": 250,	"chance": 0.48, "salt": 300 },
-	Constants.T_CRYSTAL:	{ "depth_min": 250,	"depth_max": 500,	"chance": 0.42, "salt": 400 },
-	Constants.T_OBSIDIAN:	{ "depth_min": 500,	"depth_max": 900,	"chance": 0.38, "salt": 500 },
+	# veins = veins per ORE_REGION_SIZE x ORE_REGION_SIZE column region. Deeper
+	# bands get fewer and smaller veins, so rare ore stays a hunt while common
+	# ore clusters thickly near the surface where the player can find it.
+	Constants.T_COPPER:	{ "depth_min": 5,	"depth_max": 50,	"veins": 8, "size_min": 3, "size_max": 5, "salt": 100 },
+	Constants.T_IRON:	{ "depth_min": 30,	"depth_max": 120,	"veins": 5, "size_min": 3, "size_max": 5, "salt": 200 },
+	Constants.T_GOLD:	{ "depth_min": 100,	"depth_max": 280,	"veins": 3, "size_min": 2, "size_max": 4, "salt": 300 },
+	Constants.T_CRYSTAL:	{ "depth_min": 250,	"depth_max": 550,	"veins": 2, "size_min": 2, "size_max": 3, "salt": 400 },
+	Constants.T_OBSIDIAN:	{ "depth_min": 500,	"depth_max": 950,	"veins": 1, "size_min": 1, "size_max": 3, "salt": 500 },
 }
 
 # --- Naming ---
@@ -157,6 +206,21 @@ const VERSION := "v0.1"
 # ============================================================
 #	Helpers
 # ============================================================
+
+# Exposed variants are the same rock with the vein breaking the surface. Mining
+# one still yields the ore, so the tile -> item map points at the buried item.
+const EXPOSED_FOR_ORE := {
+	T_COPPER: T_COPPER_EXPOSED,
+	T_IRON: T_IRON_EXPOSED,
+	T_GOLD: T_GOLD_EXPOSED,
+	T_CRYSTAL: T_CRYSTAL_EXPOSED,
+	T_OBSIDIAN: T_OBSIDIAN_EXPOSED,
+}
+
+
+static func exposed_variant(ore: int) -> int:
+	return int(EXPOSED_FOR_ORE.get(ore, T_AIR))
+
 
 static func has_palette(tile: int) -> bool:
 	return PALETTES.has(tile)
@@ -217,6 +281,11 @@ static func tile_name(tile: int) -> String:
 		T_GLOW_MUSHROOM: return "Glow Mushroom"
 		T_CRYSTAL_FORMATION: return "Crystal Formation"
 		T_LAVA: return "Lava"
+		T_COPPER_EXPOSED: return "Copper in Stone"
+		T_IRON_EXPOSED: return "Iron in Stone"
+		T_GOLD_EXPOSED: return "Gold in Stone"
+		T_CRYSTAL_EXPOSED: return "Crystal in Stone"
+		T_OBSIDIAN_EXPOSED: return "Obsidian in Stone"
 	return "Unknown"
 
 

@@ -29,6 +29,13 @@ const TILE_ITEMS := {
 	Constants.T_CAVE_GRAVEL: "cave_gravel",
 	Constants.T_GLOW_MUSHROOM: "glow_mushroom",
 	Constants.T_CRYSTAL_FORMATION: "crystal_formation",
+	# An exposed vein drops the ore, not the stone it is embedded in, so the
+	# mapping points at the same item the buried vein yields.
+	Constants.T_COPPER_EXPOSED: "copper_ore",
+	Constants.T_IRON_EXPOSED: "iron_ore",
+	Constants.T_GOLD_EXPOSED: "gold_ore",
+	Constants.T_CRYSTAL_EXPOSED: "crystal_ore",
+	Constants.T_OBSIDIAN_EXPOSED: "obsidian",
 	# T_LAVA is deliberately absent: it is unbreakable, so digging never
 	# succeeds and no drop is ever requested. The item def exists for later use.
 }
