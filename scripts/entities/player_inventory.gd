@@ -15,6 +15,10 @@ var slots: Array = []
 var hotbar: Array = []
 var selected: int = 0
 
+# Item ids the player has held at least once this session. Drives recipe
+# discovery; not persisted (Phase 20 owns save/load).
+var discovered_items: Dictionary = {}
+
 
 func _init() -> void:
 	slots.resize(INV_SIZE)
@@ -93,8 +97,25 @@ func add_item(item_id: String, count: int = 1) -> int:
 			left -= int((area[i] as Dictionary)["count"])
 
 	if left != count:
+		discovered_items[item_id] = true
 		changed.emit()
 	return left
+
+
+# Total units of an item held across the inventory and the hotbar.
+func count_item(item_id: String) -> int:
+	if item_id.is_empty():
+		return 0
+	var total: int = 0
+	for area: Array in _areas():
+		for i in range(area.size()):
+			var data: Variant = area[i]
+			if data == null:
+				continue
+			var stack: Dictionary = data
+			if str(stack.get("item_id", "")) == item_id:
+				total += int(stack.get("count", 0))
+	return total
 
 
 # Returns the amount actually removed.

@@ -1,0 +1,35 @@
+{
+	"recipes": [
+		{ "id": "planks", "output": { "item_id": "planks", "count": 4 }, "inputs": [ { "item_id": "wood", "count": 1 } ], "station": "hand", "unlocked_by_default": true },
+		{ "id": "sticks", "output": { "item_id": "sticks", "count": 4 }, "inputs": [ { "item_id": "planks", "count": 2 } ], "station": "hand", "unlocked_by_default": true },
+		{ "id": "workbench", "output": { "item_id": "workbench", "count": 1 }, "inputs": [ { "item_id": "planks", "count": 8 } ], "station": "hand", "unlocked_by_default": true },
+		{ "id": "wooden_pickaxe", "output": { "item_id": "wooden_pickaxe", "count": 1 }, "inputs": [ { "item_id": "planks", "count": 3 }, { "item_id": "sticks", "count": 3 } ], "station": "hand", "unlocked_by_default": true },
+		{ "id": "wooden_sword", "output": { "item_id": "wooden_sword", "count": 1 }, "inputs": [ { "item_id": "planks", "count": 2 }, { "item_id": "sticks", "count": 1 } ], "station": "hand", "unlocked_by_default": true },
+		{ "id": "wooden_axe", "output": { "item_id": "wooden_axe", "count": 1 }, "inputs": [ { "item_id": "planks", "count": 5 }, { "item_id": "sticks", "count": 3 } ], "station": "hand", "unlocked_by_default": true },
+		{ "id": "ladder", "output": { "item_id": "ladder", "count": 1 }, "inputs": [ { "item_id": "planks", "count": 4 }, { "item_id": "sticks", "count": 2 } ], "station": "hand", "unlocked_by_default": false },
+		{ "id": "stone_brick", "output": { "item_id": "stone_brick", "count": 4 }, "inputs": [ { "item_id": "stone", "count": 1 } ], "station": "hand", "unlocked_by_default": true },
+
+		{ "id": "furnace", "output": { "item_id": "furnace", "count": 1 }, "inputs": [ { "item_id": "stone", "count": 12 } ], "station": "workbench", "unlocked_by_default": false },
+		{ "id": "anvil", "output": { "item_id": "anvil", "count": 1 }, "inputs": [ { "item_id": "iron_bar", "count": 10 } ], "station": "workbench", "unlocked_by_default": false },
+		{ "id": "alchemy_table", "output": { "item_id": "alchemy_table", "count": 1 }, "inputs": [ { "item_id": "crystal_shard", "count": 4 }, { "item_id": "wood", "count": 6 } ], "station": "workbench", "unlocked_by_default": false },
+		{ "id": "copper_pickaxe", "output": { "item_id": "copper_pickaxe", "count": 1 }, "inputs": [ { "item_id": "copper_bar", "count": 3 }, { "item_id": "sticks", "count": 3 } ], "station": "workbench", "unlocked_by_default": false },
+		{ "id": "copper_sword", "output": { "item_id": "copper_sword", "count": 1 }, "inputs": [ { "item_id": "copper_bar", "count": 2 }, { "item_id": "sticks", "count": 1 } ], "station": "workbench", "unlocked_by_default": false },
+
+		{ "id": "copper_bar", "output": { "item_id": "copper_bar", "count": 1 }, "inputs": [ { "item_id": "copper_ore", "count": 3 } ], "station": "furnace", "unlocked_by_default": true },
+		{ "id": "iron_bar", "output": { "item_id": "iron_bar", "count": 1 }, "inputs": [ { "item_id": "iron_ore", "count": 3 } ], "station": "furnace", "unlocked_by_default": true },
+		{ "id": "gold_bar", "output": { "item_id": "gold_bar", "count": 1 }, "inputs": [ { "item_id": "gold_ore", "count": 3 } ], "station": "furnace", "unlocked_by_default": true },
+		{ "id": "crystal_shard", "output": { "item_id": "crystal_shard", "count": 1 }, "inputs": [ { "item_id": "crystal_ore", "count": 2 } ], "station": "furnace", "unlocked_by_default": true },
+		{ "id": "glass", "output": { "item_id": "glass", "count": 2 }, "inputs": [ { "item_id": "sand", "count": 1 } ], "station": "furnace", "unlocked_by_default": true },
+		{ "id": "glass_pane", "output": { "item_id": "glass_pane", "count": 4 }, "inputs": [ { "item_id": "glass", "count": 3 } ], "station": "furnace", "unlocked_by_default": false },
+		{ "id": "obsidian_brick", "output": { "item_id": "obsidian_brick", "count": 4 }, "inputs": [ { "item_id": "obsidian", "count": 1 } ], "station": "furnace", "unlocked_by_default": false },
+
+		{ "id": "iron_pickaxe", "output": { "item_id": "iron_pickaxe", "count": 1 }, "inputs": [ { "item_id": "iron_bar", "count": 3 }, { "item_id": "sticks", "count": 3 } ], "station": "anvil", "unlocked_by_default": false },
+		{ "id": "iron_sword", "output": { "item_id": "iron_sword", "count": 1 }, "inputs": [ { "item_id": "iron_bar", "count": 2 }, { "item_id": "sticks", "count": 1 } ], "station": "anvil", "unlocked_by_default": false },
+		{ "id": "gold_pickaxe", "output": { "item_id": "gold_pickaxe", "count": 1 }, "inputs": [ { "item_id": "gold_bar", "count": 3 }, { "item_id": "sticks", "count": 3 } ], "station": "anvil", "unlocked_by_default": false },
+		{ "id": "gold_sword", "output": { "item_id": "gold_sword", "count": 1 }, "inputs": [ { "item_id": "gold_bar", "count": 2 }, { "item_id": "sticks", "count": 1 } ], "station": "anvil", "unlocked_by_default": false },
+
+		{ "id": "healing_potion", "output": { "item_id": "healing_potion", "count": 1 }, "inputs": [ { "item_id": "crystal_shard", "count": 2 }, { "item_id": "leaves", "count": 1 } ], "station": "alchemy_table", "unlocked_by_default": false },
+		{ "id": "crystal_tonic", "output": { "item_id": "crystal_tonic", "count": 1 }, "inputs": [ { "item_id": "crystal_shard", "count": 3 }, { "item_id": "snow", "count": 1 } ], "station": "alchemy_table", "unlocked_by_default": false }
+	]
+}
+

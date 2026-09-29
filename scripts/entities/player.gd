@@ -26,6 +26,7 @@ const SPRITE_SCRIPT := preload("res://scripts/entities/player_sprite.gd")
 
 signal zoom_changed
 signal inventory_toggle_requested
+signal crafting_toggle_requested
 signal drop_requested(item_id: String)
 
 var sprite: Sprite2D
@@ -69,6 +70,9 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("inventory"):
 		inventory_toggle_requested.emit()
+		return
+	if event.is_action_pressed("crafting"):
+		crafting_toggle_requested.emit()
 		return
 	if event.is_action_pressed("drop"):
 		var dropped: Variant = inventory.drop_from_hotbar()

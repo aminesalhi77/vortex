@@ -16,6 +16,7 @@ const DEFAULT_BINDINGS := {
 	"sprint": KEY_SHIFT,
 	"jump": KEY_SPACE,
 	"inventory": KEY_E,
+	"crafting": KEY_C,
 	"drop": KEY_A,
 	"interact": KEY_F,
 	"cycle_tile": KEY_R,

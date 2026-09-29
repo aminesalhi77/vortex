@@ -7,6 +7,7 @@ extends Node2D
 const WORLD_SEED := 20260227
 const DROPPED_ITEM_SCENE := preload("res://scenes/entities/dropped_item.tscn")
 const INVENTORY_UI_SCENE := "res://scenes/ui/inventory_ui.tscn"
+const CRAFTING_UI_SCENE := "res://scenes/ui/crafting_ui.tscn"
 const ZOOM_REDRAW_DELAY := 0.2
 
 var world: WorldData
@@ -17,6 +18,7 @@ var entities_root: Node2D
 var player: VortexPlayer
 var hover_overlay: HoverOverlay
 var inventory_ui: Control
+var crafting_ui: Control
 var hud_label: Label
 var selector_label: Label
 var coord_label: Label
@@ -101,6 +103,7 @@ func _build_player() -> void:
 	player.set_tile_pos(Vector2(float(spawn.x), float(spawn.y)))
 	player.current_z = spawn.z
 	player.inventory_toggle_requested.connect(_on_inventory_toggle_requested)
+	player.crafting_toggle_requested.connect(_on_crafting_toggle_requested)
 	player.drop_requested.connect(_on_drop_requested)
 	player.zoom_changed.connect(_on_zoom_changed)
 	entities_root.add_child(player)
@@ -130,6 +133,11 @@ func _build_hud() -> void:
 	inventory_ui.visible = false
 	canvas.add_child(inventory_ui)
 	inventory_ui.call("setup", player)
+
+	crafting_ui = load(CRAFTING_UI_SCENE).instantiate()
+	crafting_ui.visible = false
+	canvas.add_child(crafting_ui)
+	crafting_ui.call("setup", player)
 
 	var hotbar := Hotbar.new()
 	hotbar.name = "Hotbar"
@@ -193,7 +201,7 @@ func _update_hud() -> void:
 	]
 
 	var tile_name := _tile_display_name(selected_tile)
-	selector_label.text = "Selected: %s | [R] cycle | [E] inventory | [A] drop | [1-0] hotbar | [wheel] zoom | [LMB] dig | [RMB] place" % tile_name
+	selector_label.text = "Selected: %s | [R] cycle | [E] inventory | [C] craft | [A] drop | [1-0] hotbar | [wheel] zoom | [LMB] dig | [RMB] place" % tile_name
 
 	if hover_cell.x > -1000:
 		var t := world.get_tile(hover_cell.x, hover_cell.y, hover_cell.z)
@@ -283,7 +291,19 @@ func _on_inventory_toggle_requested() -> void:
 		return
 	inventory_ui.visible = not inventory_ui.visible
 	if inventory_ui.visible:
+		if crafting_ui != null:
+			crafting_ui.visible = false
 		inventory_ui.call("refresh")
+
+
+func _on_crafting_toggle_requested() -> void:
+	if crafting_ui == null:
+		return
+	crafting_ui.visible = not crafting_ui.visible
+	if crafting_ui.visible:
+		if inventory_ui != null:
+			inventory_ui.visible = false
+		crafting_ui.call("open")
 
 
 func _on_drop_requested(item_id: String) -> void:

@@ -21,7 +21,33 @@
 		{ "id": "iron_pickaxe", "name": "Iron Pickaxe", "icon_color": "#b8b8c2", "stack_size": 1, "category": "tool" },
 		{ "id": "copper_sword", "name": "Copper Sword", "icon_color": "#bd8057", "stack_size": 1, "category": "tool" },
 		{ "id": "iron_sword", "name": "Iron Sword", "icon_color": "#b8b8c2", "stack_size": 1, "category": "tool" },
-		{ "id": "wooden_axe", "name": "Wooden Axe", "icon_color": "#755231", "stack_size": 1, "category": "tool" }
+		{ "id": "wooden_axe", "name": "Wooden Axe", "icon_color": "#755231", "stack_size": 1, "category": "tool" },
+
+		{ "id": "planks", "name": "Planks", "icon_color": "#a9752f", "category": "material" },
+		{ "id": "sticks", "name": "Sticks", "icon_color": "#8a6236", "category": "material" },
+		{ "id": "copper_bar", "name": "Copper Bar", "icon_color": "#d98a5f", "category": "material" },
+		{ "id": "iron_bar", "name": "Iron Bar", "icon_color": "#d4d4dc", "category": "material" },
+		{ "id": "gold_bar", "name": "Gold Bar", "icon_color": "#f6d264", "category": "material" },
+		{ "id": "crystal_shard", "name": "Crystal Shard", "icon_color": "#b5e4f7", "category": "material" },
+
+		{ "id": "stone_brick", "name": "Stone Brick", "icon_color": "#9a9aa4", "category": "block" },
+		{ "id": "glass", "name": "Glass", "icon_color": "#cfeaf2", "category": "block" },
+		{ "id": "glass_pane", "name": "Glass Pane", "icon_color": "#e3f4fa", "category": "block" },
+		{ "id": "obsidian_brick", "name": "Obsidian Brick", "icon_color": "#463a6b", "category": "block" },
+		{ "id": "ladder", "name": "Ladder", "icon_color": "#9c7743", "category": "block" },
+
+		{ "id": "workbench", "name": "Workbench", "icon_color": "#8a5c31", "stack_size": 1, "category": "station" },
+		{ "id": "furnace", "name": "Furnace", "icon_color": "#6f6f78", "stack_size": 1, "category": "station" },
+		{ "id": "anvil", "name": "Anvil", "icon_color": "#4c4c56", "stack_size": 1, "category": "station" },
+		{ "id": "alchemy_table", "name": "Alchemy Table", "icon_color": "#7a5fa8", "stack_size": 1, "category": "station" },
+
+		{ "id": "wooden_pickaxe", "name": "Wooden Pickaxe", "icon_color": "#a9752f", "stack_size": 1, "category": "tool" },
+		{ "id": "wooden_sword", "name": "Wooden Sword", "icon_color": "#a9752f", "stack_size": 1, "category": "tool" },
+		{ "id": "gold_pickaxe", "name": "Gold Pickaxe", "icon_color": "#eac252", "stack_size": 1, "category": "tool" },
+		{ "id": "gold_sword", "name": "Gold Sword", "icon_color": "#eac252", "stack_size": 1, "category": "tool" },
+
+		{ "id": "healing_potion", "name": "Healing Potion", "icon_color": "#e05a6a", "stack_size": 1, "category": "material" },
+		{ "id": "crystal_tonic", "name": "Crystal Tonic", "icon_color": "#7fd4f0", "stack_size": 1, "category": "material" }
 	]
 }
 
