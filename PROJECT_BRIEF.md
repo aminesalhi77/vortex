@@ -1,61 +1,463 @@
-0. YOUR MISSION You are building Vortex — a 2D isometric survival-crafting game in Godot 4.7 (GDScript only, no C#). This is a solo project. Every task you do must be surgical, testable, and reversible. Read this entire document before writing any code. Then read .clinerules in the project root. Then start on the task I give you.
+# Vortex — Project Brief
 
-# 1. THE GAME Vortex is a 2D isometric survival game where you dig deeper into a world that never ends. Under a night sky, you build, fight, and descend — one tile at a time — through biomes that grow stranger the further down you go. One-line pitch: Dig deep. Build shelter. Survive the descent. Comparable to: Core Keeper, Necesse, Terraria — but with Project Zomboid's moody atmosphere and a deep pet/mount system. Genre: Isometric 2D survival-crafting-sandbox with RPG progression View: Fixed isometric angle (2:1 diamond tiles), camera follows player Session: 30–60 minutes per sitting, 40–60 hours to "beat"
-
-# 2. VISUAL STYLE — READ THIS CAREFULLY The user has never played Terraria. Describe everything explicitly. What "Terraria-like graphics" means for Vortex Terraria's art style, translated to isometric: Color palette: Rich, saturated, varied. Every biome has 4–6 dominant hues plus accent colors. Grass isn't just green — it's a range of greens from #7ba85c (sunlit) to #3d5e2a (shadowed). Stone isn't just gray — it's cool gray with warm highlights, #8a8a92 top face, #5a5a62 side face. Detail level: Every tile has visible texture. Grass tiles show individual grass blade silhouettes on top. Dirt tiles show small pebbles and darker patches. Stone tiles have cracks and lighter mineral flecks. Snow tiles have soft blue shadows. Not flat colors — textured surfaces. Shading: Three-tone shading per surface. Top face brightest, side faces darker, deepest side face darkest. Every sprite has a subtle 1-pixel dark outline (deep indigo #1a1a2e, not pure black) separating it from neighbors. Not pixel art, not low-res. Target resolution is roughly 2× Terraria's pixel density. Where Terraria uses 16×16 tiles, we use 64×32 isometric diamonds with high-resolution internal detail. Individual grass blades are visible, not 1-pixel dots. Ambient depth: Distance darkens. Underground tiles get progressively cooler and darker with depth. Surface tiles are warm. Crystal caverns glow. Ash halls are lit by orange-red lava. Color temperature tells you where you are. Silhouettes matter. Trees, enemies, and structures have strong, readable shapes even at 20% zoom. No blurry ambiguity. No 3D rendering. Everything is 2D sprites drawn at an isometric angle. No mesh, no camera perspective, no Z-depth rendering in the traditional 3D sense. Depth is faked through Y-sorting, side-face rendering, and layered parallax. Reference games for the visual target Terraria — color richness, tile variety, ambient mood shifts by biome Core Keeper — isometric 2D rendering, mining, glowing caves, boss designs Necesse — top-down pixel detail, item variety, NPC towns, pets Eastward — high-detail pixel art with smooth shading, no chunky pixels Hyper Light Drifter — moody palette, high contrast, glowing accents Do NOT do No chunky 8-bit pixel art (too blocky) No flat single-color tiles (too boring) No 3D meshes (the game is 2D) No photorealistic textures (doesn't fit) No default Godot materials (must be hand-crafted palettes) Current tileset Procedural, generated at runtime — no image files. Source: scripts/world/tile_generator.gd (class TileGenerator). Per tile type it builds a 64x32 isometric diamond top face plus a 64x64 side-wall band, 3 deterministic variants each, selected per column by a hash of x,y. Colours come from the palette in scripts/core/constants.gd so tiles are never flat. Every sprite carries a 1px #1a1a2e outline. History: a Kenney Isometric Landscape placeholder was used until Phase 2 and has been removed, still in git history.
-
-# 3. TECHNICAL CONSTRAINTS Engine: Godot 4.7.2 (Forward+ renderer) Language: GDScript ONLY Target platforms: Linux (primary), Windows, Steam Deck Performance target: 60 FPS on integrated GPU (NVIDIA MX330 baseline), < 1.5 GB RAM peak Save format: JSON metadata + binary tile deltas Project location: ~/Projects/vortex/ GDScript 4.7 strictness rules (CRITICAL) Every var x := value needs a resolvable type. Dictionary lookups return Variant → use explicit : type annotations. abs() returns Variant → use absf() for floats, absi() for ints const X := Vector2(...).normalized() fails → pre-compute the value Single-line if x: statement fails → expand to proper indented block Empty .tscn files crash the project — never touch a scene file Never use class_name that collides with a Godot native class (Tree, Sky, Node, Viewport, etc.) Use TABS for indentation, not spaces Type everything: var x: float = 0.0 File structure text vortex/ ├── project.godot ├── icon.svg ├── .clinerules ├── PROJECT_BRIEF.md (this file) ├── scenes/          — Godot scene files ├── scripts/ │   ├── core/        — constants, types, RNG, save │   ├── world/       — WorldData, ChunkManager, WorldRenderer, TreeLayer │   ├── entities/    — Player, enemies, NPCs, pets, mounts │   ├── items/       — item registry, item defs │   ├── crafting/    — recipes, stations │   ├── combat/      — damage, projectiles, status effects │   ├── fx/          — particles, screen shake, damage numbers │   └── ui/          — menus, HUD, inventory ├── assets/ │   ├── tiles/kenney/ — placeholder tiles │   ├── sprites/      — characters, enemies, pets, mounts, props │   ├── fonts/ │   └── audio/ ├── data/            — JSON content (items, recipes, enemies, bosses, pets, mounts) └── saves/           — runtime saves (gitignored)
-
-# 4. WORLD ARCHITECTURE Vertical structure — 1024 tiles deep Surface at Z ≈ 890–940. Bedrock at Z 0. Surface varies by ±50 tiles. Depth (below surface)	Layer Name	Biome	Notable Surface +0 to +50 above	Verdant Hills	Grass, trees, wildlife, safe at day 0 to −10	Topsoil	Dirt, first caves, easy ores −10 to −60	Stonebeds	Stone, copper, iron, boss 1 chamber −60 to −200	Crystal Caverns	Crystals, gold, luminous fungi, boss 2 −200 to −500	Fungal Deeps	Massive mushrooms, poison, boss 3 −500 to −900	Ash Halls	Lava, obsidian, endgame ores, boss 4 −900 to −1024	The Mouth	Final chamber, story climax, boss 5 (final) Horizontal — infinite The world is a pure function of (x, y, z) and a seed. Same seed always produces same world. Player edits stored in a sparse overlay dictionary. WorldData.get_tile(x, y, z) works for ANY integer (x, y) — no bounds. World streams chunks around the player. Chunks CHUNK_X = 16, CHUNK_Y = 16 (XY-only) Load radius: 2 chunks horizontally Current implementation state Working: WorldData — procedural infinite world with edits overlay ChunkManager — loads/unloads chunks around player WorldRenderer — draws top-solid tile per column within view Z window TreeLayer — infinite tree streaming with Y-sort VortexPlayer — 8-direction movement, tile tracking, Z resolution Dig & place with real height 60 FPS on MX330 Kenney tileset integration (partially working) Not yet built: everything else (see roadmap at bottom).
-
-# 5. LORE — THE WORLD OF VAEL The World Before Long ago, the world above was called Vael — a green continent ruled by nine city-states, each built around a Well. The Wells were not water. They were holes in the world that went down, past stone, past fire, past everything. Each city sent expeditions down. None returned. The Silence Two hundred years ago, the Wells sealed themselves. Overnight. The expeditions stopped. The cities emptied. Something happened that nobody wrote down, because nobody who knew it survived. The Present You wake up on the surface of Vael with no memory. The sky is dark. The wells are open again — but they hum now. A low, endless resonance that the surface people call the Vortex. It pulls at the deep. It pulls at you. You have nothing. You have a hand. And you have the overwhelming feeling that something is calling you down. The Truth (revealed through gameplay) Every layer of the world is a memory — a fossilized moment from the world before the Wells sealed. The ores are compressed grief. The crystals are frozen voices. The deeper you dig, the closer you get to the moment of the Silence itself — and to the thing that lives at the bottom that caused it. The Two Endings Seal — Rebuild the Wells' seals using materials from every layer, locking the Vortex again. Safe, quiet, forgetful. The world returns to what it was. Descend — Reach the bottom, meet what's there, and choose to stay. The world changes. You change. The game ends, but differently. Story beats Depth 0–60: Carved stones with a language you can almost read. Small hints. Depth 60–200: Meet the Chronicler NPC who translates. First real lore dump. Nine cities named. Depth 200–500: Found journals from past expeditions. They describe going deeper and never returning. Depth 500–900: Journals become desperate. Something is down there. Something wants visitors. Depth 900–1024: The Mouth. No enemies. Just atmosphere and the final choice.
-
-# 6. BIOMES — 7 TOTAL Each biome defines tileset, ambient lighting, enemy pool, ambient sound, and hazards. Verdant Hills (surface) — grass, trees, safe Topsoil Caves — dirt, first ores, easy enemies Stonebeds — stone, iron, rock golems Crystal Caverns — cyan/magenta, luminous, crystal spiders Fungal Deeps — purple/sick green, spores, poison Ash Halls — red/orange/black, lava, fire elementals The Mouth — pure black/violet, no enemies, final choice
-
-# 7. PLAYER SYSTEMS Classes (4) Warrior — melee, rage resource. Sword + shield. +50% melee damage, +25% max HP. Mage — ranged magic, mana resource. Staff. +75% spell damage, +50% max mana. Ranger — bows & thrown, focus resource. Bow. +50% ranged damage, +30% movement speed. Summoner — minions, soul slots resource. Wand. +1 minion slot, minions scale with player level. Survival Meters Health (100 base), Hunger (8 min), Thirst (5 min), Fatigue (12 hrs), Temperature (biome-dependent), Stress (increases underground, reduces near light/shelter). Skills (level 1–10) Mining, Combat, Crafting, Survival, Exploration. Level by doing. No skill points. XP bar per action.
-
-# 8. COMBAT Melee — left-click swing in facing direction. Hitbox arc 90°. Damage types: blunt, slash, pierce. Ranged — bows, thrown weapons, magic projectiles. Draw, aim, release. Abilities — class-specific active skills on cooldown. Status effects — burn, poison, bleed, slow, stun, freeze, shock. Enemy AI — state machine: idle → spot → chase → attack → flee-low-hp → call-for-help. Sound propagation — mining is loud. Sneaking is silent.
-
-# 9. ENEMIES — 30+ TYPES Surface: wolves, bandits, corrupted deer, hornets, harpies Topsoil: rats, slimes, bats, cave spiders, blind moles Stonebeds: rock golems, blind crawlers, bat swarms, stone mimics, dust wraiths Crystal Caverns: crystal spiders, reflections (mirror clones of the player), prism golems, choral wisps Fungal Deeps: sporelings, mushroom knights, poison clouds, rot hounds, spore wyrms Ash Halls: fire elementals, lava worms, ash wraiths, obsidian knights, magma hounds Elites: named variants with unique abilities (Alpha Wolf howls to summon pack, etc). Each enemy: HP pool, damage type, movement speed, attack pattern, drop table, biome restriction.
-
-# 10. BOSSES — 10 MAIN + 6 OPTIONAL = 16 TOTAL 🎯 MAIN BOSSES — Required to advance the story Each main boss, when defeated, drops a Key that unlocks the next biome. You cannot descend past a main boss without defeating it. Boss 1 — The Buried King (Stonebeds, depth ~50) Arena: Buried throne room, stone pillars Phases: 2 — melee charge, then summoned minions Mechanic: Attack from behind during his charge Drops: King's Blade (weapon), Iron Crown (armor), Key to Crystal Caverns, 30% chance Royal Rat (pet) Boss 2 — The Choir (Crystal Caverns, depth ~150) Arena: Crystal amphitheater Phases: 3 — three crystal beings that harmonize Mechanic: Kill within 5 seconds of each other or they revive Drops: Choral Shard (weapon), Crystal Vestment (armor), Key to Fungal Deeps, 20% chance Prism Wisp (pet) Boss 3 — The Rotmother (Fungal Deeps, depth ~350) Arena: Giant fungal nest Phases: 2 — normal, then enraged with spore clouds Mechanic: Spores deal DoT; must clear them with fire Drops: Rotmother's Heart (weapon), Spore Shield (armor), Key to Ash Halls, Sporeling (pet, 100%) Boss 4 — The Mouth's Keeper (Ash Halls, depth ~700) Arena: Obsidian bridge over lava Phases: 3 — melee, fire rain, final desperation Mechanic: The bridge breaks in stages Drops: Keeper's Sigil, Ashen Armor, Key to The Mouth, 25% chance Ash Hound (pet) Boss 5 — The Mouth (depth 1024 — FINAL BOSS) Arena: The bottom of the world Phases: 3 — colossal entity that reshapes the arena Mechanic: Story-driven fight — choices affect the ending Drops: The Answer (weapon), choice of ending, Mouth Fragment (mount) Boss 6 — Warden of the Deep Verdant (secret surface boss, requires offering at a specific altar) Arena: Overgrown temple, surface-level Phases: 2 — vine whips, then bark armor Drops: Living Bark (armor), Sapling Sprite (pet), Forest Walker (mount) Boss 7 — The Iron Congregation (mid-Stonebeds optional boss) Arena: Circular forge Phases: 3 — mechanical attacks, gears, steam Drops: Gearwork Shield, Cog Sprite (pet) Boss 8 — The Frozen Vigil (tundra surface, needs a specific key from mining) Arena: Ice temple Phases: 2 — frost breath, then ice shards Drops: Frostbite Blade, Snow Fox (pet), Ice Drake (mount) Boss 9 — The Drowned Choir-Below (deep water caves, needs diving gear) Arena: Submerged cathedral Phases: 3 — water currents, then pressure waves Drops: Tidecaller Trident, Abyssal Eel (pet) Boss 10 — The First Visitor (deepest optional boss, at Z ~950) Arena: Precursor ruins Phases: 4 — mirrors every boss you've fought Drops: Visitor's Echo (weapon), Void Cub (pet), Void Steed (mount) 🎭 OPTIONAL BOSSES — Not required for story, drop unique loot Optional Boss 1 — The Grinning Trader (found randomly in Stonebeds) Disguised as an NPC, attacks when you try to trade Drops: Merchant's Coin (item), Shadow Cat (pet) Optional Boss 2 — Hive Mother (Fungal Deeps side area) Giant insect queen Drops: Chitin Plate (armor), Bee Swarm (pet) Optional Boss 3 — The Singed One (Ash Halls magma chamber) Fire giant with molten core Drops: Ember Core (item), Magma Cub (pet), Ember Charger (mount) Optional Boss 4 — The Silence (a boss that doesn't attack — you must survive it) Arena: A completely silent room Mechanic: Standing still triggers it; you must keep moving Drops: Silence Fragment (item), Whisper (pet) Optional Boss 5 — The Tides of Vael (world-edge ocean boss) Arena: Floating platform over endless water Drops: Tide Stone (item), Wave Serpent (pet), Sea Drake (mount) Optional Boss 6 — The Forgotten King of Crystal (Crystal Caverns secret chamber) Adds 4 mini-crystal bosses that must be cleared first Drops: Radiant Crown (armor), Prism Dragonling (pet), Crystal Wyrm (mount) Boss drop system Every boss drops: Unique weapon (matched to boss theme) Unique armor piece (matched to boss theme) Story item (for main bosses only — the Key to the next biome) Pet (30–50% drop chance on main, 100% on some optionals) Mount (rare drop from select bosses, ~10–15%) Pet drops are always unique — you cannot obtain a boss pet any other way. This makes hunting all 16 bosses a real endgame goal.
-
-# 11. PETS — 16 TYPES Pets follow you, have unique visual designs, and grant passive bonuses. They do NOT fight (that's Summoner's domain). One pet active at a time, stored in a Pet Sanctuary at your base. Pet	Source	Bonus Royal Rat	Boss 1	+5% ore drop rate Prism Wisp	Boss 2	+10% light radius Sporeling	Boss 3	Immune to poison clouds Ash Hound	Boss 4	+10% fire resistance Mouth Fragment	Boss 5	Faint whisper hints Sapling Sprite	Boss 6	Trees regrow 2× faster Cog Sprite	Boss 7	Crafting speed +15% Snow Fox	Boss 8	Cold resistance +20% Abyssal Eel	Boss 9	Swim speed +30% Void Cub	Boss 10	Teleports to you when stuck Shadow Cat	Optional 1	Auto-picks up nearby coins Bee Swarm	Optional 2	Stings attackers for 1 damage Magma Cub	Optional 3	Leaves embers behind (light) Whisper	Optional 4	Silent footsteps Wave Serpent	Optional 5	Water breathing Prism Dragonling	Optional 6	Reflects 5% of damage taken Pet behavior: Follow at 2-tile offset, idle animation when player stands still, teleport if left behind, unique idle sounds. Pet interaction: Right-click to pet (small buff for 1 min), keybind to dismiss, storage in Pet Sanctuary block.
-
-# 12. MOUNTS — 8 TYPES Mounts let you move faster, and some can traverse special terrain. One mount active at a time, stored in a Stable at your base. Mount	Source	Ability Mouth Fragment	Boss 5	Hover 2 tiles above ground Forest Walker	Boss 6	+40% speed, no fall damage Ice Drake	Boss 8	Slide across ice at 3× speed Void Steed	Boss 10	Phase through thin walls Ember Charger	Optional 3	Immune to lava (short duration) Sea Drake	Optional 5	Swim without drowning Crystal Wyrm	Optional 6	Climb sheer verticals Bone Steed	Rare drop from any boss	+25% speed Mount behavior: Press M to mount/dismount. Player sprite is replaced by mount sprite. Mount has its own HP (not visible, but dies if player dies). Some mounts can attack while mounted. Mount summoning: Use the Mount Call keybind to summon from anywhere (5-second cast).
-
-# 13. ITEMS Category	Count Blocks (placeable tiles)	40 Ores	8 (copper, iron, silver, gold, crystal, obsidian, emberstone, voidstone) Tools	16 (pickaxe/axe/sword/shovel × 4 tiers) Weapons	24 (melee, ranged, magic, summoner) Armor sets	8 (leather, iron, silver, crystal, ash, void, royal, radiant) Consumables	25 Quest items	15 Pets (items)	16 Mounts (items)	8 Total	~160 items Items are defined in data/items.json — never hardcoded.
-
-# 14. CRAFTING Recipes in data/recipes.json Stations: workbench, furnace, anvil, alchemy table, altar, pet sanctuary, stable ~220 recipes total Craft UI: grid, filter by "can craft", search
-
-# 15. BASE BUILDING Place blocks anywhere Functional blocks: door, bed, chest, furnace, workbench, anvil, torch, campfire, portal, pet sanctuary, stable Room detection: enclosed rooms give bonuses NPC housing: valid room → NPC moves in Pet Sanctuary — holds up to 16 pets, shows them idle-animating Stable — holds up to 8 mounts
-
-# 16. NPCs — 5 RECRUITABLE The Guide — tips, never fights The Merchant — buys/sells The Blacksmith — upgrades gear The Alchemist — crafting and potions The Chronicler — lore, hints at endings
-
-# 17. DAY/NIGHT CYCLE 20 minutes real-time per day Day (0:00–8:00): safe on surface Dusk (8:00–10:00): enemies begin spawning Night (10:00–18:00): dangerous above, safer below Dawn (18:00–20:00): enemies retreat Sky changes color: dawn orange → day blue → dusk pink → night black. Stars appear at night.
-
-# 18. LIGHTING Surface: sunlit, gradient sky, shadow direction Torches emit light (8-tile radius), propagate around corners Light level affects enemy spawns, damage, visibility Bioluminescence in deeper biomes Depth darkening: multiply brightness by depth_darken(z)
-
-# 19. AUDIO Ambient: wind, birds, drips, low drone deeper down ~50 SFX: dig, break, footsteps, enemy hits, UI clicks, level up, pet chirps, mount gallops 5 adaptive music tracks: surface, underground, boss, cave, ending
-
-# 20. UI SCREENS Main Menu — New World / Load / Settings / Credits / Quit World Creation — name, seed, difficulty Character Select — class, name, appearance Loading — progress bar + lore tip HUD — health, hunger, thirst, temp, hotbar (10 slots), minimap, quest tracker, pet/mount indicator Inventory — 40 slots, drag/drop, sort by category Crafting — recipe grid, search, "can craft" filter Character — stats, skills, equipment Pet Sanctuary UI — browse pets, set active Stable UI — browse mounts, set active Map — full-screen explored map Pause Menu — resume / save / settings / main menu Dialogue — NPC conversation with choices Boss Intro — cinematic with boss name
-
-# 21. DESIGN PILLARS The descent is the game. Everything pushes you down. Going down makes the world angrier. Every action leaves a mark. Dig a hole — it stays. Kill a boss — its drop matters. The player is always vulnerable, never helpless. Collection is a reward. Pets, mounts, items — hunting them is half the fun.
-
-# 22. PERFORMANCE TARGETS 60 FPS on NVIDIA MX330 < 1.5 GB RAM peak < 100 MB install < 5 sec world load Instant main menu
-
-# 23. WORKFLOW RULES FOR YOU (CLINE) Plan mode first for any task that touches 2+ files. Describe what you'll change. One feature per task. Don't bundle. Test after every change. Surgical edits. Don't rewrite files that work. Commit after every working task. Ask before assuming. Type everything. No comments unless "why" is non-obvious. No features not asked for. No refactoring "while you're at it". Test command fish cd ~/Projects/vortex unexpand -t 4 scripts/path/file.gd > /tmp/a.gd && mv /tmp/a.gd scripts/path/file.gd rm -rf .godot pkill -9 godot 2>/dev/null godot --path . --editor Then F5. If it crashes, the Output panel shows the exact error.
-
-# 24. ROADMAP (in order) Phase	Feature	Sessions 1	Main menu, world create, character select, loading screen	1 2	Tile gallery test scene + fix Kenney tile mapping	1 3	Player sprite + 8-direction animation	1 4	Inventory + hotbar + item system	2 5	Crafting UI + recipe system	2 6	Ores, tools, armor (4 tiers)	2 7	Enemies + combat + damage numbers	2 8	Survival meters + skills	2 9	Day/night cycle + lighting	1 10	Boss 1 — The Buried King	2 11	Boss 2 — The Choir	2 12	Boss 3 — The Rotmother	2 13	Boss 4 — The Mouth's Keeper	2 14	Boss 5 — The Mouth (final)	2 15	Pets system + Pet Sanctuary	2 16	Mounts system + Stable	2 17	Optional bosses 1–6	3 18	Remaining 5 main bosses (6–10)	4 19	NPCs + dialogue + towns	2 20	Save/load + settings	1 21	Audio	2 22	Polish pass — particles, screen shake, feel	2 23	Release builds	1 Total: ~45 sessions remaining.
+Version: 2.0 (2D Side-View Edition)
+Last updated: [today's date]
 
 ---
 
-## Roadmap Additions (Phase 5.5, 7.5, 8.5)
+## 0. YOUR MISSION
 
-See ROADMAP_ADDITIONS.md for three phases added during Phase 3.5:
-- Phase 5.5 — Biome visuals + mountains
-- Phase 7.5 — Random surface structures + loot chests
-- Phase 8.5 — Dungeons with loot
+You are building **Vortex** — a 2D side-scrolling survival-crafting game in **Godot 4.7** (GDScript only, no C#). This is a solo project. Every task you do must be surgical, testable, and reversible.
 
-Total is now 26 phases.
+**Read this entire document before writing any code.** Then read `.clinerules` in the project root. Then start on the task I give you.
 
+**This is a rewrite.** The previous project (isometric view) is frozen at `~/Projects/vortex/`. Do NOT read or import from it beyond the files listed in the migration notes at the bottom of this document.
+
+---
+
+## 1. THE GAME
+
+**Vortex** is a 2D side-scrolling survival game where you dig deeper into a world that never ends. Under a night sky, you build, fight, and descend — one tile at a time — through biomes that grow stranger the further down you go.
+
+**One-line pitch:** *Dig deep. Build shelter. Survive the descent.*
+
+**Comparable to:** Terraria (side-view dig/build, gravity, jumping), Starbound, Core Keeper — with Project Zomboid's moody atmosphere and a deep pet/mount system.
+
+**Genre:** 2D side-scrolling survival-crafting-sandbox with RPG progression
+**View:** Side-scroller. Camera follows player left-right. World extends vertically (sky above, caves below).
+**Session:** 30–60 minutes per sitting, 40–60 hours to "beat"
+
+---
+
+## 2. VISUAL STYLE — SIDE-VIEW 2D
+
+**The user has never played Terraria. Describe everything explicitly.**
+
+### What side-view 2D means
+
+The world is seen from the side. The player faces left or right. The ground is a floor beneath them. Sky is above. Caves extend down.
+
+Think: Terraria, Starbound, Noita, King Arthur's Gold.
+
+### Tiles
+
+- **32×32 pixel flat squares** (not isometric diamonds, not hexagons)
+- Laid out in a grid. Horizontal neighbors touch. Vertical neighbors touch.
+- One texture per tile type. No top/side split. No side walls.
+
+### Player sprite
+
+- **Side-view character.** Faces left or right. Two sprites: `facing_right` and mirror it for `facing_left`.
+- Roughly 20×32 pixels (smaller than the tile so they fit inside a 1-tile-wide corridor).
+- Animations needed per class: idle (2 frames), walk (6 frames), attack (4 frames), hurt (1 frame), die (6 frames).
+- Reuse the character design from the isometric version (`assets/reference/` still applies).
+
+### Color palette
+
+- **Rich, saturated, varied.** Every biome has 4–6 dominant hues plus accent colors.
+- Grass is a range of greens from `#7ba85c` (sunlit) to `#3d5e2a` (shadowed).
+- Stone is cool grey with warm highlights: `#8a8a92` top, `#5a5a62` shadow.
+- Every tile has **visible texture** — grass blades, pebbles on dirt, cracks on stone.
+- NOT flat single-color tiles. NOT chunky 8-bit.
+
+### Shading
+
+- **Three-tone**: top face brightest, left side mid-tone, right side darkest.
+- 1px dark indigo (`#1a1a2e`) outline on sprite silhouettes only — NOT between two adjacent same-type tiles.
+- Edge lines between different tile types (grass→dirt) use a soft dark transition, not a hard outline.
+
+### Ambient depth
+
+- **Surface**: warm, sunlit.
+- **Underground**: progressively cooler and darker with depth.
+- **Crystal caverns**: glow cyan/magenta.
+- **Fungal deeps**: dim purple with bioluminescent orange spores.
+- **Ash halls**: lit red-orange by lava.
+- **Deepest**: near-black with only player light and glowing tiles.
+
+Color temperature tells you where you are.
+
+### Reference games
+
+- **Terraria** — side-view, gravity, jumping, digging, biome progression
+- **Starbound** — richer palette, planetary biomes
+- **Core Keeper** — mining feel, glowing caves, boss designs
+- **Noita** — atmospheric underground with light systems
+- **Eastward** — high-detail pixel art, smooth shading
+
+### Do NOT do
+
+- No isometric diamonds
+- No top/side splits on tiles
+- No chunky 8-bit pixel art
+- No flat single-color tiles
+- No 3D meshes anywhere
+- No photorealistic textures
+- No default Godot materials
+
+---
+
+## 3. TECHNICAL CONSTRAINTS
+
+- **Engine:** Godot 4.7.2 (Forward+ renderer)
+- **Language:** GDScript ONLY
+- **Target platforms:** Linux (primary), Windows, Steam Deck
+- **Performance target:** 60 FPS on integrated GPU (NVIDIA MX330 baseline), < 1.5 GB RAM peak
+- **Save format:** JSON metadata + binary tile deltas
+- **Project location:** `~/Projects/vortex2d/`
+
+### GDScript 4.7 strictness rules (CRITICAL)
+
+1. Every `var x := value` needs a resolvable type. Dictionary lookups return Variant → use explicit `: type` annotations.
+2. `abs()` returns Variant → use `absf()` for floats, `absi()` for ints.
+3. `const X := Vector2(...).normalized()` fails → pre-compute as a literal.
+4. Single-line `if x: statement` fails → expand to a proper indented block.
+5. Empty `.tscn` files crash the project — never `touch` a scene file.
+6. Never use `class_name` that collides with a Godot native class (Tree, Sky, Node, Viewport, CanvasItem, Resource, RefCounted, MeshInstance3D, etc.).
+7. Use **TABS** for indentation, NOT spaces.
+8. Type everything: `var x: float = 0.0`, not `var x = 0.0`.
+
+### File structure
+vortex2d/
+├── project.godot
+├── icon.svg
+├── .clinerules
+├── PROJECT_BRIEF.md (this file)
+├── TILE_REFERENCE.md
+├── ROADMAP_ADDITIONS.md
+├── ENEMY_DESIGN.md
+├── scenes/
+│ ├── main.tscn
+│ └── ui/ — Godot UI scenes
+├── scripts/
+│ ├── core/ — constants, types, RNG, save, game_session, input_bindings
+│ ├── world/ — WorldData, ChunkManager, WorldRenderer2D, TileGenerator2D, TreeLayer, HoverOverlay2D
+│ ├── entities/ — Player2D, PlayerSprite2D, enemies, NPCs, dropped items, treasure chests
+│ ├── items/ — item registry, item defs
+│ ├── crafting/ — recipes, stations
+│ ├── combat/ — damage, projectiles, status effects
+│ ├── fx/ — particles, screen shake, damage numbers
+│ └── ui/ — menus, HUD, inventory
+├── assets/
+│ ├── tiles/custom/ — PNG tiles when USE_IMAGE_TILES is enabled
+│ ├── sprites/ — characters, enemies, pets, mounts, props
+│ ├── fonts/
+│ ├── audio/
+│ └── reference/ — Nano Banana art bible (not loaded by game)
+├── data/ — JSON content (items, recipes, enemies, bosses, pets, mounts)
+└── saves/ — runtime saves (gitignored)
+
+text
+
+---
+
+## 4. WORLD ARCHITECTURE
+
+### Vertical structure — 1024 tiles tall
+
+Surface at Z ≈ 890–940. Bedrock at Z 0. Surface varies by ±50 tiles. **Higher Z = closer to sky. Lower Z = deeper underground.**
+
+| Depth (below surface) | Layer Name | Biome | Notable |
+|---|---|---|---|
+| Surface +0 to +50 above | **Verdant Hills** | Grass, trees, wildlife, safe at day |
+| 0 to −10 | **Topsoil** | Dirt, first caves, easy ores |
+| −10 to −60 | **Stonebeds** | Stone, copper, iron, boss 1 chamber |
+| −60 to −200 | **Crystal Caverns** | Crystals, gold, luminous fungi, boss 2 |
+| −200 to −500 | **Fungal Deeps** | Massive mushrooms, poison, boss 3 |
+| −500 to −900 | **Ash Halls** | Lava, obsidian, endgame ores, boss 4 |
+| −900 to −1024 | **The Mouth** | Final chamber, story climax, boss 5 (final) |
+
+### Horizontal — infinite
+
+The world is a **pure function** of (x, y, z) and a seed. Same seed always produces the same world. Player edits are stored in a sparse overlay dictionary.
+
+`WorldData.get_tile(x, y, z)` works for ANY integer (x, y) — no bounds. The world streams chunks around the player.
+
+### Chunks
+
+- **CHUNK_X = 32**, **CHUNK_Y = 32** (in tiles)
+- Load radius: 3 chunks horizontally, 2 vertically
+- Each chunk stores all Z layers for its X-range
+
+### Camera
+
+- Side-scroller orthographic camera
+- Follows player horizontally with smoothing
+- Follows player vertically when underground (Z < 880)
+- **Above ground**: camera stays at a fixed Y height near the surface, only scrolls horizontally
+- Zoom range: 0.7 to 2.5, default 1.3
+- No rotation
+
+### Current implementation state
+
+**Working:**
+- WorldData — procedural infinite world with edits overlay
+- ChunkManager — loads/unloads chunks around player
+- WorldRenderer2D — draws flat 32×32 tiles in a side-scroller view
+- TileGenerator2D — procedural tile textures
+- TreeLayer — trees as 2D sprites
+- Player2D — left/right movement, jump, gravity, tile collision
+- Dig & place with Z tracking
+- 60 FPS on MX330
+- Caves, ores, biomes, depth gradient
+- Inventory, hotbar, crafting
+- Menus
+
+**Not yet built:** enemies, combat, bosses, pets, mounts, day/night, lighting, NPCs, save/load, audio.
+
+---
+
+## 5. LORE — THE WORLD OF VAEL
+
+### The World Before
+
+Long ago, the world above was called **Vael** — a green continent ruled by nine city-states, each built around a **Well**. The Wells were not water. They were holes in the world that went down, past stone, past fire, past everything. Each city sent expeditions down. None returned.
+
+### The Silence
+
+Two hundred years ago, the Wells **sealed themselves**. Overnight. The expeditions stopped. The cities emptied. Something happened that nobody wrote down, because nobody who knew it survived.
+
+### The Present
+
+You wake up on the surface of Vael with no memory. The sky is dark. The wells are open again — but they hum now. A low, endless resonance that the surface people call **the Vortex**. It pulls at the deep. It pulls at you.
+
+You have nothing. You have a hand. And you have the overwhelming feeling that **something is calling you down**.
+
+### The Truth (revealed through gameplay)
+
+Every layer of the world is a **memory** — a fossilized moment from the world before the Wells sealed. The ores are compressed grief. The crystals are frozen voices. The deeper you dig, the closer you get to the moment of the Silence itself — and to the thing that lives at the bottom that caused it.
+
+### The Two Endings
+
+1. **Seal** — Rebuild the Wells' seals using materials from every layer, locking the Vortex again. Safe, quiet, forgetful. The world returns to what it was.
+
+2. **Descend** — Reach the bottom, meet what's there, and choose to stay. The world changes. You change. The game ends, but differently.
+
+### Story beats
+
+- **Depth 0–60:** Carved stones with a language you can almost read. Small hints.
+- **Depth 60–200:** Meet the Chronicler NPC who translates. First real lore dump. Nine cities named.
+- **Depth 200–500:** Found journals from past expeditions. They describe going deeper and never returning.
+- **Depth 500–900:** Journals become desperate. Something is down there. Something wants visitors.
+- **Depth 900–1024:** The Mouth. No enemies. Just atmosphere and the final choice.
+
+---
+
+## 6. BIOMES — 7 TOTAL
+
+Each biome defines tileset, ambient lighting, enemy pool, ambient sound, and hazards.
+
+1. **Verdant Hills** (surface) — grass, trees, safe
+2. **Topsoil Caves** — dirt, first ores, easy enemies
+3. **Stonebeds** — stone, iron, rock golems
+4. **Crystal Caverns** — cyan/magenta, luminous, crystal spiders
+5. **Fungal Deeps** — purple/sick green, spores, poison
+6. **Ash Halls** — red/orange/black, lava, fire elementals
+7. **The Mouth** — pure black/violet, no enemies, final choice
+
+---
+
+## 7. PLAYER SYSTEMS
+
+### Classes (4)
+
+**Warrior** — melee, rage resource. Sword + shield. +50% melee damage, +25% max HP.
+**Mage** — ranged magic, mana resource. Staff. +75% spell damage, +50% max mana.
+**Ranger** — bows & thrown, focus resource. Bow. +50% ranged damage, +30% movement speed.
+**Summoner** — minions, soul slots resource. Wand. +1 minion slot, minions scale with player level.
+
+### Survival Meters
+
+Health (100 base), Hunger (8 min), Thirst (5 min), Fatigue (12 hrs), Temperature (biome-dependent), Stress (increases underground, reduces near light/shelter).
+
+### Skills (level 1–10)
+
+Mining, Combat, Crafting, Survival, Exploration. Level by doing. No skill points. XP bar per action.
+
+### Movement
+
+- Walk left/right (or A/D, or arrow keys, rebindable)
+- Jump (Space, rebindable)
+- Fall with gravity
+- Dodge roll (later phase)
+- No fly, no swim (for now)
+
+---
+
+## 8. COMBAT
+
+- **Melee** — left-click swing in facing direction. Hitbox arc 90°. Damage types: blunt, slash, pierce.
+- **Ranged** — bows, thrown weapons, magic projectiles. Aim with cursor. Draw, release.
+- **Abilities** — class-specific active skills on cooldown.
+- **Status effects** — burn, poison, bleed, slow, stun, freeze, shock.
+- **Enemy AI** — state machine: idle → spot → chase → attack → flee-low-hp → call-for-help.
+- **Sound propagation** — mining is loud. Sneaking is silent.
+
+See `ENEMY_DESIGN.md` for the full enemy class system (Brute/Caster/Archer/Summoner/Rogue/Beast) and biome rosters.
+
+---
+
+## 9. ENEMIES — ~85 REGULAR + ~30 ELITES
+
+Full design lives in `ENEMY_DESIGN.md`. Summary:
+
+- Every enemy has a **class** (Brute, Caster, Archer, Summoner, Rogue, Beast)
+- Each biome has ~12 regular + 4–5 elites
+- Bosses use the same classes
+- Cross-class hybrids for mid-to-late game
+
+---
+
+## 10. BOSSES — 10 MAIN + 6 OPTIONAL = 16 TOTAL
+
+### Main bosses (required for story)
+
+1. **The Buried King** (Stonebeds, ~50) — Brute. Arena: throne room. Drops: King's Blade, Iron Crown, Key.
+2. **The Choir** (Crystal Caverns, ~150) — Summoner. Arena: crystal amphitheater. Kill within 5s of each other or they revive.
+3. **The Rotmother** (Fungal Deeps, ~350) — Summoner/Caster. Spores. Burn them with fire.
+4. **The Mouth's Keeper** (Ash Halls, ~700) — Brute. Arena: obsidian bridge. Bridge breaks in stages.
+5. **The Mouth** (depth 1024) — Beyond classes. Story-driven. Two endings.
+
+### Optional bosses (unique loot)
+
+6. **Warden of the Deep Verdant** — surface, secret altar. Drops: Living Bark, Sapling Sprite pet, Forest Walker mount.
+7. **The Iron Congregation** — Stonebeds forge. Drops: Gearwork Shield, Cog Sprite pet.
+8. **The Frozen Vigil** — tundra. Drops: Frostbite Blade, Snow Fox pet, Ice Drake mount.
+9. **The Drowned Choir-Below** — deep water. Drops: Tidecaller Trident, Abyssal Eel pet.
+10. **The First Visitor** — deepest optional. Rotates between all 4 player classes. Drops: Visitor's Echo, Void Cub pet, Void Steed mount.
+
+### Additional optional
+
+11. **The Grinning Trader** — disguised NPC. Drops: Merchant's Coin, Shadow Cat pet.
+12. **Hive Mother** — Fungal side area. Drops: Chitin Plate, Bee Swarm pet.
+13. **The Singed One** — Ash magma chamber. Drops: Ember Core, Magma Cub pet, Ember Charger mount.
+14. **The Silence** — a boss that doesn't attack. Drops: Silence Fragment, Whisper pet.
+15. **The Tides of Vael** — world-edge ocean. Drops: Tide Stone, Wave Serpent pet, Sea Drake mount.
+16. **The Forgotten King of Crystal** — Crystal Caverns secret chamber. Drops: Radiant Crown, Prism Dragonling pet, Crystal Wyrm mount.
+
+Full art reference lives in `assets/reference/bosses/`.
+
+---
+
+## 11. PETS — 16 TYPES
+
+Pets follow you, grant passive bonuses, do NOT fight. One active at a time. Stored in a Pet Sanctuary block.
+
+Full list in `ENEMY_DESIGN.md` and `assets/reference/`.
+
+---
+
+## 12. MOUNTS — 8 TYPES
+
+Mounts give speed + special traversal. One active at a time. Stored in a Stable block. Press M to mount/dismount.
+
+---
+
+## 13. ITEMS
+
+| Category | Count |
+|---|---|
+| Blocks (placeable tiles) | 40 |
+| Ores | 8 (copper, iron, silver, gold, crystal, obsidian, emberstone, voidstone) |
+| Tools | 16 (pickaxe/axe/sword/shovel × 4 tiers) |
+| Weapons | 24 (melee, ranged, magic, summoner) |
+| Armor sets | 8 |
+| Consumables | 25 |
+| Quest items | 15 |
+| Pets (items) | 16 |
+| Mounts (items) | 8 |
+| **Total** | **~160 items** |
+
+Items defined in `data/items.json` — never hardcoded.
+
+---
+
+## 14. CRAFTING
+
+Recipes in `data/recipes.json`. Stations: workbench, furnace, anvil, alchemy table, altar, pet sanctuary, stable. ~220 recipes total. UI: grid, filter by "can craft", search.
+
+---
+
+## 15. BASE BUILDING
+
+Place blocks anywhere. Functional blocks: door, bed, chest, furnace, workbench, anvil, torch, campfire, portal, pet sanctuary, stable. Room detection: enclosed rooms give bonuses. NPC housing: valid room → NPC moves in.
+
+---
+
+## 16. NPCs — 5 RECRUITABLE
+
+- **The Guide** — tips, never fights
+- **The Merchant** — buys/sells
+- **The Blacksmith** — upgrades gear
+- **The Alchemist** — crafting and potions
+- **The Chronicler** — lore, hints at endings
+
+---
+
+## 17. DAY/NIGHT CYCLE
+
+20 minutes real-time per day. Day (0:00–8:00): safe on surface. Dusk (8:00–10:00): enemies begin spawning. Night (10:00–18:00): dangerous above, safer below. Dawn (18:00–20:00): enemies retreat.
+
+Sky changes color: dawn orange → day blue → dusk pink → night black. Stars appear at night.
+
+---
+
+## 18. LIGHTING
+
+- Surface: sunlit, gradient sky, shadow direction
+- Torches emit light (8-tile radius), propagate around corners
+- Light level affects enemy spawns, damage, visibility
+- Bioluminescence in deeper biomes
+- Depth darkening: multiply brightness by `depth_darken(z)`
+
+---
+
+## 19. AUDIO
+
+- Ambient: wind, birds, drips, low drone deeper down
+- ~50 SFX: dig, break, footsteps, enemy hits, UI clicks, level up, pet chirps, mount gallops
+- 5 adaptive music tracks: surface, underground, boss, cave, ending
+
+---
+
+## 20. UI SCREENS
+
+Main Menu, World Creation, Character Select, Loading, HUD, Inventory, Crafting, Character, Pet Sanctuary UI, Stable UI, Map, Pause Menu, Dialogue, Boss Intro.
+
+All port over from the previous project. See `scripts/ui/` and `scenes/ui/`.
+
+---
+
+## 21. DESIGN PILLARS
+
+1. **The descent is the game.** Everything pushes you down. Going down makes the world angrier.
+2. **Every action leaves a mark.** Dig a hole — it stays. Kill a boss — its drop matters.
+3. **The player is always vulnerable, never helpless.**
+4. **Collection is a reward.** Pets, mounts, items — hunting them is half the fun.
+
+---
+
+## 22. PERFORMANCE TARGETS
+
+- 60 FPS on NVIDIA MX330
+- < 1.5 GB RAM peak
+- < 100 MB install
+- < 5 sec world load
+- Instant main menu
+
+---
+
+## 23. WORKFLOW RULES FOR YOU (CLINE)
+
+1. **Plan mode first** for any task that touches 2+ files. Describe what you'll change.
+2. **One feature per task.** Don't bundle.
+3. **Test after every change.**
+4. **Surgical edits.** Don't rewrite files that work.
+5. **Commit after every working task.**
+6. **Ask before assuming.**
+7. **Type everything.**
+8. **No comments unless "why" is non-obvious.**
+9. **No features not asked for.**
+10. **No refactoring "while you're at it".**
+11. **Do NOT read the frozen project at `~/Projects/vortex/`** unless explicitly told to. It's the old isometric version.
+12. **No isometric math anywhere.** This is side-view 2D.

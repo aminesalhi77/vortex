@@ -26,7 +26,7 @@ const ZOOM_SMOOTH := 20.0
 const GRAVITY_TILES_S2 := 40.0
 const MAX_FALL_TILES_S := 18.0
 const CAVE_ZOOM := 1.5
-const CAVE_DEPTH := 5
+const CAVE_DEPTH := 2
 
 const SHADOW_COLOR := Color(0, 0, 0, 0.32)
 const SPRITE_SCRIPT := preload("res://scripts/entities/player_sprite.gd")
@@ -85,7 +85,7 @@ func _process(delta: float) -> void:
 #	Underground camera
 # ============================================================
 
-func _is_underground() -> bool:
+func is_underground() -> bool:
 	if world == null:
 		return false
 	var cx := int(floor(tile_pos.x))
@@ -94,7 +94,7 @@ func _is_underground() -> bool:
 
 
 func _update_zoom(delta: float) -> void:
-	var underground := _is_underground()
+	var underground := is_underground()
 	# maxf so a player who already zoomed in past CAVE_ZOOM is never pulled back
 	# out underground, and their setting is restored untouched on the surface.
 	var desired: float = maxf(zoom_target, CAVE_ZOOM) if underground else zoom_target

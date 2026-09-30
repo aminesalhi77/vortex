@@ -7,14 +7,15 @@ const ELEV := Constants.TILE_ELEV
 
 const VIEW_DEPTH_BELOW := 40
 const VIEW_DEPTH_ABOVE := 25
+const VIEW_DEPTH_ABOVE_UNDERGROUND := 3
 
 # The diamond center inside the generated top texture.
 const TOP_ANCHOR := Vector2(32.0, 16.0)
 
-# Atlas layout: white cell + (24 tile types x 3 variants) x (top+side).
+# Atlas layout: white cell + (29 tile types x 3 variants) x (top+side).
 const ATLAS_COLS := 6
 const CELL_PAD := 2
-const TILE_COUNT := 24
+const TILE_COUNT := 29
 const VARIANT_COUNT := 3
 
 # Perf probe (temporary instrumentation, removed after the before/after compare).
@@ -59,9 +60,10 @@ func setup(world_ref: WorldData, manager_ref: ChunkManager) -> void:
 func request_redraw() -> void: needs_redraw = true
 func redraw_all() -> void: needs_redraw = true
 
-func set_view_z(player_z: int) -> void:
+func set_view_z(player_z: int, underground: bool = false) -> void:
+	var above := VIEW_DEPTH_ABOVE_UNDERGROUND if underground else VIEW_DEPTH_ABOVE
 	var new_min := clampi(player_z - VIEW_DEPTH_BELOW, 0, world.depth - 1)
-	var new_max := clampi(player_z + VIEW_DEPTH_ABOVE, 0, world.depth - 1)
+	var new_max := clampi(player_z + above, 0, world.depth - 1)
 	if new_min != view_z_min or new_max != view_z_max:
 		view_z_min = new_min
 		view_z_max = new_max

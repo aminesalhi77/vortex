@@ -187,7 +187,7 @@ func _update_chunks() -> void:
 func _sync_view_z() -> void:
 	if world_renderer == null or player == null:
 		return
-	world_renderer.set_view_z(player.current_z)
+	world_renderer.set_view_z(player.current_z, player.is_underground())
 
 
 func _update_hover() -> void:
