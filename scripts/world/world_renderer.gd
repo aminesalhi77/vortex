@@ -45,13 +45,17 @@ const EVICT_MARGIN := 4
 # the visible edge instead of popping in the moment it is stepped on.
 const LIGHT_MARGIN := 2
 
-# Atlas layout: 29 tile types x 16 merge masks x 3 jitters, one 16x16 cell each.
-# 1392 cells laid out 32 wide keeps the atlas at 512x704.
+# Atlas layout: one atlas slot per tile type x 16 merge masks x 3 jitters, each a
+# single 16x16 cell. The type count is read from TileGenerator rather than
+# repeated here, so adding a tile type needs no edit to this file.
 const ATLAS_COLS := 32
 const VARIANT_COUNT := 3
 const MASK_COUNT := TileGenerator.MASK_COUNT
 const CELLS_PER_TILE := MASK_COUNT * VARIANT_COUNT
-const TILE_COUNT := 29
+# Derived from TileGenerator so adding a tile type needs no edit here. This is a
+# static var rather than a const because Array.size() is a call, and GDScript
+# only folds literal arithmetic into a const expression.
+static var TILE_COUNT: int = TileGenerator.TYPES.size()
 
 # --- Underground visibility cull ---
 # How much of the column is drawn around the player. Near the surface the whole
@@ -120,7 +124,7 @@ var _region_size: Vector2i = Vector2i.ZERO
 var _sources: PackedInt32Array = PackedInt32Array()
 
 # Extra atlas cells beyond TYPES: props drawn on their own, not terrain. The
-# torch is here because cave_probe asserts TYPES.size() == 29.
+# torch is here because cave_probe asserts an exact TYPES.size().
 const EXTRA_TILES: Array = [Constants.T_TORCH]
 
 var _material: ShaderMaterial = null

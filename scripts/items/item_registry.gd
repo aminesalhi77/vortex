@@ -41,6 +41,10 @@ const TILE_ITEMS := {
 	Constants.T_GOLD_EXPOSED: "gold_ore",
 	Constants.T_CRYSTAL_EXPOSED: "crystal_ore",
 	Constants.T_OBSIDIAN_EXPOSED: "obsidian",
+	# Built blocks drop themselves, so mining a placed plank wall gives planks
+	# back instead of nothing.
+	Constants.T_PLANKS: "planks",
+	Constants.T_STONE_BRICK: "stone_brick",
 	# T_LAVA is deliberately absent: it is unbreakable, so digging never
 	# succeeds and no drop is ever requested. The item def exists for later use.
 }

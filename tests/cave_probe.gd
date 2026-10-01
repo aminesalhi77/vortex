@@ -647,8 +647,8 @@ func _measure_palette() -> void:
 			"%s drops the buried ore's item, got '%s'" % [label, ItemRegistry.item_for_tile(t)])
 
 	_assert(ItemRegistry.has_item("chamber_token"), "chamber_token has an item def")
-	_assert(TileGenerator.TYPES.size() == 29,
-		"29 tile types generated, got %d" % TileGenerator.TYPES.size())
+	_assert(TileGenerator.TYPES.size() == 31,
+		"31 tile types generated, got %d" % TileGenerator.TYPES.size())
 
 
 func _item_id_for(t: int) -> String:

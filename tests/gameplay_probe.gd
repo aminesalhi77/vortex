@@ -143,6 +143,44 @@ func _run() -> void:
 	_main.call("_place_at", empty_hand)
 	_check(world.get_tile(empty_hand.x, 0, empty_hand.z) == Constants.T_AIR, "an empty hand places nothing")
 
+	# --- Crafted blocks are placeable and drop themselves ---
+	inv.add_item("planks", 8)
+	_select(inv, "planks")
+	var wall := Vector3i(target.x + 1, 0, world.get_top_solid_z(target.x + 1, 0) + 1)
+	_main.call("_place_at", wall)
+	_check(world.get_tile(wall.x, 0, wall.z) == Constants.T_PLANKS, "planks from the hotbar place T_PLANKS")
+
+	inv.add_item("stone_brick", 8)
+	_select(inv, "stone_brick")
+	var brick := Vector3i(wall.x, 0, world.get_top_solid_z(wall.x, 0) + 1)
+	_main.call("_place_at", brick)
+	_check(world.get_tile(brick.x, 0, brick.z) == Constants.T_STONE_BRICK,
+		"stone_brick from the hotbar places T_STONE_BRICK")
+
+	player.call("set_tile_pos", Vector2(float(brick.x) + 0.5, float(brick.z) + 1.0))
+	mining.player_position = player.position
+	mining.set_tool(ItemRegistry.get_item("iron_pickaxe"))
+	for i in 60:
+		if mining.update(0.2, brick, true):
+			break
+	_check(world.get_tile(brick.x, 0, brick.z) == Constants.T_AIR, "T_STONE_BRICK can be mined back out")
+	var brick_drop: bool = false
+	for c in (_main.get("entities_root") as Node).get_children():
+		if str(c.get("item_id")) == "stone_brick" and int(c.get("count")) >= 1:
+			brick_drop = true
+	_check(brick_drop, "mining T_STONE_BRICK drops stone_brick")
+
+	# --- Dark stone is worth mining ---
+	var dark_recipe: Recipe = RecipeRegistry.get_recipe("stone_brick_from_dark_stone")
+	_check(dark_recipe != null, "the dark stone -> stone_brick recipe exists")
+	if dark_recipe != null:
+		inv.add_item("dark_stone", 1)
+		_check(RecipeRegistry.can_craft(dark_recipe, inv), "1 dark_stone crafts 4 stone_brick by hand")
+	_check(RecipeRegistry.get_recipe("stone_brick_from_deep_stone") != null,
+		"the deep stone -> stone_brick recipe exists")
+	_check(RecipeRegistry.get_recipe("furnace_from_dark_stone") != null,
+		"the dark stone -> furnace recipe exists")
+
 
 # Puts `item_id` in hotbar slot 0 and selects it ("" = select an empty slot).
 func _select(inv: PlayerInventory, item_id: String) -> void:

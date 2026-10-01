@@ -186,6 +186,9 @@ const TYPES := [
 	Constants.T_CRYSTAL_FORMATION, Constants.T_LAVA,
 	Constants.T_COPPER_EXPOSED, Constants.T_IRON_EXPOSED, Constants.T_GOLD_EXPOSED,
 	Constants.T_CRYSTAL_EXPOSED, Constants.T_OBSIDIAN_EXPOSED,
+	# Player-built blocks. World gen never places these; they exist so a crafted
+	# planks / stone_brick item has a tile to turn into.
+	Constants.T_PLANKS, Constants.T_STONE_BRICK,
 ]
 
 # Tiles that fill their whole square with one material, so they get no lit
@@ -193,6 +196,10 @@ const TYPES := [
 const UNCAPPED := [
 	Constants.T_LEAVES, Constants.T_WATER, Constants.T_LAVA,
 	Constants.T_GLOW_MUSHROOM, Constants.T_CRYSTAL_FORMATION,
+	# Built blocks are uncapped on purpose: a lit band on every tile would rule a
+	# bright line across a plank wall or a brick wall every 16 px. They carry their
+	# own board / course shading instead.
+	Constants.T_PLANKS, Constants.T_STONE_BRICK,
 ]
 
 static var _tex: Dictionary = {}
@@ -239,6 +246,10 @@ const IMAGE_TILES := {
 	Constants.T_GOLD_EXPOSED: "gold_ore_exposed_16x16.png",
 	Constants.T_CRYSTAL_EXPOSED: "crystal_ore_exposed_16x16.png",
 	Constants.T_OBSIDIAN_EXPOSED: "obsidian_ore_exposed_16x16.png",
+	# Built blocks. No hand-drawn file ships yet, so these fall back to the
+	# procedural art below until art is dropped into assets/tiles/custom/.
+	Constants.T_PLANKS: "planks_16x16.png",
+	Constants.T_STONE_BRICK: "stone_brick_16x16.png",
 }
 
 # filename -> texture, loaded once. Absent files are simply missing from this.
@@ -504,6 +515,10 @@ static func _detail(img: Image, tile: int, salt: int) -> void:
 			_soil(img, Constants.T_GRAVEL, salt, 14)
 		Constants.T_CAVE_GRAVEL:
 			_soil(img, Constants.T_CAVE_GRAVEL, salt, 18)
+		Constants.T_PLANKS:
+			_planks(img, salt)
+		Constants.T_STONE_BRICK:
+			_bricks(img, salt)
 		_:
 			_rock(img, tile, salt)
 
@@ -682,6 +697,73 @@ static func _road(img: Image, salt: int) -> void:
 	# Faint wheel ruts down the middle of the slab.
 	_fill_rect(img, 9, 0, 9, TILE - 1, _shift(base, 0.10))
 	_fill_rect(img, 22, 0, 22, TILE - 1, _shift(base, 0.10))
+
+
+# ============================================================
+#	Player-built blocks
+# ============================================================
+
+# Sawn boards laid flat: four 4px courses, a 1px seam between them and two nail
+# dots per course. The seam is the only horizontal line, so a stacked plank wall
+# reads as boards rather than as a grid.
+static func _planks(img: Image, salt: int) -> void:
+	var base: Color = Constants.side_color(Constants.T_PLANKS)
+	var seam: Color = _shift(base, -0.34)
+	var lip: Color = _shift(base, 0.16)
+	var nail: Color = _shift(base, -0.52)
+	var tone: Array[Color] = [_shift(base, 0.06), base, _shift(base, -0.07)]
+	for y in TILE:
+		var course: int = y / 4
+		if y % 4 == 3:
+			_fill_rect(img, 0, y, TILE - 1, y, seam)
+			continue
+		_fill_rect(img, 0, y, TILE - 1, y, tone[course % tone.size()])
+		if y % 4 == 0:
+			_fill_rect(img, 0, y, TILE - 1, y, lip)
+	# Grain: short dashes that follow the board, so a wall does not read as bars.
+	for i in 6:
+		var gy: int = _rnd(i, salt, 54, 0, 3) * 4 + 1 + _rnd(i, salt, 55, 0, 1)
+		var gx: int = _rnd(i, salt, 56, 1, TILE - 5)
+		_fill_rect(img, gx, gy, gx + 2 + _rnd(i, salt, 57, 0, 2), gy, _shift(base, -0.13))
+	# Nails: two per course, offset so the wall does not look stamped.
+	for i in 4:
+		var ny: int = i * 4 + 2
+		var nx: int = 2 + _rnd(i, salt, 58, 0, 2) * 12
+		_px(img, nx, ny, nail)
+		_px(img, nx, ny - 1, lip)
+
+
+# Coursed masonry: two 8px courses of bricks, alternate rows offset by half a
+# brick, mortar cut between them. Bricks are individually toned so a large wall
+# does not read as one grey field.
+static func _bricks(img: Image, salt: int) -> void:
+	var base: Color = Constants.side_color(Constants.T_STONE_BRICK)
+	var mortar: Color = _shift(base, -0.30)
+	var highlight: Color = _shift(base, 0.14)
+	var tone: Array[Color] = [_shift(base, 0.08), base, _shift(base, -0.09), _shift(base, 0.04)]
+	const BRICK_W := 8
+	for row in 2:
+		var y0: int = row * 8
+		# Half-brick stagger on the lower course, and i starts at -1 so the brick
+		# running off the left edge is drawn as a half brick at x 0.
+		var offset: int = 0 if row == 0 else BRICK_W / 2
+		for i in range(-1, 3):
+			var bx: int = i * BRICK_W + offset
+			var c: Color = tone[_rnd(i + 1, row * 4 + salt, 59, 0, tone.size() - 1)]
+			# Body, then a lit top edge and a shaded underside per course.
+			for y in range(y0, y0 + 8):
+				for x in range(bx, bx + BRICK_W):
+					_px(img, x, y, c if y < y0 + 6 else _shift(c, -0.12))
+			_fill_rect(img, bx, y0, bx + BRICK_W - 1, y0, highlight)
+		# Bed joint across the whole course, then the vertical joint last so it
+		# wins over the brick body where the two cross.
+		_fill_rect(img, 0, y0 + 7, TILE - 1, y0 + 7, mortar)
+		var joint: int = offset + BRICK_W - 1
+		_fill_rect(img, joint, y0, joint, y0 + 6, mortar)
+	# A little grit so the mortar is not a perfect line.
+	for i in 10:
+		_px(img, _rnd(i, salt, 60, 0, TILE - 1), _rnd(i, salt, 61, 0, TILE - 1),
+			_shift(base, -0.18))
 
 
 # ============================================================
