@@ -202,11 +202,13 @@ static var _built: bool = false
 # procedural art for that type; anything absent falls back to the generator, so
 # a missing file degrades to the old look rather than to a hole in the world.
 const USE_IMAGE_TILES := true
-const CUSTOM_TILE_DIR := "res://assets/tiles/custom/"
+# The Vortex block set (121 blocks, 16x16, made with cline_tasks/art_tools).
+# The older hand-made files in res://assets/tiles/custom/ are left untouched;
+# point this back there to use them again.
+const CUSTOM_TILE_DIR := "res://assets/tiles/vortex/"
 
-# Tile id -> file name. Silver stands in for iron and diamond for crystal,
-# because those are the ore images that were drawn. The exposed variants reuse
-# their buried ore's file so a vein looks the same however it is broken.
+# Tile id -> file name. Every tile type the engine has gets art; the exposed
+# ore variants (a vein broken open to cave air) have their own brighter files.
 const IMAGE_TILES := {
 	Constants.T_GRASS: "grass_16x16.png",
 	Constants.T_DIRT: "dirt_16x16.png",
@@ -215,16 +217,28 @@ const IMAGE_TILES := {
 	Constants.T_SNOW: "snow_16x16.png",
 	Constants.T_WOOD: "wood_16x16.png",
 	Constants.T_LEAVES: "leaf_16x16.png",
-	Constants.T_COPPER: "copper_16x16.png",
-	Constants.T_COPPER_EXPOSED: "copper_16x16.png",
-	Constants.T_IRON: "silver_16x16.png",
-	Constants.T_IRON_EXPOSED: "silver_16x16.png",
-	Constants.T_GOLD: "gold_16x16.png",
-	Constants.T_GOLD_EXPOSED: "gold_16x16.png",
-	Constants.T_CRYSTAL: "diamond_16x16.png",
-	Constants.T_CRYSTAL_EXPOSED: "diamond_16x16.png",
-	Constants.T_OBSIDIAN: "obsidian_16x16.png",
-	Constants.T_OBSIDIAN_EXPOSED: "obsidian_16x16.png",
+	Constants.T_COPPER: "copper_ore_16x16.png",
+	Constants.T_IRON: "iron_ore_16x16.png",
+	Constants.T_GOLD: "gold_ore_16x16.png",
+	Constants.T_CRYSTAL: "crystal_ore_16x16.png",
+	Constants.T_OBSIDIAN: "obsidian_ore_16x16.png",
+	Constants.T_WATER: "water_16x16.png",
+	Constants.T_GRAVEL: "gravel_16x16.png",
+	Constants.T_ROCK: "rock_16x16.png",
+	Constants.T_ROAD: "road_16x16.png",
+	Constants.T_BEDROCK: "bedrock_16x16.png",
+	Constants.T_MOSS_STONE: "moss_stone_16x16.png",
+	Constants.T_DARK_STONE: "dark_stone_16x16.png",
+	Constants.T_DEEP_STONE: "deep_stone_16x16.png",
+	Constants.T_CAVE_GRAVEL: "cave_gravel_16x16.png",
+	Constants.T_GLOW_MUSHROOM: "glow_mushroom_16x16.png",
+	Constants.T_CRYSTAL_FORMATION: "crystal_formation_16x16.png",
+	Constants.T_LAVA: "lava_16x16.png",
+	Constants.T_COPPER_EXPOSED: "copper_ore_exposed_16x16.png",
+	Constants.T_IRON_EXPOSED: "iron_ore_exposed_16x16.png",
+	Constants.T_GOLD_EXPOSED: "gold_ore_exposed_16x16.png",
+	Constants.T_CRYSTAL_EXPOSED: "crystal_ore_exposed_16x16.png",
+	Constants.T_OBSIDIAN_EXPOSED: "obsidian_ore_exposed_16x16.png",
 }
 
 # filename -> texture, loaded once. Absent files are simply missing from this.
@@ -252,12 +266,12 @@ static func build() -> void:
 	for entry in TYPES:
 		var tile: int = entry
 		var list: Array = []
-		# Every variant reuses the one hand-made image; only types with no file
-		# fall through to the procedural path, where the variants still matter.
+		# Image tiles keep their own three variant files; types with no file fall
+		# through to the procedural path, where the variants still matter.
 		var img: Texture2D = _image_for(tile)
 		if img != null:
 			for variant in VARIANTS:
-				list.append(img)
+				list.append(_image_variant(tile, variant))
 		else:
 			for variant in VARIANTS:
 				list.append(ImageTexture.create_from_image(_build_tile(tile, variant)))
@@ -303,6 +317,39 @@ static func _image_for(tile: int) -> Texture2D:
 	return tex
 
 
+# The file variant `v` of a tile type actually resolves to: "<name>_16x16_v1.png"
+# / "_v2.png" next to the main file when present, otherwise the main file itself.
+static func _variant_file(tile: int, v: int) -> String:
+	if not IMAGE_TILES.has(tile):
+		return ""
+	if v <= 0:
+		return str(IMAGE_TILES[tile])
+	var name: String = str(IMAGE_TILES[tile]).replace(".png", "_v%d.png" % v)
+	if ResourceLoader.exists(CUSTOM_TILE_DIR + name):
+		return name
+	return str(IMAGE_TILES[tile])
+
+
+# Variant `v` of an image tile. Three variants per block break up the grid
+# repetition; a block without variant files uses its main picture for all three.
+static func _image_variant(tile: int, v: int) -> Texture2D:
+	var base: Texture2D = _image_for(tile)
+	if base == null or v <= 0:
+		return base
+	var file: String = _variant_file(tile, v)
+	if file == str(IMAGE_TILES.get(tile, "")):
+		return base
+	if _image_cache.has(file):
+		return _image_cache[file]
+	var path: String = CUSTOM_TILE_DIR + file
+	var res: Resource = ResourceLoader.load(path)
+	var tex: Texture2D = base
+	if res != null and res is Texture2D:
+		tex = res
+	_image_cache[file] = tex
+	return tex
+
+
 static func _load_images() -> void:
 	_image_cache.clear()
 	_missing.clear()
@@ -344,9 +391,12 @@ static func texture(tile: int, variant: int) -> Texture2D:
 static func base_image(tile: int, jitter: int) -> Image:
 	if not _built:
 		build()
-	var tex: Texture2D = _image_for(tile)
+	var variant: int = jitter % VARIANTS
+	var tex: Texture2D = _image_variant(tile, variant)
 	if tex != null:
-		var file: String = IMAGE_TILES[tile]
+		# Keyed on the variant file, not the type's main file: all three variants
+		# of one block would otherwise share a single decoded image.
+		var file: String = _variant_file(tile, variant)
 		if not _image_data_cache.has(file):
 			var decoded: Image = tex.get_image()
 			if decoded.get_format() != Image.FORMAT_RGBA8:
@@ -354,7 +404,7 @@ static func base_image(tile: int, jitter: int) -> Image:
 			_image_data_cache[file] = decoded
 		# A duplicate, because the caller mutates what it gets to build a mask.
 		return (_image_data_cache[file] as Image).duplicate() as Image
-	return _build_tile(tile, jitter % VARIANTS)
+	return _build_tile(tile, variant)
 
 
 static func variant_for(a: int, b: int) -> int:
@@ -363,6 +413,12 @@ static func variant_for(a: int, b: int) -> int:
 
 static func has_art(tile: int) -> bool:
 	return _tex.has(tile)
+
+
+# True when the tile is drawn from a PNG. Those are seamless by design, so the
+# atlas must use them untouched (no merge_edges smearing).
+static func is_image_tile(tile: int) -> bool:
+	return _image_for(tile) != null
 
 
 

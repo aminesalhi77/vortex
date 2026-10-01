@@ -336,7 +336,8 @@ func _build_atlas() -> void:
 			for m in MASK_COUNT:
 				var mask: int = m
 				var variant_img: Image = fitted.duplicate() as Image
-				TileGenerator.merge_edges(variant_img, mask)
+				if not TileGenerator.is_image_tile(tile):
+					TileGenerator.merge_edges(variant_img, mask)
 				img.blit_rect(variant_img, Rect2i(0, 0, cell, cell), _cell_origin(tile, mask, v))
 	# Props: already full-cell and transparent where empty, so they are blitted
 	# as drawn rather than cropped, scaled and border-bled like terrain.

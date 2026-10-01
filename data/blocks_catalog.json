@@ -1,0 +1,2426 @@
+{
+ "version": 1,
+ "tile_size": 16,
+ "blocks": [
+  {
+   "id": "cloud",
+   "name": "Cloud",
+   "layer": "sky",
+   "hardness": 0.3,
+   "tier": 0,
+   "family": "cloud",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "cloud",
+   "existing": null,
+   "file16": "cloud_16x16.png",
+   "file32": "cloud_32x32.png",
+   "variants16": [
+    "cloud_16x16.png",
+    "cloud_16x16_v1.png",
+    "cloud_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "rain_cloud",
+   "name": "Rain Cloud",
+   "layer": "sky",
+   "hardness": 0.3,
+   "tier": 0,
+   "family": "cloud",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "rain_cloud",
+   "existing": null,
+   "file16": "rain_cloud_16x16.png",
+   "file32": "rain_cloud_32x32.png",
+   "variants16": [
+    "rain_cloud_16x16.png",
+    "rain_cloud_16x16_v1.png",
+    "rain_cloud_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "skystone",
+   "name": "Skystone",
+   "layer": "sky",
+   "hardness": 1.2,
+   "tier": 1,
+   "family": "skystone",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "skystone",
+   "existing": null,
+   "file16": "skystone_16x16.png",
+   "file32": "skystone_32x32.png",
+   "variants16": [
+    "skystone_16x16.png",
+    "skystone_16x16_v1.png",
+    "skystone_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "aether_soil",
+   "name": "Aether Soil",
+   "layer": "sky",
+   "hardness": 0.4,
+   "tier": 0,
+   "family": "aether",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "aether_soil",
+   "existing": null,
+   "file16": "aether_soil_16x16.png",
+   "file32": "aether_soil_32x32.png",
+   "variants16": [
+    "aether_soil_16x16.png",
+    "aether_soil_16x16_v1.png",
+    "aether_soil_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "aether_grass",
+   "name": "Aether Grass",
+   "layer": "sky",
+   "hardness": 0.4,
+   "tier": 0,
+   "family": "aether",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "aether_soil",
+   "existing": null,
+   "file16": "aether_grass_16x16.png",
+   "file32": "aether_grass_32x32.png",
+   "variants16": [
+    "aether_grass_16x16.png",
+    "aether_grass_16x16_v1.png",
+    "aether_grass_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "skystone_brick",
+   "name": "Skystone Brick",
+   "layer": "sky",
+   "hardness": 1.2,
+   "tier": 1,
+   "family": "skystone_brick",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "skystone_brick",
+   "existing": null,
+   "file16": "skystone_brick_16x16.png",
+   "file32": "skystone_brick_32x32.png",
+   "variants16": [
+    "skystone_brick_16x16.png",
+    "skystone_brick_16x16_v1.png",
+    "skystone_brick_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "starbrass_plate",
+   "name": "Starbrass Plate",
+   "layer": "sky",
+   "hardness": 1.5,
+   "tier": 2,
+   "family": "starbrass_plate",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "starbrass_plate",
+   "existing": null,
+   "file16": "starbrass_plate_16x16.png",
+   "file32": "starbrass_plate_32x32.png",
+   "variants16": [
+    "starbrass_plate_16x16.png",
+    "starbrass_plate_16x16_v1.png",
+    "starbrass_plate_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "sunglass",
+   "name": "Sunglass",
+   "layer": "sky",
+   "hardness": 0.3,
+   "tier": 0,
+   "family": "sunglass",
+   "light": "#ffe9a0",
+   "solid": true,
+   "transparent": true,
+   "drop": "sunglass",
+   "existing": null,
+   "file16": "sunglass_16x16.png",
+   "file32": "sunglass_32x32.png",
+   "variants16": [
+    "sunglass_16x16.png",
+    "sunglass_16x16_v1.png",
+    "sunglass_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "grass",
+   "name": "Grass",
+   "layer": "surface",
+   "hardness": 0.3,
+   "tier": 0,
+   "family": "soil",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "dirt",
+   "existing": "T_GRASS",
+   "file16": "grass_16x16.png",
+   "file32": "grass_32x32.png",
+   "variants16": [
+    "grass_16x16.png",
+    "grass_16x16_v1.png",
+    "grass_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "flower_grass",
+   "name": "Flowering Grass",
+   "layer": "surface",
+   "hardness": 0.3,
+   "tier": 0,
+   "family": "soil",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "dirt",
+   "existing": null,
+   "file16": "flower_grass_16x16.png",
+   "file32": "flower_grass_32x32.png",
+   "variants16": [
+    "flower_grass_16x16.png",
+    "flower_grass_16x16_v1.png",
+    "flower_grass_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "dirt",
+   "name": "Dirt",
+   "layer": "surface",
+   "hardness": 0.35,
+   "tier": 0,
+   "family": "soil",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "dirt",
+   "existing": "T_DIRT",
+   "file16": "dirt_16x16.png",
+   "file32": "dirt_32x32.png",
+   "variants16": [
+    "dirt_16x16.png",
+    "dirt_16x16_v1.png",
+    "dirt_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "sand",
+   "name": "Sand",
+   "layer": "surface",
+   "hardness": 0.3,
+   "tier": 0,
+   "family": "sand",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "sand",
+   "existing": "T_SAND",
+   "file16": "sand_16x16.png",
+   "file32": "sand_32x32.png",
+   "variants16": [
+    "sand_16x16.png",
+    "sand_16x16_v1.png",
+    "sand_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "dune_sand",
+   "name": "Dune Sand",
+   "layer": "surface",
+   "hardness": 0.3,
+   "tier": 0,
+   "family": "sand",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "dune_sand",
+   "existing": null,
+   "file16": "dune_sand_16x16.png",
+   "file32": "dune_sand_32x32.png",
+   "variants16": [
+    "dune_sand_16x16.png",
+    "dune_sand_16x16_v1.png",
+    "dune_sand_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "sandstone",
+   "name": "Sandstone",
+   "layer": "surface",
+   "hardness": 1.0,
+   "tier": 0,
+   "family": "sandstone",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "sandstone",
+   "existing": null,
+   "file16": "sandstone_16x16.png",
+   "file32": "sandstone_32x32.png",
+   "variants16": [
+    "sandstone_16x16.png",
+    "sandstone_16x16_v1.png",
+    "sandstone_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "hardened_sand",
+   "name": "Hardened Sand",
+   "layer": "surface",
+   "hardness": 0.8,
+   "tier": 0,
+   "family": "sandstone",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "hardened_sand",
+   "existing": null,
+   "file16": "hardened_sand_16x16.png",
+   "file32": "hardened_sand_32x32.png",
+   "variants16": [
+    "hardened_sand_16x16.png",
+    "hardened_sand_16x16_v1.png",
+    "hardened_sand_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "cactus",
+   "name": "Cactus",
+   "layer": "surface",
+   "hardness": 0.4,
+   "tier": 0,
+   "family": "cactus",
+   "light": null,
+   "solid": false,
+   "transparent": false,
+   "drop": "cactus",
+   "existing": null,
+   "file16": "cactus_16x16.png",
+   "file32": "cactus_32x32.png",
+   "variants16": [
+    "cactus_16x16.png",
+    "cactus_16x16_v1.png",
+    "cactus_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "snow",
+   "name": "Snow",
+   "layer": "surface",
+   "hardness": 0.3,
+   "tier": 0,
+   "family": "snow",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "snow",
+   "existing": "T_SNOW",
+   "file16": "snow_16x16.png",
+   "file32": "snow_32x32.png",
+   "variants16": [
+    "snow_16x16.png",
+    "snow_16x16_v1.png",
+    "snow_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "ice",
+   "name": "Ice",
+   "layer": "surface",
+   "hardness": 0.5,
+   "tier": 0,
+   "family": "ice",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "ice",
+   "existing": null,
+   "file16": "ice_16x16.png",
+   "file32": "ice_32x32.png",
+   "variants16": [
+    "ice_16x16.png",
+    "ice_16x16_v1.png",
+    "ice_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "ice_stone",
+   "name": "Ice Stone",
+   "layer": "surface",
+   "hardness": 1.0,
+   "tier": 1,
+   "family": "stone",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "ice_stone",
+   "existing": null,
+   "file16": "ice_stone_16x16.png",
+   "file32": "ice_stone_32x32.png",
+   "variants16": [
+    "ice_stone_16x16.png",
+    "ice_stone_16x16_v1.png",
+    "ice_stone_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "mud",
+   "name": "Mud",
+   "layer": "surface",
+   "hardness": 0.35,
+   "tier": 0,
+   "family": "mud",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "mud",
+   "existing": null,
+   "file16": "mud_16x16.png",
+   "file32": "mud_32x32.png",
+   "variants16": [
+    "mud_16x16.png",
+    "mud_16x16_v1.png",
+    "mud_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "swamp_grass",
+   "name": "Swamp Grass",
+   "layer": "surface",
+   "hardness": 0.35,
+   "tier": 0,
+   "family": "mud",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "mud",
+   "existing": null,
+   "file16": "swamp_grass_16x16.png",
+   "file32": "swamp_grass_32x32.png",
+   "variants16": [
+    "swamp_grass_16x16.png",
+    "swamp_grass_16x16_v1.png",
+    "swamp_grass_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "clay",
+   "name": "Clay",
+   "layer": "surface",
+   "hardness": 0.45,
+   "tier": 0,
+   "family": "clay",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "clay",
+   "existing": null,
+   "file16": "clay_16x16.png",
+   "file32": "clay_32x32.png",
+   "variants16": [
+    "clay_16x16.png",
+    "clay_16x16_v1.png",
+    "clay_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "gravel",
+   "name": "Gravel",
+   "layer": "surface",
+   "hardness": 0.4,
+   "tier": 0,
+   "family": "gravel",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "gravel",
+   "existing": "T_GRAVEL",
+   "file16": "gravel_16x16.png",
+   "file32": "gravel_32x32.png",
+   "variants16": [
+    "gravel_16x16.png",
+    "gravel_16x16_v1.png",
+    "gravel_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "rock",
+   "name": "Rock",
+   "layer": "surface",
+   "hardness": 0.8,
+   "tier": 0,
+   "family": "stone",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "rock",
+   "existing": "T_ROCK",
+   "file16": "rock_16x16.png",
+   "file32": "rock_32x32.png",
+   "variants16": [
+    "rock_16x16.png",
+    "rock_16x16_v1.png",
+    "rock_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "wood",
+   "name": "Wood",
+   "layer": "surface",
+   "hardness": 0.6,
+   "tier": 0,
+   "family": "wood",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "wood",
+   "existing": "T_WOOD",
+   "file16": "wood_16x16.png",
+   "file32": "wood_32x32.png",
+   "variants16": [
+    "wood_16x16.png",
+    "wood_16x16_v1.png",
+    "wood_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "leaves",
+   "name": "Leaves",
+   "layer": "surface",
+   "hardness": 0.15,
+   "tier": 0,
+   "family": "leaves",
+   "light": null,
+   "solid": false,
+   "transparent": false,
+   "drop": "leaves",
+   "existing": "T_LEAVES",
+   "file16": "leaf_16x16.png",
+   "file32": "leaves_32x32.png",
+   "variants16": [
+    "leaf_16x16.png",
+    "leaf_16x16_v1.png",
+    "leaf_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "pine_leaves",
+   "name": "Pine Needles",
+   "layer": "surface",
+   "hardness": 0.15,
+   "tier": 0,
+   "family": "leaves",
+   "light": null,
+   "solid": false,
+   "transparent": false,
+   "drop": "pine_leaves",
+   "existing": null,
+   "file16": "pine_leaves_16x16.png",
+   "file32": "pine_leaves_32x32.png",
+   "variants16": [
+    "pine_leaves_16x16.png",
+    "pine_leaves_16x16_v1.png",
+    "pine_leaves_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "autumn_leaves",
+   "name": "Autumn Leaves",
+   "layer": "surface",
+   "hardness": 0.15,
+   "tier": 0,
+   "family": "leaves",
+   "light": null,
+   "solid": false,
+   "transparent": false,
+   "drop": "autumn_leaves",
+   "existing": null,
+   "file16": "autumn_leaves_16x16.png",
+   "file32": "autumn_leaves_32x32.png",
+   "variants16": [
+    "autumn_leaves_16x16.png",
+    "autumn_leaves_16x16_v1.png",
+    "autumn_leaves_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "road",
+   "name": "Road",
+   "layer": "surface",
+   "hardness": 0.3,
+   "tier": 0,
+   "family": "road",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "road",
+   "existing": "T_ROAD",
+   "file16": "road_16x16.png",
+   "file32": "road_32x32.png",
+   "variants16": [
+    "road_16x16.png",
+    "road_16x16_v1.png",
+    "road_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "water",
+   "name": "Water",
+   "layer": "surface",
+   "hardness": 0,
+   "tier": 0,
+   "family": "water",
+   "light": null,
+   "solid": false,
+   "transparent": true,
+   "drop": "water",
+   "existing": "T_WATER",
+   "file16": "water_16x16.png",
+   "file32": "water_32x32.png",
+   "variants16": [
+    "water_16x16.png",
+    "water_16x16_v1.png",
+    "water_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "stone",
+   "name": "Stone",
+   "layer": "stonebeds",
+   "hardness": 0.8,
+   "tier": 0,
+   "family": "stone",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "stone",
+   "existing": "T_STONE",
+   "file16": "stone_16x16.png",
+   "file32": "stone_32x32.png",
+   "variants16": [
+    "stone_16x16.png",
+    "stone_16x16_v1.png",
+    "stone_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "cobblestone",
+   "name": "Cobblestone",
+   "layer": "stonebeds",
+   "hardness": 0.9,
+   "tier": 0,
+   "family": "cobble",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "cobblestone",
+   "existing": null,
+   "file16": "cobblestone_16x16.png",
+   "file32": "cobblestone_32x32.png",
+   "variants16": [
+    "cobblestone_16x16.png",
+    "cobblestone_16x16_v1.png",
+    "cobblestone_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "cracked_stone",
+   "name": "Cracked Stone",
+   "layer": "stonebeds",
+   "hardness": 0.7,
+   "tier": 0,
+   "family": "stone",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "cracked_stone",
+   "existing": null,
+   "file16": "cracked_stone_16x16.png",
+   "file32": "cracked_stone_32x32.png",
+   "variants16": [
+    "cracked_stone_16x16.png",
+    "cracked_stone_16x16_v1.png",
+    "cracked_stone_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "moss_stone",
+   "name": "Moss Stone",
+   "layer": "stonebeds",
+   "hardness": 0.9,
+   "tier": 0,
+   "family": "stone",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "moss_stone",
+   "existing": "T_MOSS_STONE",
+   "file16": "moss_stone_16x16.png",
+   "file32": "moss_stone_32x32.png",
+   "variants16": [
+    "moss_stone_16x16.png",
+    "moss_stone_16x16_v1.png",
+    "moss_stone_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "cave_gravel",
+   "name": "Cave Gravel",
+   "layer": "stonebeds",
+   "hardness": 0.5,
+   "tier": 0,
+   "family": "gravel",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "cave_gravel",
+   "existing": "T_CAVE_GRAVEL",
+   "file16": "cave_gravel_16x16.png",
+   "file32": "cave_gravel_32x32.png",
+   "variants16": [
+    "cave_gravel_16x16.png",
+    "cave_gravel_16x16_v1.png",
+    "cave_gravel_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "slate",
+   "name": "Slate",
+   "layer": "stonebeds",
+   "hardness": 1.0,
+   "tier": 0,
+   "family": "stone",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "slate",
+   "existing": null,
+   "file16": "slate_16x16.png",
+   "file32": "slate_32x32.png",
+   "variants16": [
+    "slate_16x16.png",
+    "slate_16x16_v1.png",
+    "slate_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "limestone",
+   "name": "Limestone",
+   "layer": "stonebeds",
+   "hardness": 0.8,
+   "tier": 0,
+   "family": "limestone",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "limestone",
+   "existing": null,
+   "file16": "limestone_16x16.png",
+   "file32": "limestone_32x32.png",
+   "variants16": [
+    "limestone_16x16.png",
+    "limestone_16x16_v1.png",
+    "limestone_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "granite",
+   "name": "Granite",
+   "layer": "stonebeds",
+   "hardness": 1.1,
+   "tier": 1,
+   "family": "granite",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "granite",
+   "existing": null,
+   "file16": "granite_16x16.png",
+   "file32": "granite_32x32.png",
+   "variants16": [
+    "granite_16x16.png",
+    "granite_16x16_v1.png",
+    "granite_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "marble",
+   "name": "Marble",
+   "layer": "stonebeds",
+   "hardness": 1.1,
+   "tier": 1,
+   "family": "marble",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "marble",
+   "existing": null,
+   "file16": "marble_16x16.png",
+   "file32": "marble_32x32.png",
+   "variants16": [
+    "marble_16x16.png",
+    "marble_16x16_v1.png",
+    "marble_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "dark_stone",
+   "name": "Dark Stone",
+   "layer": "deep",
+   "hardness": 1.0,
+   "tier": 0,
+   "family": "stone",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "dark_stone",
+   "existing": "T_DARK_STONE",
+   "file16": "dark_stone_16x16.png",
+   "file32": "dark_stone_32x32.png",
+   "variants16": [
+    "dark_stone_16x16.png",
+    "dark_stone_16x16_v1.png",
+    "dark_stone_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "deep_stone",
+   "name": "Deep Stone",
+   "layer": "deep",
+   "hardness": 1.0,
+   "tier": 0,
+   "family": "stone",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "deep_stone",
+   "existing": "T_DEEP_STONE",
+   "file16": "deep_stone_16x16.png",
+   "file32": "deep_stone_32x32.png",
+   "variants16": [
+    "deep_stone_16x16.png",
+    "deep_stone_16x16_v1.png",
+    "deep_stone_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "bedrock",
+   "name": "Bedrock",
+   "layer": "deep",
+   "hardness": -1,
+   "tier": 99,
+   "family": "bedrock",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "bedrock",
+   "existing": "T_BEDROCK",
+   "file16": "bedrock_16x16.png",
+   "file32": "bedrock_32x32.png",
+   "variants16": [
+    "bedrock_16x16.png",
+    "bedrock_16x16_v1.png",
+    "bedrock_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "crystal_rock",
+   "name": "Crystal Rock",
+   "layer": "crystal",
+   "hardness": 1.1,
+   "tier": 2,
+   "family": "crystal",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "crystal_rock",
+   "existing": null,
+   "file16": "crystal_rock_16x16.png",
+   "file32": "crystal_rock_32x32.png",
+   "variants16": [
+    "crystal_rock_16x16.png",
+    "crystal_rock_16x16_v1.png",
+    "crystal_rock_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "crystal_formation",
+   "name": "Crystal Formation",
+   "layer": "crystal",
+   "hardness": 1.5,
+   "tier": 3,
+   "family": "crystal",
+   "light": "#7ae8ff",
+   "solid": true,
+   "transparent": false,
+   "drop": "crystal_formation",
+   "existing": "T_CRYSTAL_FORMATION",
+   "file16": "crystal_formation_16x16.png",
+   "file32": "crystal_formation_32x32.png",
+   "variants16": [
+    "crystal_formation_16x16.png",
+    "crystal_formation_16x16_v1.png",
+    "crystal_formation_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "amethyst_cluster",
+   "name": "Amethyst Cluster",
+   "layer": "crystal",
+   "hardness": 1.5,
+   "tier": 3,
+   "family": "crystal",
+   "light": "#c49aff",
+   "solid": true,
+   "transparent": false,
+   "drop": "amethyst_cluster",
+   "existing": null,
+   "file16": "amethyst_cluster_16x16.png",
+   "file32": "amethyst_cluster_32x32.png",
+   "variants16": [
+    "amethyst_cluster_16x16.png",
+    "amethyst_cluster_16x16_v1.png",
+    "amethyst_cluster_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "glowing_quartz",
+   "name": "Glowing Quartz",
+   "layer": "crystal",
+   "hardness": 1.2,
+   "tier": 2,
+   "family": "crystal",
+   "light": "#ffffff",
+   "solid": true,
+   "transparent": false,
+   "drop": "glowing_quartz",
+   "existing": null,
+   "file16": "glowing_quartz_16x16.png",
+   "file32": "glowing_quartz_32x32.png",
+   "variants16": [
+    "glowing_quartz_16x16.png",
+    "glowing_quartz_16x16_v1.png",
+    "glowing_quartz_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "geode",
+   "name": "Geode",
+   "layer": "crystal",
+   "hardness": 1.6,
+   "tier": 3,
+   "family": "geode",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "amethyst",
+   "existing": null,
+   "file16": "geode_16x16.png",
+   "file32": "geode_32x32.png",
+   "variants16": [
+    "geode_16x16.png",
+    "geode_16x16_v1.png",
+    "geode_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "spore_soil",
+   "name": "Spore Soil",
+   "layer": "fungal",
+   "hardness": 0.45,
+   "tier": 0,
+   "family": "spore",
+   "light": "#ffd040",
+   "solid": true,
+   "transparent": false,
+   "drop": "spore_soil",
+   "existing": null,
+   "file16": "spore_soil_16x16.png",
+   "file32": "spore_soil_32x32.png",
+   "variants16": [
+    "spore_soil_16x16.png",
+    "spore_soil_16x16_v1.png",
+    "spore_soil_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "mycelium",
+   "name": "Mycelium",
+   "layer": "fungal",
+   "hardness": 0.45,
+   "tier": 0,
+   "family": "spore",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "spore_soil",
+   "existing": null,
+   "file16": "mycelium_16x16.png",
+   "file32": "mycelium_32x32.png",
+   "variants16": [
+    "mycelium_16x16.png",
+    "mycelium_16x16_v1.png",
+    "mycelium_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "fungal_rock",
+   "name": "Fungal Rock",
+   "layer": "fungal",
+   "hardness": 1.1,
+   "tier": 2,
+   "family": "fungal_rock",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "fungal_rock",
+   "existing": null,
+   "file16": "fungal_rock_16x16.png",
+   "file32": "fungal_rock_32x32.png",
+   "variants16": [
+    "fungal_rock_16x16.png",
+    "fungal_rock_16x16_v1.png",
+    "fungal_rock_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "fungal_cap",
+   "name": "Fungal Cap",
+   "layer": "fungal",
+   "hardness": 0.5,
+   "tier": 0,
+   "family": "fungal_cap",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "fungal_cap",
+   "existing": null,
+   "file16": "fungal_cap_16x16.png",
+   "file32": "fungal_cap_32x32.png",
+   "variants16": [
+    "fungal_cap_16x16.png",
+    "fungal_cap_16x16_v1.png",
+    "fungal_cap_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "fungal_stem",
+   "name": "Fungal Stem",
+   "layer": "fungal",
+   "hardness": 0.6,
+   "tier": 0,
+   "family": "fungal_stem",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "fungal_stem",
+   "existing": null,
+   "file16": "fungal_stem_16x16.png",
+   "file32": "fungal_stem_32x32.png",
+   "variants16": [
+    "fungal_stem_16x16.png",
+    "fungal_stem_16x16_v1.png",
+    "fungal_stem_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "spore_block",
+   "name": "Spore Block",
+   "layer": "fungal",
+   "hardness": 0.4,
+   "tier": 0,
+   "family": "spore_block",
+   "light": "#ffd040",
+   "solid": true,
+   "transparent": false,
+   "drop": "spore_block",
+   "existing": null,
+   "file16": "spore_block_16x16.png",
+   "file32": "spore_block_32x32.png",
+   "variants16": [
+    "spore_block_16x16.png",
+    "spore_block_16x16_v1.png",
+    "spore_block_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "glow_mushroom",
+   "name": "Glow Mushroom Block",
+   "layer": "fungal",
+   "hardness": 0.2,
+   "tier": 0,
+   "family": "glow_mushroom",
+   "light": "#ff9c3a",
+   "solid": true,
+   "transparent": false,
+   "drop": "glow_mushroom",
+   "existing": "T_GLOW_MUSHROOM",
+   "file16": "glow_mushroom_16x16.png",
+   "file32": "glow_mushroom_32x32.png",
+   "variants16": [
+    "glow_mushroom_16x16.png",
+    "glow_mushroom_16x16_v1.png",
+    "glow_mushroom_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "ash",
+   "name": "Ash",
+   "layer": "ash",
+   "hardness": 0.4,
+   "tier": 0,
+   "family": "ash",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "ash",
+   "existing": null,
+   "file16": "ash_16x16.png",
+   "file32": "ash_32x32.png",
+   "variants16": [
+    "ash_16x16.png",
+    "ash_16x16_v1.png",
+    "ash_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "ash_stone",
+   "name": "Ash Stone",
+   "layer": "ash",
+   "hardness": 1.4,
+   "tier": 3,
+   "family": "ash_stone",
+   "light": "#ff5020",
+   "solid": true,
+   "transparent": false,
+   "drop": "ash_stone",
+   "existing": null,
+   "file16": "ash_stone_16x16.png",
+   "file32": "ash_stone_32x32.png",
+   "variants16": [
+    "ash_stone_16x16.png",
+    "ash_stone_16x16_v1.png",
+    "ash_stone_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "basalt",
+   "name": "Basalt",
+   "layer": "ash",
+   "hardness": 1.4,
+   "tier": 3,
+   "family": "basalt",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "basalt",
+   "existing": null,
+   "file16": "basalt_16x16.png",
+   "file32": "basalt_32x32.png",
+   "variants16": [
+    "basalt_16x16.png",
+    "basalt_16x16_v1.png",
+    "basalt_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "magma_rock",
+   "name": "Magma Rock",
+   "layer": "ash",
+   "hardness": 1.6,
+   "tier": 4,
+   "family": "magma_rock",
+   "light": "#ff8a2a",
+   "solid": true,
+   "transparent": false,
+   "drop": "magma_rock",
+   "existing": null,
+   "file16": "magma_rock_16x16.png",
+   "file32": "magma_rock_32x32.png",
+   "variants16": [
+    "magma_rock_16x16.png",
+    "magma_rock_16x16_v1.png",
+    "magma_rock_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "obsidian",
+   "name": "Obsidian",
+   "layer": "ash",
+   "hardness": 2.0,
+   "tier": 4,
+   "family": "obsidian",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "obsidian",
+   "existing": null,
+   "file16": "obsidian_16x16.png",
+   "file32": "obsidian_32x32.png",
+   "variants16": [
+    "obsidian_16x16.png",
+    "obsidian_16x16_v1.png",
+    "obsidian_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "charred_wood",
+   "name": "Charred Wood",
+   "layer": "ash",
+   "hardness": 0.8,
+   "tier": 0,
+   "family": "wood",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "charred_wood",
+   "existing": null,
+   "file16": "charred_wood_16x16.png",
+   "file32": "charred_wood_32x32.png",
+   "variants16": [
+    "charred_wood_16x16.png",
+    "charred_wood_16x16_v1.png",
+    "charred_wood_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "lava",
+   "name": "Lava",
+   "layer": "ash",
+   "hardness": -1,
+   "tier": 0,
+   "family": "lava",
+   "light": "#ff8a2a",
+   "solid": false,
+   "transparent": false,
+   "drop": "lava",
+   "existing": "T_LAVA",
+   "file16": "lava_16x16.png",
+   "file32": "lava_32x32.png",
+   "variants16": [
+    "lava_16x16.png",
+    "lava_16x16_v1.png",
+    "lava_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "voidstone",
+   "name": "Voidstone",
+   "layer": "mouth",
+   "hardness": 2.2,
+   "tier": 5,
+   "family": "void",
+   "light": "#8b5cf6",
+   "solid": true,
+   "transparent": false,
+   "drop": "voidstone",
+   "existing": null,
+   "file16": "voidstone_16x16.png",
+   "file32": "voidstone_32x32.png",
+   "variants16": [
+    "voidstone_16x16.png",
+    "voidstone_16x16_v1.png",
+    "voidstone_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "void_crystal",
+   "name": "Void Crystal",
+   "layer": "mouth",
+   "hardness": 2.0,
+   "tier": 5,
+   "family": "void",
+   "light": "#a066f0",
+   "solid": true,
+   "transparent": false,
+   "drop": "void_crystal",
+   "existing": null,
+   "file16": "void_crystal_16x16.png",
+   "file32": "void_crystal_32x32.png",
+   "variants16": [
+    "void_crystal_16x16.png",
+    "void_crystal_16x16_v1.png",
+    "void_crystal_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "well_stone",
+   "name": "Well Stone",
+   "layer": "mouth",
+   "hardness": -1,
+   "tier": 99,
+   "family": "well_stone",
+   "light": "#8b5cf6",
+   "solid": true,
+   "transparent": false,
+   "drop": "well_stone",
+   "existing": null,
+   "file16": "well_stone_16x16.png",
+   "file32": "well_stone_32x32.png",
+   "variants16": [
+    "well_stone_16x16.png",
+    "well_stone_16x16_v1.png",
+    "well_stone_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "impossible_geometry",
+   "name": "Impossible Geometry",
+   "layer": "mouth",
+   "hardness": 2.5,
+   "tier": 5,
+   "family": "impossible_geometry",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "impossible_geometry",
+   "existing": null,
+   "file16": "impossible_geometry_16x16.png",
+   "file32": "impossible_geometry_32x32.png",
+   "variants16": [
+    "impossible_geometry_16x16.png",
+    "impossible_geometry_16x16_v1.png",
+    "impossible_geometry_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "coal_ore",
+   "name": "Coal Ore",
+   "layer": "ore",
+   "hardness": 1.2,
+   "tier": 0,
+   "family": "stone",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "coal",
+   "existing": null,
+   "file16": "coal_ore_16x16.png",
+   "file32": "coal_ore_32x32.png",
+   "variants16": [
+    "coal_ore_16x16.png",
+    "coal_ore_16x16_v1.png",
+    "coal_ore_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "copper_ore",
+   "name": "Copper Ore",
+   "layer": "ore",
+   "hardness": 1.3499999999999999,
+   "tier": 1,
+   "family": "stone",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "copper_ore",
+   "existing": "T_COPPER",
+   "file16": "copper_ore_16x16.png",
+   "file32": "copper_ore_32x32.png",
+   "variants16": [
+    "copper_ore_16x16.png",
+    "copper_ore_16x16_v1.png",
+    "copper_ore_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "iron_ore",
+   "name": "Iron Ore",
+   "layer": "ore",
+   "hardness": 1.3499999999999999,
+   "tier": 1,
+   "family": "stone",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "iron_ore",
+   "existing": "T_IRON",
+   "file16": "iron_ore_16x16.png",
+   "file32": "iron_ore_32x32.png",
+   "variants16": [
+    "iron_ore_16x16.png",
+    "iron_ore_16x16_v1.png",
+    "iron_ore_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "silver_ore",
+   "name": "Silver Ore",
+   "layer": "ore",
+   "hardness": 1.5,
+   "tier": 2,
+   "family": "stone",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "silver_ore",
+   "existing": null,
+   "file16": "silver_ore_16x16.png",
+   "file32": "silver_ore_32x32.png",
+   "variants16": [
+    "silver_ore_16x16.png",
+    "silver_ore_16x16_v1.png",
+    "silver_ore_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "gold_ore",
+   "name": "Gold Ore",
+   "layer": "ore",
+   "hardness": 1.5,
+   "tier": 2,
+   "family": "stone",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "gold_ore",
+   "existing": "T_GOLD",
+   "file16": "gold_ore_16x16.png",
+   "file32": "gold_ore_32x32.png",
+   "variants16": [
+    "gold_ore_16x16.png",
+    "gold_ore_16x16_v1.png",
+    "gold_ore_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "crystal_ore",
+   "name": "Crystal Ore",
+   "layer": "ore",
+   "hardness": 1.65,
+   "tier": 3,
+   "family": "crystal_ore",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "crystal_ore",
+   "existing": "T_CRYSTAL",
+   "file16": "crystal_ore_16x16.png",
+   "file32": "crystal_ore_32x32.png",
+   "variants16": [
+    "crystal_ore_16x16.png",
+    "crystal_ore_16x16_v1.png",
+    "crystal_ore_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "diamond_ore",
+   "name": "Diamond Ore",
+   "layer": "ore",
+   "hardness": 1.65,
+   "tier": 3,
+   "family": "diamond_ore",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "diamond",
+   "existing": null,
+   "file16": "diamond_ore_16x16.png",
+   "file32": "diamond_ore_32x32.png",
+   "variants16": [
+    "diamond_ore_16x16.png",
+    "diamond_ore_16x16_v1.png",
+    "diamond_ore_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "sporesteel_ore",
+   "name": "Sporesteel Ore",
+   "layer": "ore",
+   "hardness": 1.7999999999999998,
+   "tier": 4,
+   "family": "sporesteel_ore",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "sporesteel_ore",
+   "existing": null,
+   "file16": "sporesteel_ore_16x16.png",
+   "file32": "sporesteel_ore_32x32.png",
+   "variants16": [
+    "sporesteel_ore_16x16.png",
+    "sporesteel_ore_16x16_v1.png",
+    "sporesteel_ore_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "obsidian_ore",
+   "name": "Obsidian Ore",
+   "layer": "ore",
+   "hardness": 1.7999999999999998,
+   "tier": 4,
+   "family": "obsidian_ore",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "obsidian",
+   "existing": "T_OBSIDIAN",
+   "file16": "obsidian_ore_16x16.png",
+   "file32": "obsidian_ore_32x32.png",
+   "variants16": [
+    "obsidian_ore_16x16.png",
+    "obsidian_ore_16x16_v1.png",
+    "obsidian_ore_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "emberite_ore",
+   "name": "Emberite Ore",
+   "layer": "ore",
+   "hardness": 2.0999999999999996,
+   "tier": 6,
+   "family": "emberite_ore",
+   "light": "#ff8a2a",
+   "solid": true,
+   "transparent": false,
+   "drop": "emberite_ore",
+   "existing": null,
+   "file16": "emberite_ore_16x16.png",
+   "file32": "emberite_ore_32x32.png",
+   "variants16": [
+    "emberite_ore_16x16.png",
+    "emberite_ore_16x16_v1.png",
+    "emberite_ore_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "vortexium_ore",
+   "name": "Vortexium Ore",
+   "layer": "ore",
+   "hardness": 2.4,
+   "tier": 8,
+   "family": "vortexium_ore",
+   "light": "#8b5cf6",
+   "solid": true,
+   "transparent": false,
+   "drop": "vortexium_ore",
+   "existing": null,
+   "file16": "vortexium_ore_16x16.png",
+   "file32": "vortexium_ore_32x32.png",
+   "variants16": [
+    "vortexium_ore_16x16.png",
+    "vortexium_ore_16x16_v1.png",
+    "vortexium_ore_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "copper_ore_exposed",
+   "name": "Copper Ore (exposed)",
+   "layer": "ore",
+   "hardness": 1.2,
+   "tier": 1,
+   "family": "stone",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "copper_ore",
+   "existing": "T_COPPER_EXPOSED",
+   "file16": "copper_ore_exposed_16x16.png",
+   "file32": "copper_ore_exposed_32x32.png",
+   "variants16": [
+    "copper_ore_exposed_16x16.png",
+    "copper_ore_exposed_16x16_v1.png",
+    "copper_ore_exposed_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "iron_ore_exposed",
+   "name": "Iron Ore (exposed)",
+   "layer": "ore",
+   "hardness": 1.2,
+   "tier": 1,
+   "family": "stone",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "iron_ore",
+   "existing": "T_IRON_EXPOSED",
+   "file16": "iron_ore_exposed_16x16.png",
+   "file32": "iron_ore_exposed_32x32.png",
+   "variants16": [
+    "iron_ore_exposed_16x16.png",
+    "iron_ore_exposed_16x16_v1.png",
+    "iron_ore_exposed_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "gold_ore_exposed",
+   "name": "Gold Ore (exposed)",
+   "layer": "ore",
+   "hardness": 1.2,
+   "tier": 1,
+   "family": "stone",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "gold_ore",
+   "existing": "T_GOLD_EXPOSED",
+   "file16": "gold_ore_exposed_16x16.png",
+   "file32": "gold_ore_exposed_32x32.png",
+   "variants16": [
+    "gold_ore_exposed_16x16.png",
+    "gold_ore_exposed_16x16_v1.png",
+    "gold_ore_exposed_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "crystal_ore_exposed",
+   "name": "Crystal Ore (exposed)",
+   "layer": "ore",
+   "hardness": 1.2,
+   "tier": 1,
+   "family": "stone",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "crystal_ore",
+   "existing": "T_CRYSTAL_EXPOSED",
+   "file16": "crystal_ore_exposed_16x16.png",
+   "file32": "crystal_ore_exposed_32x32.png",
+   "variants16": [
+    "crystal_ore_exposed_16x16.png",
+    "crystal_ore_exposed_16x16_v1.png",
+    "crystal_ore_exposed_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "obsidian_ore_exposed",
+   "name": "Obsidian Ore (exposed)",
+   "layer": "ore",
+   "hardness": 1.2,
+   "tier": 1,
+   "family": "stone",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "obsidian",
+   "existing": "T_OBSIDIAN_EXPOSED",
+   "file16": "obsidian_ore_exposed_16x16.png",
+   "file32": "obsidian_ore_exposed_32x32.png",
+   "variants16": [
+    "obsidian_ore_exposed_16x16.png",
+    "obsidian_ore_exposed_16x16_v1.png",
+    "obsidian_ore_exposed_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "planks",
+   "name": "Oak Planks",
+   "layer": "building",
+   "hardness": 0.6,
+   "tier": 0,
+   "family": "planks",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "planks",
+   "existing": null,
+   "file16": "planks_16x16.png",
+   "file32": "planks_32x32.png",
+   "variants16": [
+    "planks_16x16.png",
+    "planks_16x16_v1.png",
+    "planks_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "darkwood_planks",
+   "name": "Darkwood Planks",
+   "layer": "building",
+   "hardness": 0.6,
+   "tier": 0,
+   "family": "planks_dark",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "darkwood_planks",
+   "existing": null,
+   "file16": "darkwood_planks_16x16.png",
+   "file32": "darkwood_planks_32x32.png",
+   "variants16": [
+    "darkwood_planks_16x16.png",
+    "darkwood_planks_16x16_v1.png",
+    "darkwood_planks_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "pine_planks",
+   "name": "Pine Planks",
+   "layer": "building",
+   "hardness": 0.6,
+   "tier": 0,
+   "family": "planks_pine",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "pine_planks",
+   "existing": null,
+   "file16": "pine_planks_16x16.png",
+   "file32": "pine_planks_32x32.png",
+   "variants16": [
+    "pine_planks_16x16.png",
+    "pine_planks_16x16_v1.png",
+    "pine_planks_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "fungal_planks",
+   "name": "Fungal Planks",
+   "layer": "building",
+   "hardness": 0.6,
+   "tier": 0,
+   "family": "planks_fungal",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "fungal_planks",
+   "existing": null,
+   "file16": "fungal_planks_16x16.png",
+   "file32": "fungal_planks_32x32.png",
+   "variants16": [
+    "fungal_planks_16x16.png",
+    "fungal_planks_16x16_v1.png",
+    "fungal_planks_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "ash_planks",
+   "name": "Charred Planks",
+   "layer": "building",
+   "hardness": 0.6,
+   "tier": 0,
+   "family": "planks_ash",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "ash_planks",
+   "existing": null,
+   "file16": "ash_planks_16x16.png",
+   "file32": "ash_planks_32x32.png",
+   "variants16": [
+    "ash_planks_16x16.png",
+    "ash_planks_16x16_v1.png",
+    "ash_planks_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "stone_brick",
+   "name": "Stone Brick",
+   "layer": "building",
+   "hardness": 1.0,
+   "tier": 0,
+   "family": "stone_brick",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "stone_brick",
+   "existing": null,
+   "file16": "stone_brick_16x16.png",
+   "file32": "stone_brick_32x32.png",
+   "variants16": [
+    "stone_brick_16x16.png",
+    "stone_brick_16x16_v1.png",
+    "stone_brick_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "mossy_brick",
+   "name": "Mossy Brick",
+   "layer": "building",
+   "hardness": 1.0,
+   "tier": 0,
+   "family": "stone_brick",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "mossy_brick",
+   "existing": null,
+   "file16": "mossy_brick_16x16.png",
+   "file32": "mossy_brick_32x32.png",
+   "variants16": [
+    "mossy_brick_16x16.png",
+    "mossy_brick_16x16_v1.png",
+    "mossy_brick_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "cracked_brick",
+   "name": "Cracked Brick",
+   "layer": "building",
+   "hardness": 0.9,
+   "tier": 0,
+   "family": "stone_brick",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "cracked_brick",
+   "existing": null,
+   "file16": "cracked_brick_16x16.png",
+   "file32": "cracked_brick_32x32.png",
+   "variants16": [
+    "cracked_brick_16x16.png",
+    "cracked_brick_16x16_v1.png",
+    "cracked_brick_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "red_brick",
+   "name": "Red Brick",
+   "layer": "building",
+   "hardness": 1.0,
+   "tier": 0,
+   "family": "red_brick",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "red_brick",
+   "existing": null,
+   "file16": "red_brick_16x16.png",
+   "file32": "red_brick_32x32.png",
+   "variants16": [
+    "red_brick_16x16.png",
+    "red_brick_16x16_v1.png",
+    "red_brick_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "sandstone_brick",
+   "name": "Sandstone Brick",
+   "layer": "building",
+   "hardness": 1.0,
+   "tier": 0,
+   "family": "sandstone_brick",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "sandstone_brick",
+   "existing": null,
+   "file16": "sandstone_brick_16x16.png",
+   "file32": "sandstone_brick_32x32.png",
+   "variants16": [
+    "sandstone_brick_16x16.png",
+    "sandstone_brick_16x16_v1.png",
+    "sandstone_brick_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "marble_brick",
+   "name": "Marble Brick",
+   "layer": "building",
+   "hardness": 1.1,
+   "tier": 1,
+   "family": "marble_brick",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "marble_brick",
+   "existing": null,
+   "file16": "marble_brick_16x16.png",
+   "file32": "marble_brick_32x32.png",
+   "variants16": [
+    "marble_brick_16x16.png",
+    "marble_brick_16x16_v1.png",
+    "marble_brick_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "granite_brick",
+   "name": "Granite Brick",
+   "layer": "building",
+   "hardness": 1.1,
+   "tier": 1,
+   "family": "granite_brick",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "granite_brick",
+   "existing": null,
+   "file16": "granite_brick_16x16.png",
+   "file32": "granite_brick_32x32.png",
+   "variants16": [
+    "granite_brick_16x16.png",
+    "granite_brick_16x16_v1.png",
+    "granite_brick_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "ice_brick",
+   "name": "Ice Brick",
+   "layer": "building",
+   "hardness": 0.6,
+   "tier": 0,
+   "family": "ice_brick",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "ice_brick",
+   "existing": null,
+   "file16": "ice_brick_16x16.png",
+   "file32": "ice_brick_32x32.png",
+   "variants16": [
+    "ice_brick_16x16.png",
+    "ice_brick_16x16_v1.png",
+    "ice_brick_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "snow_brick",
+   "name": "Snow Brick",
+   "layer": "building",
+   "hardness": 0.4,
+   "tier": 0,
+   "family": "snow_brick",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "snow_brick",
+   "existing": null,
+   "file16": "snow_brick_16x16.png",
+   "file32": "snow_brick_32x32.png",
+   "variants16": [
+    "snow_brick_16x16.png",
+    "snow_brick_16x16_v1.png",
+    "snow_brick_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "crystal_brick",
+   "name": "Crystal Brick",
+   "layer": "building",
+   "hardness": 1.4,
+   "tier": 3,
+   "family": "crystal_brick",
+   "light": "#7ae8ff",
+   "solid": true,
+   "transparent": false,
+   "drop": "crystal_brick",
+   "existing": null,
+   "file16": "crystal_brick_16x16.png",
+   "file32": "crystal_brick_32x32.png",
+   "variants16": [
+    "crystal_brick_16x16.png",
+    "crystal_brick_16x16_v1.png",
+    "crystal_brick_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "fungal_brick",
+   "name": "Fungal Brick",
+   "layer": "building",
+   "hardness": 1.0,
+   "tier": 0,
+   "family": "fungal_brick",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "fungal_brick",
+   "existing": null,
+   "file16": "fungal_brick_16x16.png",
+   "file32": "fungal_brick_32x32.png",
+   "variants16": [
+    "fungal_brick_16x16.png",
+    "fungal_brick_16x16_v1.png",
+    "fungal_brick_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "obsidian_brick",
+   "name": "Obsidian Brick",
+   "layer": "building",
+   "hardness": 2.0,
+   "tier": 4,
+   "family": "obsidian_brick",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "obsidian_brick",
+   "existing": null,
+   "file16": "obsidian_brick_16x16.png",
+   "file32": "obsidian_brick_32x32.png",
+   "variants16": [
+    "obsidian_brick_16x16.png",
+    "obsidian_brick_16x16_v1.png",
+    "obsidian_brick_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "voidstone_brick",
+   "name": "Voidstone Brick",
+   "layer": "building",
+   "hardness": 2.2,
+   "tier": 5,
+   "family": "voidstone_brick",
+   "light": "#8b5cf6",
+   "solid": true,
+   "transparent": false,
+   "drop": "voidstone_brick",
+   "existing": null,
+   "file16": "voidstone_brick_16x16.png",
+   "file32": "voidstone_brick_32x32.png",
+   "variants16": [
+    "voidstone_brick_16x16.png",
+    "voidstone_brick_16x16_v1.png",
+    "voidstone_brick_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "gold_brick",
+   "name": "Gold Brick",
+   "layer": "building",
+   "hardness": 1.2,
+   "tier": 2,
+   "family": "gold_brick",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "gold_brick",
+   "existing": null,
+   "file16": "gold_brick_16x16.png",
+   "file32": "gold_brick_32x32.png",
+   "variants16": [
+    "gold_brick_16x16.png",
+    "gold_brick_16x16_v1.png",
+    "gold_brick_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "stone_tiles",
+   "name": "Stone Tiles",
+   "layer": "building",
+   "hardness": 1.0,
+   "tier": 0,
+   "family": "stone_tiles",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "stone_tiles",
+   "existing": null,
+   "file16": "stone_tiles_16x16.png",
+   "file32": "stone_tiles_32x32.png",
+   "variants16": [
+    "stone_tiles_16x16.png",
+    "stone_tiles_16x16_v1.png",
+    "stone_tiles_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "marble_tiles",
+   "name": "Marble Tiles",
+   "layer": "building",
+   "hardness": 1.1,
+   "tier": 1,
+   "family": "marble_tiles",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "marble_tiles",
+   "existing": null,
+   "file16": "marble_tiles_16x16.png",
+   "file32": "marble_tiles_32x32.png",
+   "variants16": [
+    "marble_tiles_16x16.png",
+    "marble_tiles_16x16_v1.png",
+    "marble_tiles_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "copper_block",
+   "name": "Copper Block",
+   "layer": "building",
+   "hardness": 1.5,
+   "tier": 1,
+   "family": "copper_block",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "copper_block",
+   "existing": null,
+   "file16": "copper_block_16x16.png",
+   "file32": "copper_block_32x32.png",
+   "variants16": [
+    "copper_block_16x16.png",
+    "copper_block_16x16_v1.png",
+    "copper_block_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "iron_block",
+   "name": "Iron Block",
+   "layer": "building",
+   "hardness": 1.6,
+   "tier": 2,
+   "family": "iron_block",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "iron_block",
+   "existing": null,
+   "file16": "iron_block_16x16.png",
+   "file32": "iron_block_32x32.png",
+   "variants16": [
+    "iron_block_16x16.png",
+    "iron_block_16x16_v1.png",
+    "iron_block_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "silver_block",
+   "name": "Silver Block",
+   "layer": "building",
+   "hardness": 1.6,
+   "tier": 2,
+   "family": "silver_block",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "silver_block",
+   "existing": null,
+   "file16": "silver_block_16x16.png",
+   "file32": "silver_block_32x32.png",
+   "variants16": [
+    "silver_block_16x16.png",
+    "silver_block_16x16_v1.png",
+    "silver_block_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "gold_block",
+   "name": "Gold Block",
+   "layer": "building",
+   "hardness": 1.6,
+   "tier": 2,
+   "family": "gold_block",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "gold_block",
+   "existing": null,
+   "file16": "gold_block_16x16.png",
+   "file32": "gold_block_32x32.png",
+   "variants16": [
+    "gold_block_16x16.png",
+    "gold_block_16x16_v1.png",
+    "gold_block_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "sporesteel_block",
+   "name": "Sporesteel Block",
+   "layer": "building",
+   "hardness": 1.8,
+   "tier": 4,
+   "family": "sporesteel_block",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "sporesteel_block",
+   "existing": null,
+   "file16": "sporesteel_block_16x16.png",
+   "file32": "sporesteel_block_32x32.png",
+   "variants16": [
+    "sporesteel_block_16x16.png",
+    "sporesteel_block_16x16_v1.png",
+    "sporesteel_block_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "emberite_block",
+   "name": "Emberite Block",
+   "layer": "building",
+   "hardness": 2.0,
+   "tier": 6,
+   "family": "emberite_block",
+   "light": "#ff8a2a",
+   "solid": true,
+   "transparent": false,
+   "drop": "emberite_block",
+   "existing": null,
+   "file16": "emberite_block_16x16.png",
+   "file32": "emberite_block_32x32.png",
+   "variants16": [
+    "emberite_block_16x16.png",
+    "emberite_block_16x16_v1.png",
+    "emberite_block_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "vortexium_block",
+   "name": "Vortexium Block",
+   "layer": "building",
+   "hardness": 2.4,
+   "tier": 8,
+   "family": "vortexium_block",
+   "light": "#8b5cf6",
+   "solid": true,
+   "transparent": false,
+   "drop": "vortexium_block",
+   "existing": null,
+   "file16": "vortexium_block_16x16.png",
+   "file32": "vortexium_block_32x32.png",
+   "variants16": [
+    "vortexium_block_16x16.png",
+    "vortexium_block_16x16_v1.png",
+    "vortexium_block_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "glass",
+   "name": "Glass",
+   "layer": "building",
+   "hardness": 0.3,
+   "tier": 0,
+   "family": "glass",
+   "light": null,
+   "solid": true,
+   "transparent": true,
+   "drop": "glass",
+   "existing": null,
+   "file16": "glass_16x16.png",
+   "file32": "glass_32x32.png",
+   "variants16": [
+    "glass_16x16.png",
+    "glass_16x16_v1.png",
+    "glass_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "red_stained_glass",
+   "name": "Red Stained Glass",
+   "layer": "building",
+   "hardness": 0.3,
+   "tier": 0,
+   "family": "red_stained_glass",
+   "light": null,
+   "solid": true,
+   "transparent": true,
+   "drop": "red_stained_glass",
+   "existing": null,
+   "file16": "red_stained_glass_16x16.png",
+   "file32": "red_stained_glass_32x32.png",
+   "variants16": [
+    "red_stained_glass_16x16.png",
+    "red_stained_glass_16x16_v1.png",
+    "red_stained_glass_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "blue_stained_glass",
+   "name": "Blue Stained Glass",
+   "layer": "building",
+   "hardness": 0.3,
+   "tier": 0,
+   "family": "blue_stained_glass",
+   "light": null,
+   "solid": true,
+   "transparent": true,
+   "drop": "blue_stained_glass",
+   "existing": null,
+   "file16": "blue_stained_glass_16x16.png",
+   "file32": "blue_stained_glass_32x32.png",
+   "variants16": [
+    "blue_stained_glass_16x16.png",
+    "blue_stained_glass_16x16_v1.png",
+    "blue_stained_glass_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "green_stained_glass",
+   "name": "Green Stained Glass",
+   "layer": "building",
+   "hardness": 0.3,
+   "tier": 0,
+   "family": "green_stained_glass",
+   "light": null,
+   "solid": true,
+   "transparent": true,
+   "drop": "green_stained_glass",
+   "existing": null,
+   "file16": "green_stained_glass_16x16.png",
+   "file32": "green_stained_glass_32x32.png",
+   "variants16": [
+    "green_stained_glass_16x16.png",
+    "green_stained_glass_16x16_v1.png",
+    "green_stained_glass_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "violet_stained_glass",
+   "name": "Violet Stained Glass",
+   "layer": "building",
+   "hardness": 0.3,
+   "tier": 0,
+   "family": "violet_stained_glass",
+   "light": null,
+   "solid": true,
+   "transparent": true,
+   "drop": "violet_stained_glass",
+   "existing": null,
+   "file16": "violet_stained_glass_16x16.png",
+   "file32": "violet_stained_glass_32x32.png",
+   "variants16": [
+    "violet_stained_glass_16x16.png",
+    "violet_stained_glass_16x16_v1.png",
+    "violet_stained_glass_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "crystal_glass",
+   "name": "Crystal Glass",
+   "layer": "building",
+   "hardness": 0.4,
+   "tier": 2,
+   "family": "crystal_glass",
+   "light": "#7ae8ff",
+   "solid": true,
+   "transparent": true,
+   "drop": "crystal_glass",
+   "existing": null,
+   "file16": "crystal_glass_16x16.png",
+   "file32": "crystal_glass_32x32.png",
+   "variants16": [
+    "crystal_glass_16x16.png",
+    "crystal_glass_16x16_v1.png",
+    "crystal_glass_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "white_wool",
+   "name": "White Wool",
+   "layer": "building",
+   "hardness": 0.3,
+   "tier": 0,
+   "family": "white_wool",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "white_wool",
+   "existing": null,
+   "file16": "white_wool_16x16.png",
+   "file32": "white_wool_32x32.png",
+   "variants16": [
+    "white_wool_16x16.png",
+    "white_wool_16x16_v1.png",
+    "white_wool_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "red_wool",
+   "name": "Red Wool",
+   "layer": "building",
+   "hardness": 0.3,
+   "tier": 0,
+   "family": "red_wool",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "red_wool",
+   "existing": null,
+   "file16": "red_wool_16x16.png",
+   "file32": "red_wool_32x32.png",
+   "variants16": [
+    "red_wool_16x16.png",
+    "red_wool_16x16_v1.png",
+    "red_wool_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "blue_wool",
+   "name": "Blue Wool",
+   "layer": "building",
+   "hardness": 0.3,
+   "tier": 0,
+   "family": "blue_wool",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "blue_wool",
+   "existing": null,
+   "file16": "blue_wool_16x16.png",
+   "file32": "blue_wool_32x32.png",
+   "variants16": [
+    "blue_wool_16x16.png",
+    "blue_wool_16x16_v1.png",
+    "blue_wool_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "green_wool",
+   "name": "Green Wool",
+   "layer": "building",
+   "hardness": 0.3,
+   "tier": 0,
+   "family": "green_wool",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "green_wool",
+   "existing": null,
+   "file16": "green_wool_16x16.png",
+   "file32": "green_wool_32x32.png",
+   "variants16": [
+    "green_wool_16x16.png",
+    "green_wool_16x16_v1.png",
+    "green_wool_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "hay_bale",
+   "name": "Hay Bale",
+   "layer": "building",
+   "hardness": 0.3,
+   "tier": 0,
+   "family": "hay_bale",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "hay_bale",
+   "existing": null,
+   "file16": "hay_bale_16x16.png",
+   "file32": "hay_bale_32x32.png",
+   "variants16": [
+    "hay_bale_16x16.png",
+    "hay_bale_16x16_v1.png",
+    "hay_bale_16x16_v2.png"
+   ]
+  },
+  {
+   "id": "crate",
+   "name": "Wooden Crate",
+   "layer": "building",
+   "hardness": 0.6,
+   "tier": 0,
+   "family": "crate",
+   "light": null,
+   "solid": true,
+   "transparent": false,
+   "drop": "crate",
+   "existing": null,
+   "file16": "crate_16x16.png",
+   "file32": "crate_32x32.png",
+   "variants16": [
+    "crate_16x16.png",
+    "crate_16x16_v1.png",
+    "crate_16x16_v2.png"
+   ]
+  }
+ ]
+}
