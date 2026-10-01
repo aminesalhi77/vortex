@@ -46,7 +46,7 @@ Deliverables:
 
 ## Updated Total
 26 phases total (was 23).
-Estimated: ~40 hours / 3-4 weeks at 1.5 hr/day / 6-8 weeks casual.
+Estimate each phase when starting it; the first goal is the vertical slice (tasks 04–07 in `cline_tasks/`).
 
 ## Order
 1-3 done. 3.5 in progress (lag).

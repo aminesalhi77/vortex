@@ -23,15 +23,22 @@ Match the task type, read that doc in full before writing code:
 | Designing content: tiers, biomes, bosses, NPCs, events, classes, game feel | `docs/skills/terraria-style-design.md` |
 | Combat, weapons, projectiles, damage, stats, buffs, items, modifiers | `docs/skills/sandbox-combat-items.md` |
 | Progression, world flags, boss AI, NPC housing, shops, events, biome spread | `docs/skills/sandbox-progression-npcs-events.md` |
+| Any UI: HUD, hotbar, inventory, chests, crafting menu, tooltips, menus, settings, input routing, UI scaling | `docs/skills/sandbox-ui-hud-inventory.md` |
+| Pixel-art look: palettes, readability, tile/sprite sheets, layered character animation, enemies, backgrounds, glowmasks | `docs/skills/sandbox-visual-style-animation.md` |
+| Game feel: UI motion, easing, tweens, screen transitions, screen shake, hit flash, damage numbers, particles, weather | `docs/skills/sandbox-juice-vfx-transitions.md` |
+| Character classes (warrior/ranger/mage/summoner): class model, resources, active abilities, passives, minions, cooldowns | `docs/skills/character-classes-abilities.md` |
+| Character creation and appearance: body, skin, hair, eyes, clothes, color tinting, palette swaps, helmets, vanity, dyes | `docs/skills/character-customization.md` |
+| Character development: XP and levels, level caps tied to bosses, class talent trees, ability ranks, respec, power budget | `docs/skills/character-progression-system.md` |
 
 Skill doc > this file > guesses, when they conflict.
 
 ### Key invariants (never violate)
 - World gen: pure function of (seed, config). No randf()/randi(). Derive per-pass sub-seeds.
-- World gen: no magic numbers. All config in one WorldGenConfig object.
+- World-gen numbers live in `Constants` (`ORE_BANDS`, `CAVE_*`, `MIN/MAX_SURFACE_Z`). Don't add new literals in `world_data.gd`.
 - Rendering: never one node per tile. Batch. Cull to camera + 1-2 tile margin.
-- Rendering: no Light2D per torch. Light grid texture + multiply blend.
-- Gameplay: ONE entry point for tile edits — `World.set_tile()`. Never write arrays directly.
+- Rendering: the world is drawn in BLOCK×BLOCK meshes (`WorldRenderer.BLOCK`). Never rebuild every block; edits go through `tile_changed`.
+- Rendering: light is a shader uniform in `WorldRenderer` (`TILE_SHADER_CODE`). Never bake light into meshes, because that forces rebuilds.
+- Gameplay: ONE entry point for tile edits — `WorldData.dig()` / `WorldData.place()` (they emit `tile_changed`; the renderer listens). Never write `edits` directly.
 - Gameplay: resolve X then Y separately in collision. Never rotate AABBs.
 - Combat: ONE damage pipeline function. Never compute damage inline.
 - Combat: stats recompute from base every tick. Never permanently add/subtract bonuses.
@@ -90,7 +97,7 @@ Skill doc > this file > guesses, when they conflict.
 1. Every `var x := value` needs a resolvable type. Dict lookups = Variant → annotate.
 2. `abs()` returns Variant → use `absf()` / `absi()`.
 3. `const X := Vector2(...).normalized()` fails → pre-compute literal.
-4. Single-line `if x: statement` fails → expand.
+4. Prefer multi-line `if` blocks for readability. Single-line `if x: return y` is allowed.
 5. Empty `.tscn` crashes the project — never `touch` a scene file.
 6. Never use `class_name` colliding with a Godot native (Tree, Sky, Node, Viewport, CanvasItem, Resource, RefCounted, MeshInstance3D, etc.).
 7. TABS for indentation, NOT spaces.
@@ -113,9 +120,16 @@ Skill doc > this file > guesses, when they conflict.
 - Do NOT read the old isometric project for inspiration.
 
 ## Test workflow
-- Import: `godot --headless --import`
-- Regression: `godot --headless -s res://tests/cave_probe.gd` — must pass **161/161**
-- Boot: `godot --headless --path . res://scenes/main.tscn --quit-after 400`
+```
+- Import:      godot --headless --import
+- World gen:   godot --headless -s res://tests/cave_probe.gd      → PASS=161 FAIL=0
+- Gameplay:    godot --headless -s res://tests/gameplay_probe.gd  → PASS=19 FAIL=0 (number grows as tasks add checks)
+- UI/art:      godot --headless -s res://tests/ui_probe.gd        → PASS=26 FAIL=0
+- Performance: godot --headless -s res://tests/perf_walk.gd       → PERF PASS
+- Boot:        godot --headless --path . res://scenes/main.tscn --quit-after 400 → no SCRIPT ERROR
+- Test scripts run with -s cannot see autoloads at compile time: never type a variable as
+  VortexPlayer / DroppedItem / TreasureChest in tests/*.gd; use Node2D + get()/call().
+```
 - Manual: F5 in editor
 
 ## Response protocol (IMPORTANT)
@@ -128,12 +142,16 @@ When the user asks about a feature, bug, or "how does X work":
 
 Never write or edit files in response to a question.
 
+## UI
+Every UI uses `UITheme` (`scripts/ui/ui_theme.gd`): `theme = UITheme.theme()` on the root, `UITheme.box(...)` for frames, `UITheme.make_icon(id)` for items. No `StyleBoxFlat`, no hard-coded colors. New item art comes from `cline_tasks/art_tools/`, never hand-edited.
+
 ## Progress notes
-- Phase 1 (2D skeleton): done — walks, jumps, mines, particles, sky render.
-- Phase 2 (visual): done — caves, trees, decor, 16×16 tiles, biome backgrounds.
-- Phase 3 (in progress): camera smoothing, lighting curve, world height, seed world-gen.
-- The block manifest is in VISION.md §2. Tile PNGs live at assets/tiles/custom/.
-- Painterly backgrounds live at assets/reference/backgrounds/ (10 biomes, .jpeg content).
+- Done: 2D side-scroller skeleton — walk both ways, jump, mine, place, gravity, tile collision.
+- Done: block art — 121 blocks (16×16, 3 variants), all 29 tile types on PNG; 415 item icons + catalogs.
+- Done: UI kit — Deep Well theme, inventory, hotbar, crafting, menus, tooltips, held item.
+- Done: seed-driven world gen, flat ore veins, choppable trees, tool tiers, block placing with reach.
+- Done: walking stutter fixed (48.6 ms → 6.9 ms average frame).
+- Next: tasks 04–07 in `cline_tasks/` — building blocks, health/damage/death, first enemy, save and load.
 
 ## Priorities (VISION.md §7)
 1. **Stability** — bugs first. Movement, mining, physics.

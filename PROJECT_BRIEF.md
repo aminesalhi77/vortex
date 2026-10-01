@@ -196,20 +196,22 @@ The world is a **pure function** of (x, y, z) and a seed. Same seed → same wor
 **Working (verify before assuming):**
 - WorldData procedural infinite world with edits overlay
 - ChunkManager loading/unloading chunks around player
-- WorldRenderer drawing flat 16×16 tiles in a side-scroller view
-- TileGenerator loading PNG tiles from `assets/tiles/custom/` with procedural fallback
-- Player horizontal movement (right only — **left is broken, bug to fix**)
+- WorldRenderer drawing flat 16×16 tiles in a side-scroller view, batched into BLOCK×BLOCK meshes
+- TileGenerator loading PNG tiles from `assets/tiles/vortex/` (121 blocks × 3 variants, all 29 tile types on PNG art) with procedural fallback
+- Player horizontal movement **both directions** (ZQSD or arrow keys)
 - Jump, gravity, tile collision
-- Dig & place with Z tracking
-- 60 FPS on MX330
-- Caves, ores, biomes, depth gradient
+- Dig & place with Z tracking; placing uses the selected hotbar item, needs reach, can't float or go inside the player
+- Choppable trees — hold left-click on a tree to get wood
+- Tool tiers — pickaxe tier gates which ore you can mine; higher tiers mine faster
+- Seed typed in the world-create menu is used by world generation
+- Performance: ~6.9 ms average frame while walking (was 48.6 ms)
+- Caves, ores, biomes, depth gradient, flat ore veins
 - Sky layer (sun, clouds, gradient)
 - Depth cull (surface disappears at depth ≥ 6)
-- Inventory, hotbar, crafting, menus (ported from iso version)
+- Inventory, hotbar, crafting, menus, item tooltips, held item
+- Item + block art from the catalogs in `data/`
 
-**Not yet built:** left movement (bug), enemies, combat, bosses, pets, mounts, day/night tinting, lighting system, torches, NPCs, save/load, audio, biome backgrounds, weather.
-
-**Blocked:** everything except the walking bug and stabilization.
+**Not yet built:** enemies, combat, bosses, health/damage/death, pets, mounts, day/night tinting, lighting system, torches, NPCs, save/load, audio, weather, building blocks (task 04), character skills.
 
 ---
 
@@ -283,9 +285,11 @@ Mining, Combat, Crafting, Survival, Exploration. Level by doing. No skill points
 
 ### Movement
 
-- Walk left/right (A/D or arrow keys, rebindable) — **left is currently broken**
+- Walk left/right (Q / D on AZERTY, or the arrow keys, rebindable)
 - Jump (Space, rebindable)
+- Drop the selected item (A, rebindable)
 - Fall with gravity
+- All keys are rebindable in the in-game keybind menu (Esc → Settings → Controls)
 - Dodge roll (later phase)
 
 ---
@@ -546,12 +550,18 @@ Backgrounds stay in `assets/reference/backgrounds/`. A future biome-background f
 
 As of this version:
 
-1. **Player cannot walk left.** Right movement works. Left does nothing. This is the #1 priority.
-2. **Tiles were rendering smaller than their cells** — claimed fixed, verify.
-3. **Tiles were only visible when jumping** — claimed fixed (missing `queue_redraw()`), verify.
-4. **No biome backgrounds yet** — spec is ready in VISION.md section 3, implementation pending.
+1. **Tiles were rendering smaller than their cells** — claimed fixed, verify.
+2. **Tiles were only visible when jumping** — claimed fixed (missing `queue_redraw()`), verify.
+3. **No biome backgrounds yet** — spec is ready in VISION.md section 3, implementation pending.
+
+Walking left is fixed (`input_bindings.gd`), so it is no longer a blocker.
 
 Fix blockers in order before starting anything new.
+
+### Known issues
+
+1. **Hitbox (26 px tall) is much shorter than the sprite (44 px)**, so the player fits 2-tile tunnels and the head draws inside the ceiling. Decide: 3-tile-tall hitbox, or smaller sprite.
+2. The player proportions above (32×48) don't match the code: the sprite is 28×44 (`player_sprite.gd` `W`/`H`) and the hitbox is 14×26 (`player.gd` `HALF_W`/`BODY_H`).
 
 ---
 

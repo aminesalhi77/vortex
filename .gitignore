@@ -6,6 +6,6 @@ export_presets.cfg
 data_*/
 .DS_Store
 Thumbs.db
-*~saves/
+*~
 saves/
 screenshots_now/
