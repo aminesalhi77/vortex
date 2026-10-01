@@ -10,6 +10,11 @@ extends Node2D
 # and drop the item.
 
 signal tile_broken(cell: Vector3i, tile: int)
+# A tree was chopped down. `cell` is any cell of the tree that was targeted.
+signal tree_felled(cell: Vector3i)
+
+# Seconds to fell a tree by hand; an axe divides this by its power.
+const TREE_HARDNESS := 2.0
 
 const BAR_W := 26.0
 const BAR_H := 4.0
@@ -33,6 +38,17 @@ var player_position: Vector2 = Vector2.ZERO
 
 var world: WorldData = null
 var particles: ParticleBurst = null
+# Optional: lets the cursor target trees standing in air cells.
+var tree_layer: TreeLayer = null
+
+# The tool in the selected hotbar slot, pushed in by main.gd every frame.
+# Hand = no kind, power 1, tier 0.
+var tool_kind: String = ""
+var tool_power: float = 1.0
+var tool_tier: int = 0
+
+# Why the hovered cell cannot be mined (empty when it can). Shown on the HUD.
+var blocked_reason: String = ""
 
 # The cell currently being mined, and how far through it we are (0..1).
 var mining_cell: Vector3i = Vector3i(-9999, -9999, -9999)
@@ -64,18 +80,23 @@ func update(delta: float, cell: Vector3i, mouse_down: bool) -> bool:
 		return false
 
 	holding = true
-	_hardness = Constants.hardness(_tile_at(cell))
+	var t: int = _tile_at(cell)
+	var is_tree: bool = _is_tree_target(cell, t)
+	_hardness = break_time(cell)
 	_elapsed += delta
 	progress = 1.0 if _hardness <= 0.0 else clampf(_elapsed / _hardness, 0.0, 1.0)
 
-	var t: int = _tile_at(cell)
 	if particles != null:
-		particles.tick_dust(delta, cell, _dominant_color(t), true)
+		var dust: Color = Color(0.45, 0.32, 0.20) if is_tree else _dominant_color(t)
+		particles.tick_dust(delta, cell, dust, true)
 
 	if progress >= 1.0:
 		# The tile is captured as it was before the reset clears the target, and
 		# the signal is emitted here — main.gd owns the actual world edit.
-		tile_broken.emit(cell, t)
+		if is_tree:
+			tree_felled.emit(cell)
+		else:
+			tile_broken.emit(cell, t)
 		_reset()
 		queue_redraw()
 		return true
@@ -84,13 +105,51 @@ func update(delta: float, cell: Vector3i, mouse_down: bool) -> bool:
 
 
 func _is_valid_target(cell: Vector3i) -> bool:
+	blocked_reason = ""
 	if world == null or cell.x < -1000:
 		return false
 	var t: int = _tile_at(cell)
+	if _is_tree_target(cell, t):
+		return is_in_reach(cell, player_position)
 	# Air cannot be mined, and bedrock/lava/water report unbreakable.
 	if not Constants.is_breakable(t):
 		return false
-	return is_in_reach(cell, player_position)
+	if not is_in_reach(cell, player_position):
+		return false
+	var need: int = Constants.min_tier(t)
+	if tool_tier < need or (need > 0 and tool_kind != "pickaxe"):
+		blocked_reason = "Needs a %s pickaxe" % Constants.TIER_NAMES[need]
+		return false
+	return true
+
+
+# True when the cell is air but a tree stands in it.
+func _is_tree_target(cell: Vector3i, tile: int) -> bool:
+	return tile == Constants.T_AIR and tree_layer != null and tree_layer.has_tree_at(cell.x, cell.z)
+
+
+# Seconds the current tool needs to break this cell. A matching tool kind
+# divides the time by its power; anything else mines at hand speed.
+func break_time(cell: Vector3i) -> float:
+	var t: int = _tile_at(cell)
+	var base: float = TREE_HARDNESS if _is_tree_target(cell, t) else Constants.hardness(t)
+	var kind: String = "axe" if _is_tree_target(cell, t) else Constants.tool_kind_for(t)
+	if base <= 0.0:
+		return base
+	if tool_kind == kind:
+		return base / maxf(tool_power, 0.01)
+	return base
+
+
+func set_tool(def: ItemDef) -> void:
+	if def == null:
+		tool_kind = ""
+		tool_power = 1.0
+		tool_tier = 0
+		return
+	tool_kind = def.tool_kind
+	tool_power = def.tool_power
+	tool_tier = def.tool_tier
 
 
 # Whether a tile is close enough to the player to mine. Measured as a square

@@ -341,8 +341,9 @@ func _resolve_axis_y(was_falling: bool) -> void:
 		# floating a full tile above the ground.
 		position.y = -float(z) * float(Constants.TILE_H) - FOOT_EPS
 		_on_floor = true
-	elif was_falling:
-		# Ran into a ceiling. The head stops just below the blocking tile's
+	elif velocity.y < 0.0:
+		# Ran into a ceiling. (This used to be `elif was_falling`, which is never
+		# true while rising, so the head was never snapped out of the tile.) The head stops just below the blocking tile's
 		# bottom edge, which is at -(z-1)*TILE_H, so the feet sit BODY_H below
 		# that.
 		position.y = -float(z - 1) * float(Constants.TILE_H) + BODY_H + FOOT_EPS
@@ -494,7 +495,8 @@ func _step_zoom(dir: float) -> void:
 	if is_equal_approx(next, zoom_target):
 		return
 	zoom_target = next
-	InputBindings.set_setting("zoom", zoom_target)
+	# Saved once the wheel stops, not on every notch.
+	InputBindings.set_setting_deferred("zoom", zoom_target)
 	zoom_changed.emit()
 
 

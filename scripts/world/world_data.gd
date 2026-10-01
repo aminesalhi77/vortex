@@ -43,6 +43,34 @@ var edits: Dictionary = {}
 # render as an unknown block.
 var object_state: Dictionary = {}
 
+# Emitted after dig() or place() changes a tile, so the renderer can rebuild
+# only the block that changed instead of the whole screen.
+signal tile_changed(x: int, y: int, z: int)
+
+# Cache of generated (procedural) tiles. Generating one tile samples several
+# noise fields (~10 us), and the renderer asks for every tile 5 times (itself +
+# 4 neighbours for autotiling), so caching is the biggest single speed-up.
+# Safe because _compute_procedural() never reads `edits`.
+const CACHE_COLS := 16
+const CACHE_MAX_BLOCKS := 2048	# 2048 x 16 KB = 32 MB, then the cache resets
+var _proc_cache: Dictionary = {}	# Vector2i(x >> 4, y) -> TileColumnCache
+
+
+# One block of CACHE_COLS columns x DEPTH levels. Stored as tile_id + 2 so 0
+# means "not generated yet". Writes go through this class because a
+# PackedByteArray copied out of a Dictionary is copy-on-write.
+class TileColumnCache:
+	var data: PackedByteArray
+
+	func _init(size: int) -> void:
+		data.resize(size)
+
+	func at(i: int) -> int:
+		return data[i]
+
+	func put(i: int, v: int) -> void:
+		data[i] = v
+
 # Noise sources — deterministic from seed
 var surface_noise: FastNoiseLite
 var biome_temp_noise: FastNoiseLite
@@ -146,7 +174,27 @@ func get_tile(x: int, y: int, z: int) -> int:
 	var ekey := Vector3i(x, y, z)
 	if edits.has(ekey):
 		return edits[ekey]
-	return _compute_procedural(x, y, z)
+	return _cached_procedural(x, y, z)
+
+
+func _cached_procedural(x: int, y: int, z: int) -> int:
+	if z < 0 or z >= DEPTH:
+		return Constants.T_AIR
+	var bx: int = x >> 4
+	var key := Vector2i(bx, y)
+	var block: TileColumnCache = _proc_cache.get(key)
+	if block == null:
+		if _proc_cache.size() >= CACHE_MAX_BLOCKS:
+			_proc_cache.clear()
+		block = TileColumnCache.new(CACHE_COLS * DEPTH)
+		_proc_cache[key] = block
+	var idx: int = (x - (bx << 4)) * DEPTH + z
+	var v: int = block.at(idx)
+	if v != 0:
+		return v - 2
+	var t: int = _compute_procedural(x, y, z)
+	block.put(idx, t + 2)
+	return t
 
 
 func _compute_procedural(x: int, y: int, z: int) -> int:
@@ -239,40 +287,36 @@ func _check_ore(x: int, y: int, z: int, surf: int) -> int:
 	return Constants.T_AIR
 
 
-# A region hosts an exact number of veins per ore, so a band's density comes
-# from the constants rather than from a per-tile probability. Each vein is a
-# fixed set of cell offsets around a deterministic anchor and membership is a
-# dictionary lookup, so clusters land as tight blobs of the designed size
-# instead of the isolated specks a per-tile roll gives.
+# Veins are flat: each vertical slice (one y value) gets its own veins, laid out
+# in the x/z plane the player actually sees. A region is ORE_REGION_SIZE columns
+# wide on one slice and hosts an exact number of veins per ore, so a band's
+# density comes from the constants rather than from a per-tile probability.
+#
+# (They used to be 3D blobs spread over x/y regions. The 2D view only shows the
+# y = 0 slice, so it caught a thin cross-section of a few veins: ~63 copper
+# tiles per 1000 columns. Flat veins put every vein on screen.)
 func _vein_hit(x: int, y: int, z: int, ore: int, salt: int) -> bool:
 	var rs: int = int(Constants.ORE_REGION_SIZE)
 	var reach: int = int(Constants.ORE_VEIN_REACH)
-	# A vein reaches at most ORE_VEIN_REACH tiles from its anchor, so only the
-	# regions that window overlaps can own one. That is a 2x2 neighbourhood at
-	# worst, not the 3x3 a full walk would touch.
 	var rx_lo := int(floor(float(x - reach) / float(rs)))
 	var rx_hi := int(floor(float(x + reach) / float(rs)))
-	var ry_lo := int(floor(float(y - reach) / float(rs)))
-	var ry_hi := int(floor(float(y + reach) / float(rs)))
-	for ry in range(ry_lo, ry_hi + 1):
-		for rx in range(rx_lo, rx_hi + 1):
-			for def_v: Variant in _region_veins(rx, ry, ore, salt):
-				var info: Dictionary = def_v
-				var anchor: Vector3i = info["anchor"]
-				var dz := z - anchor.z
-				if absi(dz) > reach:
-					continue
-				var shape: Dictionary = info["shape"]
-				if shape.has(Vector3i(x - anchor.x, y - anchor.y, dz)):
-					return true
+	for rx in range(rx_lo, rx_hi + 1):
+		for def_v: Variant in _region_veins(rx, y, ore, salt):
+			var info: Dictionary = def_v
+			var anchor: Vector3i = info["anchor"]
+			var dz := z - anchor.z
+			if absi(dz) > reach:
+				continue
+			var shape: Dictionary = info["shape"]
+			if shape.has(Vector2i(x - anchor.x, dz)):
+				return true
 	return false
 
 
-# The whole vein list for one (region, ore), memoized: a region has
-# ORE_BANDS[ore]["veins"] veins of that ore, and every tile in the region asks
-# for the same list.
-func _region_veins(region_x: int, region_y: int, ore: int, salt: int) -> Array:
-	var key := Vector3i(region_x, region_y, ore)
+# The whole vein list for one (region, slice, ore), memoized: every tile in the
+# region asks for the same list.
+func _region_veins(region_x: int, slice_y: int, ore: int, salt: int) -> Array:
+	var key := Vector3i(region_x, slice_y, ore)
 	if region_vein_cache.has(key):
 		return region_vein_cache[key]
 
@@ -284,28 +328,22 @@ func _region_veins(region_x: int, region_y: int, ore: int, salt: int) -> Array:
 	var depth_min: int = int(band["depth_min"])
 	var depth_max: int = int(band["depth_max"])
 	var span: int = depth_max - depth_min
-	# Anchors land on a lattice wider than two vein reaches, so two veins can
-	# never touch even across a region border: every ore blob the world makes
-	# is exactly one vein of the size its band allows. The slots are shuffled
-	# per region so the pattern still reads as scattered, not as a grid.
+	# Anchors sit in x slots wider than two vein reaches, so two veins of the
+	# same ore never touch, even across a region border. Slots are shuffled per
+	# region so the pattern reads as scattered, not as a grid.
 	var lattice := 2 * reach + 1
 	var steps := maxi(rs / lattice, 1)
-	var slots: Array[Vector2i] = []
-	for ly in steps:
-		for lx in steps:
-			slots.append(Vector2i(lx, ly))
-	slots.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
-		var ka: float = _hash(region_x, region_y, a.x + a.y * steps, salt + 3)
-		var kb: float = _hash(region_x, region_y, b.x + b.y * steps, salt + 3)
-		return ka < kb
+	var slots: Array[int] = []
+	for lx in steps:
+		slots.append(lx)
+	slots.sort_custom(func(a: int, b: int) -> bool:
+		return _hash(region_x, slice_y, a, salt + 3) < _hash(region_x, slice_y, b, salt + 3)
 	)
-	for v in count:
-		var hd := _hash(region_x, region_y, 3 + v * 4, salt)
-		var slot: Vector2i = slots[v % slots.size()]
-		var ax := region_x * rs + slot.x * lattice
-		var ay := region_y * rs + slot.y * lattice
+	for v in mini(count, steps):
+		var hd := _hash(region_x, slice_y, 3 + v * 4, salt)
+		var ax: int = region_x * rs + slots[v] * lattice + reach
 		var depth := depth_min + int(hd * float(span + 1))
-		var anchor := Vector3i(ax, ay, get_surface_z(ax, ay) - depth)
+		var anchor := Vector3i(ax, slice_y, get_surface_z(ax, slice_y) - depth)
 		built.append({
 			"anchor": anchor,
 			"shape": _vein_shape(anchor, _vein_size(anchor, band, salt + v * 17), salt + v * 17),
@@ -322,21 +360,20 @@ func _vein_size(anchor: Vector3i, band: Dictionary, salt: int) -> int:
 	return lo + int(h * float(hi - lo + 1))
 
 
-# The offsets that make up this vein: the `size` cells closest to the anchor,
-# ties broken by hash so the blob is lumpy rather than a perfect sphere.
-func _vein_shape(anchor: Vector3i, size: int, salt: int) -> Dictionary:
+# The offsets (dx, dz) that make up this vein: the `size` cells closest to the
+# anchor, ties broken by hash so the blob is lumpy rather than a perfect disc.
+func _vein_shape(_anchor: Vector3i, size: int, salt: int) -> Dictionary:
 	var reach: int = int(Constants.ORE_VEIN_REACH)
-	var offsets: Array[Vector3i] = []
+	var offsets: Array[Vector2i] = []
 	for dz in range(-reach, reach + 1):
-		for dy in range(-reach, reach + 1):
-			for dx in range(-reach, reach + 1):
-				offsets.append(Vector3i(dx, dy, dz))
-	offsets.sort_custom(func(a: Vector3i, b: Vector3i) -> bool:
-		var da := a.x * a.x + a.y * a.y + a.z * a.z
-		var db := b.x * b.x + b.y * b.y + b.z * b.z
+		for dx in range(-reach, reach + 1):
+			offsets.append(Vector2i(dx, dz))
+	offsets.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		var da := a.x * a.x + a.y * a.y
+		var db := b.x * b.x + b.y * b.y
 		if da != db:
 			return da < db
-		return _hash(a.x, a.y, a.z, salt + 11) < _hash(b.x, b.y, b.z, salt + 11)
+		return _hash(a.x, 0, a.y, salt + 11) < _hash(b.x, 0, b.y, salt + 11)
 	)
 	var shape: Dictionary = {}
 	for i in mini(size, offsets.size()):
@@ -702,10 +739,10 @@ func has_edits(x: int, y: int) -> bool:
 # Every vein anchor for one (region, ore) pair. Exposed so generation density can
 # be measured without re-deriving the region map, and so tooling can show where
 # veins actually sit.
-func get_vein_anchors(region_x: int, region_y: int, ore: int) -> Array[Vector3i]:
+func get_vein_anchors(region_x: int, slice_y: int, ore: int) -> Array[Vector3i]:
 	var anchors: Array[Vector3i] = []
 	var band: Dictionary = Constants.ORE_BANDS[ore]
-	for def_v: Variant in _region_veins(region_x, region_y, ore, int(band["salt"])):
+	for def_v: Variant in _region_veins(region_x, slice_y, ore, int(band["salt"])):
 		var info: Dictionary = def_v
 		var anchor: Vector3i = info["anchor"]
 		anchors.append(anchor)
@@ -713,8 +750,8 @@ func get_vein_anchors(region_x: int, region_y: int, ore: int) -> Array[Vector3i]
 
 
 # The region's first vein of this ore, or null when it hosts none.
-func get_vein_anchor(region_x: int, region_y: int, ore: int) -> Variant:
-	var anchors: Array[Vector3i] = get_vein_anchors(region_x, region_y, ore)
+func get_vein_anchor(region_x: int, slice_y: int, ore: int) -> Variant:
+	var anchors: Array[Vector3i] = get_vein_anchors(region_x, slice_y, ore)
 	if anchors.is_empty():
 		return null
 	return anchors[0]
@@ -799,6 +836,20 @@ func set_chest_opened(cell: Vector3i) -> void:
 
 func is_chest_opened(cell: Vector3i) -> bool:
 	return int(object_state.get(cell, 0)) == Constants.CAVE_CHEST_OPENED
+
+
+# Trees are placed by a hash of their column, so a chopped tree would grow back
+# the next time its chunk loads. Felled columns are remembered here (and belong
+# in the save file once save/load exists).
+var felled_trees: Dictionary = {}	# Vector2i(x, y) -> true
+
+
+func set_tree_felled(x: int, y: int) -> void:
+	felled_trees[Vector2i(x, y)] = true
+
+
+func is_tree_felled(x: int, y: int) -> bool:
+	return felled_trees.has(Vector2i(x, y))
 
 
 func in_xy(_x: int, _y: int) -> bool:

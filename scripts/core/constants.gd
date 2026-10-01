@@ -203,17 +203,19 @@ const LAYER_GRAVEL_THICKNESS := 10	 # gravel transition Z-6 to Z-16
 # bias every ore toward one part of the world.
 const ORE_REGION_SIZE := 32	# every ore seeds its veins inside a region this wide
 const ORE_VEIN_MIN_SIZE := 1	# tiles in the smallest vein of any band
-const ORE_VEIN_MAX_SIZE := 5	# tiles in the largest vein of any band
+const ORE_VEIN_MAX_SIZE := 9	# tiles in the largest vein of any band
 const ORE_VEIN_REACH := 2	# max offset from a vein anchor, in tiles
 const ORE_BANDS := {
 	# veins = veins per ORE_REGION_SIZE x ORE_REGION_SIZE column region. Deeper
 	# bands get fewer and smaller veins, so rare ore stays a hunt while common
 	# ore clusters thickly near the surface where the player can find it.
-	Constants.T_COPPER:	{ "depth_min": 5,	"depth_max": 50,	"veins": 8, "size_min": 3, "size_max": 5, "salt": 100 },
-	Constants.T_IRON:	{ "depth_min": 30,	"depth_max": 120,	"veins": 5, "size_min": 3, "size_max": 5, "salt": 200 },
-	Constants.T_GOLD:	{ "depth_min": 100,	"depth_max": 280,	"veins": 3, "size_min": 2, "size_max": 4, "salt": 300 },
-	Constants.T_CRYSTAL:	{ "depth_min": 250,	"depth_max": 550,	"veins": 2, "size_min": 2, "size_max": 3, "salt": 400 },
-	Constants.T_OBSIDIAN:	{ "depth_min": 500,	"depth_max": 950,	"veins": 1, "size_min": 1, "size_max": 3, "salt": 500 },
+	# Veins are flat (one per x slot on a 2D slice). At most ORE_REGION_SIZE /
+	# (2 * ORE_VEIN_REACH + 1) = 6 veins fit in a region.
+	Constants.T_COPPER:	{ "depth_min": 5,	"depth_max": 50,	"veins": 3, "size_min": 5, "size_max": 9, "salt": 100 },
+	Constants.T_IRON:	{ "depth_min": 30,	"depth_max": 120,	"veins": 3, "size_min": 4, "size_max": 8, "salt": 200 },
+	Constants.T_GOLD:	{ "depth_min": 100,	"depth_max": 280,	"veins": 2, "size_min": 3, "size_max": 6, "salt": 300 },
+	Constants.T_CRYSTAL:	{ "depth_min": 250,	"depth_max": 550,	"veins": 2, "size_min": 3, "size_max": 5, "salt": 400 },
+	Constants.T_OBSIDIAN:	{ "depth_min": 500,	"depth_max": 950,	"veins": 1, "size_min": 2, "size_max": 4, "salt": 500 },
 }
 
 # --- Naming ---
@@ -278,6 +280,30 @@ const HARDNESS := {
 	T_LAVA: INF,
 	T_WATER: INF,
 }
+
+
+# Lowest pickaxe tier that can mine a tile. Anything not listed is tier 0, so
+# the bare hand can still dig dirt, stone and wood (slowly) and the game can
+# always be started. Tiers: 0 hand, 1 wood, 2 copper, 3 iron, 4 gold.
+const MIN_TIER := {
+	T_COPPER: 1, T_COPPER_EXPOSED: 1,
+	T_IRON: 1, T_IRON_EXPOSED: 1,
+	T_GOLD: 2, T_GOLD_EXPOSED: 2,
+	T_CRYSTAL: 3, T_CRYSTAL_EXPOSED: 3, T_CRYSTAL_FORMATION: 3,
+	T_OBSIDIAN: 4, T_OBSIDIAN_EXPOSED: 4,
+}
+const TIER_NAMES := ["Hand", "Wooden", "Copper", "Iron", "Gold"]
+
+
+static func min_tier(tile: int) -> int:
+	return int(MIN_TIER.get(tile, 0))
+
+
+# Which tool kind speeds up breaking this tile.
+static func tool_kind_for(tile: int) -> String:
+	if tile == T_WOOD or tile == T_LEAVES:
+		return "axe"
+	return "pickaxe"
 
 
 # Seconds to break this tile, or INF when it never breaks. An unknown tile

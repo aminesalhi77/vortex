@@ -85,6 +85,22 @@ func set_setting(key: String, value: Variant) -> void:
 	_flush()
 
 
+# Stores the value now and writes the file once no change has arrived for
+# SAVE_DELAY seconds. For values that change many times a second (zoom).
+const SAVE_DELAY := 0.5
+var _save_timer: Timer = null
+
+func set_setting_deferred(key: String, value: Variant) -> void:
+	_settings[key] = value
+	if _save_timer == null:
+		_save_timer = Timer.new()
+		_save_timer.one_shot = true
+		_save_timer.process_mode = Node.PROCESS_MODE_ALWAYS
+		_save_timer.timeout.connect(_flush)
+		add_child(_save_timer)
+	_save_timer.start(SAVE_DELAY)
+
+
 # ============================================================
 #	Internals
 # ============================================================

@@ -4,7 +4,12 @@ extends Node2D
 #	Vortex — main scene (infinite world)
 # ============================================================
 
-const WORLD_SEED := 20260227
+# Used when the game is started without going through the world-create menu
+# (e.g. F6 on main.tscn in the editor, or the headless tests).
+const DEFAULT_SEED := 20260227
+# Developer mode: place any tile from the [R] palette, for free, at any range.
+# Off for normal play, where blocks come from the selected hotbar slot.
+const CREATIVE_MODE := false
 const DROPPED_ITEM_SCENE := preload("res://scenes/entities/dropped_item.tscn")
 const CHEST_SCENE := preload("res://scenes/entities/treasure_chest.tscn")
 const CHEST_SCAN_INTERVAL := 30
@@ -14,6 +19,7 @@ const INVENTORY_UI_SCENE := "res://scenes/ui/inventory_ui.tscn"
 const CRAFTING_UI_SCENE := "res://scenes/ui/crafting_ui.tscn"
 const ZOOM_REDRAW_DELAY := 0.2
 
+var world_seed: int = DEFAULT_SEED
 var world: WorldData
 var chunk_manager: ChunkManager
 var world_renderer: WorldRenderer
@@ -59,9 +65,11 @@ const TILE_PALETTE := [
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(Constants.SKY_COLOR)
 
-	print("[Vortex] initializing infinite world...")
+	if not GameSession.world_draft.is_empty():
+		world_seed = GameSession.seed_value()
+	print("[Vortex] initializing infinite world (seed %d)..." % world_seed)
 	var t0 := Time.get_ticks_msec()
-	world = WorldData.new(WORLD_SEED)
+	world = WorldData.new(world_seed)
 	var t1 := Time.get_ticks_msec()
 	print("[Vortex] world ready in %d ms" % (t1 - t0))
 
@@ -118,9 +126,9 @@ func _build_entities() -> void:
 
 	tree_layer = TreeLayer.new()
 	tree_layer.name = "TreeLayer"
-	tree_layer.setup(world, chunk_manager, entities_root, WORLD_SEED)
+	tree_layer.setup(world, chunk_manager, entities_root, world_seed)
 	add_child(tree_layer)
-	decor_layer = DecorLayer.new_with(world, chunk_manager, entities_root, WORLD_SEED, "DecorLayer")
+	decor_layer = DecorLayer.new_with(world, chunk_manager, entities_root, world_seed, "DecorLayer")
 	add_child(decor_layer)
 
 
@@ -172,7 +180,9 @@ func _build_hover_overlay() -> void:
 	mining.z_index = 95
 	add_child(mining)
 	mining.setup(world, particles)
+	mining.tree_layer = tree_layer
 	mining.tile_broken.connect(_on_tile_broken)
+	mining.tree_felled.connect(_on_tree_felled)
 
 	hover_overlay = HoverOverlay.new()
 	hover_overlay.name = "HoverOverlay"
@@ -274,13 +284,17 @@ func _update_hover() -> void:
 	hover_cell = world_renderer.pick_cell(world_mouse)
 	if hover_overlay == null:
 		return
-	hover_overlay.set_cell(hover_cell, selected_tile)
+	if not CREATIVE_MODE:
+		selected_tile = _hotbar_tile()
+	hover_overlay.set_cell(hover_cell, selected_tile if selected_tile != Constants.T_AIR else Constants.T_STONE)
 	# Reach is measured from the player, so it is recomputed every frame and
 	# pushed into the cursor as well as the mining controller.
 	var origin: Vector2 = player.position if player != null else world_mouse
 	hover_in_reach = hover_cell.x > -1000 and mining != null \
 		and mining.is_in_reach(hover_cell, origin)
-	hover_overlay.set_in_reach(hover_in_reach)
+	# Red cursor when out of reach, or when the tool is too weak for the tile.
+	var minable: bool = mining == null or mining.blocked_reason.is_empty()
+	hover_overlay.set_in_reach(hover_in_reach and minable)
 
 
 # Mining is a hold, not a click: the controller accumulates progress on the
@@ -292,6 +306,7 @@ func _update_mining(delta: float) -> void:
 	# The reach test is relative to the player, so it is refreshed here before
 	# the controller decides whether the hovered tile is a valid target.
 	mining.player_position = player.position if player != null else Vector2.ZERO
+	mining.set_tool(_hotbar_item())
 	# The controller returns true on the frame a tile gives way; the signal it
 	# emits is what actually clears the tile and spawns the debris.
 	mining.update(delta, hover_cell, Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))
@@ -320,8 +335,14 @@ func _update_hud() -> void:
 		fps, p.x, player.current_z, chunk_manager.get_stats()
 	]
 
-	var tile_name: String = _tile_display_name(selected_tile)
-	selector_label.text = "Selected: %s | [Space] jump | [Esc] inventory | [R] cycle | [C] craft | [A] drop | [1-0] hotbar | [wheel] zoom | [LMB] dig | [RMB] place" % tile_name
+	if CREATIVE_MODE:
+		selector_label.text = "CREATIVE | Placing: %s | [R] cycle | [LMB] dig | [RMB] place" % _tile_display_name(selected_tile)
+	else:
+		var held: ItemDef = _hotbar_item()
+		var held_name: String = held.item_name if held != null else "Hand"
+		selector_label.text = "Holding: %s | [Space] jump | [Esc] inventory | [C] craft | [%s] drop | [1-0] hotbar | [wheel] zoom | [LMB] dig/chop | [RMB] place" % [
+			held_name, OS.get_keycode_string(InputBindings.get_binding("drop")),
+		]
 
 	if hover_cell.x > -1000:
 		var t: int = world.get_tile(hover_cell.x, 0, hover_cell.z)
@@ -331,6 +352,10 @@ func _update_hud() -> void:
 		# While a tile is being held, show how far through it the player is.
 		if mining != null and mining.holding and mining.progress > 0.0:
 			line += "  [mining %d%%]" % int(round(mining.progress * 100.0))
+		if mining != null and not mining.blocked_reason.is_empty():
+			line += "  — %s" % mining.blocked_reason
+		elif t == Constants.T_AIR and tree_layer != null and tree_layer.has_tree_at(hover_cell.x, hover_cell.z):
+			line += "  — Tree (hold [LMB] to chop)"
 		coord_label.text = line
 	else:
 		coord_label.text = ""
@@ -352,7 +377,7 @@ func _spawn_column_clear(x: int, body_z: int) -> bool:
 # ============================================================
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("cycle_tile"):
+	if CREATIVE_MODE and event.is_action_pressed("cycle_tile"):
 		_cycle(1)
 		return
 
@@ -393,20 +418,88 @@ func _on_tile_broken(cell: Vector3i, tile: int) -> void:
 		_spawn_drop(item_id, cell)
 
 
+# A tree finished chopping: remove it for good and drop its wood.
+func _on_tree_felled(cell: Vector3i) -> void:
+	if tree_layer == null:
+		return
+	var drop: Dictionary = tree_layer.fell(cell.x, cell.z)
+	if drop.is_empty():
+		return
+	if particles != null:
+		particles.burst(Constants.tile_rect(cell.x, cell.z).get_center(), Color(0.45, 0.32, 0.20))
+	_spawn_drop(str(drop["item_id"]), cell, int(drop["count"]))
+
+
+# Right click places the block in the selected hotbar slot and uses one up.
+# Rules: in reach, into an empty cell, not inside the player, and touching an
+# existing block (no floating blocks in mid-air). CREATIVE_MODE skips them all.
 func _place_at(cell: Vector3i) -> void:
 	if cell.x < -1000:
 		return
-	if world.place(cell.x, 0, cell.z, selected_tile):
+	var tile: int = selected_tile
+	var item_id: String = ""
+	if not CREATIVE_MODE:
+		var held: ItemDef = _hotbar_item()
+		if held == null:
+			return
+		item_id = held.id
+		tile = ItemRegistry.tile_for_item(item_id)
+		if tile == Constants.T_AIR:
+			return
+		if not hover_in_reach:
+			return
+		if _overlaps_player(cell):
+			return
+		if not _has_solid_neighbour(cell):
+			return
+	if world.place(cell.x, 0, cell.z, tile):
+		if not item_id.is_empty():
+			player.inventory.remove_item(item_id, 1)
 		world_renderer.notify_tile_edited(cell)
 		# A placed block can bury a prop or become the new surface it stands on,
 		# so the cached placement has to be re-checked here too.
 		chunk_manager.notify_tile_changed(cell.x, cell.z)
 
 
-func _spawn_drop(item_id: String, cell: Vector3i) -> void:
+# The ItemDef in the selected hotbar slot, or null for an empty hand.
+func _hotbar_item() -> ItemDef:
+	if player == null:
+		return null
+	var slot: Variant = player.inventory.get_hotbar_selected()
+	if slot == null:
+		return null
+	return ItemRegistry.get_item(str((slot as Dictionary)["item_id"]))
+
+
+# The tile the selected hotbar item would place, or T_AIR.
+func _hotbar_tile() -> int:
+	var held: ItemDef = _hotbar_item()
+	if held == null:
+		return Constants.T_AIR
+	return ItemRegistry.tile_for_item(held.id)
+
+
+func _overlaps_player(cell: Vector3i) -> bool:
+	if player == null:
+		return false
+	var body := Rect2(
+		player.position - Vector2(VortexPlayer.HALF_W, VortexPlayer.BODY_H),
+		Vector2(VortexPlayer.HALF_W * 2.0, VortexPlayer.BODY_H),
+	)
+	return body.grow(-1.0).intersects(Constants.tile_rect(cell.x, cell.z))
+
+
+func _has_solid_neighbour(cell: Vector3i) -> bool:
+	for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		if world.get_tile(cell.x + d.x, 0, cell.z + d.y) != Constants.T_AIR:
+			return true
+	return false
+
+
+func _spawn_drop(item_id: String, cell: Vector3i, count: int = 1) -> void:
 	var item: Node2D = DROPPED_ITEM_SCENE.instantiate()
 	entities_root.add_child(item)
-	item.call("setup", item_id, 1, cell, world, player)
+	item.call("setup", item_id, count, cell, world, player)
 
 
 # Escape is owned by the sheet itself; this only reacts to the open/close the

@@ -308,7 +308,7 @@ func _measure_ore_sizes(world: WorldData) -> void:
 		"no ore blob exceeds ORE_VEIN_MAX_SIZE (%d > %d)" % [max_s, Constants.ORE_VEIN_MAX_SIZE])
 	_assert(float(total) / float(maxi(sizes.size(), 1)) >= 2.0,
 		"ore comes in clusters, not single specks")
-	print("[Probe] veins per 100x100 region: %s" % _veins_per_100(world))
+	print("[Probe] veins per 100 columns (y=0 slice): %s" % _veins_per_100(world))
 
 	for entry: Variant in Constants.ORE_BANDS:
 		var ore: int = int(entry)
@@ -319,10 +319,9 @@ func _is_ore(t: int) -> bool:
 		or t == Constants.T_CRYSTAL or t == Constants.T_OBSIDIAN
 
 
-# Vein anchors falling inside exact 100x100 column windows, per ore, averaged
-# over four spread-out windows. Anchors are counted only when they land strictly
-# inside the window, so this is a real per-100x100 density, not a region tally.
-const _WINDOWS := [Vector2i(0, 0), Vector2i(160, 240), Vector2i(-480, 120), Vector2i(400, -320)]
+# Vein anchors per 100 columns of the y = 0 slice (the one the game shows),
+# averaged over four spread-out windows.
+const _WINDOWS := [0, 240, -480, 400]
 const _WIN_SIZE := 100
 
 
@@ -332,26 +331,22 @@ func _veins_per_100(world: WorldData) -> String:
 	for ore_key: Variant in Constants.ORE_BANDS:
 		var ore: int = int(ore_key)
 		var total := 0
-		for w: Vector2i in _WINDOWS:
-			var rx_lo := int(floor(float(w.x) / float(rs)))
-			var rx_hi := int(floor(float(w.x + _WIN_SIZE - 1) / float(rs)))
-			var ry_lo := int(floor(float(w.y) / float(rs)))
-			var ry_hi := int(floor(float(w.y + _WIN_SIZE - 1) / float(rs)))
-			for ry in range(ry_lo, ry_hi + 1):
-				for rx in range(rx_lo, rx_hi + 1):
-					var anchors: Array[Vector3i] = world.get_vein_anchors(rx, ry, ore)
-					for anchor: Vector3i in anchors:
-						if anchor.x >= w.x and anchor.x < w.x + _WIN_SIZE \
-								and anchor.y >= w.y and anchor.y < w.y + _WIN_SIZE:
-							total += 1
+		for wx: int in _WINDOWS:
+			var rx_lo := int(floor(float(wx) / float(rs)))
+			var rx_hi := int(floor(float(wx + _WIN_SIZE - 1) / float(rs)))
+			for rx in range(rx_lo, rx_hi + 1):
+				for anchor: Vector3i in world.get_vein_anchors(rx, 0, ore):
+					if anchor.x >= wx and anchor.x < wx + _WIN_SIZE:
+						total += 1
 		parts.append("%s=%.1f" % [Constants.tile_name(ore), float(total) / float(_WINDOWS.size())])
 	return ", ".join(parts)
 
 
 func _flood_ore(world: WorldData, start: Vector3i, ore: int, seen: Dictionary) -> int:
+	# Veins are flat on their own y slice, so a blob is flooded in x/z only.
 	var steps: Array[Vector3i] = [
-		Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 1, 0),
-		Vector3i(0, -1, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1),
+		Vector3i(1, 0, 0), Vector3i(-1, 0, 0),
+		Vector3i(0, 0, 1), Vector3i(0, 0, -1),
 	]
 	var stack: Array[Vector3i] = [start]
 	seen[start] = true

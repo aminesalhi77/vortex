@@ -66,12 +66,22 @@ static func item_for_tile(tile: int) -> String:
 	return str(found)
 
 
-# The tile an item places, or T_AIR when it is not a placeable.
-static func tile_for_item(id: String) -> int:
-	var found: Variant = PLACEABLE.get(id, null)
-	if found == null:
-		return Constants.T_AIR
-	return int(found)
+# The tile an item places, or T_AIR when it is not a placeable block. Built from
+# TILE_ITEMS in order, so an ore item places the buried ore, not the exposed one,
+# then overlaid with PLACEABLE: TILE_ITEMS has no torch entry (digging one drops
+# nothing), so without that overlay a torch in the hotbar would stop placing.
+static var _item_tiles: Dictionary = {}
+
+static func tile_for_item(item_id: String) -> int:
+	if _item_tiles.is_empty():
+		for tile_v: Variant in TILE_ITEMS.keys():
+			var id: String = str(TILE_ITEMS[tile_v])
+			if not _item_tiles.has(id):
+				_item_tiles[id] = int(tile_v)
+		_item_tiles.erase("bedrock")
+		for key: Variant in PLACEABLE.keys():
+			_item_tiles[str(key)] = int(PLACEABLE[key])
+	return int(_item_tiles.get(item_id, Constants.T_AIR))
 
 
 static func _ensure_loaded() -> void:

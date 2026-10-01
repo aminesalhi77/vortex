@@ -42,6 +42,21 @@ var spawned: Dictionary = {}
 # tree was dug out and the trunk would hang in mid-air until the chunk unloaded.
 var spawned_support_z: Dictionary = {}
 
+# cell key -> Kind, and cell key -> how many tiles above its support the tree
+# reaches. Used to decide which cells the cursor can chop.
+var spawned_kind: Dictionary = {}
+var spawned_height: Dictionary = {}
+
+# What a felled tree drops: Kind -> [item_id, min_count, max_count].
+const DROPS := {
+	Kind.OAK: ["wood", 3, 5],
+	Kind.PINE: ["wood", 4, 6],
+	Kind.PALM: ["wood", 3, 5],
+	Kind.DEAD: ["wood", 2, 3],
+	Kind.MUSHROOM: ["glow_mushroom", 1, 2],
+	Kind.CRYSTAL: ["crystal_shard", 1, 2],
+}
+
 # The Z band the world mesh is drawing this frame. The renderer owns this
 # (WorldRenderer.view_z_min / view_z_max) and main.gd mirrors it in, so a prop
 # standing outside the band is hidden rather than left hanging over the void
@@ -164,6 +179,48 @@ func _free_cell(key: Vector2i) -> void:
 			node.queue_free()
 	spawned.erase(key)
 	spawned_support_z.erase(key)
+	spawned_kind.erase(key)
+	spawned_height.erase(key)
+
+
+# ============================================================
+#	Chopping
+# ============================================================
+
+# The tree whose column is x and whose body covers level z, or null.
+func _tree_key_at(x: int, z: int) -> Variant:
+	var key := Vector2i(x, 0)
+	if not spawned.has(key):
+		return null
+	var node: Variant = spawned[key]
+	if not is_instance_valid(node) or not (node as Node2D).visible:
+		return null
+	var support: int = int(spawned_support_z.get(key, -99999))
+	var height: int = int(spawned_height.get(key, 0))
+	if z > support and z <= support + height:
+		return key
+	return null
+
+
+func has_tree_at(x: int, z: int) -> bool:
+	return _tree_key_at(x, z) != null
+
+
+# Removes the tree covering (x, z) for good and returns what it drops as
+# {"item_id": String, "count": int}, or an empty Dictionary if there is none.
+func fell(x: int, z: int) -> Dictionary:
+	var found: Variant = _tree_key_at(x, z)
+	if found == null:
+		return {}
+	var key: Vector2i = found
+	var kind: int = int(spawned_kind.get(key, Kind.OAK))
+	var drop: Array = DROPS.get(kind, ["wood", 1, 1])
+	var lo: int = int(drop[1])
+	var hi: int = int(drop[2])
+	var count: int = lo + int(_hash01(key.x, 0, 77) * float(hi - lo + 1))
+	world.set_tree_felled(key.x, key.y)
+	_free_cell(key)
+	return {"item_id": str(drop[0]), "count": mini(count, hi)}
 
 
 # ============================================================
@@ -171,6 +228,8 @@ func _free_cell(key: Vector2i) -> void:
 # ============================================================
 
 func _try_place_at(x: int, y: int, key: Vector2i) -> void:
+	if world.is_tree_felled(x, y):
+		return
 	# Determine what's on top of this column right now
 	var top_z := world.get_top_solid_z(x, y)
 	if top_z <= 0:
@@ -272,6 +331,8 @@ func _spawn_tree(x: int, _y: int, top_z: int, kind: int, key: Vector2i) -> void:
 	entities_root.add_child(node)
 	spawned[key] = node
 	spawned_support_z[key] = top_z
+	spawned_kind[key] = kind
+	spawned_height[key] = maxi(1, int(ceil((trunk_h + float(canopy_tex.get_height()) * csc * 0.5) / float(Constants.TILE_H))))
 
 
 func _spawn_underground(x: int, _y: int, top_z: int, kind: int, key: Vector2i) -> void:
@@ -306,6 +367,8 @@ func _spawn_underground(x: int, _y: int, top_z: int, kind: int, key: Vector2i) -
 	entities_root.add_child(node)
 	spawned[key] = node
 	spawned_support_z[key] = top_z
+	spawned_kind[key] = kind
+	spawned_height[key] = maxi(1, int(ceil(float(tex.get_height()) * s / float(Constants.TILE_H))))
 
 
 func _hash01(x: int, y: int, salt: int) -> float:
