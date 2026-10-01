@@ -5,6 +5,7 @@ extends Node2D
 # is picked up when the player walks within one tile, despawns after 5 min.
 
 const SPRITE_SIZE := 14
+const ICON_SCALE := 0.75
 const OUTLINE := Color(0.10, 0.10, 0.18)
 const FALL_SPEED := 12.0
 const LIFETIME := 300.0
@@ -79,18 +80,12 @@ func _try_pickup() -> bool:
 
 
 func _build_sprite() -> void:
-	var def: ItemDef = ItemRegistry.get_item(item_id)
-	var fill: Color = Color.WHITE if def == null else def.icon_color
-	var img := Image.create(SPRITE_SIZE, SPRITE_SIZE, false, Image.FORMAT_RGBA8)
-	img.fill(fill)
-	var last: int = SPRITE_SIZE - 1
-	for i in SPRITE_SIZE:
-		img.set_pixel(i, 0, OUTLINE)
-		img.set_pixel(i, last, OUTLINE)
-		img.set_pixel(0, i, OUTLINE)
-		img.set_pixel(last, i, OUTLINE)
+	# The item's own 32x32 icon, shown at ICON_SCALE so a dropped block is
+	# about a tile and a half wide. Nearest filtering keeps the pixel art crisp.
 	var sprite := Sprite2D.new()
-	sprite.texture = ImageTexture.create_from_image(img)
-	sprite.position = Vector2(0.0, -float(SPRITE_SIZE) * 0.5)
+	sprite.name = "Icon"
+	sprite.texture = ItemRegistry.icon(item_id)
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sprite.scale = Vector2(ICON_SCALE, ICON_SCALE)
+	sprite.position = Vector2(0.0, -float(ItemRegistry.ICON_SIZE) * ICON_SCALE * 0.5)
 	add_child(sprite)
-

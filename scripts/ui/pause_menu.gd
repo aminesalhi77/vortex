@@ -39,8 +39,9 @@ func _build() -> void:
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(center)
 
+	theme = UITheme.theme()
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", _panel_style())
+	panel.add_theme_stylebox_override("panel", UITheme.box("panel", 10.0))
 	center.add_child(panel)
 
 	var margin := MarginContainer.new()
@@ -54,15 +55,7 @@ func _build() -> void:
 	column.add_theme_constant_override("separation", 10)
 	margin.add_child(column)
 
-	var title := Label.new()
-	title.text = "Paused"
-	title.add_theme_font_size_override("font_size", FONT_TITLE)
-	title.add_theme_color_override("font_color", Color(1, 1, 1))
-	title.add_theme_color_override("font_outline_color", OUTLINE)
-	title.add_theme_constant_override("outline_size", 4)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.custom_minimum_size = Vector2(260.0, 0.0)
-	column.add_child(title)
+	column.add_child(UITheme.make_title("Paused", 22))
 
 	column.add_child(_make_button("Resume Game", _on_resume))
 	column.add_child(_make_button("Settings", _on_settings))
@@ -81,16 +74,7 @@ func _make_button(text: String, handler: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.custom_minimum_size = Vector2(260.0, 42.0)
-	b.add_theme_font_size_override("font_size", FONT_BUTTON)
-	b.add_theme_color_override("font_color", Color(1, 1, 1))
-	b.add_theme_color_override("font_hover_color", ACCENT)
-	b.add_theme_color_override("font_outline_color", OUTLINE)
-	b.add_theme_constant_override("outline_size", 4)
-	b.add_theme_stylebox_override("normal", _button_style(BUTTON_BG))
-	b.add_theme_stylebox_override("hover", _button_style(BUTTON_BG_HOVER))
-	b.add_theme_stylebox_override("pressed", _button_style(BUTTON_BG_PRESSED))
-	b.add_theme_stylebox_override("disabled", _button_style(Color(0.09, 0.10, 0.15, 0.9)))
-	b.add_theme_stylebox_override("focus", _button_style(BUTTON_BG_HOVER))
+	UITheme.style_button(b, FONT_BUTTON)
 	b.pressed.connect(handler)
 	return b
 

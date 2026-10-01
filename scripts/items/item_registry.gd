@@ -6,6 +6,11 @@ extends RefCounted
 # air) drop nothing.
 
 const ITEMS_PATH := "res://data/items.json"
+# 400+ item catalog: icons, names, stats and lore for items the game will grow
+# into. Loaded after ITEMS_PATH; items.json wins for any id defined in both.
+const CATALOG_PATH := "res://data/items_catalog.json"
+const ICON_DIR := "res://assets/items/"
+const ICON_SIZE := 32
 
 const TILE_ITEMS := {
 	Constants.T_GRASS: "grass",
@@ -46,6 +51,7 @@ const PLACEABLE := {
 }
 
 static var _items: Dictionary = {}
+static var _icons: Dictionary = {}
 
 
 static func get_item(id: String) -> ItemDef:
@@ -87,22 +93,69 @@ static func tile_for_item(item_id: String) -> int:
 static func _ensure_loaded() -> void:
 	if not _items.is_empty():
 		return
-	if not FileAccess.file_exists(ITEMS_PATH):
-		push_error("[Vortex] item file missing: %s" % ITEMS_PATH)
-		return
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(ITEMS_PATH))
-	if not (parsed is Dictionary):
-		push_error("[Vortex] item file is not a JSON object: %s" % ITEMS_PATH)
-		return
-	var list: Variant = (parsed as Dictionary).get("items", null)
-	if not (list is Array):
-		push_error("[Vortex] item file has no 'items' array: %s" % ITEMS_PATH)
-		return
-	var entries: Array = list
-	for entry: Variant in entries:
-		if not (entry is Dictionary):
-			continue
-		var record: Dictionary = entry
+	for record: Dictionary in _read_items(ITEMS_PATH, true):
 		var def: ItemDef = ItemDef.from_json(record)
 		_items[def.id] = def
+	for record: Dictionary in _read_items(CATALOG_PATH, false):
+		var id: String = str(record.get("id", ""))
+		if id.is_empty():
+			continue
+		if _items.has(id):
+			(_items[id] as ItemDef).merge_catalog(record)
+		else:
+			var def: ItemDef = ItemDef.from_json(record)
+			_items[def.id] = def
 
+
+static func _read_items(path: String, required: bool) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if not FileAccess.file_exists(path):
+		if required:
+			push_error("[Vortex] item file missing: %s" % path)
+		return out
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not (parsed is Dictionary):
+		push_error("[Vortex] item file is not a JSON object: %s" % path)
+		return out
+	var list: Variant = (parsed as Dictionary).get("items", null)
+	if not (list is Array):
+		push_error("[Vortex] item file has no 'items' array: %s" % path)
+		return out
+	for entry: Variant in (list as Array):
+		if entry is Dictionary:
+			out.append(entry as Dictionary)
+	return out
+
+
+static func all_ids() -> Array:
+	_ensure_loaded()
+	return _items.keys()
+
+
+# The item's 32x32 pixel-art icon. Missing art falls back to a framed square in
+# the item's icon_color, so a new item never shows up blank or crashes the UI.
+static func icon(item_id: String) -> Texture2D:
+	if _icons.has(item_id):
+		return _icons[item_id]
+	var tex: Texture2D = null
+	var def: ItemDef = get_item(item_id)
+	var path: String = ICON_DIR + item_id + ".png"
+	if def != null and not def.icon_path.is_empty():
+		path = def.icon_path
+	if ResourceLoader.exists(path):
+		tex = load(path) as Texture2D
+	if tex == null:
+		tex = _fallback_icon(def.icon_color if def != null else Color.MAGENTA)
+	_icons[item_id] = tex
+	return tex
+
+
+static func _fallback_icon(fill: Color) -> Texture2D:
+	var img := Image.create(ICON_SIZE, ICON_SIZE, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var outline := Color(0.10, 0.10, 0.18)
+	for y in range(6, 26):
+		for x in range(6, 26):
+			var edge: bool = x == 6 or y == 6 or x == 25 or y == 25
+			img.set_pixel(x, y, outline if edge else fill)
+	return ImageTexture.create_from_image(img)

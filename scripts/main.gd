@@ -232,12 +232,8 @@ func _build_hud() -> void:
 
 
 func _make_label(pos: Vector2, size: int) -> Label:
-	var l := Label.new()
+	var l := UITheme.make_label("", size, UITheme.TEXT)
 	l.position = pos
-	l.add_theme_font_size_override("font_size", size)
-	l.add_theme_color_override("font_color", Color(1, 1, 1))
-	l.add_theme_color_override("font_outline_color", Color(0, 0, 0))
-	l.add_theme_constant_override("outline_size", 4)
 	return l
 
 
@@ -310,6 +306,9 @@ func _update_mining(delta: float) -> void:
 	# The controller returns true on the frame a tile gives way; the signal it
 	# emits is what actually clears the tile and spawns the debris.
 	mining.update(delta, hover_cell, Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))
+	if player != null:
+		var held: ItemDef = _hotbar_item()
+		player.set_held(held.id if held != null else "", mining.holding)
 
 
 # The sky only shows while the camera is anywhere near the surface; underground

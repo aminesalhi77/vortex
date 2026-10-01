@@ -15,6 +15,51 @@ var _outline: Color = Color(0.06, 0.06, 0.12)
 var _credits_panel: PanelContainer
 var _buttons: Array[Button] = []
 
+# Items shown along the bottom of the menu, a taste of the catalog.
+const SHOWCASE := ["copper_pickaxe", "iron_sword", "healing_potion", "crystal_staff", "gold_bar",
+	"ruby", "emberite_axe", "torch", "chest", "vortexium_sword", "apple", "well_key"]
+
+
+# Animated backdrop: depth gradient, drifting motes and a slow violet vortex
+# turning behind the title. Pure _draw, no assets.
+class MenuBackdrop extends Control:
+	var t: float = 0.0
+	var motes: Array = []
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 9
+		for i in 90:
+			motes.append(Vector3(rng.randf(), rng.randf(), rng.randf()))
+
+	func _process(delta: float) -> void:
+		t += delta
+		queue_redraw()
+
+	func _draw() -> void:
+		var sz: Vector2 = size
+		var bands: int = 24
+		for i in bands:
+			var k: float = float(i) / float(bands - 1)
+			var col: Color = Color("1b1838").lerp(Color("06060c"), k)
+			draw_rect(Rect2(0.0, sz.y * float(i) / float(bands), sz.x, sz.y / float(bands) + 1.0), col)
+		var c: Vector2 = Vector2(sz.x * 0.5, sz.y * 0.19)
+		for arm in 3:
+			for j in 60:
+				var r: float = 10.0 + float(j) * 6.4
+				var a: float = t * 0.25 + float(arm) * TAU / 3.0 + float(j) * 0.11
+				var p: Vector2 = c + Vector2(cos(a), sin(a) * 0.42) * r
+				var fade: float = 1.0 - float(j) / 60.0
+				var dot: float = 2.0 + fade * 2.0
+				draw_rect(Rect2(p.floor(), Vector2(dot, dot)), Color(0.55, 0.36, 0.96, 0.16 + 0.5 * fade))
+		for m: Vector3 in motes:
+			var y: float = fposmod(m.y - t * (0.01 + m.z * 0.02), 1.0)
+			var x: float = m.x + sin(t * 0.5 + m.z * 9.0) * 0.004
+			var tw: float = 0.35 + 0.65 * absf(sin(t * (0.6 + m.z) + m.x * 20.0))
+			var col2: Color = Color(0.84, 0.76, 1.0, 0.55 * tw) if m.z > 0.4 else Color(0.96, 0.86, 0.6, 0.45 * tw)
+			draw_rect(Rect2(Vector2(x * sz.x, y * sz.y).floor(), Vector2(2, 2)), col2)
+
 
 func _ready() -> void:
 	_build()
@@ -23,9 +68,8 @@ func _ready() -> void:
 
 
 func _build() -> void:
-	var bg := ColorRect.new()
-	bg.color = Constants.SKY_COLOR
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	theme = UITheme.theme()
+	var bg := MenuBackdrop.new()
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 
@@ -37,8 +81,14 @@ func _build() -> void:
 	column.add_theme_constant_override("separation", 10)
 	center.add_child(column)
 
-	column.add_child(_make_label(Constants.NAME, FONT_TITLE, Color(1, 1, 1)))
-	column.add_child(_make_label("Dig deep. Build shelter. Survive the descent.", FONT_SUBTITLE, _muted))
+	var title := _make_label(Constants.NAME.to_upper(), FONT_TITLE, UITheme.GOLD_LIGHT)
+	title.add_theme_color_override("font_outline_color", Color("2a1450"))
+	title.add_theme_constant_override("outline_size", 14)
+	title.add_theme_color_override("font_shadow_color", Color(0.55, 0.36, 0.96, 0.55))
+	title.add_theme_constant_override("shadow_offset_x", 0)
+	title.add_theme_constant_override("shadow_offset_y", 6)
+	column.add_child(title)
+	column.add_child(_make_label("Dig deep. Build shelter. Survive the descent.", FONT_SUBTITLE, UITheme.VIOLET_LIGHT))
 	column.add_child(_make_spacer(24))
 
 	_add_button(column, "New World", _on_new_world_pressed)
@@ -48,7 +98,15 @@ func _build() -> void:
 	_add_button(column, "Quit", _on_quit_pressed)
 
 	column.add_child(_make_spacer(18))
-	column.add_child(_make_label(Constants.VERSION, FONT_SMALL, _muted))
+	var showcase := HBoxContainer.new()
+	showcase.alignment = BoxContainer.ALIGNMENT_CENTER
+	showcase.add_theme_constant_override("separation", 6)
+	showcase.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for id: String in SHOWCASE:
+		showcase.add_child(UITheme.make_icon(id, 32.0))
+	column.add_child(showcase)
+	column.add_child(_make_spacer(6))
+	column.add_child(_make_label(Constants.VERSION, FONT_SMALL, UITheme.TEXT_MUTED))
 
 	_credits_panel = _make_credits_panel()
 	add_child(_credits_panel)
@@ -68,16 +126,7 @@ func _add_button(parent: VBoxContainer, text: String, handler: Callable, disable
 	var b := Button.new()
 	b.text = text
 	b.custom_minimum_size = BUTTON_SIZE
-	b.add_theme_font_size_override("font_size", FONT_BUTTON)
-	b.add_theme_color_override("font_color", Color(0.97, 0.97, 1.0))
-	b.add_theme_color_override("font_hover_color", Color(0.10, 0.10, 0.16))
-	b.add_theme_color_override("font_pressed_color", Color(0.10, 0.10, 0.16))
-	b.add_theme_color_override("font_disabled_color", Color(0.55, 0.58, 0.66))
-	b.add_theme_stylebox_override("normal", _stylebox(Constants.SKY_COLOR.lightened(0.12), _accent))
-	b.add_theme_stylebox_override("hover", _stylebox(_accent, _accent.lightened(0.30)))
-	b.add_theme_stylebox_override("pressed", _stylebox(_accent.darkened(0.25), _accent.darkened(0.40)))
-	b.add_theme_stylebox_override("focus", _stylebox(Constants.SKY_COLOR.lightened(0.18), _accent.lightened(0.35)))
-	b.add_theme_stylebox_override("disabled", _stylebox(Constants.SKY_COLOR.darkened(0.18), Constants.SKY_COLOR.darkened(0.02)))
+	UITheme.style_button(b, FONT_BUTTON)
 	if disabled:
 		b.disabled = true
 		b.tooltip_text = "%s is not available yet." % text
@@ -101,13 +150,8 @@ func _stylebox(bg: Color, border: Color) -> StyleBoxFlat:
 
 
 func _make_label(text: String, size: int, color: Color, centered: bool = true) -> Label:
-	var l := Label.new()
-	l.text = text
+	var l := UITheme.make_label(text, size, color)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	l.add_theme_font_size_override("font_size", size)
-	l.add_theme_color_override("font_color", color)
-	l.add_theme_color_override("font_outline_color", _outline)
-	l.add_theme_constant_override("outline_size", 4)
 	if centered:
 		l.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	return l
@@ -124,7 +168,7 @@ func _make_credits_panel() -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.visible = false
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	panel.add_theme_stylebox_override("panel", _stylebox(Constants.SKY_COLOR.darkened(0.30), _accent))
+	panel.add_theme_stylebox_override("panel", UITheme.box("panel"))
 
 	var center := CenterContainer.new()
 	panel.add_child(center)
@@ -135,7 +179,8 @@ func _make_credits_panel() -> PanelContainer:
 
 	body.add_child(_make_label("%s %s" % [Constants.NAME, Constants.VERSION], 34, Color(1, 1, 1)))
 	body.add_child(_make_label("Dig deep. Build shelter. Survive the descent.", 18, _muted, false))
-	body.add_child(_make_label("A 2D isometric survival-crafting game.", 18, _muted, false))
+	body.add_child(_make_label("A 2D side-view survival-crafting game.", 18, _muted, false))
+	body.add_child(_make_label("Font: Pixelify Sans (SIL Open Font License).", 16, _muted, false))
 	body.add_child(_make_label("Built with Godot 4.7.", 18, _muted, false))
 	body.add_child(_make_spacer(10))
 
@@ -143,9 +188,7 @@ func _make_credits_panel() -> PanelContainer:
 	close.text = "Close"
 	close.custom_minimum_size = Vector2(160.0, 40.0)
 	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	close.add_theme_font_size_override("font_size", 18)
-	close.add_theme_stylebox_override("normal", _stylebox(Constants.SKY_COLOR.lightened(0.12), _accent))
-	close.add_theme_stylebox_override("hover", _stylebox(_accent, _accent.lightened(0.30)))
+	UITheme.style_button(close, 18)
 	close.pressed.connect(_on_credits_closed)
 	body.add_child(close)
 

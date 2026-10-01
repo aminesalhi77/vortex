@@ -21,6 +21,9 @@ signal quit_to_menu_requested
 signal quit_to_desktop_requested
 
 const SLOT_SIZE := 44.0
+const ICON_SIZE := 32.0
+# Faint silhouettes in the empty equipment slots (head, body, legs, feet).
+const EQUIP_GHOSTS := ["iron_helmet", "iron_chestplate", "iron_leggings", "iron_boots"]
 const GRID_COLUMNS := 9
 const GRID_ROWS := 3
 const GRID_SLOTS := GRID_COLUMNS * GRID_ROWS
@@ -47,7 +50,7 @@ const TIN_BORDER := [
 	Color(0.45, 0.75, 0.50),
 ]
 
-const DEFAULT_BLUR := 4.0
+const DEFAULT_BLUR := 2.0
 const BLUR_SHADER := preload("res://assets/shaders/blur_bg.gdshader")
 
 # Which mirror a built slot is registered into. The two blue rows show the same
@@ -72,6 +75,9 @@ var _num_slots: Array = []
 var _page_label: Label
 var _tooltip: PanelContainer
 var _tooltip_label: Label
+var _tooltip_kind: Label
+var _tooltip_stats: Label
+var _tooltip_desc: Label
 var _blur_rect: ColorRect = null
 var _blur_copy: BackBufferCopy = null
 var _blur_material: ShaderMaterial
@@ -84,10 +90,13 @@ class Slot extends Control:
 	var index: int = 0
 	var host: InventoryUI = null
 	var tint: int = 0
+	var selected: bool = false
 
 	var _back: Panel
-	var _icon: ColorRect
+	var _icon: TextureRect
 	var _count: Label
+	var _filled: bool = false
+	var _hovered: bool = false
 
 	func _init() -> void:
 		custom_minimum_size = Vector2(SLOT_SIZE, SLOT_SIZE)
@@ -96,24 +105,19 @@ class Slot extends Control:
 		_back = Panel.new()
 		_back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_back.add_theme_stylebox_override("panel", _style(false))
 		add_child(_back)
 
-		_icon = ColorRect.new()
-		_icon.color = Color.WHITE
-		_icon.size = Vector2(26.0, 26.0)
-		_icon.position = Vector2(9.0, 8.0)
-		_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_icon = UITheme.make_icon("", ICON_SIZE)
+		_icon.position = Vector2((SLOT_SIZE - ICON_SIZE) * 0.5, (SLOT_SIZE - ICON_SIZE) * 0.5)
 		add_child(_icon)
 
-		_count = Label.new()
-		_count.add_theme_font_size_override("font_size", FONT_COUNT)
-		_count.add_theme_color_override("font_color", Color(1, 1, 1))
-		_count.add_theme_color_override("font_outline_color", OUTLINE)
-		_count.add_theme_constant_override("outline_size", 4)
-		_count.position = Vector2(23.0, 26.0)
+		_count = UITheme.make_label("", FONT_COUNT, UITheme.TEXT)
+		_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_count.size = Vector2(SLOT_SIZE - 6.0, 16.0)
+		_count.position = Vector2(1.0, SLOT_SIZE - 19.0)
 		_count.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(_count)
+		_restyle()
 
 		mouse_entered.connect(_on_hover_enter)
 		mouse_exited.connect(_on_hover_exit)
@@ -122,24 +126,31 @@ class Slot extends Control:
 		if data == null:
 			_icon.visible = false
 			_count.text = ""
-			_back.add_theme_stylebox_override("panel", _style(false))
+			_filled = false
+			_restyle()
 			return
 		var stack: Dictionary = data
-		var def: ItemDef = ItemRegistry.get_item(str(stack.get("item_id", "")))
-		_icon.visible = def != null
-		if def != null:
-			_icon.color = def.icon_color
-		_count.text = str(int(stack.get("count", 0)))
-		_back.add_theme_stylebox_override("panel", _style(true))
+		var id: String = str(stack.get("item_id", ""))
+		_icon.visible = ItemRegistry.get_item(id) != null
+		_icon.texture = ItemRegistry.icon(id)
+		var n: int = int(stack.get("count", 0))
+		_count.text = str(n) if n > 1 else ""
+		_filled = true
+		_restyle()
 
-	func _style(filled: bool) -> StyleBoxFlat:
-		var sb := StyleBoxFlat.new()
-		var pair: Array = TIN_BG[tint]
-		sb.bg_color = pair[1] if filled else pair[0]
-		sb.border_color = TIN_BORDER[tint] if filled else Color(0.34, 0.36, 0.48)
-		sb.set_border_width_all(1)
-		sb.set_corner_radius_all(3)
-		return sb
+	func set_selected(on: bool) -> void:
+		selected = on
+		_restyle()
+
+	func _restyle() -> void:
+		var name: String = "slot"
+		if selected:
+			name = "slot_selected"
+		elif _hovered:
+			name = "slot_hover"
+		elif not _filled and tint != TIN_BLUE:
+			name = "slot_empty"
+		_back.add_theme_stylebox_override("panel", UITheme.box(name))
 
 	func _get_drag_data(_at_position: Vector2) -> Variant:
 		if host == null:
@@ -151,14 +162,8 @@ class Slot extends Control:
 		if data == null:
 			return null
 		var stack: Dictionary = data
-		var def: ItemDef = ItemRegistry.get_item(str(stack.get("item_id", "")))
-		var preview := Panel.new()
-		preview.custom_minimum_size = Vector2(SLOT_SIZE, SLOT_SIZE)
-		var mark := ColorRect.new()
-		mark.color = def.icon_color if def != null else Color.WHITE
-		mark.size = Vector2(26.0, 26.0)
-		mark.position = Vector2(9.0, 9.0)
-		preview.add_child(mark)
+		var preview := UITheme.make_icon(str(stack.get("item_id", "")), ICON_SIZE * 1.5)
+		preview.modulate = Color(1, 1, 1, 0.9)
 		set_drag_preview(preview)
 		return {"area": area, "index": index}
 
@@ -182,10 +187,14 @@ class Slot extends Control:
 					inv.split_stack(area, index)
 
 	func _on_hover_enter() -> void:
+		_hovered = true
+		_restyle()
 		if host != null:
 			host.show_tooltip(area, index)
 
 	func _on_hover_exit() -> void:
+		_hovered = false
+		_restyle()
 		if host != null:
 			host.hide_tooltip()
 
@@ -198,6 +207,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
+	theme = UITheme.theme()
 	_build()
 	blur_amount = float(InputBindings.get_setting("menu_blur", DEFAULT_BLUR))
 
@@ -268,12 +278,15 @@ func _create_blur() -> void:
 	_blur_copy = BackBufferCopy.new()
 	_blur_copy.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
 	add_child(_blur_copy)
+	move_child(_blur_copy, 0)
 
 	_blur_rect = ColorRect.new()
 	_blur_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_blur_rect.material = _blur_material
 	_blur_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_blur_rect)
+	# Behind the sheet, not over it: added last, the blur covered the panel too.
+	move_child(_blur_rect, 1)
 
 
 func _destroy_blur() -> void:
@@ -319,16 +332,7 @@ func refresh() -> void:
 
 
 func _mark_selected(slot: Slot, selected: bool) -> void:
-	var back := slot.get_child(0) as Panel
-	if back == null:
-		return
-	var sb := StyleBoxFlat.new()
-	var pair: Array = TIN_BG[TIN_BLUE]
-	sb.bg_color = pair[1]
-	sb.border_color = SELECTED if selected else TIN_BORDER[TIN_BLUE]
-	sb.set_border_width_all(2 if selected else 1)
-	sb.set_corner_radius_all(3)
-	back.add_theme_stylebox_override("panel", sb)
+	slot.set_selected(selected)
 
 
 # ============================================================
@@ -349,7 +353,7 @@ func _build() -> void:
 	add_child(center)
 
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", _panel_style())
+	panel.add_theme_stylebox_override("panel", UITheme.box("panel", 10.0))
 	center.add_child(panel)
 
 	var margin := MarginContainer.new()
@@ -371,8 +375,8 @@ func _build() -> void:
 	var equip_col := VBoxContainer.new()
 	equip_col.add_theme_constant_override("separation", 6)
 	left.add_child(equip_col)
-	for _i in range(4):
-		equip_col.add_child(_make_deco_slot(TIN_EQUIP))
+	for ghost: String in EQUIP_GHOSTS:
+		equip_col.add_child(_make_deco_slot(TIN_EQUIP, ghost))
 
 	left.add_child(_make_portrait(118.0, 148.0))
 
@@ -381,7 +385,7 @@ func _build() -> void:
 	mid.add_theme_constant_override("separation", 6)
 	root.add_child(mid)
 
-	mid.add_child(_make_label("Inventory", FONT_TITLE, 0.0))
+	mid.add_child(UITheme.make_title("Inventory", 22))
 
 	var grid := GridContainer.new()
 	grid.columns = GRID_COLUMNS
@@ -419,13 +423,8 @@ func _build() -> void:
 	mid.add_child(num_row)
 	for i in range(PlayerInventory.HOTBAR_SIZE):
 		var slot := _make_slot(PlayerInventory.AREA_HOTBAR, i, TIN_BLUE, BUCKET_NUM)
-		var num := Label.new()
-		num.text = "0" if i == 9 else str(i + 1)
-		num.add_theme_font_size_override("font_size", FONT_NUM)
-		num.add_theme_color_override("font_color", Color(1, 1, 1, 0.85))
-		num.add_theme_color_override("font_outline_color", OUTLINE)
-		num.add_theme_constant_override("outline_size", 3)
-		num.position = Vector2(5.0, 1.0)
+		var num := UITheme.make_label("0" if i == 9 else str(i + 1), FONT_NUM, UITheme.TEXT_MUTED)
+		num.position = Vector2(6.0, 2.0)
 		num.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		slot.add_child(num)
 		num_row.add_child(slot)
@@ -435,7 +434,7 @@ func _build() -> void:
 	right.add_theme_constant_override("separation", 6)
 	root.add_child(right)
 
-	right.add_child(_make_label("\u2692", 24, 0.0))
+	right.add_child(UITheme.make_label("Craft", 16, UITheme.GOLD_LIGHT))
 
 	var craft_grid := GridContainer.new()
 	craft_grid.columns = 2
@@ -450,7 +449,7 @@ func _build() -> void:
 	result_row.add_theme_constant_override("separation", 6)
 	result_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	right.add_child(result_row)
-	result_row.add_child(_make_label("\u2192", 26, 0.0))
+	result_row.add_child(UITheme.make_label(">", 22, UITheme.GOLD))
 	result_row.add_child(_make_deco_slot(TIN_BLUE))
 
 	_build_settings_button()
@@ -459,15 +458,23 @@ func _build() -> void:
 	_tooltip = PanelContainer.new()
 	_tooltip.visible = false
 	_tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_tooltip.add_theme_stylebox_override("panel", _panel_style())
+	_tooltip.add_theme_stylebox_override("panel", UITheme.box("tooltip", 10.0))
 	add_child(_tooltip)
 
-	_tooltip_label = Label.new()
-	_tooltip_label.add_theme_font_size_override("font_size", FONT_TIP)
-	_tooltip_label.add_theme_color_override("font_color", Color(1, 1, 1))
-	_tooltip_label.add_theme_color_override("font_outline_color", OUTLINE)
-	_tooltip_label.add_theme_constant_override("outline_size", 4)
-	_tooltip.add_child(_tooltip_label)
+	var tip_col := VBoxContainer.new()
+	tip_col.add_theme_constant_override("separation", 2)
+	tip_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tooltip.add_child(tip_col)
+	_tooltip_label = UITheme.make_label("", FONT_TIP, UITheme.TEXT)
+	tip_col.add_child(_tooltip_label)
+	_tooltip_kind = UITheme.make_label("", 12, UITheme.TEXT_MUTED)
+	tip_col.add_child(_tooltip_kind)
+	_tooltip_stats = UITheme.make_label("", 14, UITheme.GOOD)
+	tip_col.add_child(_tooltip_stats)
+	_tooltip_desc = UITheme.make_label("", 13, UITheme.VIOLET_LIGHT)
+	_tooltip_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_tooltip_desc.custom_minimum_size = Vector2(230.0, 0.0)
+	tip_col.add_child(_tooltip_desc)
 
 
 func _make_slot(area: int, index: int, tint: int, bucket: int) -> Slot:
@@ -490,12 +497,7 @@ func _make_slot(area: int, index: int, tint: int, bucket: int) -> Slot:
 # ============================================================
 
 func _make_label(text: String, font_size: int, min_width: float) -> Label:
-	var l := Label.new()
-	l.text = text
-	l.add_theme_font_size_override("font_size", font_size)
-	l.add_theme_color_override("font_color", Color(1, 1, 1))
-	l.add_theme_color_override("font_outline_color", OUTLINE)
-	l.add_theme_constant_override("outline_size", 4)
+	var l := UITheme.make_label(text, font_size, UITheme.TEXT)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if min_width > 0.0:
 		l.custom_minimum_size = Vector2(min_width, 0.0)
@@ -505,35 +507,24 @@ func _make_label(text: String, font_size: int, min_width: float) -> Label:
 func _make_small_button(text: String) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(32.0, 26.0)
-	b.add_theme_font_size_override("font_size", FONT_NUM)
-	b.add_theme_color_override("font_color", Color(1, 1, 1))
-	b.add_theme_color_override("font_outline_color", OUTLINE)
-	b.add_theme_constant_override("outline_size", 3)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.16, 0.16, 0.30, 0.95)
-	sb.border_color = TIN_BORDER[TIN_PLAIN]
-	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(3)
-	b.add_theme_stylebox_override("normal", sb)
-	b.add_theme_stylebox_override("hover", sb)
-	b.add_theme_stylebox_override("pressed", sb)
-	b.add_theme_stylebox_override("focus", sb)
+	b.custom_minimum_size = Vector2(34.0, 28.0)
+	UITheme.style_button(b, FONT_NUM + 2)
 	return b
 
 
 # A slot with no inventory binding behind it: equipment, crafting preview, trash.
-# Purely visual for now, so it takes no drag payload and shows no tooltip.
-func _make_deco_slot(tint: int) -> Panel:
+# Purely visual for now, so it takes no drag payload and shows no tooltip. An
+# equipment slot shows a faint silhouette of what belongs in it.
+func _make_deco_slot(_tint: int, ghost: String = "") -> Panel:
 	var p := Panel.new()
 	p.custom_minimum_size = Vector2(SLOT_SIZE, SLOT_SIZE)
 	p.mouse_filter = Control.MOUSE_FILTER_STOP
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = TIN_BG[tint][0]
-	sb.border_color = TIN_BORDER[tint]
-	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(3)
-	p.add_theme_stylebox_override("panel", sb)
+	p.add_theme_stylebox_override("panel", UITheme.box("slot_empty"))
+	if not ghost.is_empty():
+		var icon := UITheme.make_icon(ghost, ICON_SIZE)
+		icon.position = Vector2((SLOT_SIZE - ICON_SIZE) * 0.5, (SLOT_SIZE - ICON_SIZE) * 0.5)
+		icon.modulate = Color(0.55, 0.5, 0.8, 0.28)
+		p.add_child(icon)
 	return p
 
 
@@ -542,12 +533,7 @@ func _make_portrait(w: float, h: float) -> PanelContainer:
 	frame.custom_minimum_size = Vector2(w, h)
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.06, 0.07, 0.12, 1.0)
-	sb.border_color = ACCENT
-	sb.set_border_width_all(3)
-	sb.set_corner_radius_all(4)
-	frame.add_theme_stylebox_override("panel", sb)
+	frame.add_theme_stylebox_override("panel", UITheme.box("inset"))
 
 	var center := CenterContainer.new()
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -583,12 +569,8 @@ func _build_settings_button() -> void:
 	_settings_button.offset_bottom = -14.0
 	_settings_button.offset_left = -110.0
 	_settings_button.offset_top = -42.0
-	_settings_button.add_theme_font_size_override("font_size", 16)
-	_settings_button.add_theme_color_override("font_color", Color(1, 1, 1, 0.9))
-	_settings_button.add_theme_color_override("font_hover_color", ACCENT)
-	_settings_button.add_theme_color_override("font_outline_color", OUTLINE)
-	_settings_button.add_theme_constant_override("outline_size", 4)
-	_settings_button.flat = true
+	_settings_button.text = "Settings"
+	UITheme.style_button(_settings_button, 16)
 	_settings_button.pressed.connect(_on_settings_pressed)
 	add_child(_settings_button)
 
@@ -639,10 +621,32 @@ func show_tooltip(area: int, index: int) -> void:
 	if def == null:
 		hide_tooltip()
 		return
-	_tooltip_label.text = "%s x%d" % [def.item_name, int(stack.get("count", 0))]
+	var n: int = int(stack.get("count", 0))
+	_tooltip_label.text = def.item_name if n <= 1 else "%s  (%d)" % [def.item_name, n]
+	_tooltip_label.add_theme_color_override("font_color", UITheme.tier_color(def.tier) if def.tier > 0 else UITheme.TEXT)
+	_tooltip_kind.text = def.category.capitalize() + ("  -  Tier %d" % def.tier if def.tier > 0 else "")
+	_tooltip_stats.text = _stat_lines(def)
+	_tooltip_stats.visible = not _tooltip_stats.text.is_empty()
+	_tooltip_desc.text = def.desc
+	_tooltip_desc.visible = not def.desc.is_empty()
 	_tooltip.visible = true
 	_tooltip.reset_size()
 	_tooltip.position = get_global_mouse_position() + Vector2(16.0, 16.0)
+
+
+# One line per stat the item has, in the order a player scans them.
+func _stat_lines(def: ItemDef) -> String:
+	var lines: PackedStringArray = []
+	if def.damage > 0:
+		lines.append("%d damage" % def.damage)
+	if def.defense > 0:
+		lines.append("%d defense" % def.defense)
+	if def.tool_kind in ["pickaxe", "axe", "hammer"]:
+		lines.append("%d%% %s power" % [int(round(def.tool_power * 100.0)), def.tool_kind])
+	for key: String in ["heal", "mana", "hunger", "thirst"]:
+		if def.raw.has(key):
+			lines.append("Restores %d %s" % [int(def.raw[key]), "health" if key == "heal" else key])
+	return "\n".join(lines)
 
 
 func hide_tooltip() -> void:
@@ -650,10 +654,5 @@ func hide_tooltip() -> void:
 		_tooltip.visible = false
 
 
-func _panel_style() -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.07, 0.08, 0.13, 0.96)
-	sb.border_color = ACCENT
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(6)
-	return sb
+func _panel_style() -> StyleBox:
+	return UITheme.box("panel")

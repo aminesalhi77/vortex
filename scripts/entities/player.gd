@@ -54,6 +54,21 @@ var facing: Vector2 = Vector2.RIGHT
 
 var anim: PlayerAnimation
 
+# The selected hotbar item, drawn in the front hand and swung while mining.
+# HAND is the hand's position relative to the feet when facing right.
+const HAND := Vector2(7.0, -13.0)
+# Where a 32x32 icon is gripped: its handles run out of the bottom-left corner.
+const GRIP_OFFSET := Vector2(10.0, -10.0)
+const SWING_PERIOD := 0.32
+const SWING_FROM := -2.0
+const SWING_TO := 0.7
+const REST_ANGLE := 0.45
+var _held_pivot: Node2D
+var _held_sprite: Sprite2D
+var _held_id: String = ""
+var _swinging: bool = false
+var _swing_t: float = 0.0
+
 var world: WorldData = null
 
 # Tile-space position: x is the world column, y is the world Z the body sits in.
@@ -359,6 +374,39 @@ func _process(delta: float) -> void:
 	_apply_step_offset(delta)
 	camera.zoom = camera.zoom.lerp(Vector2.ONE * zoom_target, 1.0 - exp(-ZOOM_SMOOTH * delta))
 	_update_camera_offset(delta)
+	_update_held(delta)
+
+
+# Called by main.gd every frame: what is in the hand, and is it being used.
+func set_held(item_id: String, swinging: bool) -> void:
+	if item_id != _held_id:
+		_held_id = item_id
+		_held_sprite.visible = not item_id.is_empty()
+		if not item_id.is_empty():
+			_held_sprite.texture = ItemRegistry.icon(item_id)
+			var def: ItemDef = ItemRegistry.get_item(item_id)
+			# Tools and weapons are held full size; blocks and the rest smaller.
+			var big: bool = def != null and not def.tool_kind.is_empty()
+			_held_sprite.scale = Vector2.ONE * (0.75 if big else 0.5)
+	if swinging and not _swinging:
+		_swing_t = 0.0
+	_swinging = swinging
+
+
+func _update_held(delta: float) -> void:
+	if _held_pivot == null:
+		return
+	var dir: float = -1.0 if anim != null and anim.flipped else 1.0
+	_held_pivot.position = Vector2(HAND.x * dir, HAND.y)
+	_held_pivot.scale = Vector2(dir, 1.0)
+	if _swinging:
+		_swing_t = fmod(_swing_t + delta, SWING_PERIOD)
+		var k: float = _swing_t / SWING_PERIOD
+		# Fast downward chop, then a quicker reset: reads as effort.
+		var eased: float = 1.0 - pow(1.0 - k, 3.0)
+		_held_pivot.rotation = lerpf(SWING_FROM, SWING_TO, eased) * dir
+	else:
+		_held_pivot.rotation = lerp_angle(_held_pivot.rotation, REST_ANGLE * dir, 1.0 - exp(-14.0 * delta))
 
 
 # Eases the drawn body back onto its true position after a step up. Runs in
@@ -553,6 +601,16 @@ func _build() -> void:
 	_sprite_base_y = -float(SPRITE_SCRIPT.H) * 0.5
 	sprite.position = Vector2(0.0, _sprite_base_y)
 	add_child(sprite)
+
+	_held_pivot = Node2D.new()
+	_held_pivot.name = "HeldItem"
+	_held_pivot.position = HAND
+	add_child(_held_pivot)
+	_held_sprite = Sprite2D.new()
+	_held_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_held_sprite.offset = GRIP_OFFSET
+	_held_sprite.visible = false
+	_held_pivot.add_child(_held_sprite)
 
 	camera = Camera2D.new()
 	# Built-in position_smoothing is deliberately OFF. It is a single scalar

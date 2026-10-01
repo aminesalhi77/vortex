@@ -38,32 +38,28 @@ class RecipeRow extends PanelContainer:
 	var recipe: Recipe = null
 	var host: CraftingUI = null
 
-	var _icon: ColorRect
+	var _icon: TextureRect
 	var _name: Label
 	var _count: Label
 
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_STOP
-		custom_minimum_size = Vector2(0.0, 30.0)
+		custom_minimum_size = Vector2(0.0, 44.0)
 		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 8)
+		row.add_theme_constant_override("separation", 10)
 		add_child(row)
 
-		_icon = ColorRect.new()
-		_icon.custom_minimum_size = Vector2(22.0, 22.0)
+		_icon = UITheme.make_icon("", 32.0)
 		_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(_icon)
 
-		_name = Label.new()
-		_name.add_theme_font_size_override("font_size", 16)
+		_name = UITheme.make_label("", 16, UITheme.TEXT)
 		_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_name.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		_name.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(_name)
 
-		_count = Label.new()
-		_count.add_theme_font_size_override("font_size", 14)
+		_count = UITheme.make_label("", 14, UITheme.TEXT_MUTED)
 		_count.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		_count.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(_count)
@@ -72,17 +68,15 @@ class RecipeRow extends PanelContainer:
 
 	# ready: inputs held AND station usable. selected: row highlight.
 	func apply_state(ready: bool, selected: bool) -> void:
-		var bg: Color = Color(0.20, 0.25, 0.36) if selected else (Color(0.13, 0.21, 0.17) if ready else Color(0.19, 0.14, 0.15))
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = bg
-		sb.border_color = Color(0.92, 0.76, 0.32) if selected else Color(0.20, 0.22, 0.30)
-		sb.set_border_width_all(2 if selected else 1)
-		sb.set_corner_radius_all(3)
-		sb.content_margin_left = 8
-		sb.content_margin_right = 8
-		add_theme_stylebox_override("panel", sb)
-		modulate = Color.WHITE if ready else Color(0.78, 0.76, 0.78, 1.0)
-		_icon.color = _recipe_color() if ready else _recipe_color().darkened(0.45)
+		var name: String = "slot_selected" if selected else ("slot" if ready else "slot_empty")
+		add_theme_stylebox_override("panel", UITheme.box(name, 6.0))
+		modulate = Color.WHITE if ready else Color(0.72, 0.70, 0.78, 1.0)
+		if recipe != null:
+			_icon.texture = ItemRegistry.icon(recipe.output_item_id)
+			var def: ItemDef = recipe.output_def()
+			var c: Color = UITheme.tier_color(def.tier) if def != null and def.tier > 0 else UITheme.TEXT
+			_name.add_theme_color_override("font_color", c if ready else UITheme.TEXT_MUTED)
+		_icon.modulate = Color.WHITE if ready else Color(0.6, 0.6, 0.7, 0.8)
 
 	func _recipe_color() -> Color:
 		if recipe == null:
@@ -119,7 +113,7 @@ var _can_craft_only: CheckButton
 var _recipe_list: VBoxContainer
 var _empty_label: Label
 var _detail_title: Label
-var _output_icon: ColorRect
+var _output_icon: TextureRect
 var _output_name: Label
 var _inputs_box: VBoxContainer
 var _station_hint: Label
@@ -265,7 +259,7 @@ func _refresh_detail() -> void:
 
 	_detail_title.text = "%s x%d" % [_display_name(recipe), recipe.output_count]
 	_output_icon.visible = out_def != null
-	_output_icon.color = out_def.icon_color if out_def != null else WHITE
+	_output_icon.texture = ItemRegistry.icon(recipe.output_item_id)
 	_output_name.text = "You will get %d x %s" % [recipe.output_count, _display_name(recipe)]
 
 	for entry: Dictionary in recipe.inputs:
@@ -290,23 +284,19 @@ func _make_input_row(item_id: String, need: int, inv: PlayerInventory) -> HBoxCo
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 
-	var icon := ColorRect.new()
-	icon.custom_minimum_size = Vector2(16.0, 16.0)
+	var icon := UITheme.make_icon(item_id, 32.0)
 	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	icon.color = def.icon_color if def != null else WHITE
 	row.add_child(icon)
 
-	var name_label := Label.new()
-	name_label.add_theme_font_size_override("font_size", FONT_SMALL)
+	var name_label := UITheme.make_label("", FONT_SMALL + 1, UITheme.TEXT)
 	name_label.text = def.item_name if def != null else item_id
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(name_label)
 
-	var count_label := Label.new()
-	count_label.add_theme_font_size_override("font_size", FONT_SMALL)
+	var count_label := UITheme.make_label("", FONT_SMALL + 1, UITheme.TEXT)
 	count_label.text = "%d/%d" % [have, need]
-	count_label.add_theme_color_override("font_color", OK_COLOR if have >= need else BAD_COLOR)
+	count_label.add_theme_color_override("font_color", UITheme.GOOD if have >= need else UITheme.BAD)
 	count_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(count_label)
 	return row
@@ -391,8 +381,9 @@ func _build() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 
+	theme = UITheme.theme()
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", _panel_style())
+	panel.add_theme_stylebox_override("panel", UITheme.box("panel", 10.0))
 	center.add_child(panel)
 
 	var margin := MarginContainer.new()
@@ -406,9 +397,7 @@ func _build() -> void:
 	column.add_theme_constant_override("separation", 10)
 	margin.add_child(column)
 
-	var title := _label("Crafting", FONT_TITLE, WHITE)
-	title.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	column.add_child(title)
+	column.add_child(UITheme.make_title("Crafting", 22))
 
 	column.add_child(_build_station_tabs())
 	column.add_child(_build_toolbar())
@@ -435,7 +424,7 @@ func _build_station_tabs() -> HBoxContainer:
 		button.text = Stations.display_name(station)
 		button.toggle_mode = true
 		button.button_group = group
-		button.add_theme_font_size_override("font_size", FONT_SMALL)
+		UITheme.style_tab(button, FONT_SMALL + 1)
 		button.pressed.connect(_on_station_pressed.bind(station))
 		tabs.add_child(button)
 		_station_buttons[station] = button
@@ -491,8 +480,7 @@ func _build_detail_column() -> VBoxContainer:
 
 	var output_row := HBoxContainer.new()
 	output_row.add_theme_constant_override("separation", 8)
-	_output_icon = ColorRect.new()
-	_output_icon.custom_minimum_size = Vector2(ICON_SIZE, ICON_SIZE)
+	_output_icon = UITheme.make_icon("", 64.0)
 	_output_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_output_icon.visible = false
 	output_row.add_child(_output_icon)
@@ -516,7 +504,8 @@ func _build_detail_column() -> VBoxContainer:
 		button.text = str(entry[0])
 		button.toggle_mode = true
 		button.button_group = qty_group
-		button.add_theme_font_size_override("font_size", FONT_SMALL)
+		UITheme.style_tab(button, FONT_SMALL + 1)
+		button.custom_minimum_size = Vector2(46.0, 30.0)
 		button.set_meta("qty", int(entry[1]))
 		button.pressed.connect(_on_qty_pressed.bind(button))
 		qty_row.add_child(button)
@@ -525,6 +514,8 @@ func _build_detail_column() -> VBoxContainer:
 
 	_craft_button = Button.new()
 	_craft_button.text = "Craft"
+	UITheme.style_button(_craft_button, 20)
+	_craft_button.custom_minimum_size = Vector2(0.0, 40.0)
 	_craft_button.disabled = true
 	_craft_button.pressed.connect(_on_craft_pressed)
 	right.add_child(_craft_button)
@@ -532,20 +523,8 @@ func _build_detail_column() -> VBoxContainer:
 
 
 func _label(text: String, font_size: int, color: Color) -> Label:
-	var label := Label.new()
-	label.text = text
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", color)
-	label.add_theme_color_override("font_outline_color", OUTLINE)
-	label.add_theme_constant_override("outline_size", 4)
-	return label
+	return UITheme.make_label(text, font_size, color)
 
 
-func _panel_style() -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = PANEL_BG
-	sb.border_color = ACCENT
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(6)
-	return sb
-
+func _panel_style() -> StyleBox:
+	return UITheme.box("panel")

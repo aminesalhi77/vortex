@@ -5,6 +5,7 @@ extends Control
 # design); everything else follows player.inventory.
 
 const SLOT_SIZE := 48.0
+const ICON_SIZE := 32.0
 const FONT_COUNT := 14
 const OUTLINE := Color(0.10, 0.10, 0.18)
 const ACCENT := Color(0.92, 0.76, 0.32)
@@ -13,6 +14,7 @@ const SELECTED := Color(1, 1, 1)
 var player: VortexPlayer = null
 
 var _slots: Array = []
+var _held_name: Label
 
 
 func _ready() -> void:
@@ -71,6 +73,16 @@ func _build() -> void:
 	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(strip)
 
+	# Name of the selected item, floating above the bar like Terraria's.
+	_held_name = UITheme.make_label("", 16, UITheme.GOLD_LIGHT)
+	_held_name.anchor_left = 0.0
+	_held_name.anchor_right = 1.0
+	_held_name.offset_top = -26.0
+	_held_name.offset_bottom = -4.0
+	_held_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_held_name.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	strip.add_child(_held_name)
+
 	var row := HBoxContainer.new()
 	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -93,21 +105,21 @@ func _make_slot() -> Control:
 	back.add_theme_stylebox_override("panel", _style(false))
 	slot.add_child(back)
 
-	var icon := ColorRect.new()
+	var icon := UITheme.make_icon("", ICON_SIZE)
 	icon.name = "Icon"
-	icon.color = Color.WHITE
-	icon.size = Vector2(30.0, 30.0)
-	icon.position = Vector2(9.0, 6.0)
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.position = Vector2((SLOT_SIZE - ICON_SIZE) * 0.5, (SLOT_SIZE - ICON_SIZE) * 0.5 - 1.0)
 	slot.add_child(icon)
 
-	var count := Label.new()
+	var key := UITheme.make_label(str((_slots.size() + 1) % 10), 12, UITheme.TEXT_MUTED)
+	key.position = Vector2(6.0, 2.0)
+	key.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slot.add_child(key)
+
+	var count := UITheme.make_label("", FONT_COUNT, UITheme.TEXT)
 	count.name = "Count"
-	count.add_theme_font_size_override("font_size", FONT_COUNT)
-	count.add_theme_color_override("font_color", Color(1, 1, 1))
-	count.add_theme_color_override("font_outline_color", OUTLINE)
-	count.add_theme_constant_override("outline_size", 4)
-	count.position = Vector2(26.0, 28.0)
+	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	count.size = Vector2(SLOT_SIZE - 8.0, 18.0)
+	count.position = Vector2(2.0, SLOT_SIZE - 22.0)
 	count.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	slot.add_child(count)
 
@@ -117,18 +129,18 @@ func _make_slot() -> Control:
 
 func _set_slot(index: int, data: Variant) -> void:
 	var slot: Control = _slots[index]
-	var icon := slot.get_node("Icon") as ColorRect
+	var icon := slot.get_node("Icon") as TextureRect
 	var count := slot.get_node("Count") as Label
 	if data == null:
 		icon.visible = false
 		count.text = ""
 		return
 	var stack: Dictionary = data
-	var def: ItemDef = ItemRegistry.get_item(str(stack.get("item_id", "")))
-	icon.visible = def != null
-	if def != null:
-		icon.color = def.icon_color
-	count.text = str(int(stack.get("count", 0)))
+	var id: String = str(stack.get("item_id", ""))
+	icon.visible = ItemRegistry.get_item(id) != null
+	icon.texture = ItemRegistry.icon(id)
+	var n: int = int(stack.get("count", 0))
+	count.text = str(n) if n > 1 else ""
 
 
 func _refresh_borders() -> void:
@@ -136,13 +148,14 @@ func _refresh_borders() -> void:
 		var slot: Control = _slots[i]
 		var back := slot.get_child(0) as Panel
 		back.add_theme_stylebox_override("panel", _style(i == player.inventory.selected))
+	var held: Variant = player.inventory.get_hotbar_selected()
+	var def: ItemDef = null
+	if held != null:
+		def = ItemRegistry.get_item(str((held as Dictionary).get("item_id", "")))
+	_held_name.text = def.item_name if def != null else ""
+	_held_name.add_theme_color_override("font_color", UITheme.tier_color(def.tier) if def != null and def.tier > 0 else UITheme.GOLD_LIGHT)
 
 
-func _style(selected: bool) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.10, 0.11, 0.17, 0.92)
-	sb.border_color = SELECTED if selected else OUTLINE
-	sb.set_border_width_all(2 if selected else 1)
-	sb.set_corner_radius_all(4)
-	return sb
+func _style(selected: bool) -> StyleBox:
+	return UITheme.box("slot_selected" if selected else "slot")
 
