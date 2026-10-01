@@ -1,0 +1,201 @@
+class_name MiningController
+extends Node2D
+
+# ============================================================
+#	Mining — hold to break
+# ============================================================
+# A tile takes as long as its hardness in Constants.HARDNESS. Progress is tied
+# to a single cell: letting go, or moving the cursor to another tile, drops it
+# back to zero. Emits tile_broken when a tile gives way so main.gd can clear it
+# and drop the item.
+
+signal tile_broken(cell: Vector3i, tile: int)
+# A tree was chopped down. `cell` is any cell of the tree that was targeted.
+signal tree_felled(cell: Vector3i)
+
+# Seconds to fell a tree by hand; an axe divides this by its power.
+const TREE_HARDNESS := 2.0
+
+const BAR_W := 26.0
+const BAR_H := 4.0
+const BAR_MARGIN := 5.0
+const BAR_BG := Color(0.06, 0.06, 0.12, 0.75)
+const BAR_FILL := Color(0.98, 0.86, 0.35, 0.95)
+
+# How far the player can reach from their feet, in pixels. Five tiles is far
+# enough to mine a shaft ahead without letting them clear the screen.
+const MAX_MINING_REACH := 5.0 * 16.0
+# The reach origin. The player's node origin is at their feet, which is the top
+# edge of the tile they stand on, and at the LEFT edge of their column. A radius
+# measured from that corner reads short in both axes — a tile four levels below
+# sits four and a half tiles away. Offsetting by half a tile on each axis puts
+# the origin at the middle of the tile the player occupies, so "five tiles" means
+# five tiles in either direction.
+const REACH_ORIGIN_OFFSET := Vector2(8.0, -8.0)
+
+# Where the player can reach from, in world space.
+var player_position: Vector2 = Vector2.ZERO
+
+var world: WorldData = null
+var particles: ParticleBurst = null
+# Optional: lets the cursor target trees standing in air cells.
+var tree_layer: TreeLayer = null
+
+# The tool in the selected hotbar slot, pushed in by main.gd every frame.
+# Hand = no kind, power 1, tier 0.
+var tool_kind: String = ""
+var tool_power: float = 1.0
+var tool_tier: int = 0
+
+# Why the hovered cell cannot be mined (empty when it can). Shown on the HUD.
+var blocked_reason: String = ""
+
+# The cell currently being mined, and how far through it we are (0..1).
+var mining_cell: Vector3i = Vector3i(-9999, -9999, -9999)
+var progress: float = 0.0
+var holding: bool = false
+
+var _elapsed: float = 0.0
+var _hardness: float = 0.0
+
+
+func setup(world_ref: WorldData, particles_ref: ParticleBurst) -> void:
+	world = world_ref
+	particles = particles_ref
+
+
+# Called every frame with the cell under the cursor and whether the button is
+# down. Returns true when this frame completed a tile.
+func update(delta: float, cell: Vector3i, mouse_down: bool) -> bool:
+	var valid: bool = _is_valid_target(cell)
+	# Progress is per-tile: moving off the tile or releasing resets it, so
+	# mining can never be cheesed by swapping between two blocks.
+	if not valid or not mouse_down or cell != mining_cell:
+		mining_cell = cell if valid else Vector3i(-9999, -9999, -9999)
+		progress = 0.0
+		_elapsed = 0.0
+		_hardness = 0.0
+		holding = valid and mouse_down
+		queue_redraw()
+		return false
+
+	holding = true
+	var t: int = _tile_at(cell)
+	var is_tree: bool = _is_tree_target(cell, t)
+	_hardness = break_time(cell)
+	_elapsed += delta
+	progress = 1.0 if _hardness <= 0.0 else clampf(_elapsed / _hardness, 0.0, 1.0)
+
+	if particles != null:
+		var dust: Color = Color(0.45, 0.32, 0.20) if is_tree else _dominant_color(t)
+		particles.tick_dust(delta, cell, dust, true)
+
+	if progress >= 1.0:
+		# The tile is captured as it was before the reset clears the target, and
+		# the signal is emitted here — main.gd owns the actual world edit.
+		if is_tree:
+			tree_felled.emit(cell)
+		else:
+			tile_broken.emit(cell, t)
+		_reset()
+		queue_redraw()
+		return true
+	queue_redraw()
+	return false
+
+
+func _is_valid_target(cell: Vector3i) -> bool:
+	blocked_reason = ""
+	if world == null or cell.x < -1000:
+		return false
+	var t: int = _tile_at(cell)
+	if _is_tree_target(cell, t):
+		return is_in_reach(cell, player_position)
+	# Air cannot be mined, and bedrock/lava/water report unbreakable.
+	if not Constants.is_breakable(t):
+		return false
+	if not is_in_reach(cell, player_position):
+		return false
+	var need: int = Constants.min_tier(t)
+	if tool_tier < need or (need > 0 and tool_kind != "pickaxe"):
+		blocked_reason = "Needs a %s pickaxe" % Constants.TIER_NAMES[need]
+		return false
+	return true
+
+
+# True when the cell is air but a tree stands in it.
+func _is_tree_target(cell: Vector3i, tile: int) -> bool:
+	return tile == Constants.T_AIR and tree_layer != null and tree_layer.has_tree_at(cell.x, cell.z)
+
+
+# Seconds the current tool needs to break this cell. A matching tool kind
+# divides the time by its power; anything else mines at hand speed.
+func break_time(cell: Vector3i) -> float:
+	var t: int = _tile_at(cell)
+	var base: float = TREE_HARDNESS if _is_tree_target(cell, t) else Constants.hardness(t)
+	var kind: String = "axe" if _is_tree_target(cell, t) else Constants.tool_kind_for(t)
+	if base <= 0.0:
+		return base
+	if tool_kind == kind:
+		return base / maxf(tool_power, 0.01)
+	return base
+
+
+func set_tool(def: ItemDef) -> void:
+	if def == null:
+		tool_kind = ""
+		tool_power = 1.0
+		tool_tier = 0
+		return
+	tool_kind = def.tool_kind
+	tool_power = def.tool_power
+	tool_tier = def.tool_tier
+
+
+# Whether a tile is close enough to the player to mine. Measured as a square
+# around the player rather than a circle: the spec is "about five tiles", and a
+# circle would reject a tile only four tiles directly overhead, purely because
+# the body-centre offset tipped the distance over the radius.
+func is_in_reach(cell: Vector3i, from: Vector2) -> bool:
+	var origin: Vector2 = from + REACH_ORIGIN_OFFSET
+	var center: Vector2 = Constants.tile_rect(cell.x, cell.z).get_center()
+	var dx: float = absf(center.x - origin.x)
+	var dy: float = absf(center.y - origin.y)
+	return dx <= MAX_MINING_REACH and dy <= MAX_MINING_REACH
+
+
+func _tile_at(cell: Vector3i) -> int:
+	return world.get_tile(cell.x, 0, cell.z)
+
+
+# The tile's side colour reads as its body at a glance and is already the
+# dominant tone in the palette, so it is what the debris is tinted with.
+func _dominant_color(tile: int) -> Color:
+	return Constants.side_color(tile)
+
+
+func progress_ratio() -> float:
+	return progress
+
+
+func _reset() -> void:
+	mining_cell = Vector3i(-9999, -9999, -9999)
+	progress = 0.0
+	_elapsed = 0.0
+	_hardness = 0.0
+	holding = false
+
+
+func _draw() -> void:
+	if progress <= 0.0 or mining_cell.x < -1000:
+		return
+	# Bar sits just above the tile being mined, in screen space.
+	var rect: Rect2 = Constants.tile_rect(mining_cell.x, mining_cell.z)
+	var bar := Rect2(
+		Vector2(rect.get_center().x - BAR_W * 0.5, rect.position.y - BAR_MARGIN - BAR_H),
+		Vector2(BAR_W, BAR_H),
+	)
+	draw_rect(bar, BAR_BG, true)
+	var fill := Rect2(bar.position, Vector2(bar.size.x * progress, bar.size.y))
+	draw_rect(fill, BAR_FILL, true)
+	draw_rect(bar, Color(0, 0, 0, 0.5), false, 1.0)

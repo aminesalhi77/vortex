@@ -20,6 +20,12 @@ const MAX_FALL := 900.0
 const COYOTE_TIME := 0.10
 const JUMP_BUFFER := 0.10
 
+# How fast the step offset decays back to zero. Exponential rather than linear
+# so the ease looks the same at any frame rate, and framerate-independent:
+# at 20 the half-life is about 35ms, so a step is visually done well inside a
+# sixth of a second without ever lagging a whole tile behind the collision box.
+const STEP_SMOOTH := 20.0
+
 # Half-width and height of the collision box, in pixels. Slightly narrower than
 # a tile so the player can walk down a one-tile shaft without catching on it.
 const HALF_W := 7.0
@@ -60,6 +66,18 @@ var _coyote: float = 0.0
 var _jump_buffer: float = 0.0
 var _on_floor: bool = false
 
+# Visual-only vertical offset, in pixels, that eases a step back to zero.
+#
+# Stepping up a block has to move the collision box immediately, or the player
+# would clip into the block they are walking onto. Doing that by moving `position`
+# outright teleports the sprite up a full 16px in one frame, which is what makes
+# a staircase read as a stutter. So the logical position snaps and the body is
+# DRAWN this far below where it logically is, decaying to zero over a few frames:
+# the collision stays exact and the motion reads as a climb. Always >= 0.
+var _step_offset: float = 0.0
+var _sprite_base_y: float = 0.0
+var _shadow_base_y: float = 0.0
+
 
 # ============================================================
 #	Public API
@@ -79,6 +97,8 @@ func set_tile_pos(p: Vector2) -> void:
 	# exactly and current_z cannot sit between two tiles.
 	tile_pos.y = roundf(tile_pos.y)
 	current_z = int(tile_pos.y)
+	# A teleport is not a step: any ease in flight belonged to the old position.
+	_step_offset = 0.0
 	_refresh_screen_position()
 
 
@@ -286,7 +306,11 @@ func _try_step_up(x: int, z: int, body_z: int) -> bool:
 	for cx in range(x_lo, x_hi + 1):
 		if _is_solid(cx, step_z) or _is_solid(cx, step_z + 1):
 			return false
+	# The collision box moves now, so the body is standing on the step this frame.
+	# The drawn position is left behind and eased up in _process(), which is what
+	# turns the teleport into a climb.
 	position.y -= float(Constants.TILE_H)
+	_step_offset += float(Constants.TILE_H)
 	return true
 
 
@@ -331,8 +355,32 @@ func _resolve_axis_y(was_falling: bool) -> void:
 # ============================================================
 
 func _process(delta: float) -> void:
+	_apply_step_offset(delta)
 	camera.zoom = camera.zoom.lerp(Vector2.ONE * zoom_target, 1.0 - exp(-ZOOM_SMOOTH * delta))
 	_update_camera_offset(delta)
+
+
+# Eases the drawn body back onto its true position after a step up. Runs in
+# _process so it is frame-rate independent of the physics step, and so a jump
+# clears the offset at once — a leap is not a step and should not trail the
+# collision box down the screen.
+func _apply_step_offset(delta: float) -> void:
+	if _step_offset <= 0.0:
+		return
+	if not _on_floor:
+		_step_offset = 0.0
+		return
+	_step_offset = lerpf(_step_offset, 0.0, 1.0 - exp(-STEP_SMOOTH * delta))
+	if _step_offset < 0.05:
+		_step_offset = 0.0
+	_apply_visual_offset()
+
+
+func _apply_visual_offset() -> void:
+	# Sprite and shadow move together: the shadow is a contact shadow, so it has
+	# to stay under the feet rather than lag behind them.
+	sprite.position.y = _sprite_base_y + _step_offset
+	shadow.position.y = _shadow_base_y + _step_offset
 
 
 # The camera is a CHILD of the player, so it would inherit the player's
@@ -491,7 +539,8 @@ func _build() -> void:
 
 	shadow = Sprite2D.new()
 	shadow.texture = _make_shadow_texture(20, 8)
-	shadow.position = Vector2(0, -2)
+	_shadow_base_y = -2.0
+	shadow.position = Vector2(0, _shadow_base_y)
 	shadow.z_index = -1
 	add_child(shadow)
 
@@ -499,7 +548,8 @@ func _build() -> void:
 	anim = PlayerAnimation.new()
 	anim.update(0.0, facing, false)
 	sprite.texture = anim.texture()
-	sprite.position = Vector2(0.0, -float(SPRITE_SCRIPT.H) * 0.5)
+	_sprite_base_y = -float(SPRITE_SCRIPT.H) * 0.5
+	sprite.position = Vector2(0.0, _sprite_base_y)
 	add_child(sprite)
 
 	camera = Camera2D.new()
