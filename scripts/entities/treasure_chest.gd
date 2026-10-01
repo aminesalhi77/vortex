@@ -57,7 +57,7 @@ func setup(cell_in: Vector3i, world_ref: WorldData, player_ref: VortexPlayer) ->
 	_sprite.position = Vector2(0.0, -float(CHEST_H) * 0.5)
 	add_child(_sprite)
 
-	position = Constants.iso_to_screen(cell.x, cell.y, cell.z)
+	position = Constants.tile_to_screen(cell.x, cell.z)
 	set_process(not opened)
 
 
@@ -66,8 +66,10 @@ func _process(_delta: float) -> void:
 		return
 	if absi(player.current_z - cell.z) > OPEN_Z_RANGE:
 		return
-	var tp := player.get_tile_pos()
-	if absf(tp.x - float(cell.x)) > OPEN_RANGE or absf(tp.y - float(cell.y)) > OPEN_RANGE:
+	var tp: Vector2 = player.get_tile_pos()
+	# A side view has one horizontal axis, so proximity is X plus the Z level
+	# already checked above.
+	if absf(tp.x - float(cell.x)) > OPEN_RANGE:
 		return
 	_open()
 

@@ -2,31 +2,34 @@ class_name VortexPlayer
 extends CharacterBody2D
 
 # ============================================================
-#	Vortex player — 8-direction isometric, infinite world
+#	Vortex player — 2D side-view, infinite horizontal world
 # ============================================================
+# The node's position IS the screen position: X is world X, Y is world Z with
+# the sign flipped by Constants.tile_to_screen(). Physics runs in pixels with
+# real gravity and jumping; the tile layer only decides what is solid and what
+# level the player is standing on.
 
-const WALK_SPEED := 110.0
+const WALK_SPEED := 150.0
 const SPRINT_MULT := 1.75
-const ACCEL := 900.0
-const FRICTION := 1500.0
+const ACCEL := 1400.0
+const FRICTION := 1800.0
 
-const SPRITE_RADIUS := 9.0
+const GRAVITY := 1400.0
+const JUMP_SPEED := 420.0
+const MAX_FALL := 900.0
+const COYOTE_TIME := 0.10
+const JUMP_BUFFER := 0.10
 
-# Exponential smoothing rate for the rendered Z (1/e in ~100ms).
-const SMOOTH_SPEED := 10.0
+# Half-width and height of the collision box, in pixels. Slightly narrower than
+# a tile so the player can walk down a one-tile shaft without catching on it.
+const HALF_W := 7.0
+const BODY_H := 26.0
 
 const ZOOM_MIN := 0.7
 const ZOOM_MAX := 2.5
 const ZOOM_STEP := 0.1
 const ZOOM_DEFAULT := 1.3
 const ZOOM_SMOOTH := 20.0
-
-# Underground camera. Gravity is expressed in tile-levels per second: the world
-# has no vertical axis in screen space, depth only shifts Y by TILE_ELEV.
-const GRAVITY_TILES_S2 := 40.0
-const MAX_FALL_TILES_S := 18.0
-const CAVE_ZOOM := 1.5
-const CAVE_DEPTH := 2
 
 const SHADOW_COLOR := Color(0, 0, 0, 0.32)
 const SPRITE_SCRIPT := preload("res://scripts/entities/player_sprite.gd")
@@ -40,76 +43,417 @@ var sprite: Sprite2D
 var shadow: Sprite2D
 var camera: Camera2D
 
-var facing: Vector2 = Vector2.DOWN
+# Only the horizontal component matters in a side view; it drives the flip.
+var facing: Vector2 = Vector2.RIGHT
 
 var anim: PlayerAnimation
 
 var world: WorldData = null
 
+# Tile-space position: x is the world column, y is the world Z the body sits in.
 var tile_pos: Vector2 = Vector2.ZERO
 var current_z: int = 0
 
-# Smoothed render Z — current_z is logical (chunks, Z-window); visual_z drives
-# the sprite and camera Y so terrain steps glide instead of snapping 14px.
-var visual_z: float = 0.0
-
 var zoom_target: float = ZOOM_DEFAULT
 
-# Vertical motion state. fall_speed is in tile-levels per second and only ever
-# grows while the player is descending; z_float is the fractional level used
-# during a fall so current_z steps one tile at a time instead of teleporting.
-var fall_speed: float = 0.0
-var z_float: float = 0.0
-var _cave_zoom_active: bool = false
+var _coyote: float = 0.0
+var _jump_buffer: float = 0.0
+var _on_floor: bool = false
 
-var inventory: PlayerInventory = PlayerInventory.new()
 
+# ============================================================
+#	Public API
+# ============================================================
+
+func get_tile_pos() -> Vector2:
+	return tile_pos
+
+
+func set_tile_pos(p: Vector2) -> void:
+	# The argument is authoritative. This is called before the node enters the
+	# tree, so position is still (0, 0) and syncing from it would wipe the spawn
+	# point out — the screen position has to be derived FROM the tile position
+	# here, never the other way round.
+	tile_pos = p
+	# p.y is a float Z; snap it so the inverse conversion below reproduces it
+	# exactly and current_z cannot sit between two tiles.
+	tile_pos.y = roundf(tile_pos.y)
+	current_z = int(tile_pos.y)
+	_refresh_screen_position()
+
+
+func get_surface_z() -> int:
+	return current_z
+
+
+func is_underground() -> bool:
+	if world == null:
+		return false
+	return current_z <= world.get_surface_z(int(floor(tile_pos.x)), 0) - 2
+
+
+# ============================================================
+#	Tile / screen conversion
+# ============================================================
+# The node origin is at the player's FEET and the body extends upward from
+# there. So the body occupies the tile just above the feet point, and current_z
+# is that tile — not the one the feet are resting on. The two conversions below
+# are exact inverses, so a round-trip is stable and current_z cannot flicker
+# between two levels while standing still.
+
+func _refresh_screen_position() -> void:
+	# current_z IS the ground tile: the feet rest on its top edge, which is at
+	# -current_z*TILE_H. Lifted by the epsilon to match the landing snap.
+	var base: Vector2 = Constants.tile_to_screen(int(floor(tile_pos.x)), current_z)
+	base.x += (tile_pos.x - floorf(tile_pos.x)) * float(Constants.TILE_W)
+	base.y -= FOOT_EPS
+	position = base
+
+
+# current_z is the STAND level — the level the player's body occupies — which is
+# one ABOVE the solid tile the feet rest on. Sampling 1px below the feet lands
+# unambiguously inside that ground tile, so it gives the ground level directly.
+func _sync_from_screen() -> void:
+	# The fraction is kept in tile_pos so horizontal motion stays smooth; only
+	# current_z is quantised, and it is the value the rest of the game reads.
+	var below_feet: Vector2 = position + Vector2(0.0, FOOT_SAMPLE)
+	tile_pos = Vector2(
+		below_feet.x / float(Constants.TILE_W),
+		-below_feet.y / float(Constants.TILE_H),
+	)
+	# For a point inside tile g, -y/TILE_H lands in (g-1, g], so the index comes
+	# from ceil, not floor. Floor names the tile one level too low, which is what
+	# left the player a full tile above the block it was standing on.
+	current_z = int(ceilf(-below_feet.y / float(Constants.TILE_H)))
+
+
+# How far above the feet point to sample when deciding which tile the body is
+# in. Must exceed FOOT_EPS or the sample falls into the tile below.
+const FOOT_SAMPLE := 1.5
+
+# Sub-pixel offset that keeps a resting player from re-colliding with the tile
+# it is standing on. Paired with FOOT_SAMPLE above.
+const FOOT_EPS := 0.5
+
+
+
+# ============================================================
+#	Per-frame
+# ============================================================
 
 func _ready() -> void:
-	z_as_relative = false
 	_build()
-	visual_z = float(current_z)
+	# Position was already derived from tile_pos by set_tile_pos(). Syncing back
+	# from the screen here would overwrite the spawn point, because the node has
+	# only just entered the tree and its transform is not authoritative yet.
 	_refresh_screen_position()
 	# Restored zoom applies instantly — no glide on load.
 	zoom_target = clampf(float(InputBindings.get_setting("zoom", ZOOM_DEFAULT)), ZOOM_MIN, ZOOM_MAX)
 	camera.zoom = Vector2.ONE * zoom_target
 
 
-func _process(delta: float) -> void:
-	visual_z = lerpf(visual_z, float(current_z), 1.0 - exp(-SMOOTH_SPEED * delta))
-	_refresh_screen_position()
-	_update_zoom(delta)
+func _physics_process(delta: float) -> void:
+	_horizontal(delta)
+	_vertical(delta)
+	move_and_slide()
+	_resolve_collision()
+	# position is the authority during play: move_and_slide() and the tile
+	# resolver both write it. tile_pos/current_z are read back out of it, and are
+	# never written back into position — doing so would discard sub-tile motion
+	# every frame and make the player sink through the floor.
+	_sync_from_screen()
+
+	var moving: bool = absf(velocity.x) > 12.0
+	anim.update(delta, facing, moving)
+	sprite.texture = anim.texture()
+	sprite.flip_h = anim.flipped
 
 
-# ============================================================
-#	Underground camera
-# ============================================================
+func _horizontal(delta: float) -> void:
+	# A side view has one horizontal axis; up/down are jump and fall.
+	var input: float = Input.get_axis("move_left", "move_right")
+	var speed: float = WALK_SPEED
+	if Input.is_action_pressed("sprint"):
+		speed *= SPRINT_MULT
+	if absf(input) > 0.01:
+		velocity.x = move_toward(velocity.x, input * speed, ACCEL * delta)
+		# Guard the sign: a clamped axis could otherwise produce a zero here,
+		# and dir_from_facing reads a zero X as "facing right", which would snap
+		# the sprite back the instant the axis dipped inside its deadzone.
+		var dir: float = -1.0 if input < 0.0 else 1.0
+		facing = Vector2(dir, 0.0)
+	else:
+		velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
 
-func is_underground() -> bool:
+
+func _vertical(delta: float) -> void:
+	velocity.y = minf(velocity.y + GRAVITY * delta, MAX_FALL)
+
+	if Input.is_action_just_pressed("jump"):
+		_jump_buffer = JUMP_BUFFER
+	_jump_buffer = maxf(_jump_buffer - delta, 0.0)
+	if _on_floor:
+		_coyote = COYOTE_TIME
+	else:
+		_coyote = maxf(_coyote - delta, 0.0)
+
+	if _jump_buffer > 0.0 and _coyote > 0.0:
+		velocity.y = -JUMP_SPEED
+		_jump_buffer = 0.0
+		_coyote = 0.0
+		_on_floor = false
+
+	# Releasing jump early cuts the rise, which is what makes the arc feel
+	# controllable rather than fixed.
+	if velocity.y < 0.0 and not Input.is_action_pressed("jump"):
+		velocity.y += GRAVITY * delta * 0.9
+
+
+# Tile queries use the y = 0 slice: the 2D world is a single vertical sheet, so
+# there is no second axis to collide against.
+func _is_solid(tile_x: int, tile_z: int) -> bool:
 	if world == null:
 		return false
-	var cx := int(floor(tile_pos.x))
-	var cy := int(floor(tile_pos.y))
-	return current_z <= world.get_surface_z(cx, cy) - CAVE_DEPTH
+	return Constants.is_solid(world.get_tile(tile_x, 0, tile_z))
 
 
-func _update_zoom(delta: float) -> void:
-	var underground := is_underground()
-	# maxf so a player who already zoomed in past CAVE_ZOOM is never pulled back
-	# out underground, and their setting is restored untouched on the surface.
-	var desired: float = maxf(zoom_target, CAVE_ZOOM) if underground else zoom_target
-	camera.zoom = camera.zoom.lerp(Vector2.ONE * desired, 1.0 - exp(-ZOOM_SMOOTH * delta))
-	if underground != _cave_zoom_active:
-		_cave_zoom_active = underground
-		# Zooming out widens the visible rect past the built mesh, so the renderer
-		# has to be nudged once the transition settles.
-		zoom_changed.emit()
+# Sweeps one axis at a time and stops at the first blocking tile. Resolving X
+# and Y separately is what lets the player slide along a wall instead of
+# sticking to it.
+func _resolve_collision() -> void:
+	_on_floor = false
+	if world == null:
+		return
+	var was_falling: bool = velocity.y >= 0.0
+
+	_resolve_axis_x()
+	_resolve_axis_y(was_falling)
+
+
+func _resolve_axis_x() -> void:
+	if is_zero_approx(velocity.x):
+		return
+	# Screen Y is negative going up, so the body's Z range comes from
+	# -position.y.
+	#
+	# The tile the feet rest on is the ground the player is standing ON, not a
+	# wall. It sits just below the body, and including it makes the player
+	# permanently embedded in the floor sideways: every frame the wall test
+	# finds it, snaps flush and zeroes velocity, which is the walk-in-place
+	# stutter. So the lowest level tested is current_z — the level the body
+	# itself occupies — and anything at or above it counts as a real wall.
+	var body_z: int = int(ceilf(-position.y / float(Constants.TILE_H)))
+	var z_lo: int = int(ceilf((-position.y - BODY_H) / float(Constants.TILE_H)))
+	# Clamp the head end DOWN to the body level. The feet rest exactly on the
+	# ground tile's top edge, so the level below the body is floor, not wall —
+	# testing it would report the floor as a wall every frame and pin the player
+	# in place. Anything from the body's own level upward is a real wall.
+	if z_lo < body_z:
+		z_lo = body_z
+	var x: int = int(floor((position.x + signf(velocity.x) * HALF_W) / float(Constants.TILE_W)))
+	for z in range(z_lo, body_z + 1):
+		if not _is_solid(x, z):
+			continue
+		# A single-tile step is walked up rather than treated as a wall, which is
+		# what keeps uneven ground from fencing the player in. Anything taller
+		# than that is a real wall.
+		if _try_step_up(x, z, body_z):
+			return
+		# Snap flush against the blocking tile's face.
+		if velocity.x > 0.0:
+			position.x = float(x) * float(Constants.TILE_W) - HALF_W - 0.01
+		else:
+			position.x = float(x + 1) * float(Constants.TILE_W) + HALF_W + 0.01
+		velocity.x = 0.0
+		return
+
+
+# True when the obstruction is exactly one tile tall with clear air above it,
+# in which case the player is lifted onto it and keeps their horizontal speed.
+func _try_step_up(x: int, z: int, body_z: int) -> bool:
+	# Only a block at the body's own level blocks a step; anything at head height
+	# is too tall to walk onto.
+	if z != body_z:
+		return false
+	var step_z: int = z + 1
+	if _is_solid(x, step_z):
+		return false
+	# The tiles the body would occupy after rising must be clear.
+	if _is_solid(x, step_z + 1):
+		return false
+	var x_lo: int = int(floor((position.x - HALF_W + 1.0) / float(Constants.TILE_W)))
+	var x_hi: int = int(floor((position.x + HALF_W - 1.0) / float(Constants.TILE_W)))
+	for cx in range(x_lo, x_hi + 1):
+		if _is_solid(cx, step_z) or _is_solid(cx, step_z + 1):
+			return false
+	position.y -= float(Constants.TILE_H)
+	return true
+
+
+func _resolve_axis_y(was_falling: bool) -> void:
+	if is_zero_approx(velocity.y):
+		return
+	var x_lo: int = int(floor((position.x - HALF_W + 1.0) / float(Constants.TILE_W)))
+	var x_hi: int = int(floor((position.x + HALF_W - 1.0) / float(Constants.TILE_W)))
+	# The tile underfoot is the one the feet rest on, found with the same
+	# below-feet sample and the same ceil that _sync_from_screen() uses.
+	var ground_z: int = int(ceilf(-(position.y + FOOT_SAMPLE) / float(Constants.TILE_H)))
+	var z: int = ground_z
+	if velocity.y < 0.0:
+		# Rising. The head is BODY_H above the feet, so the level that can block
+		# the jump is the one the head is in, not the one the feet are in.
+		var head_z: int = int(ceilf(-(position.y - BODY_H) / float(Constants.TILE_H)))
+		z = head_z
+	var blocked: bool = false
+	for x in range(x_lo, x_hi + 1):
+		if _is_solid(x, z):
+			blocked = true
+			break
+	if not blocked:
+		return
+	if velocity.y > 0.0:
+		# Landed. The top edge of tile z is at -z*TILE_H, so the feet rest exactly
+		# there (lifted by the epsilon). Adding a tile here would leave the player
+		# floating a full tile above the ground.
+		position.y = -float(z) * float(Constants.TILE_H) - FOOT_EPS
+		_on_floor = true
+	elif was_falling:
+		# Ran into a ceiling. The head stops just below the blocking tile's
+		# bottom edge, which is at -(z-1)*TILE_H, so the feet sit BODY_H below
+		# that.
+		position.y = -float(z - 1) * float(Constants.TILE_H) + BODY_H + FOOT_EPS
+	velocity.y = 0.0
+
+
+
+# ============================================================
+#	Zoom
+# ============================================================
+
+func _process(delta: float) -> void:
+	camera.zoom = camera.zoom.lerp(Vector2.ONE * zoom_target, 1.0 - exp(-ZOOM_SMOOTH * delta))
+	_update_camera_offset(delta)
+
+
+# The camera is a CHILD of the player, so it would inherit the player's
+# transform rigidly: the view would move with the player instantly and could
+# only ever be nudged by `offset`, never lag. top_level (set in _build) detaches
+# it so it holds an independent world position and can be smoothed here.
+func _update_camera_offset(delta: float) -> void:
+	if camera == null:
+		return
+	var target: Vector2 = _follow_target(delta)
+	# First frame: snap, so the view does not fly in from the origin on spawn.
+	if not _cam_ready:
+		_cam_ready = true
+		_cam_pos = target
+		camera.global_position = _cam_pos
+		return
+	# Horizontal: light lag, with the look-ahead leading the way.
+	_cam_pos.x = lerpf(_cam_pos.x, target.x, 1.0 - exp(-FOLLOW_X * delta))
+
+	# Vertical is deliberately the slower of the two, so a one-tile step up or
+	# down eases across instead of jumping 16px. Inside the deadzone the view
+	# holds still, and while the player is rising off the ground it holds
+	# outright — a real jump peaks near 64px, far outside any useful deadzone,
+	# so following the arc is what reads as a bouncing camera.
+	# The aim point is the last GROUNDED height, not the player's current one.
+	# Aiming at the live position makes the camera chase the jump arc back down
+	# again, which reads as a bounce; aiming at the ground means a jump moves
+	# the view by exactly nothing, and a ledge fall is caught up on landing.
+	var dy: float = _ground_y - _cam_pos.y
+	var rate: float = FOLLOW_Y if absf(dy) > Y_DEADZONE else FOLLOW_RECENTER
+	_cam_pos.y = lerpf(_cam_pos.y, _ground_y, 1.0 - exp(-rate * delta))
+
+	# Hard cap on how far the view may trail the player. Pure smoothing would
+	# let a long fall drag the camera hundreds of pixels behind, and the renderer
+	# draws a band centred on the PLAYER, so a camera that far outside it would
+	# be looking at terrain that was never drawn. Clamped against the live
+	# position rather than the aim, so the bound holds however the aim is set.
+	if absf(_cam_pos.y - target.y) > MAX_LAG_Y:
+		_cam_pos.y = target.y
+	camera.global_position = _cam_pos
+
+
+# Where the view wants to sit: the player, led in the direction of travel and
+# biased to keep sky in frame near the surface.
+func _follow_target(delta: float) -> Vector2:
+	var target: Vector2 = global_position + Vector2(_lookahead(), _sky_bias())
+	# Only the grounded height is a valid aim point: while airborne the aim
+	# holds, so a jump does not move the view. The exception is a fall that has
+	# travelled further than the view is allowed to trail — there the old aim is
+	# stale and the renderer, which draws around the player, would fall out of
+	# step, so the aim is re-acquired.
+	if _on_floor or absf(target.y - _ground_y) > MAX_LAG_Y:
+		_ground_y = target.y
+	return target
+
+
+# How far ahead of the player the view sits. Proportional to velocity so it
+# vanishes the moment they stop, and hard-capped so a sprint or a knockback
+# cannot fling the camera across the screen.
+func _lookahead() -> float:
+	return clampf(velocity.x * LOOKAHEAD_FACTOR, -LOOKAHEAD_MAX, LOOKAHEAD_MAX)
+
+
+# How far below the player's feet the camera looks while at the surface.
+const SKY_BIAS := 48.0
+# Depth over which that bias fades back to a centred camera.
+const RAMP_TILES := 6.0
+# Per-axis smoothing rates. Higher is snappier. Vertical is the heavier of the
+# two so vertical movement glides.
+const FOLLOW_X := 8.0
+const FOLLOW_Y := 4.0
+# Look-ahead as seconds of horizontal velocity, plus a hard cap. Deliberately
+# small: the player wants to stay near screen centre, so this only nudges the
+# view far enough to hint at what is ahead rather than leading the player into
+# it. At full walk speed this is 150 * 0.05 = 7.5px.
+const LOOKAHEAD_FACTOR := 0.05
+const LOOKAHEAD_MAX := 24.0
+# Camera holds still within this many pixels vertically, so a jump does not
+# bounce the view. Stepping up a single tile (16px) stays inside it.
+const Y_DEADZONE := 24.0
+# Very weak pull back to centre while inside the deadzone.
+const FOLLOW_RECENTER := 1.5
+# Furthest the view may trail the player vertically before it snaps.
+const MAX_LAG_Y := 160.0
+
+var _cam_pos: Vector2 = Vector2.ZERO
+var _cam_ready: bool = false
+# Last grounded aim height. The vertical follow chases this, not the player's
+# live position, so a jump arc never moves the view.
+var _ground_y: float = 0.0
+
+
+# Bias that keeps the framing sane: underground the player is centred, but near
+# the surface the view is pulled down so sky stays visible above the grass
+# instead of the camera climbing into empty air. Positive offset moves the view
+# up in world space, so the bias is applied as a negative.
+func _sky_bias() -> float:
+	if world == null:
+		return 0.0
+	var surface: int = world.get_surface_z(int(floor(tile_pos.x)), 0)
+	# Metres below the local surface. The bias fades out over RAMP tiles, so the
+	# camera is only nudged while the player is near the surface; once they are
+	# properly underground it centres on them exactly.
+	var below: float = float(surface - current_z)
+	var t: float = clampf(below / RAMP_TILES, 0.0, 1.0)
+	return -SKY_BIAS * (1.0 - t)
+
+
+func _step_zoom(dir: float) -> void:
+	var next: float = clampf(zoom_target + dir * ZOOM_STEP, ZOOM_MIN, ZOOM_MAX)
+	if is_equal_approx(next, zoom_target):
+		return
+	zoom_target = next
+	InputBindings.set_setting("zoom", zoom_target)
+	zoom_changed.emit()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("inventory"):
-		inventory_toggle_requested.emit()
-		return
+	# Escape is deliberately NOT handled here: the sheet owns it so it can keep
+	# reacting while the tree is paused behind it. The E binding is left free for
+	# a new role.
 	if event.is_action_pressed("crafting"):
 		crafting_toggle_requested.emit()
 		return
@@ -132,25 +476,22 @@ func _unhandled_input(event: InputEvent) -> void:
 			_step_zoom(-1.0)
 
 
-func _step_zoom(dir: float) -> void:
-	var next: float = clampf(zoom_target + dir * ZOOM_STEP, ZOOM_MIN, ZOOM_MAX)
-	if is_equal_approx(next, zoom_target):
-		return
-	zoom_target = next
-	InputBindings.set_setting("zoom", zoom_target)
-	zoom_changed.emit()
-
+# ============================================================
+#	Build
+# ============================================================
 
 func _build() -> void:
 	var col := CollisionShape2D.new()
-	var shape := CircleShape2D.new()
-	shape.radius = SPRITE_RADIUS * 0.55
+	var shape := RectangleShape2D.new()
+	shape.size = Vector2(HALF_W * 2.0, BODY_H)
 	col.shape = shape
+	# The box is authored around the feet, so shift it up by half its height.
+	col.position = Vector2(0.0, -BODY_H * 0.5)
 	add_child(col)
 
 	shadow = Sprite2D.new()
-	shadow.texture = _make_shadow_texture(int(SPRITE_RADIUS * 2.6), int(SPRITE_RADIUS * 1.2))
-	shadow.position = Vector2(0, 2)
+	shadow.texture = _make_shadow_texture(20, 8)
+	shadow.position = Vector2(0, -2)
 	shadow.z_index = -1
 	add_child(shadow)
 
@@ -162,139 +503,17 @@ func _build() -> void:
 	add_child(sprite)
 
 	camera = Camera2D.new()
-	camera.position_smoothing_enabled = true
-	camera.position_smoothing_speed = 8.0
+	# Built-in position_smoothing is deliberately OFF. It is a single scalar
+	# shared by both axes, so it cannot give light horizontal lag and heavy
+	# vertical smoothing at the same time, and it has no look-ahead. The
+	# per-axis follow lives in _update_camera_offset() instead.
+	camera.position_smoothing_enabled = false
+	# Detach from the player's transform so the view can lag behind and glide
+	# vertically instead of being welded to the player's exact position.
+	camera.top_level = true
 	camera.zoom = Vector2.ONE * ZOOM_DEFAULT
 	add_child(camera)
 	camera.make_current()
-
-
-# ============================================================
-#	Public API
-# ============================================================
-
-func get_tile_pos() -> Vector2:
-	return tile_pos
-
-
-func set_tile_pos(p: Vector2) -> void:
-	tile_pos = p
-	if world != null:
-		var cx := int(floor(tile_pos.x))
-		var cy := int(floor(tile_pos.y))
-		current_z = _resolve_stand_z(cx, cy)
-		fall_speed = 0.0
-		z_float = float(current_z)
-	_snap_visual_z()
-	_refresh_screen_position()
-
-
-# ============================================================
-#	Vertical resolution
-# ============================================================
-
-# get_top_solid_z() only looks for edits ABOVE the procedural surface, so it
-# happily reports a surface tile the player has already dug out. Resolving the
-# stand level means scanning down through the air the player carved out. The
-# fast path is a single tile read, which is what runs on solid ground.
-func _resolve_stand_z(cx: int, cy: int) -> int:
-	var top: int = world.get_top_solid_z(cx, cy)
-	if world.get_tile(cx, cy, top) != Constants.T_AIR:
-		return top + 1
-	var z: int = top - 1
-	while z >= 0:
-		if world.get_tile(cx, cy, z) != Constants.T_AIR:
-			return z + 1
-		z -= 1
-	return 0
-
-
-func _snap_visual_z() -> void:
-	visual_z = float(current_z)
-
-
-func get_surface_z() -> int:
-	return current_z
-
-
-# ============================================================
-#	Per-frame
-# ============================================================
-
-func _physics_process(delta: float) -> void:
-	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	var speed := WALK_SPEED
-	if Input.is_action_pressed("sprint"):
-		speed *= SPRINT_MULT
-
-	if input.length_squared() > 0.01:
-		velocity.x = move_toward(velocity.x, input.x * speed, ACCEL * delta)
-		velocity.y = move_toward(velocity.y, input.y * speed, ACCEL * delta)
-		facing = input.normalized()
-	else:
-		velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
-		velocity.y = move_toward(velocity.y, 0.0, FRICTION * delta)
-
-	move_and_slide()
-
-	# Convert screen movement to tile movement.
-	# Screen X maps to (tile_x - tile_y) / 2
-	# Screen Y maps to (tile_x + tile_y) / 2
-	var screen_vel := velocity * delta
-	var tile_dx := screen_vel.x / float(Constants.TILE_W) + screen_vel.y / float(Constants.TILE_H)
-	var tile_dy := -screen_vel.x / float(Constants.TILE_W) + screen_vel.y / float(Constants.TILE_H)
-	tile_pos.x += tile_dx
-	tile_pos.y += tile_dy
-
-	# Resolve stand Z at new position — no bounds, world is infinite
-	if world != null:
-		var cx := int(floor(tile_pos.x))
-		var cy := int(floor(tile_pos.y))
-		_update_vertical(delta, _resolve_stand_z(cx, cy))
-
-	_refresh_screen_position()
-
-	var moving := velocity.length_squared() > 100.0
-	anim.update(delta, facing, moving)
-	sprite.texture = anim.texture()
-
-
-func _update_vertical(delta: float, stand_z: int) -> void:
-	# Rising stays instant so walking up slopes behaves exactly as before.
-	if stand_z >= current_z:
-		current_z = stand_z
-		fall_speed = 0.0
-		z_float = float(current_z)
-		return
-	if z_float > float(current_z):
-		z_float = float(current_z)
-	fall_speed = minf(fall_speed + GRAVITY_TILES_S2 * delta, MAX_FALL_TILES_S)
-	z_float = maxf(float(stand_z), z_float - fall_speed * delta)
-	current_z = int(ceilf(z_float))
-	if current_z <= stand_z:
-		current_z = stand_z
-		fall_speed = 0.0
-		z_float = float(stand_z)
-
-
-func _refresh_screen_position() -> void:
-	var cx := int(floor(tile_pos.x))
-	var cy := int(floor(tile_pos.y))
-	var frac_x := tile_pos.x - float(cx)
-	var frac_y := tile_pos.y - float(cy)
-
-	var base_pos := Constants.iso_to_screen(cx, cy, 0)
-	# current_z is top_solid_z + 1; the -1.0 keeps the exact rest pose of the
-	# previous top_solid_z-based formula while letting Z drift smoothly.
-	var render_z: float = visual_z - 1.0
-	if world == null:
-		render_z = 0.0
-	base_pos.y -= render_z * float(Constants.TILE_ELEV)
-
-	var dx_screen := frac_x * float(Constants.TILE_W) * 0.5 + frac_y * -float(Constants.TILE_W) * 0.5
-	var dy_screen := frac_x * float(Constants.TILE_H) * 0.5 + frac_y * float(Constants.TILE_H) * 0.5
-
-	position = base_pos + Vector2(dx_screen, dy_screen)
 
 
 func _make_shadow_texture(w: int, h: int) -> Texture2D:
@@ -314,3 +533,5 @@ func _make_shadow_texture(w: int, h: int) -> Texture2D:
 			var a: float = (1.0 - d) * SHADOW_COLOR.a
 			img.set_pixel(x, y, Color(0, 0, 0, a))
 	return ImageTexture.create_from_image(img)
+
+var inventory: PlayerInventory = PlayerInventory.new()

@@ -12,7 +12,7 @@ extends Node2D
 
 enum Kind { OAK, PINE, PALM, DEAD, MUSHROOM, CRYSTAL }
 
-const TREE_CHANCE := 0.02
+const TREE_CHANCE := 0.08
 const UNDERGROUND_CHANCE := 0.02
 const SHADOW_COLOR := Color(0, 0, 0, 0.30)
 const UNLOAD_PADDING := 2	# chunks of extra margin before despawning
@@ -37,6 +37,21 @@ var entities_root: Node2D
 # Tracks spawned trees by cell key Vector2i(x, y)
 var spawned: Dictionary = {}
 
+# cell key -> Z of the tile the tree stands on. Placement is memoized in
+# `spawned`, so without this the layer would never notice that the tile under a
+# tree was dug out and the trunk would hang in mid-air until the chunk unloaded.
+var spawned_support_z: Dictionary = {}
+
+# The Z band the world mesh is drawing this frame. The renderer owns this
+# (WorldRenderer.view_z_min / view_z_max) and main.gd mirrors it in, so a prop
+# standing outside the band is hidden rather than left hanging over the void
+# above a player who has dug down past the surface. Z increases upward, so
+# view_band_min is the bottom of the band and view_band_max the top. The default
+# spans the whole world, which culls nothing until the first band arrives.
+var view_band_min: int = 0
+var view_band_max: int = 1 << 20
+var _band_dirty: bool = false
+
 
 func _ready() -> void:
 	y_sort_enabled = true
@@ -56,6 +71,30 @@ func update() -> void:
 	if chunk_manager.get_version() != _last_version:
 		_last_version = chunk_manager.get_version()
 		_spawn_around_player()
+	# The band moves with the player every frame, independently of the chunk
+	# set, so it is applied outside the version check above.
+	if _band_dirty:
+		_apply_band()
+
+
+# Mirrors the renderer's cull band. Returns early when nothing moved so a still
+# player does not walk every spawned tree each frame.
+func set_view_band(band_min: int, band_max: int) -> void:
+	if band_min == view_band_min and band_max == view_band_max:
+		return
+	view_band_min = band_min
+	view_band_max = band_max
+	_band_dirty = true
+
+
+func _apply_band() -> void:
+	_band_dirty = false
+	for key in spawned.keys():
+		var node: Node = spawned[key]
+		if not is_instance_valid(node):
+			continue
+		var support_z: int = int(spawned_support_z.get(key, view_band_min))
+		node.visible = support_z >= view_band_min and support_z <= view_band_max
 
 
 var _last_version: int = -1
@@ -68,19 +107,24 @@ var _last_version: int = -1
 func _spawn_around_player() -> void:
 	var loaded: Array = chunk_manager.get_loaded_chunks()
 
-	# 1) Spawn new trees in cells not yet processed
+	# 1) Spawn new trees in cells not yet processed. Only the y = 0 slice is
+	# scanned: the 2D world is a single vertical sheet, so the chunks that matter
+	# are the ones covering that line, and the chunk row containing y = 0.
 	for coord in loaded:
 		var c: Vector2i = coord
+		if c.y != 0:
+			continue
 		var x0: int = c.x * Constants.CHUNK_X
-		var y0: int = c.y * Constants.CHUNK_Y
-		for ly in Constants.CHUNK_Y:
-			for lx in Constants.CHUNK_X:
-				var wx := x0 + lx
-				var wy := y0 + ly
-				var key := Vector2i(wx, wy)
-				if spawned.has(key):
+		for lx in Constants.CHUNK_X:
+			var wx := x0 + lx
+			var key := Vector2i(wx, 0)
+			if spawned.has(key):
+				# A dug or placed tile changes the support under a memoized
+				# cell. Re-check it: still valid means skip, otherwise the
+				# stale tree is already freed and a fresh one is placed.
+				if _revalidate(wx, 0, key):
 					continue
-				_try_place_at(wx, wy, key)
+			_try_place_at(wx, 0, key)
 
 	# 2) Despawn trees in cells no longer within 1 chunk of loaded set
 	var to_remove: Array = []
@@ -93,10 +137,33 @@ func _spawn_around_player() -> void:
 			to_remove.append(key)
 
 	for key in to_remove:
-		var node = spawned[key]
+		_free_cell(key)
+
+
+# True when the memoized tree for this cell is still standing on the tile it was
+# placed on. Returns false — after clearing the stale entry — when the surface
+# moved, so the caller falls through and spawns a fresh tree.
+func _revalidate(x: int, y: int, key: Vector2i) -> bool:
+	var stored: int = int(spawned_support_z.get(key, -99999))
+	if stored == world.get_top_solid_z(x, y):
+		return true
+	_free_cell(key)
+	return false
+
+
+# Detach and free the tree on a cell, then drop both bookkeeping entries.
+# remove_child is explicit so a node is never left parented to entities_root
+# while queue_free is still pending at the end of the frame.
+func _free_cell(key: Vector2i) -> void:
+	if spawned.has(key):
+		var node: Node = spawned[key]
 		if is_instance_valid(node):
+			var parent := node.get_parent()
+			if parent != null:
+				parent.remove_child(node)
 			node.queue_free()
-		spawned.erase(key)
+	spawned.erase(key)
+	spawned_support_z.erase(key)
 
 
 # ============================================================
@@ -160,8 +227,11 @@ func _pick_kind(x: int, y: int, tile: int) -> int:
 #	Spawn helpers
 # ============================================================
 
-func _spawn_tree(x: int, y: int, top_z: int, kind: int, key: Vector2i) -> void:
-	var base := Constants.iso_to_screen(x, y, top_z)
+func _spawn_tree(x: int, _y: int, top_z: int, kind: int, key: Vector2i) -> void:
+	# A tree stands on top of its tile, so it anchors to the tile's top edge and
+	# the trunk grows upward from there in screen space.
+	var base: Vector2 = Constants.tile_to_screen(x, top_z)
+	base.x += float(Constants.TILE_W) * 0.5
 
 	var node := Node2D.new()
 	node.position = base
@@ -170,14 +240,14 @@ func _spawn_tree(x: int, y: int, top_z: int, kind: int, key: Vector2i) -> void:
 	shadow.texture = _tex_shadow
 	shadow.modulate = SHADOW_COLOR
 	shadow.z_index = -1
-	shadow.scale = Vector2(_hash01(x, y, 11) * 0.3 + 0.9, 1.0)
+	shadow.scale = Vector2(_hash01(x, 0, 11) * 0.3 + 0.9, 1.0)
 	node.add_child(shadow)
 
 	var trunk_tex := _trunk_tex_for(kind)
 	var trunk := Sprite2D.new()
 	trunk.texture = trunk_tex
 	trunk.position = Vector2(0, -float(trunk_tex.get_height()) * 0.5)
-	var sc := _hash01(x, y, 12) * 0.25 + 0.9
+	var sc := _hash01(x, 0, 12) * 0.25 + 0.9
 	trunk.scale = Vector2(sc, sc)
 	node.add_child(trunk)
 
@@ -186,9 +256,9 @@ func _spawn_tree(x: int, y: int, top_z: int, kind: int, key: Vector2i) -> void:
 	canopy.texture = canopy_tex
 	var trunk_h := float(trunk_tex.get_height()) * sc
 	canopy.position = Vector2(0, -trunk_h - float(canopy_tex.get_height()) * 0.35)
-	var csc := _hash01(x, y, 13) * 0.3 + 0.85
+	var csc := _hash01(x, 0, 13) * 0.3 + 0.85
 	canopy.scale = Vector2(csc, csc)
-	if _hash01(x, y, 14) < 0.5:
+	if _hash01(x, 0, 14) < 0.5:
 		canopy.scale.x *= -1.0
 	node.add_child(canopy)
 
@@ -201,10 +271,12 @@ func _spawn_tree(x: int, y: int, top_z: int, kind: int, key: Vector2i) -> void:
 
 	entities_root.add_child(node)
 	spawned[key] = node
+	spawned_support_z[key] = top_z
 
 
-func _spawn_underground(x: int, y: int, top_z: int, kind: int, key: Vector2i) -> void:
-	var base := Constants.iso_to_screen(x, y, top_z)
+func _spawn_underground(x: int, _y: int, top_z: int, kind: int, key: Vector2i) -> void:
+	var base: Vector2 = Constants.tile_to_screen(x, top_z)
+	base.x += float(Constants.TILE_W) * 0.5
 
 	var node := Node2D.new()
 	node.position = base
@@ -225,7 +297,7 @@ func _spawn_underground(x: int, y: int, top_z: int, kind: int, key: Vector2i) ->
 	var spr := Sprite2D.new()
 	spr.texture = tex
 	spr.position = Vector2(0, -float(tex.get_height()) * 0.5)
-	var s := _hash01(x, y, 15) * 0.5 + 0.8
+	var s := _hash01(x, 0, 15) * 0.5 + 0.8
 	spr.scale = Vector2(s, s)
 	if kind == Kind.CRYSTAL:
 		spr.modulate = Color(0.85, 0.95, 1.0, 1.0)
@@ -233,6 +305,7 @@ func _spawn_underground(x: int, y: int, top_z: int, kind: int, key: Vector2i) ->
 
 	entities_root.add_child(node)
 	spawned[key] = node
+	spawned_support_z[key] = top_z
 
 
 func _hash01(x: int, y: int, salt: int) -> float:

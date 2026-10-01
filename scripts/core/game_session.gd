@@ -18,6 +18,11 @@ const DEFAULT_CHARACTER_NAME := "Wanderer"
 var world_draft: Dictionary = {}
 var character_draft: Dictionary = {}
 
+# Where the keybind menu's Back button goes. The main menu leaves it empty and
+# gets the main menu back; the in-game pause menu sets it to the gameplay scene
+# so Back returns to the world instead of quitting out to the front end.
+var keybind_return_scene: String = ""
+
 
 func has_drafts() -> bool:
 	return not world_draft.is_empty() and not character_draft.is_empty()

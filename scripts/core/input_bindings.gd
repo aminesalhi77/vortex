@@ -6,8 +6,14 @@ extends Node
 
 const SETTINGS_PATH := "user://settings.json"
 
-# Logical keycodes (label-based) so the key LABELLED "Z" is Z on any layout
-# (AZERTY friendly, and identical to the bindings already in project.godot).
+# Keycodes are LOGICAL (label-based), so the key LABELLED "Q" moves left on any
+# layout: Q on QWERTY, A on AZERTY, and so on. They must be assigned to
+# InputEventKey.keycode, never to physical_keycode — a physical code names a
+# fixed US-layout position, so putting KEY_Q there makes the binding fire on the
+# key at the QWERTY-Q position (labelled A on AZERTY) and leaves the key
+# actually labelled Q dead. That mismatch is why only rightward movement
+# responded: move_left looked for a key the player was never pressing, while the
+# key they were pressing matched "drop" instead.
 const DEFAULT_BINDINGS := {
 	"move_up": KEY_Z,
 	"move_down": KEY_S,
@@ -105,9 +111,28 @@ func _apply_action(action: String) -> void:
 	if not InputMap.has_action(action):
 		InputMap.add_action(action)
 	InputMap.action_erase_events(action)
+	# Logical keycode, matching the label-based table above, so the binding
+	# follows the key the player actually reads on their layout.
 	var ev := InputEventKey.new()
 	ev.keycode = get_binding(action)
 	InputMap.action_add_event(action, ev)
+	# The default map only carries the letter keys. Arrows are bound here too so
+	# they work without a settings entry, since several of them are also
+	# unreachable through the single-key bindings.
+	for keycode: int in ARROW_KEYS.get(action, []):
+		var arrow := InputEventKey.new()
+		arrow.keycode = keycode
+		InputMap.action_add_event(action, arrow)
+
+
+# Arrow keys bound as a second input for the movement actions. A separate table
+# keeps the saved-settings format to one key per action.
+const ARROW_KEYS := {
+	"move_left": [KEY_LEFT],
+	"move_right": [KEY_RIGHT],
+	"move_up": [KEY_UP],
+	"move_down": [KEY_DOWN],
+}
 
 
 func _read_file() -> Dictionary:

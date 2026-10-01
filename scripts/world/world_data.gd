@@ -14,7 +14,10 @@ extends RefCounted
 #	  - Same seed → same world, always
 # ============================================================
 
-const DEPTH := 1024
+# Derived, not a second literal: this used to hardcode 1024 as well, so the two
+# constants could silently disagree and the real Z bound (every check below goes
+# through DEPTH) would stop matching Constants.WORLD_DEPTH.
+const DEPTH := Constants.WORLD_DEPTH
 var depth: int = DEPTH
 
 var seed_value: int

@@ -20,6 +20,8 @@
 		{ "id": "crystal_formation", "name": "Crystal Formation", "icon_color": "#7ec8e8", "stack_size": 99, "category": "block" },
 		{ "id": "lava", "name": "Lava", "icon_color": "#ff5a2a", "stack_size": 1, "category": "special" },
 
+		{ "id": "torch", "name": "Torch", "icon_color": "#ffa657", "stack_size": 99, "category": "placeable", "places": 29 },
+
 		{ "id": "copper_ore", "name": "Copper Ore", "icon_color": "#bd8057", "category": "ore" },
 		{ "id": "iron_ore", "name": "Iron Ore", "icon_color": "#b8b8c2", "category": "ore" },
 		{ "id": "gold_ore", "name": "Gold Ore", "icon_color": "#eac252", "category": "ore" },

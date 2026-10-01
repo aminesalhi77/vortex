@@ -13,8 +13,7 @@ const PICKUP_RANGE := 1.0
 var item_id: String = ""
 var count: int = 1
 var tile_x: int = 0
-var tile_y: int = 0
-var z: float = 0.0
+var tile_z: float = 0.0
 var world: WorldData = null
 var player: VortexPlayer = null
 
@@ -25,8 +24,7 @@ func setup(id: String, amount: int, cell: Vector3i, world_ref: WorldData, player
 	item_id = id
 	count = amount
 	tile_x = cell.x
-	tile_y = cell.y
-	z = float(cell.z)
+	tile_z = float(cell.z)
 	world = world_ref
 	player = player_ref
 	_build_sprite()
@@ -50,24 +48,28 @@ func _process(delta: float) -> void:
 func _fall(delta: float) -> void:
 	if world == null:
 		return
-	var target: float = float(world.get_top_solid_z(tile_x, tile_y))
-	if is_equal_approx(z, target):
+	var target: float = float(world.get_top_solid_z(tile_x, 0))
+	if is_equal_approx(tile_z, target):
 		return
-	z = move_toward(z, target, FALL_SPEED * delta)
+	tile_z = move_toward(tile_z, target, FALL_SPEED * delta)
 	_update_position()
 
 
 func _update_position() -> void:
-	var base := Constants.iso_to_screen(tile_x, tile_y, 0)
-	base.y -= z * float(Constants.TILE_ELEV)
+	var base: Vector2 = Constants.tile_to_screen(tile_x, int(ceilf(tile_z)))
+	base.x += float(Constants.TILE_W) * 0.5
 	position = base
 
 
 func _try_pickup() -> bool:
 	if player == null or player.inventory == null:
 		return false
-	var tp := player.get_tile_pos()
-	if absf(tp.x - float(tile_x)) > PICKUP_RANGE or absf(tp.y - float(tile_y)) > PICKUP_RANGE:
+	var tp: Vector2 = player.get_tile_pos()
+	if absf(tp.x - float(tile_x)) > PICKUP_RANGE:
+		return false
+	# Also require the drop to be within a tile of the player's own level, so
+	# walking past a chest underground does not vacuum up the surface.
+	if absf(tp.y - tile_z) > PICKUP_RANGE:
 		return false
 	var leftover: int = player.inventory.add_item(item_id, count)
 	if leftover <= 0:

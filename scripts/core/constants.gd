@@ -8,23 +8,34 @@ extends RefCounted
 # --- World size ---
 const MAP_W := 48
 const MAP_H := 48
-const WORLD_DEPTH := 1024
+# Total Z extent. Sized so the sky above the surface is generous rather than
+# cramped: the surface sits near Z 916, so this leaves ~620 open-air tiles
+# above it. Raising this must go through here only — WorldData.DEPTH derives
+# from it.
+const WORLD_DEPTH := 1536
 
 # --- Surface height range (Z levels near the top of the world) ---
 const MIN_SURFACE_Z := 890
 const MAX_SURFACE_Z := 940
 const BEDROCK_Z := 0
 
-# --- Isometric tile dimensions ---
-const TILE_W := 64
-const TILE_H := 32
-const TILE_ELEV := 14	# screen pixels per Z level
+# --- Tile dimensions (flat 2D side-view: squares, no isometric math) ---
+# 16px to match the hand-made tiles in assets/tiles/custom/.
+const TILE_W := 16
+const TILE_H := 16
+
+# DEPRECATED: screen pixels per Z level under the old isometric projection. In
+# 2D a Z step is a full TILE_H, so no code multiplies by this any more. Kept so
+# stale references still resolve instead of failing to parse.
+const TILE_ELEV := 14
 
 # --- Chunk settings ---
-const CHUNK_X := 16	   # columns per chunk in X
-const CHUNK_Y := 16	   # columns per chunk in Y
+# Chunks double in tile count because each tile is now half the width, so a
+# chunk still covers the same distance in world space.
+const CHUNK_X := 64	   # columns per chunk in X
+const CHUNK_Y := 64	   # columns per chunk in Y
 const CHUNK_Z := 32	   # tile rows per chunk in depth
-const LOAD_RADIUS_X := 2
+const LOAD_RADIUS_X := 3
 const LOAD_RADIUS_Y := 2
 const VIEW_MARGIN := 3	# extra tiles around the screen edges
 
@@ -59,6 +70,12 @@ const T_IRON_EXPOSED := 25
 const T_GOLD_EXPOSED := 26
 const T_CRYSTAL_EXPOSED := 27
 const T_OBSIDIAN_EXPOSED := 28
+
+# A placeable light source. Deliberately NOT in TileGenerator.TYPES: cave_probe
+# asserts that list holds exactly 29 types, and a torch is a prop drawn on top
+# of the world mesh rather than a block of terrain, so it gets its own atlas
+# cell instead (see WorldRenderer).
+const T_TORCH := 29
 
 # --- Sun / lighting ---
 const SUN_DIR := Vector2(-0.5524, -0.8336)
@@ -171,6 +188,7 @@ const PALETTES := {
 	T_IRON_EXPOSED:		{ "top": Color(0.396, 0.404, 0.412), "side": Color(0.238, 0.243, 0.247) },
 	T_GOLD_EXPOSED:		{ "top": Color(0.451, 0.416, 0.322), "side": Color(0.271, 0.250, 0.192) },
 	T_CRYSTAL_EXPOSED:	{ "top": Color(0.373, 0.435, 0.475), "side": Color(0.224, 0.263, 0.286) },
+	T_TORCH:		{ "top": Color(0.980, 0.650, 0.340), "side": Color(0.420, 0.280, 0.160) },
 	T_OBSIDIAN_EXPOSED:	{ "top": Color(0.318, 0.294, 0.361), "side": Color(0.190, 0.176, 0.216) },
 }
 
@@ -222,6 +240,54 @@ static func exposed_variant(ore: int) -> int:
 	return int(EXPOSED_FOR_ORE.get(ore, T_AIR))
 
 
+# ============================================================
+#	Mining hardness (seconds)
+# ============================================================
+# How long a tile takes to break when the mouse is held on it. Softer surface
+# blocks fall away quickly so digging up and down feels responsive; the deep
+# stone and obsidian are slow enough to make ore worth prospecting for.
+# INF marks a tile that never breaks.
+const INF := -1.0
+
+const HARDNESS := {
+	T_GRASS: 0.30,
+	T_DIRT: 0.35,
+	T_SAND: 0.30,
+	T_SNOW: 0.30,
+	T_ROAD: 0.30,
+	T_GRAVEL: 0.40,
+	T_WOOD: 0.60,
+	T_LEAVES: 0.15,
+	T_CAVE_GRAVEL: 0.50,
+	T_MOSS_STONE: 0.90,
+	T_ROCK: 0.80,
+	T_STONE: 0.80,
+	T_DARK_STONE: 1.00,
+	T_DEEP_STONE: 1.00,
+	T_COPPER: 1.20, T_COPPER_EXPOSED: 1.20,
+	T_IRON: 1.20, T_IRON_EXPOSED: 1.20,
+	T_GOLD: 1.20, T_GOLD_EXPOSED: 1.20,
+	T_CRYSTAL: 1.50, T_CRYSTAL_EXPOSED: 1.50,
+	T_CRYSTAL_FORMATION: 1.50,
+	T_OBSIDIAN: 2.00, T_OBSIDIAN_EXPOSED: 2.00,
+	T_GLOW_MUSHROOM: 0.20,
+	T_TORCH: 0.10,
+	# Unbreakable. is_breakable() already reports these as false; the entry
+	# here keeps the mining code from needing a second special case.
+	T_BEDROCK: INF,
+	T_LAVA: INF,
+	T_WATER: INF,
+}
+
+
+# Seconds to break this tile, or INF when it never breaks. An unknown tile
+# falls back to a middling value rather than being unbreakable by accident.
+static func hardness(tile: int) -> float:
+	if HARDNESS.has(tile):
+		return float(HARDNESS[tile])
+	return 0.80
+
+
 static func has_palette(tile: int) -> bool:
 	return PALETTES.has(tile)
 
@@ -242,6 +308,10 @@ static func side_color(tile: int) -> Color:
 
 static func is_solid(tile: int) -> bool:
 	if tile == T_AIR or tile == T_LEAVES or tile == T_WATER:
+		return false
+	# A torch is a prop standing in the world, not a block: the player walks
+	# through it and it never becomes load-bearing terrain.
+	if tile == T_TORCH:
 		return false
 	return true
 
@@ -285,26 +355,47 @@ static func tile_name(tile: int) -> String:
 		T_IRON_EXPOSED: return "Iron in Stone"
 		T_GOLD_EXPOSED: return "Gold in Stone"
 		T_CRYSTAL_EXPOSED: return "Crystal in Stone"
+		T_TORCH: return "Torch"
 		T_OBSIDIAN_EXPOSED: return "Obsidian in Stone"
 	return "Unknown"
 
 
-# Convert isometric grid coords to screen position
-static func iso_to_screen(x: int, y: int, z: int) -> Vector2:
-	var sx := float(x - y) * float(TILE_W) * 0.5
-	var sy := float(x + y) * float(TILE_H) * 0.5 - float(z) * float(TILE_ELEV)
-	return Vector2(sx, sy)
+# ============================================================
+#	2D side-view coordinate mapping
+# ============================================================
+# X runs left/right across the screen, Z runs bottom to top. Screen Y is
+# inverted so higher Z is further up the screen, and one Z level is exactly
+# one TILE_H tall — there is no elevation compression and no second grid axis.
+
+# Top-left corner of tile (x, z) in screen space.
+static func tile_to_screen(x: int, z: int) -> Vector2:
+	return Vector2(float(x) * float(TILE_W), -float(z) * float(TILE_H))
 
 
-# Approximate reverse — find the (x,y) column under a screen point,
-# ignoring Z. The caller resolves Z by finding the top solid tile
-# in that column.
-static func screen_to_iso(screen: Vector2) -> Vector2:
-	var sx := screen.x / (float(TILE_W) * 0.5)
-	var sy := screen.y / (float(TILE_H) * 0.5)
-	var x := (sy + sx) * 0.5
-	var y := (sy - sx) * 0.5
-	return Vector2(x, y)
+# Tile containing a screen point. The inverse of tile_to_screen() for the tile's
+# top-left corner. A tile spans y from -z*TILE_H down to -(z-1)*TILE_H, so the
+# Z lookup ceils: the shared edge between two tiles belongs to the lower one.
+static func screen_to_tile(screen: Vector2) -> Vector2i:
+	return Vector2i(
+		int(floor(screen.x / float(TILE_W))),
+		int(ceil(-screen.y / float(TILE_H))),
+	)
+
+
+# Screen rect covered by tile (x, z) — a plain square, no diamond.
+static func tile_rect(x: int, z: int) -> Rect2:
+	return Rect2(tile_to_screen(x, z), Vector2(float(TILE_W), float(TILE_H)))
+
+
+# DEPRECATED — kept so leftover isometric call sites still compile. Returns
+# Vector2.ZERO rather than a projection; nothing in the 2D path calls it.
+static func iso_to_screen(_x: int, _y: int, _z: int) -> Vector2:
+	return Vector2.ZERO
+
+
+# DEPRECATED — see iso_to_screen(). Kept as a stub for the same reason.
+static func screen_to_iso(_screen: Vector2) -> Vector2:
+	return Vector2.ZERO
 
 
 # Multiplier for how dark a tile should be based on its depth.
@@ -332,13 +423,19 @@ static func background_color_for_z(z: int) -> Color:
 	return CAVE_BG_DEEP.lerp(CAVE_BG_MID, minf(t * 2.0, 1.0)).lerp(SKY_COLOR, maxf((t - 0.5) * 2.0, 0.0))
 
 
-# Shade a tile's top face by how much sun it receives
-static func apply_top_sun(color: Color, z: int, neighbor_z_up_left: int) -> Color:
-	var diff := float(z - neighbor_z_up_left)
-	var depth_mul := depth_darken(z)
-	var shade := clampf((1.0 + diff * 0.05) * depth_mul, 0.3, 1.2)
-	var tinted := color.lerp(SUN_COLOR, 0.12 * SUN_INTENSITY)
-	return Color(tinted.r * shade, tinted.g * shade, tinted.b * shade, color.a)
+# DEPRECATED — the isometric top-face sun term. In a flat 2D side-view there is
+# no top face to catch light, so this passes the colour through untouched. Kept
+# as a stub so leftover call sites still compile; use tile_shade() instead.
+static func apply_top_sun(color: Color, _z: int, _neighbor_z_up_left: int) -> Color:
+	return color
+
+
+# Modulate for one flat tile face. Depth darkening is the only light term: a
+# 2D tile has a single visible face, so there is no neighbour-relative sun
+# difference to compute.
+static func tile_shade(z: int) -> Color:
+	var depth := depth_darken(z)
+	return Color(depth, depth, depth)
 
 
 static func apply_side_sun(color: Color, z: int) -> Color:

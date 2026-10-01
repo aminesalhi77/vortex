@@ -2,16 +2,20 @@ class_name HoverOverlay
 extends Node2D
 
 # ============================================================
-#	Hover overlay — draws highlight at the correct Z depth
+#	Hover overlay — highlight the tile under the cursor
 # ============================================================
-#	Small fast node that only redraws when the hovered cell or
-#	selected tile changes. Draws the outline at the tile's Z level
-#	so it sits correctly on top of terrain with height.
-# ============================================================
+# Small fast node that only redraws when the hovered cell or selected tile
+# changes. Draws a flat square over the tile, so the outline lines up with the
+# axis-aligned grid the renderer draws.
+
+const OUTLINE_WIDTH := 2.0
 
 var world: WorldData
 var hover_cell: Vector3i = Vector3i(-9999, -9999, -9999)
 var selected_tile: int = Constants.T_GRASS
+# Whether the hovered tile is inside the player's mining reach. Drives the
+# cursor colour: white when it can be mined, red when it is too far away.
+var hover_in_reach: bool = true
 
 
 func setup(world_ref: WorldData) -> void:
@@ -25,67 +29,54 @@ func set_cell(cell: Vector3i, tile: int) -> void:
 		queue_redraw()
 
 
+# Reach can change every frame as the player walks, so it redraws separately
+# from the cell change rather than piggy-backing on it.
+func set_in_reach(reachable: bool) -> void:
+	if reachable == hover_in_reach:
+		return
+	hover_in_reach = reachable
+	queue_redraw()
+
+
 func _draw() -> void:
 	if world == null:
 		return
 	if hover_cell.x < -1000:
 		return
-	if not world.in_xy(hover_cell.x, hover_cell.y):
-		return
+	var t: int = world.get_tile(hover_cell.x, hover_cell.y, hover_cell.z)
+	var is_air: bool = t == Constants.T_AIR
 
-	# Is there a solid tile at this exact (x, y, z)?
-	var t := world.get_tile(hover_cell.x, hover_cell.y, hover_cell.z)
-	var is_air := t == Constants.T_AIR
-
-	# Choose color
+	# Placing an air tile previews the selected block; digging marks the target.
+	# Anything out of reach turns red, so it is obvious that clicking it will do
+	# nothing.
 	var color: Color
-	if is_air:
-		# Placing mode — outline in the selected tile's top color
+	if not hover_in_reach:
+		color = Color(0.90, 0.20, 0.20)
+	elif is_air:
 		color = Constants.top_color(selected_tile)
-		color.a = 0.85
 	else:
-		# Digging mode — outline in white
-		color = Color(1, 1, 1, 0.85)
+		color = Color(1, 1, 1)
+	color.a = 0.85
 
-	# Center of the top face at this Z
-	var center := Constants.iso_to_screen(
-		hover_cell.x, hover_cell.y, hover_cell.z
-	)
+	var rect: Rect2 = Constants.tile_rect(hover_cell.x, hover_cell.z)
+	var tl: Vector2 = rect.position
+	var tr: Vector2 = rect.position + Vector2(rect.size.x, 0.0)
+	var br: Vector2 = rect.position + rect.size
+	var bl: Vector2 = rect.position + Vector2(0.0, rect.size.y)
 
-	var top_pt := center + Vector2(0, -Constants.TILE_H * 0.5)
-	var right_pt := center + Vector2(Constants.TILE_W * 0.5, 0)
-	var bottom_pt := center + Vector2(0, Constants.TILE_H * 0.5)
-	var left_pt := center + Vector2(-Constants.TILE_W * 0.5, 0)
-
-	# Fill tint
-	var fill := color
+	var fill: Color = color
 	fill.a = 0.12
-	draw_colored_polygon(
-		PackedVector2Array([top_pt, right_pt, bottom_pt, left_pt]),
-		fill,
-	)
+	draw_colored_polygon(PackedVector2Array([tl, tr, br, bl]), fill)
 
-	# Outline
-	var outline := PackedVector2Array([top_pt, right_pt, bottom_pt, left_pt, top_pt])
-	draw_polyline(outline, color, 2.0, true)
+	var outline := PackedVector2Array([tl, tr, br, bl, tl])
+	draw_polyline(outline, color, OUTLINE_WIDTH, true)
 
-	# If digging, draw a small "depth" bar going down so the player
-	# can see how deep the hole goes
-	if not is_air:
-		# How many tiles below this one are also non-air?
-		var depth := 0
-		for z in range(hover_cell.z - 1, hover_cell.z - 40, -1):
-			if z < 0:
-				break
-			if world.get_tile(hover_cell.x, hover_cell.y, z) == Constants.T_AIR:
-				break
-			depth += 1
-		if depth > 0:
-			var depth_px := float(depth) * Constants.TILE_ELEV
-			var bottom_line := PackedVector2Array([
-				left_pt + Vector2(0, depth_px),
-				bottom_pt + Vector2(0, depth_px),
-				right_pt + Vector2(0, depth_px),
-			])
-			var depth_color := Color(0.4, 0.7, 1.0, 0.4)
-			draw_polyline(bottom_line, depth_color, 1.5, false)
+	# Digging gets a marker on the tile below, which is the one the player is
+	# about to fall into.
+	if is_air:
+		return
+	if not world.get_tile(hover_cell.x, hover_cell.y, hover_cell.z - 1) == Constants.T_AIR:
+		return
+	var below: Rect2 = Constants.tile_rect(hover_cell.x, hover_cell.z - 1)
+	var mark: Color = Color(0.4, 0.7, 1.0, 0.5)
+	draw_rect(below.grow(-Constants.TILE_W * 0.35), mark, false, 1.5)

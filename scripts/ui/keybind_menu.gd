@@ -185,4 +185,12 @@ func _on_reset_pressed() -> void:
 
 
 func _on_back_pressed() -> void:
-	GameSession.go_to(GameSession.MAIN_MENU_SCENE)
+	# Back closes the settings and returns to whatever opened it. The main menu
+	# does not set a target, so it falls back to itself.
+	var dest: String = GameSession.keybind_return_scene
+	if dest == "":
+		dest = GameSession.MAIN_MENU_SCENE
+	# Consume it, so a later visit that forgets to set one cannot inherit a
+	# stale destination from this one.
+	GameSession.keybind_return_scene = ""
+	GameSession.go_to(dest)

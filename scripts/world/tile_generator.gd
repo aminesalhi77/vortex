@@ -1,20 +1,178 @@
 class_name TileGenerator
 extends RefCounted
 
-# Procedural tile art. Textures are built once per session from Constants.PALETTES,
-# so the world needs no image files. Every detail pixel comes from an integer hash
-# instead of RNG state, so a tile type renders identically in every session.
+# Procedural tile art for the 2D side-view. Every tile is one flat 32x32
+# square — no diamond mask, no side wall, no elevation. Textures are built
+# once per session from Constants.PALETTES, so the world needs no image files.
+# Every detail pixel comes from an integer hash instead of RNG state, so a tile
+# type renders identically in every session.
 
-const TOP_W := Constants.TILE_W
-const TOP_H := Constants.TILE_H
-const HALF_W := 32.0
-const HALF_H := 16.0
-const SIDE_W := Constants.TILE_W
-const SIDE_H := 64
-const WALL_DEPTH := 48
-const WALL_MIN_PX := 6
-const WALL_MAX_PX := 48
+const TILE := Constants.TILE_W
 const VARIANTS := 3
+
+# ============================================================
+#	Light emission
+# ============================================================
+# Tile types that light their surroundings, and how. `color` is multiplied into
+# the tile modulate, `radius` is in tiles, `strength` scales the peak. The
+# falloff is linear (1 - dist/radius), so a source is full strength at its own
+# cell and gone one radius out.
+#
+# The project's emissive set is lava, glow mushroom and crystal formation; a
+# torch is the only one the player can place.
+const EMISSION: Dictionary = {
+	Constants.T_TORCH: {"color": Color(1.0, 0.65, 0.34), "radius": 8.0, "strength": 1.0},
+	Constants.T_LAVA: {"color": Color(1.0, 0.45, 0.15), "radius": 6.0, "strength": 0.9},
+	Constants.T_GLOW_MUSHROOM: {"color": Color(0.9, 0.55, 0.2), "radius": 5.0, "strength": 0.8},
+	Constants.T_CRYSTAL_FORMATION: {"color": Color(0.4, 0.75, 0.9), "radius": 5.0, "strength": 0.7},
+}
+
+
+static func emits(tile: int) -> bool:
+	return EMISSION.has(tile)
+
+
+static func emission_color(tile: int) -> Color:
+	if not EMISSION.has(tile):
+		return Color(0.0, 0.0, 0.0)
+	var e: Dictionary = EMISSION[tile]
+	return e["color"]
+
+
+static func emission_radius(tile: int) -> float:
+	if not EMISSION.has(tile):
+		return 0.0
+	var e: Dictionary = EMISSION[tile]
+	return float(e["radius"])
+
+
+static func emission_strength(tile: int) -> float:
+	if not EMISSION.has(tile):
+		return 0.0
+	var e: Dictionary = EMISSION[tile]
+	return float(e["strength"])
+
+
+# The torch's cell, drawn procedurally because the tile PNGs are not to be
+# regenerated. Everything outside the torch is left transparent so it reads as a
+# prop standing in a tile square rather than a block that fills one.
+static func torch_image() -> Image:
+	var img := Image.create(TILE, TILE, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	# Stick, bottom-centre. Z increases upward, so the stick is the lower half.
+	var stick := Color(0.38, 0.25, 0.14, 1.0)
+	var stick_hi := Color(0.52, 0.35, 0.20, 1.0)
+	_fill_rect(img, 7, 8, 8, 14, stick)
+	_fill_rect(img, 7, 8, 7, 14, stick_hi)
+	# Wrapped head.
+	_fill_rect(img, 6, 7, 9, 8, Color(0.22, 0.15, 0.10, 1.0))
+	# Flame: three stacked blobs, hottest at the core.
+	_blob(img, 7, 6, 2, Color(0.98, 0.55, 0.16, 1.0))
+	_blob(img, 7, 4, 2, Color(1.00, 0.72, 0.28, 1.0))
+	_blob(img, 7, 3, 1, Color(1.00, 0.95, 0.72, 1.0))
+	return img
+
+
+# ============================================================
+#	Autotiling
+# ============================================================
+# Cardinal merge mask: one bit per side, 16 variants per tile. Z increases
+# upward in this world, so the neighbour at z+1 is north and the neighbour at
+# z-1 is south; the bit names match the edge each one fills.
+const MASK_N := 1
+const MASK_E := 2
+const MASK_S := 4
+const MASK_W := 8
+const MASK_COUNT := 16
+
+# How deep the edge fill reaches in from a joined side. One pixel is not enough:
+# the art carries a 1px outline, and the procedural path adds a 7px lit cap on
+# top and a 3px contact shadow below, all of which read as a ruled line between
+# two neighbouring tiles. 4px clears the outline and the strongest part of both
+# bands while staying well inside the tile.
+const MERGE_EDGE := 4
+
+# Which tile types blend with which other tile types. Two tiles connect when
+# they are the same type, or when both appear here under the same family — so a
+# type missing from this table still joins to its own kind, it just never
+# blends across to a different material.
+#
+# The families follow the project tile set, not the generic names: the copper /
+# iron / gold / crystal / obsidian ids are the ore tiles (their _EXPOSED forms
+# are the same rock once broken open, so they share the family), and the
+# gravel, rock, road, wood, leaves and water types are deliberately absent —
+# each is its own material and blends only with itself.
+const MERGE_FAMILY: Dictionary = {
+	Constants.T_GRASS: "soil",
+	Constants.T_DIRT: "soil",
+	Constants.T_STONE: "stone",
+	Constants.T_DARK_STONE: "stone",
+	Constants.T_DEEP_STONE: "stone",
+	Constants.T_MOSS_STONE: "stone",
+	Constants.T_BEDROCK: "stone",
+	Constants.T_COPPER: "stone",
+	Constants.T_IRON: "stone",
+	Constants.T_GOLD: "stone",
+	Constants.T_CRYSTAL: "stone",
+	Constants.T_OBSIDIAN: "stone",
+	Constants.T_COPPER_EXPOSED: "stone",
+	Constants.T_IRON_EXPOSED: "stone",
+	Constants.T_GOLD_EXPOSED: "stone",
+	Constants.T_CRYSTAL_EXPOSED: "stone",
+	Constants.T_OBSIDIAN_EXPOSED: "stone",
+	Constants.T_SAND: "sand",
+	Constants.T_SNOW: "cold",
+}
+
+# The merge rule. Same type always joins; different types join only inside a
+# shared family. Air never joins, or every tile would fuse to empty space.
+static func connects(a: int, b: int) -> bool:
+	if a == Constants.T_AIR or b == Constants.T_AIR:
+		return false
+	if a == b:
+		return true
+	if not MERGE_FAMILY.has(a) or not MERGE_FAMILY.has(b):
+		return false
+	return str(MERGE_FAMILY[a]) == str(MERGE_FAMILY[b])
+
+
+# Pushes the edge of a tile out to its border on every joined side, filling it
+# with the colour just inside. Called once per mask while the atlas is built.
+static func merge_edges(img: Image, mask: int) -> void:
+	if mask == 0:
+		return
+	# The fill is sourced from the tile's centre, not from a fixed offset inside.
+	# The art carries its own gradient (stone is darker at the left), so an
+	# offset source would paste a band of that gradient across the joint and
+	# leave a step where it stops. The centre is the tile's own body colour, so
+	# a filled edge lands on exactly what the interior reads as.
+	var mid: int = TILE / 2
+	if (mask & MASK_N) != 0:
+		for y in MERGE_EDGE:
+			_copy_row(img, y, mid)
+	if (mask & MASK_S) != 0:
+		for y in range(TILE - MERGE_EDGE, TILE):
+			_copy_row(img, y, mid)
+	if (mask & MASK_E) != 0:
+		for x in range(TILE - MERGE_EDGE, TILE):
+			_copy_col(img, x, mid)
+	if (mask & MASK_W) != 0:
+		for x in MERGE_EDGE:
+			_copy_col(img, x, mid)
+
+
+static func _copy_row(img: Image, y: int, src: int) -> void:
+	for x in TILE:
+		img.set_pixel(x, y, img.get_pixel(x, src))
+
+
+static func _copy_col(img: Image, x: int, src: int) -> void:
+	for y in TILE:
+		img.set_pixel(x, y, img.get_pixel(src, y))
+
+# Lit strip along the top edge of a tile. This is what gives a wall of one tile
+# type its three-tone read: lit cap, body, shaded base.
+const TOP_BAND := 7
 
 const OUTLINE := Color(0.102, 0.102, 0.180, 1.0)
 
@@ -30,9 +188,56 @@ const TYPES := [
 	Constants.T_CRYSTAL_EXPOSED, Constants.T_OBSIDIAN_EXPOSED,
 ]
 
-static var _tops: Dictionary = {}
-static var _sides: Dictionary = {}
+# Tiles that fill their whole square with one material, so they get no lit
+# cap — banding them would read as a floor line through open water or leaves.
+const UNCAPPED := [
+	Constants.T_LEAVES, Constants.T_WATER, Constants.T_LAVA,
+	Constants.T_GLOW_MUSHROOM, Constants.T_CRYSTAL_FORMATION,
+]
+
+static var _tex: Dictionary = {}
 static var _built: bool = false
+
+# Hand-made 16x16 tiles. When a file is present for a tile type it replaces the
+# procedural art for that type; anything absent falls back to the generator, so
+# a missing file degrades to the old look rather than to a hole in the world.
+const USE_IMAGE_TILES := true
+const CUSTOM_TILE_DIR := "res://assets/tiles/custom/"
+
+# Tile id -> file name. Silver stands in for iron and diamond for crystal,
+# because those are the ore images that were drawn. The exposed variants reuse
+# their buried ore's file so a vein looks the same however it is broken.
+const IMAGE_TILES := {
+	Constants.T_GRASS: "grass_16x16.png",
+	Constants.T_DIRT: "dirt_16x16.png",
+	Constants.T_STONE: "stone_16x16.png",
+	Constants.T_SAND: "sand_16x16.png",
+	Constants.T_SNOW: "snow_16x16.png",
+	Constants.T_WOOD: "wood_16x16.png",
+	Constants.T_LEAVES: "leaf_16x16.png",
+	Constants.T_COPPER: "copper_16x16.png",
+	Constants.T_COPPER_EXPOSED: "copper_16x16.png",
+	Constants.T_IRON: "silver_16x16.png",
+	Constants.T_IRON_EXPOSED: "silver_16x16.png",
+	Constants.T_GOLD: "gold_16x16.png",
+	Constants.T_GOLD_EXPOSED: "gold_16x16.png",
+	Constants.T_CRYSTAL: "diamond_16x16.png",
+	Constants.T_CRYSTAL_EXPOSED: "diamond_16x16.png",
+	Constants.T_OBSIDIAN: "obsidian_16x16.png",
+	Constants.T_OBSIDIAN_EXPOSED: "obsidian_16x16.png",
+}
+
+# filename -> texture, loaded once. Absent files are simply missing from this.
+# Pixel art crispness comes from project.godot's
+# rendering/textures/canvas_textures/default_texture_filter=0 (NEAREST);
+# texture_filter is a CanvasItem property, not a Texture2D one, so it cannot be
+# set on the imported resource.
+static var _image_cache: Dictionary = {}
+static var _missing: Dictionary = {}
+# Decoded RGBA8 copies of the hand-made tiles. The atlas asks for the same file
+# once per jitter, and decoding a PNG three times over to throw two copies away
+# was most of the atlas build time.
+static var _image_data_cache: Dictionary = {}
 
 
 # ============================================================
@@ -43,49 +248,408 @@ static func build() -> void:
 	if _built:
 		return
 	var started := Time.get_ticks_msec()
+	_load_images()
 	for entry in TYPES:
 		var tile: int = entry
-		var tops: Array = []
-		var sides: Array = []
-		for variant in VARIANTS:
-			tops.append(ImageTexture.create_from_image(_build_top(tile, variant)))
-			sides.append(ImageTexture.create_from_image(_build_side(tile, variant)))
-		_tops[tile] = tops
-		_sides[tile] = sides
+		var list: Array = []
+		# Every variant reuses the one hand-made image; only types with no file
+		# fall through to the procedural path, where the variants still matter.
+		var img: Texture2D = _image_for(tile)
+		if img != null:
+			for variant in VARIANTS:
+				list.append(img)
+		else:
+			for variant in VARIANTS:
+				list.append(ImageTexture.create_from_image(_build_tile(tile, variant)))
+		_tex[tile] = list
 	_built = true
-	print("[Vortex] tiles: %d types x %d variants = %d textures in %d ms" % [
-		TYPES.size(), VARIANTS, TYPES.size() * VARIANTS * 2, Time.get_ticks_msec() - started,
+	var from_png: int = 0
+	var procedural: int = 0
+	for entry2 in TYPES:
+		var t2: int = entry2
+		if _image_for(t2) != null:
+			from_png += 1
+		else:
+			procedural += 1
+	print("[Vortex] tiles: %d types (%d from PNG, %d procedural) in %d ms" % [
+		TYPES.size(), from_png, procedural, Time.get_ticks_msec() - started,
 	])
+	for name: String in _missing.keys():
+		push_warning("[Vortex] no custom tile for '%s' (%s) — using procedural art" % [
+			name, _missing[name],
+		])
 
 
-static func top_texture(tile: int, variant: int) -> Texture2D:
-	return _fetch(_tops, tile, variant)
+# Resolves a tile's hand-made image, or null when it has none. Each file is
+# loaded once and shared by every variant of every type that maps to it.
+static func _image_for(tile: int) -> Texture2D:
+	if not USE_IMAGE_TILES:
+		return null
+	if not IMAGE_TILES.has(tile):
+		return null
+	var file: String = IMAGE_TILES[tile]
+	if _image_cache.has(file):
+		return _image_cache[file]
+	var path: String = CUSTOM_TILE_DIR + file
+	if not ResourceLoader.exists(path):
+		_missing[Constants.tile_name(tile)] = path
+		return null
+	var res: Resource = ResourceLoader.load(path)
+	if res == null or not (res is Texture2D):
+		_missing[Constants.tile_name(tile)] = path
+		return null
+	var tex: Texture2D = res
+	_image_cache[file] = tex
+	return tex
 
 
-static func side_texture(tile: int, variant: int) -> Texture2D:
-	return _fetch(_sides, tile, variant)
+static func _load_images() -> void:
+	_image_cache.clear()
+	_missing.clear()
+	_image_data_cache.clear()
+	for tile: int in IMAGE_TILES.keys():
+		_image_for(tile)
 
 
-static func variant_for(x: int, y: int) -> int:
-	return mini(int(_hash01(x, y, 91) * float(VARIANTS)), VARIANTS - 1)
+# How many tile types are drawing from a hand-made file.
+static func image_tile_count() -> int:
+	var n := 0
+	for entry in TYPES:
+		var tile: int = entry
+		if _image_for(tile) != null:
+			n += 1
+	return n
 
 
-static func wall_px_for(drop: int) -> int:
-	# One Z step overlaps the tile in front by 2px; every further step opens 14px.
-	var needed := WALL_MIN_PX + maxi(drop - 1, 0) * Constants.TILE_ELEV
-	return clampi(needed, WALL_MIN_PX, WALL_MAX_PX)
+# Filenames that were asked for but are not in the project.
+static func missing_images() -> Dictionary:
+	return _missing
 
 
-static func _fetch(store: Dictionary, tile: int, variant: int) -> Texture2D:
-	var list: Array = store.get(tile, [])
+static func texture(tile: int, variant: int) -> Texture2D:
+	if not _built:
+		build()
+	var list: Array = _tex.get(tile, [])
 	if list.is_empty():
 		return null
 	var tex: Texture2D = list[variant % VARIANTS]
 	return tex
 
 
+# The unmerged art for a tile type and jitter, ready for the renderer to fit to
+# a cell and then run merge_edges() over. Returns a fresh Image every call: the
+# caller mutates it to build the 16 masked variants, so handing out the cached
+# one would corrupt every later mask. Types with a hand-made file share the one
+# file across all jitters, exactly as build() does.
+static func base_image(tile: int, jitter: int) -> Image:
+	if not _built:
+		build()
+	var tex: Texture2D = _image_for(tile)
+	if tex != null:
+		var file: String = IMAGE_TILES[tile]
+		if not _image_data_cache.has(file):
+			var decoded: Image = tex.get_image()
+			if decoded.get_format() != Image.FORMAT_RGBA8:
+				decoded.convert(Image.FORMAT_RGBA8)
+			_image_data_cache[file] = decoded
+		# A duplicate, because the caller mutates what it gets to build a mask.
+		return (_image_data_cache[file] as Image).duplicate() as Image
+	return _build_tile(tile, jitter % VARIANTS)
+
+
+static func variant_for(a: int, b: int) -> int:
+	return mini(int(_hash01(a, b, 91) * float(VARIANTS)), VARIANTS - 1)
+
+
+static func has_art(tile: int) -> bool:
+	return _tex.has(tile)
+
+
+
 # ============================================================
-#	Hash and pixel helpers
+#	Tile construction
+# ============================================================
+
+static func _build_tile(tile: int, variant: int) -> Image:
+	var img := Image.create(TILE, TILE, false, Image.FORMAT_RGBA8)
+	# A small per-variant value shift keeps a large expanse of one tile type from
+	# reading as a flat colour field.
+	var jitter: float = (_hash01(tile, variant, 71) - 0.5) * 0.07
+	img.fill(_shift(Constants.side_color(tile), jitter))
+	_detail(img, tile, variant)
+	_cap(img, tile, variant)
+	_base_shadow(img)
+	return img
+
+
+# Lit strip along the top rows, plus a brighter rim on the very first row.
+static func _cap(img: Image, tile: int, variant: int) -> void:
+	if UNCAPPED.has(tile):
+		return
+	var band: Color = _shift(_cap_color(tile), (_hash01(tile, variant, 73) - 0.5) * 0.05)
+	_fill_rect(img, 0, 0, TILE - 1, TOP_BAND - 1, band)
+	_fill_rect(img, 0, 0, TILE - 1, 0, _shift(band, 0.10))
+	# Ragged lower edge of the cap so the lit band does not read as a ruled line.
+	for x in TILE:
+		var dip: int = _rnd(x, variant, 74, 0, 2)
+		if dip > 0:
+			_fill_rect(img, x, TOP_BAND, x, TOP_BAND + dip - 1, _shift(band, -0.06))
+
+
+# Ore veins are set in stone, so the lit cap is the surrounding rock rather than
+# the metal — otherwise every buried ore would have a stripe of bare copper.
+static func _cap_color(tile: int) -> Color:
+	if _is_ore(tile):
+		return Constants.top_color(Constants.T_DARK_STONE)
+	return Constants.top_color(tile)
+
+
+static func _base_shadow(img: Image) -> void:
+	# Soft contact shadow on the bottom rows. Deliberately not a hard line: an
+	# outline between adjacent same-type tiles would draw a grid over the world.
+	for i in 3:
+		var a: float = 0.05 * float(3 - i)
+		_fill_rect(img, 0, TILE - 1 - i, TILE - 1, TILE - 1 - i, Color(0, 0, 0, a))
+
+
+
+# ============================================================
+#	Per-material detail
+# ============================================================
+
+static func _detail(img: Image, tile: int, salt: int) -> void:
+	if _is_ore(tile):
+		_ore(img, tile, salt)
+		return
+	match tile:
+		Constants.T_LEAVES:
+			_leaves(img, salt)
+		Constants.T_WATER:
+			_water(img, salt)
+		Constants.T_LAVA:
+			_lava(img, salt)
+		Constants.T_CRYSTAL_FORMATION, Constants.T_CRYSTAL:
+			_crystal(img, tile, salt)
+		Constants.T_GLOW_MUSHROOM:
+			_mushroom(img, salt)
+		Constants.T_WOOD:
+			_wood(img, salt)
+		Constants.T_ROAD:
+			_road(img, salt)
+		Constants.T_SAND:
+			_sand(img, salt)
+		Constants.T_SNOW:
+			_snow(img, salt)
+		Constants.T_GRASS:
+			_soil(img, Constants.T_DIRT, salt, 5)
+		Constants.T_DIRT:
+			_soil(img, Constants.T_DIRT, salt, 9)
+		Constants.T_GRAVEL:
+			_soil(img, Constants.T_GRAVEL, salt, 14)
+		Constants.T_CAVE_GRAVEL:
+			_soil(img, Constants.T_CAVE_GRAVEL, salt, 18)
+		_:
+			_rock(img, tile, salt)
+
+
+# Loose granular ground: pebbles of several tones plus a few darker pits.
+static func _soil(img: Image, tile: int, salt: int, count: int) -> void:
+	var base: Color = Constants.side_color(tile)
+	var tones: Array[Color] = [
+		_shift(base, 0.14), base, _shift(base, -0.16), _shift(base, 0.26),
+	]
+	for i in count:
+		var px: int = _rnd(i, salt, 1, 1, TILE - 2)
+		var py: int = _rnd(i, salt, 2, 1, TILE - 2)
+		var c: Color = tones[_rnd(i, salt, 3, 0, tones.size() - 1)]
+		_blob(img, px, py, 1 + _rnd(i, salt, 4, 0, 1), c)
+		_px(img, px, py - 1, _shift(c, 0.10))
+
+
+# Fractured rock: hairline cracks over a flat body, then a scatter of flecks.
+# Dark and deep stone run the same language, so they read as colder and older
+# rather than just dimmer.
+static func _rock(img: Image, tile: int, salt: int) -> void:
+	var base: Color = Constants.side_color(tile)
+	var crack: Color = _shift(base, -0.30)
+	var fleck: Color = _shift(base, 0.18)
+	var cracks: int = 2 if tile == Constants.T_BEDROCK else 4
+	for i in cracks:
+		_crack(img, _rnd(i, salt, 5, 3, TILE - 4), _rnd(i, salt, 6, 4, TILE - 4),
+			4 + _rnd(i, salt, 7, 0, 7), salt + i, crack)
+	for i in 12:
+		_px(img, _rnd(i, salt, 8, 2, TILE - 3), _rnd(i, salt, 9, 3, TILE - 3), fleck)
+	if tile == Constants.T_MOSS_STONE:
+		_moss(img, salt)
+
+
+static func _moss(img: Image, salt: int) -> void:
+	var moss: Color = _shift(Constants.top_color(Constants.T_MOSS_STONE), 0.12)
+	var moss_dark: Color = _shift(moss, -0.20)
+	for i in 6:
+		var px: int = _rnd(i, salt, 10, 4, TILE - 5)
+		var py: int = _rnd(i, salt, 11, 5, TILE - 4)
+		var r: int = 2 + _rnd(i, salt, 12, 0, 2)
+		_blob(img, px, py, r, moss)
+		_blob(img, px, py - 1, maxi(r - 1, 1), moss_dark)
+
+
+# Vertical planking with a lit edge and a couple of knots.
+static func _wood(img: Image, salt: int) -> void:
+	var base: Color = Constants.side_color(Constants.T_WOOD)
+	var light: Color = _shift(base, 0.18)
+	var dark: Color = _shift(base, -0.24)
+	for x in range(2, TILE, 6):
+		_fill_rect(img, x, 0, x, TILE - 1, dark)
+		_fill_rect(img, x + 1, 0, x + 1, TILE - 1, light)
+	for i in 2:
+		var px: int = 6 + _rnd(i, salt, 13, 0, 1) * 12
+		var py: int = _rnd(i, salt, 14, 5, TILE - 6)
+		_blob(img, px, py, 2, _shift(dark, -0.10))
+		_px(img, px, py - 1, _shift(base, 0.10))
+
+
+# Broken leaf clusters with gaps, so a tree canopy does not read as a green wall.
+static func _leaves(img: Image, salt: int) -> void:
+	var base: Color = Constants.side_color(Constants.T_LEAVES)
+	var tones: Array[Color] = [
+		_shift(base, 0.22), base, _shift(base, -0.18),
+	]
+	for i in 26:
+		var px: int = _rnd(i, salt, 15, 0, TILE - 1)
+		var py: int = _rnd(i, salt, 16, 0, TILE - 1)
+		var c: Color = tones[_rnd(i, salt, 17, 0, tones.size() - 1)]
+		_blob(img, px, py, 1 + _rnd(i, salt, 18, 0, 2), c)
+	# A few holes right through, which is what sells it as foliage.
+	for i in 5:
+		_blob(img, _rnd(i, salt, 19, 0, TILE - 1), _rnd(i, salt, 20, 0, TILE - 1),
+			1 + _rnd(i, salt, 21, 0, 1), Color(0, 0, 0, 0))
+
+
+static func _water(img: Image, salt: int) -> void:
+	var base: Color = Constants.side_color(Constants.T_WATER)
+	var crest: Color = _shift(Constants.top_color(Constants.T_WATER), 0.16)
+	var deep: Color = _shift(base, -0.18)
+	# Two crests offset from each other give a moving surface without a shader.
+	for x in TILE:
+		var a: float = sin((float(x) + float(salt)) * 0.55) * 2.2
+		var b: float = sin((float(x) - float(salt)) * 0.31 + 1.7) * 1.4
+		_fill_rect(img, x, 0, x, int(round(3.0 + a)), crest)
+		_fill_rect(img, x, TILE - 1 - int(round(2.0 + b)), x, TILE - 1, deep)
+	for i in 10:
+		var px: int = _rnd(i, salt, 22, 1, TILE - 2)
+		var py: int = _rnd(i, salt, 23, 6, TILE - 4)
+		_fill_rect(img, px, py, px + 2 + _rnd(i, salt, 24, 0, 3), py, _shift(base, 0.10))
+
+
+static func _lava(img: Image, salt: int) -> void:
+	var base: Color = Constants.side_color(Constants.T_LAVA)
+	var crust: Color = _shift(base, -0.50)
+	var hot: Color = _shift(Constants.top_color(Constants.T_LAVA), 0.30)
+	for i in 5:
+		_crack(img, _rnd(i, salt, 25, 3, TILE - 4), _rnd(i, salt, 26, 3, TILE - 4),
+			6 + _rnd(i, salt, 27, 0, 6), salt + i, crust)
+	for i in 7:
+		_blob(img, _rnd(i, salt, 28, 2, TILE - 3), _rnd(i, salt, 29, 2, TILE - 3),
+			1 + _rnd(i, salt, 30, 0, 2), hot)
+
+
+static func _crystal(img: Image, tile: int, salt: int) -> void:
+	var base: Color = Constants.top_color(tile)
+	var deep: Color = _shift(base, -0.38)
+	var hot: Color = _shift(base, 0.28)
+	for i in 5:
+		var px: int = _rnd(i, salt, 31, 4, TILE - 5)
+		var py: int = _rnd(i, salt, 32, 8, TILE - 4)
+		var h: int = 4 + _rnd(i, salt, 33, 0, 5)
+		_line(img, px, py, h, 0, -1, deep)
+		_line(img, px + 1, py, h, 0, -1, base)
+		_px(img, px + 1, py - h + 1, hot)
+
+
+static func _mushroom(img: Image, salt: int) -> void:
+	var base: Color = Constants.top_color(Constants.T_GLOW_MUSHROOM)
+	var gill: Color = Color(0.98, 0.86, 0.62)
+	var spot: Color = _shift(base, -0.40)
+	var rim: Color = _shift(base, 0.22)
+	for i in 5:
+		var px: int = _rnd(i, salt, 34, 4, TILE - 5)
+		var py: int = _rnd(i, salt, 35, 5, TILE - 5)
+		_blob(img, px, py, 1 + _rnd(i, salt, 36, 0, 2), spot)
+		_px(img, px, py - 1, rim)
+	_fill_rect(img, 3, TILE - 9, TILE - 4, TILE - 8, gill)
+
+
+# Ore reads as the surrounding stone with metal breaking out of it, so the tile
+# still looks like part of the rock wall it was cut from.
+static func _ore(img: Image, tile: int, salt: int) -> void:
+	_rock(img, Constants.T_DARK_STONE, salt)
+	var metal: Color = Constants.top_color(_buried_ore(tile))
+	var deep: Color = _shift(metal, -0.32)
+	var hot: Color = _shift(metal, 0.26)
+	for i in 4:
+		var px: int = _rnd(i, salt, 37, 5, TILE - 6)
+		var py: int = _rnd(i, salt, 38, 6, TILE - 6)
+		var r: int = 2 + _rnd(i, salt, 39, 0, 2)
+		_blob(img, px, py, r, metal)
+		_blob(img, px, py + 1, maxi(r - 1, 1), deep)
+		_px(img, px - 1, py - 1, hot)
+
+
+static func _sand(img: Image, salt: int) -> void:
+	var base: Color = Constants.side_color(Constants.T_SAND)
+	for i in 22:
+		var px: int = _rnd(i, salt, 40, 1, TILE - 2)
+		var py: int = _rnd(i, salt, 41, 1, TILE - 2)
+		_px(img, px, py, _shift(base, -0.12 + 0.24 * float(_rnd(i, salt, 42, 0, 2))))
+	for i in 3:
+		_fill_rect(img, _rnd(i, salt, 43, 0, TILE - 8), _rnd(i, salt, 44, 4, TILE - 4),
+			TILE - 1, TILE - 1, _shift(base, -0.10))
+
+
+static func _snow(img: Image, salt: int) -> void:
+	var base: Color = Constants.side_color(Constants.T_SNOW)
+	for i in 14:
+		_blob(img, _rnd(i, salt, 45, 1, TILE - 2), _rnd(i, salt, 46, 1, TILE - 2),
+			1 + _rnd(i, salt, 47, 0, 1), _shift(base, -0.10))
+	for i in 4:
+		_px(img, _rnd(i, salt, 48, 0, TILE - 1), _rnd(i, salt, 49, 0, TILE - 1), Color(1, 1, 1))
+
+
+static func _road(img: Image, salt: int) -> void:
+	var base: Color = Constants.side_color(Constants.T_ROAD)
+	for i in 20:
+		var px: int = _rnd(i, salt, 50, 1, TILE - 3)
+		var py: int = _rnd(i, salt, 51, 1, TILE - 3)
+		_blob(img, px, py, 1 + _rnd(i, salt, 52, 0, 1),
+			_shift(base, -0.18 + 0.30 * float(_rnd(i, salt, 53, 0, 2))))
+	# Faint wheel ruts down the middle of the slab.
+	_fill_rect(img, 9, 0, 9, TILE - 1, _shift(base, 0.10))
+	_fill_rect(img, 22, 0, 22, TILE - 1, _shift(base, 0.10))
+
+
+# ============================================================
+#	Class helpers
+# ============================================================
+
+static func _is_ore(tile: int) -> bool:
+	if tile >= Constants.T_COPPER and tile <= Constants.T_OBSIDIAN:
+		return true
+	return tile >= Constants.T_COPPER_EXPOSED and tile <= Constants.T_OBSIDIAN_EXPOSED
+
+
+static func _buried_ore(tile: int) -> int:
+	match tile:
+		Constants.T_COPPER, Constants.T_COPPER_EXPOSED: return Constants.T_COPPER
+		Constants.T_IRON, Constants.T_IRON_EXPOSED: return Constants.T_IRON
+		Constants.T_GOLD, Constants.T_GOLD_EXPOSED: return Constants.T_GOLD
+		Constants.T_CRYSTAL, Constants.T_CRYSTAL_EXPOSED: return Constants.T_CRYSTAL
+		Constants.T_OBSIDIAN, Constants.T_OBSIDIAN_EXPOSED: return Constants.T_OBSIDIAN
+	return Constants.T_DARK_STONE
+
+
+# ============================================================
+#	Pixel helpers
 # ============================================================
 
 static func _hash01(x: int, y: int, salt: int) -> float:
@@ -100,488 +664,54 @@ static func _rnd(a: int, b: int, salt: int, lo: int, hi: int) -> int:
 	return clampi(lo + int(_hash01(a, b, salt) * float(span)), lo, hi)
 
 
-static func _in_diamond(x: int, y: int) -> bool:
-	if x < 0 or y < 0 or x >= TOP_W or y >= TOP_H:
-		return false
-	var dx := absf(float(x) + 0.5 - HALF_W) / HALF_W
-	var dy := absf(float(y) + 0.5 - HALF_H) / HALF_H
-	return dx + dy <= 1.0
+# Lighten (positive) or darken (negative) a colour by a fraction, keeping alpha.
+static func _shift(c: Color, amount: float) -> Color:
+	if amount >= 0.0:
+		return c.lightened(amount)
+	return c.darkened(-amount)
 
 
-static func _inside_face(x: int, y: int, margin: int) -> bool:
-	for my in range(-margin, margin + 1):
-		for mx in range(-margin, margin + 1):
-			if not _in_diamond(x + mx, y + my):
-				return false
-	return true
-
-
-static func _px(img: Image, x: int, y: int, color: Color) -> void:
-	if not _in_diamond(x, y):
+static func _px(img: Image, x: int, y: int, c: Color) -> void:
+	if x < 0 or y < 0 or x >= TILE or y >= TILE:
 		return
-	img.set_pixel(x, y, color)
+	# Blend a translucent mark over whatever is already there instead of
+	# replacing it, so the holes punched in foliage stay holes.
+	var under := img.get_pixel(x, y)
+	if c.a < 1.0:
+		c = Color(c.r, c.g, c.b, c.a * (1.0 - under.a) + under.a)
+	img.set_pixel(x, y, c)
 
 
-static func _blob(img: Image, cx: int, cy: int, r: int, color: Color) -> void:
-	for y in range(cy - r, cy + r + 1):
-		for x in range(cx - r, cx + r + 1):
-			if absi(x - cx) + absi(y - cy) > r:
-				continue
-			_px(img, x, y, color)
+static func _fill_rect(img: Image, x0: int, y0: int, x1: int, y1: int, c: Color) -> void:
+	for y in range(y0, y1 + 1):
+		for x in range(x0, x1 + 1):
+			_px(img, x, y, c)
 
 
-static func _blade(img: Image, x: int, y: int, height: int, lean: int, color: Color) -> void:
-	for i in height:
-		_px(img, x + (i / 2) * lean, y - i, color)
+# Filled square blob, clamped to the tile.
+static func _blob(img: Image, cx: int, cy: int, r: int, c: Color) -> void:
+	_fill_rect(img, cx - r, cy - r, cx + r, cy + r, c)
 
 
-static func _line(img: Image, x: int, y: int, length: int, step_x: int, step_y: int, color: Color) -> void:
-	for i in length:
-		_px(img, x + step_x * i, y + step_y * i, color)
+static func _line(img: Image, x: int, y: int, steps: int, dx: int, dy: int, c: Color) -> void:
+	for i in steps:
+		_px(img, x + dx * i, y + dy * i, c)
 
 
-static func _brick(img: Image, x: int, y: int, w: int, h: int, color: Color) -> void:
-	for by in range(y, y + h):
-		for bx in range(x, x + w):
-			_px(img, bx, by, color)
-
-
-static func _crack(img: Image, x: int, y: int, length: int, salt: int, color: Color) -> void:
+# Random walk that thins out as it goes, so it reads as a fracture rather than
+# a scribble.
+static func _crack(img: Image, x: int, y: int, steps: int, salt: int, c: Color) -> void:
 	var cx := x
 	var cy := y
-	for i in length:
-		_px(img, cx, cy, color)
-		var roll := _hash01(cx, cy, salt)
-		if roll < 0.4:
-			cx += 1
-		elif roll < 0.7:
-			cx -= 1
-		else:
-			cy += 1
+	var dirs: Array[Vector2i] = [
+		Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(-1, 1),
+	]
+	var dir: int = _rnd(x, y, salt, 0, 3)
+	for i in steps:
+		_px(img, cx, cy, c)
+		if _rnd(cx, cy, salt + i, 0, 5) == 0:
+			dir = _rnd(cx, cy, salt + i, 0, 3)
+		var d: Vector2i = dirs[dir]
+		cx += d.x
+		cy += d.y
 
-
-# ============================================================
-#	Faces
-# ============================================================
-
-static func _is_ore(tile: int) -> bool:
-	match tile:
-		Constants.T_COPPER, Constants.T_IRON, Constants.T_GOLD, Constants.T_CRYSTAL, Constants.T_OBSIDIAN:
-			return true
-		# The exposed variants paint over the stone body, so they want the same
-		# grey base as a buried vein rather than their own tinted palette.
-		Constants.T_COPPER_EXPOSED, Constants.T_IRON_EXPOSED, Constants.T_GOLD_EXPOSED, Constants.T_CRYSTAL_EXPOSED, Constants.T_OBSIDIAN_EXPOSED:
-			return true
-	return false
-
-
-# Emissive cave tiles keep their own hue instead of borrowing stone's grey.
-static func _is_glow(tile: int) -> bool:
-	match tile:
-		Constants.T_GLOW_MUSHROOM, Constants.T_CRYSTAL_FORMATION, Constants.T_LAVA:
-			return true
-	return false
-
-
-static func _base_color(tile: int) -> Color:
-	if _is_ore(tile):
-		return Constants.top_color(Constants.T_STONE)
-	return Constants.top_color(tile)
-
-
-static func _base_side_color(tile: int) -> Color:
-	if _is_ore(tile):
-		return Constants.side_color(Constants.T_STONE)
-	return Constants.side_color(tile)
-
-
-static func _build_top(tile: int, variant: int) -> Image:
-	var img := Image.create(TOP_W, TOP_H, false, Image.FORMAT_RGBA8)
-	img.fill(Color(0, 0, 0, 0))
-	var base := _base_color(tile)
-	var salt := 977 * tile + 7 + 1009 * variant
-	_face(img, base, salt)
-	_detail(img, tile, salt)
-	return img
-
-
-static func _face(img: Image, base: Color, salt: int) -> void:
-	for y in TOP_H:
-		var t := absf(float(y) + 0.5 - HALF_H) / HALF_H
-		var half_w := HALF_W * (1.0 - t)
-		var x0 := TOP_W / 2 - int(round(half_w))
-		var w := maxi(int(round(half_w * 2.0)), 1)
-		for x in range(x0, x0 + w):
-			var shade := 0.90 + _hash01(x, y, salt) * 0.20
-			img.set_pixel(x, y, Color(base.r * shade, base.g * shade, base.b * shade, 1.0))
-		img.set_pixel(x0, y, OUTLINE)
-		img.set_pixel(x0 + w - 1, y, OUTLINE)
-
-
-static func _build_side(tile: int, variant: int) -> Image:
-	var img := Image.create(SIDE_W, SIDE_H, false, Image.FORMAT_RGBA8)
-	img.fill(Color(0, 0, 0, 0))
-	var base := _base_side_color(tile)
-	var left_face := base
-	var right_face := base.darkened(0.18)
-	var streak := base.darkened(0.30)
-	var salt := 977 * tile + 31 + 1009 * variant
-	# Emissive tiles keep a bright band at the top of the wall so a mushroom
-	# cluster or lava pool still reads once the depth curve has dimmed it.
-	var glow := Color(0, 0, 0, 0)
-	if _is_glow(tile):
-		glow = base.lightened(0.35)
-	for x in SIDE_W:
-		var top_y := _v_top(x)
-		var y0 := int(ceil(top_y))
-		var y1 := mini(int(floor(top_y + float(WALL_DEPTH))), SIDE_H - 1)
-		if y1 < y0:
-			continue
-		var face := left_face
-		if x >= SIDE_W / 2:
-			face = right_face
-		img.fill_rect(Rect2i(x, y0, 1, y1 - y0 + 1), face)
-		if _is_glow(tile):
-			var band := mini(y0 + 3, y1)
-			for y in range(y0, band + 1):
-				img.set_pixel(x, y, glow)
-		if x == 0 or x == SIDE_W - 1:
-			for y in range(y0, y1 + 1):
-				img.set_pixel(x, y, OUTLINE)
-		if _hash01(x, 1, salt) < 0.35:
-			var streak_px := 3 + int(_hash01(x, 2, salt) * 20.0)
-			var streak_end := mini(y0 + 2 + streak_px, y1)
-			for y in range(y0 + 2, streak_end):
-				img.set_pixel(x, y, streak)
-	return img
-
-
-static func _v_top(x: int) -> float:
-	return HALF_H - absf(float(x) + 0.5 - HALF_W) * 0.5
-
-
-# ============================================================
-#	Detail patterns
-# ============================================================
-
-static func _detail(img: Image, tile: int, salt: int) -> void:
-	match tile:
-		Constants.T_GRASS:
-			_detail_blades(img, Constants.top_color(Constants.T_GRASS), salt, 22)
-			_detail_patches(img, Constants.top_color(Constants.T_GRASS).darkened(0.14), salt, 3)
-		Constants.T_LEAVES:
-			_detail_blades(img, Constants.top_color(Constants.T_LEAVES), salt, 26)
-			_detail_patches(img, Constants.top_color(Constants.T_LEAVES).darkened(0.20), salt, 4)
-		Constants.T_DIRT:
-			_detail_pebbles(img, Constants.top_color(Constants.T_DIRT), salt, 8)
-			_detail_patches(img, Constants.top_color(Constants.T_DIRT).darkened(0.15), salt, 3)
-		Constants.T_STONE:
-			_detail_stone(img, salt)
-		Constants.T_ROCK:
-			_detail_rock(img, salt)
-		Constants.T_GRAVEL:
-			_detail_gravel(img, salt)
-		Constants.T_SAND:
-			_detail_sand(img, salt)
-		Constants.T_SNOW:
-			_detail_snow(img, salt)
-		Constants.T_WOOD:
-			_detail_wood(img, salt)
-		Constants.T_WATER:
-			_detail_water(img, salt)
-		Constants.T_ROAD:
-			_detail_road(img, salt)
-		Constants.T_BEDROCK:
-			_detail_bedrock(img, salt)
-		Constants.T_COPPER, Constants.T_IRON, Constants.T_GOLD, Constants.T_CRYSTAL, Constants.T_OBSIDIAN:
-			_detail_ore(img, Constants.top_color(tile), salt)
-		Constants.T_COPPER_EXPOSED:
-			_detail_exposed_ore(img, Constants.top_color(Constants.T_COPPER), salt)
-		Constants.T_IRON_EXPOSED:
-			_detail_exposed_ore(img, Constants.top_color(Constants.T_IRON), salt)
-		Constants.T_GOLD_EXPOSED:
-			_detail_exposed_ore(img, Constants.top_color(Constants.T_GOLD), salt)
-		Constants.T_CRYSTAL_EXPOSED:
-			_detail_exposed_ore(img, Constants.top_color(Constants.T_CRYSTAL), salt)
-		Constants.T_OBSIDIAN_EXPOSED:
-			_detail_exposed_ore(img, Constants.top_color(Constants.T_OBSIDIAN), salt)
-		Constants.T_MOSS_STONE:
-			_detail_moss_stone(img, salt)
-		Constants.T_DARK_STONE:
-			_detail_veined_stone(img, Constants.T_DARK_STONE, salt, 4, 0.30)
-		Constants.T_DEEP_STONE:
-			_detail_veined_stone(img, Constants.T_DEEP_STONE, salt, 6, 0.22)
-		Constants.T_CAVE_GRAVEL:
-			_detail_cave_gravel(img, salt)
-		Constants.T_GLOW_MUSHROOM:
-			_detail_glow_mushroom(img, salt)
-		Constants.T_CRYSTAL_FORMATION:
-			_detail_crystal_formation(img, salt)
-		Constants.T_LAVA:
-			_detail_lava(img, salt)
-
-
-static func _detail_blades(img: Image, base: Color, salt: int, count: int) -> void:
-	var light := base.lightened(0.20)
-	var dark := base.darkened(0.25)
-	for i in count:
-		var px := _rnd(i, 10, salt, 5, TOP_W - 6)
-		var py := _rnd(i, 11, salt, 8, TOP_H - 8)
-		if not _inside_face(px, py, 2):
-			continue
-		var height := 3 + _rnd(i, 12, salt, 0, 2)
-		var lean := -1
-		if _hash01(i, 13, salt) >= 0.5:
-			lean = 1
-		var color := light
-		if _hash01(i, 14, salt) >= 0.6:
-			color = dark
-		_blade(img, px, py, height, lean, color)
-
-
-static func _detail_patches(img: Image, color: Color, salt: int, count: int) -> void:
-	for i in count:
-		var px := _rnd(i, 20, salt, 9, TOP_W - 9)
-		var py := _rnd(i, 21, salt, 9, TOP_H - 9)
-		_blob(img, px, py, 2 + _rnd(i, 22, salt, 0, 1), color)
-
-
-static func _detail_pebbles(img: Image, base: Color, salt: int, count: int) -> void:
-	var light := base.lightened(0.18)
-	var shade := base.darkened(0.30)
-	for i in count:
-		var px := _rnd(i, 30, salt, 5, TOP_W - 6)
-		var py := _rnd(i, 31, salt, 7, TOP_H - 7)
-		if not _inside_face(px, py, 2):
-			continue
-		_px(img, px, py, light)
-		_px(img, px + 1, py, light)
-		_px(img, px, py + 1, shade)
-
-
-static func _detail_stone(img: Image, salt: int) -> void:
-	var base := Constants.top_color(Constants.T_STONE)
-	var crack := base.darkened(0.35)
-	var fleck := base.lightened(0.20)
-	for i in 5:
-		_crack(img, _rnd(i, 40, salt, 8, TOP_W - 8), _rnd(i, 41, salt, 9, TOP_H - 9), 4 + _rnd(i, 42, salt, 0, 5), salt + i, crack)
-	for i in 3:
-		_px(img, _rnd(i, 43, salt, 10, TOP_W - 10), _rnd(i, 44, salt, 11, TOP_H - 11), fleck)
-
-
-static func _detail_rock(img: Image, salt: int) -> void:
-	var base := Constants.top_color(Constants.T_ROCK)
-	var crack := base.darkened(0.35)
-	var fleck := base.lightened(0.20)
-	var warm := base.lerp(Color(0.54, 0.44, 0.29), 0.30)
-	for i in 4:
-		_crack(img, _rnd(i, 50, salt, 8, TOP_W - 8), _rnd(i, 51, salt, 9, TOP_H - 9), 6 + _rnd(i, 52, salt, 0, 8), salt + i, crack)
-	for i in 4:
-		_px(img, _rnd(i, 53, salt, 10, TOP_W - 10), _rnd(i, 54, salt, 11, TOP_H - 11), fleck)
-	_detail_patches(img, warm, salt, 2)
-
-
-static func _detail_gravel(img: Image, salt: int) -> void:
-	var base := Constants.top_color(Constants.T_GRAVEL)
-	var tones := [base.lightened(0.12), base, base.darkened(0.18)]
-	for i in 40:
-		var px := _rnd(i, 60, salt, 4, TOP_W - 6)
-		var py := _rnd(i, 61, salt, 6, TOP_H - 6)
-		var c: Color = tones[_rnd(i, 62, salt, 0, 2)]
-		_px(img, px, py, c)
-		_px(img, px + 1, py, c)
-
-
-static func _detail_sand(img: Image, salt: int) -> void:
-	var base := Constants.top_color(Constants.T_SAND)
-	var speck := base.lightened(0.10)
-	var ripple := base.darkened(0.10)
-	for i in 26:
-		_px(img, _rnd(i, 70, salt, 6, TOP_W - 6), _rnd(i, 71, salt, 8, TOP_H - 8), speck)
-	for i in 3:
-		_line(img, _rnd(i, 72, salt, 6, TOP_W - 20), _rnd(i, 73, salt, 8, TOP_H - 8), 12, 2, 1, ripple)
-
-
-static func _detail_snow(img: Image, salt: int) -> void:
-	var base := Constants.top_color(Constants.T_SNOW)
-	var shadow := base.lerp(Color(0.56, 0.69, 0.85), 0.40)
-	for i in 4:
-		_blob(img, _rnd(i, 80, salt, 10, TOP_W - 10), _rnd(i, 81, salt, 14, TOP_H - 14), 3 + _rnd(i, 82, salt, 0, 1), shadow)
-	for i in 5:
-		_px(img, _rnd(i, 83, salt, 8, TOP_W - 8), _rnd(i, 84, salt, 10, TOP_H - 10), Color(1, 1, 1))
-
-
-static func _detail_wood(img: Image, salt: int) -> void:
-	var base := Constants.top_color(Constants.T_WOOD)
-	var grain := base.darkened(0.25)
-	var knot := base.darkened(0.35)
-	for i in 5:
-		_line(img, _rnd(i, 90, salt, 6, TOP_W - 26), _rnd(i, 91, salt, 10, TOP_H - 12), 10 + _rnd(i, 92, salt, 0, 8), 2, 1, grain)
-	_blob(img, _rnd(0, 93, salt, 12, TOP_W - 12), _rnd(0, 94, salt, 12, TOP_H - 12), 2, knot)
-	_px(img, _rnd(0, 95, salt, 14, TOP_W - 14), _rnd(0, 96, salt, 14, TOP_H - 14), base.lightened(0.15))
-
-
-static func _detail_water(img: Image, salt: int) -> void:
-	var base := Constants.top_color(Constants.T_WATER)
-	var wave := base.darkened(0.15)
-	var gleam := base.lightened(0.18)
-	for i in 3:
-		_line(img, _rnd(i, 100, salt, 6, TOP_W - 24), _rnd(i, 101, salt, 8, TOP_H - 8), 4 + _rnd(i, 102, salt, 0, 6), 2, 1, wave)
-	for i in 4:
-		_px(img, _rnd(i, 103, salt, 8, TOP_W - 8), _rnd(i, 104, salt, 10, TOP_H - 10), gleam)
-
-
-static func _detail_road(img: Image, salt: int) -> void:
-	var base := Constants.top_color(Constants.T_ROAD)
-	var dark := base.darkened(0.12)
-	var mortar := base.darkened(0.30)
-	var row := 0
-	for y in range(4, TOP_H - 4, 4):
-		var offset := 0
-		if row % 2 == 1:
-			offset = 4
-		for x in range(2 + offset, TOP_W - 4, 8):
-			var shade := dark
-			if _hash01(x, y, salt) < 0.5:
-				shade = base
-			_brick(img, x, y, 8, 4, shade)
-			_brick(img, x, y, 8, 1, mortar)
-		row += 1
-
-
-static func _detail_ore(img: Image, metal: Color, salt: int) -> void:
-	var crack := Constants.top_color(Constants.T_STONE).darkened(0.35)
-	var light := metal.lightened(0.24)
-	for i in 4:
-		_crack(img, _rnd(i, 110, salt, 8, TOP_W - 8), _rnd(i, 111, salt, 9, TOP_H - 9), 4 + _rnd(i, 112, salt, 0, 5), salt + i, crack)
-	for i in 5:
-		var px := _rnd(i, 113, salt, 8, TOP_W - 8)
-		var py := _rnd(i, 114, salt, 8, TOP_H - 8)
-		if not _inside_face(px, py, 3):
-			continue
-		_blob(img, px, py, 1 + _rnd(i, 115, salt, 0, 1), metal)
-		_px(img, px - 1, py - 1, light)
-
-
-# An exposed vein is the stone body with the metal breaking through the surface:
-# the same fracture language as _detail_ore, but the ore reads as horizontal
-# streaks with a lit edge rather than as blobs sitting inside the rock.
-static func _detail_exposed_ore(img: Image, metal: Color, salt: int) -> void:
-	var crack := Constants.top_color(Constants.T_STONE).darkened(0.35)
-	var light := metal.lightened(0.30)
-	var shadow := metal.darkened(0.35)
-	for i in 3:
-		_crack(img, _rnd(i, 200, salt, 8, TOP_W - 8), _rnd(i, 201, salt, 9, TOP_H - 9), 5 + _rnd(i, 202, salt, 0, 6), salt + i, crack)
-	for i in 4:
-		var px := _rnd(i, 203, salt, 8, TOP_W - 13)
-		var py := _rnd(i, 204, salt, 10, TOP_H - 10)
-		if not _inside_face(px, py, 3):
-			continue
-		var length := 4 + _rnd(i, 205, salt, 0, 5)
-		_line(img, px, py, length, 1, 0, shadow)
-		_line(img, px, py - 1, length, 1, 0, metal)
-		_px(img, px + length, py - 1, light)
-	_px(img, _rnd(0, 206, salt, 14, TOP_W - 14), _rnd(0, 207, salt, 14, TOP_H - 14), light)
-	_px(img, _rnd(1, 208, salt, 12, TOP_W - 12), _rnd(1, 209, salt, 15, TOP_H - 12), light)
-
-
-static func _detail_bedrock(img: Image, salt: int) -> void:
-	var base := Constants.top_color(Constants.T_BEDROCK)
-	var lighter := base.lightened(0.10)
-	var darker := base.darkened(0.20)
-	var crack := base.darkened(0.40)
-	for i in 6:
-		var color := darker
-		if _hash01(i, 122, salt) < 0.5:
-			color = lighter
-		_brick(img, _rnd(i, 120, salt, 8, TOP_W - 16), _rnd(i, 121, salt, 10, TOP_H - 10), 5 + _rnd(i, 123, salt, 0, 3), 3 + _rnd(i, 124, salt, 0, 2), color)
-	for i in 4:
-		_crack(img, _rnd(i, 125, salt, 8, TOP_W - 8), _rnd(i, 126, salt, 9, TOP_H - 9), 5, salt + i, crack)
-
-
-# Cave stone: same fracture language as surface stone, tinted by the palette
-# entry so dark and deep stone read as colder and older rather than just dimmer.
-static func _detail_veined_stone(img: Image, tile: int, salt: int, cracks: int, fleck_count: int) -> void:
-	var base := Constants.top_color(tile)
-	var crack := base.darkened(0.35)
-	var fleck := base.lightened(0.20)
-	for i in cracks:
-		_crack(img, _rnd(i, 130, salt, 8, TOP_W - 8), _rnd(i, 131, salt, 9, TOP_H - 9), 5 + _rnd(i, 132, salt, 0, 6), salt + i, crack)
-	for i in fleck_count:
-		_px(img, _rnd(i, 133, salt, 10, TOP_W - 10), _rnd(i, 134, salt, 11, TOP_H - 11), fleck)
-
-
-static func _detail_moss_stone(img: Image, salt: int) -> void:
-	var base := Constants.top_color(Constants.T_MOSS_STONE)
-	var stone := Constants.top_color(Constants.T_DARK_STONE)
-	var crack := stone.darkened(0.30)
-	var moss := base.lightened(0.16)
-	var moss_dark := base.darkened(0.20)
-	for i in 4:
-		_crack(img, _rnd(i, 140, salt, 8, TOP_W - 8), _rnd(i, 141, salt, 9, TOP_H - 9), 4 + _rnd(i, 142, salt, 0, 5), salt + i, crack)
-	for i in 6:
-		var px := _rnd(i, 143, salt, 7, TOP_W - 7)
-		var py := _rnd(i, 144, salt, 8, TOP_H - 8)
-		if not _inside_face(px, py, 2):
-			continue
-		var r := 2 + _rnd(i, 145, salt, 0, 2)
-		_blob(img, px, py, r, moss)
-		_blob(img, px, py - 1, maxi(r - 1, 1), moss_dark)
-
-
-static func _detail_cave_gravel(img: Image, salt: int) -> void:
-	var base := Constants.top_color(Constants.T_CAVE_GRAVEL)
-	var tones := [base.lightened(0.14), base, base.darkened(0.22)]
-	for i in 46:
-		var px := _rnd(i, 150, salt, 4, TOP_W - 6)
-		var py := _rnd(i, 151, salt, 6, TOP_H - 6)
-		if not _inside_face(px, py, 1):
-			continue
-		var c: Color = tones[_rnd(i, 152, salt, 0, 2)]
-		_blob(img, px, py, 1 + _rnd(i, 153, salt, 0, 1), c)
-		_px(img, px, py - 1, base.lightened(0.22))
-
-
-static func _detail_glow_mushroom(img: Image, salt: int) -> void:
-	var base := Constants.top_color(Constants.T_GLOW_MUSHROOM)
-	var gill := Color(0.98, 0.86, 0.62)
-	var spot := base.darkened(0.42)
-	var rim := base.lightened(0.24)
-	for i in 5:
-		var px := _rnd(i, 160, salt, 7, TOP_W - 7)
-		var py := _rnd(i, 161, salt, 8, TOP_H - 8)
-		if not _inside_face(px, py, 2):
-			continue
-		_blob(img, px, py, 1 + _rnd(i, 162, salt, 0, 1), spot)
-		_px(img, px, py - 1, rim)
-	_detail_patches(img, gill, salt, 3)
-
-
-static func _detail_crystal_formation(img: Image, salt: int) -> void:
-	var base := Constants.top_color(Constants.T_CRYSTAL_FORMATION)
-	var deep := base.darkened(0.40)
-	var hot := base.lightened(0.28)
-	var shards := 5
-	for i in shards:
-		var px := _rnd(i, 170, salt, 9, TOP_W - 9)
-		var py := _rnd(i, 171, salt, 10, TOP_H - 9)
-		if not _inside_face(px, py, 2):
-			continue
-		var height := 4 + _rnd(i, 172, salt, 0, 4)
-		_line(img, px, py, height, 0, -1, deep)
-		_px(img, px + 1, py, base)
-		_px(img, px + 1, py - height + 1, hot)
-
-
-static func _detail_lava(img: Image, salt: int) -> void:
-	var base := Constants.top_color(Constants.T_LAVA)
-	var crust := base.darkened(0.58)
-	var hot := Color(1.0, 0.85, 0.42)
-	for i in 7:
-		_crack(img, _rnd(i, 180, salt, 7, TOP_W - 7), _rnd(i, 181, salt, 8, TOP_H - 8), 5 + _rnd(i, 182, salt, 0, 6), salt + i, crust)
-	for i in 4:
-		var px := _rnd(i, 183, salt, 7, TOP_W - 7)
-		var py := _rnd(i, 184, salt, 8, TOP_H - 8)
-		if not _inside_face(px, py, 2):
-			continue
-		_blob(img, px, py, 1 + _rnd(i, 185, salt, 0, 1), hot)

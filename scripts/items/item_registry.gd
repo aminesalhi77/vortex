@@ -40,6 +40,11 @@ const TILE_ITEMS := {
 	# succeeds and no drop is ever requested. The item def exists for later use.
 }
 
+# Items that place a tile rather than dropping one. The value is the tile id.
+const PLACEABLE := {
+	"torch": Constants.T_TORCH,
+}
+
 static var _items: Dictionary = {}
 
 
@@ -59,6 +64,14 @@ static func has_item(id: String) -> bool:
 static func item_for_tile(tile: int) -> String:
 	var found: Variant = TILE_ITEMS.get(tile, "")
 	return str(found)
+
+
+# The tile an item places, or T_AIR when it is not a placeable.
+static func tile_for_item(id: String) -> int:
+	var found: Variant = PLACEABLE.get(id, null)
+	if found == null:
+		return Constants.T_AIR
+	return int(found)
 
 
 static func _ensure_loaded() -> void:

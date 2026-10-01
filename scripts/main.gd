@@ -18,9 +18,13 @@ var world: WorldData
 var chunk_manager: ChunkManager
 var world_renderer: WorldRenderer
 var tree_layer: TreeLayer
+var decor_layer: DecorLayer
 var entities_root: Node2D
 var player: VortexPlayer
 var hover_overlay: HoverOverlay
+var mining: MiningController
+var particles: ParticleBurst
+var sky: SkyLayer
 var inventory_ui: Control
 var crafting_ui: Control
 var hud_label: Label
@@ -29,6 +33,9 @@ var coord_label: Label
 
 var selected_tile: int = Constants.T_GRASS
 var hover_cell: Vector3i = Vector3i(-9999, -9999, -9999)
+# Whether the hovered tile is inside the player's mining reach. Drives the
+# cursor colour: white when it can be mined, red when it is too far away.
+var hover_in_reach: bool = true
 
 var _zoom_timer: Timer
 var _chest_tick: int = 0
@@ -43,6 +50,9 @@ const TILE_PALETTE := [
 	# Cave blocks. T_LAVA and T_BEDROCK stay out: both are unbreakable.
 	Constants.T_MOSS_STONE, Constants.T_DARK_STONE, Constants.T_DEEP_STONE,
 	Constants.T_CAVE_GRAVEL, Constants.T_GLOW_MUSHROOM, Constants.T_CRYSTAL_FORMATION,
+	# Placeable light source. Not terrain, but it rides the same place-a-block
+	# path so it needs no separate input handling.
+	Constants.T_TORCH,
 ]
 
 
@@ -69,10 +79,12 @@ func _ready() -> void:
 	print("[Vortex] boot complete")
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_update_chunks()
 	_sync_view_z()
 	_update_hover()
+	_update_mining(delta)
+	_update_sky()
 	if tree_layer != null:
 		tree_layer.update()
 	_chest_tick += 1
@@ -85,6 +97,12 @@ func _process(_delta: float) -> void:
 # ============================================================
 
 func _build_renderer() -> void:
+	# Sky first so the terrain mesh draws over it. Both are in world space, but
+	# the sky is painted in screen coordinates and holds still.
+	sky = SkyLayer.new()
+	sky.name = "SkyLayer"
+	add_child(sky)
+
 	world_renderer = WorldRenderer.new()
 	world_renderer.name = "WorldRenderer"
 	world_renderer.z_index = -10
@@ -102,19 +120,41 @@ func _build_entities() -> void:
 	tree_layer.name = "TreeLayer"
 	tree_layer.setup(world, chunk_manager, entities_root, WORLD_SEED)
 	add_child(tree_layer)
+	decor_layer = DecorLayer.new_with(world, chunk_manager, entities_root, WORLD_SEED, "DecorLayer")
+	add_child(decor_layer)
 
 
 func _build_player() -> void:
+	# find_spawn() reports the stand level, one above the top solid tile. The
+	# player's node origin is at its FEET, so that stand level is the tile the
+	# body occupies — which is exactly what set_tile_pos() expects.
 	var spawn: Vector3i = world.find_spawn()
-	var spawn_screen := Constants.iso_to_screen(spawn.x, spawn.y, spawn.z)
-	print("[Vortex] spawn at (%d, %d, %d)" % [spawn.x, spawn.y, spawn.z])
+	var spawn_x: int = spawn.x
+	var stand_z: int = spawn.z
+	# The 2D world is the y = 0 slice; if the generator picked another row, walk
+	# to the matching column on this slice and re-resolve its surface.
+	var ground: int = world.get_top_solid_z(spawn_x, 0)
+	print("[Vortex] spawn at x=%d z=%d (ground below: %s)" % [
+		spawn_x, stand_z, Constants.tile_name(world.get_tile(spawn_x, 0, ground)),
+	])
 
 	player = VortexPlayer.new()
 	player.name = "Player"
 	player.world = world
-	player.set_tile_pos(Vector2(float(spawn.x), float(spawn.y)))
-	player.current_z = spawn.z
-	player.inventory_toggle_requested.connect(_on_inventory_toggle_requested)
+	# current_z is the ground tile: the feet rest on its top edge. get_top_solid_z
+	# only reports the topmost SOLID tile, so a column whose surface is a
+	# non-solid block (leaves, water) — or one with a solid tile directly above
+	# the player — would otherwise bury the body. Walk up to the first level with
+	# two clear tiles so the player always spawns standing in open air.
+	var body_z: int = ground
+	while body_z + 1 < world.depth and not _spawn_column_clear(spawn_x, body_z):
+		body_z += 1
+	player.set_tile_pos(Vector2(float(spawn_x), float(body_z)))
+	print("[Vortex] player body at z=%d (%s above, %s below)" % [
+		body_z,
+		Constants.tile_name(world.get_tile(spawn_x, 0, body_z + 1)),
+		Constants.tile_name(world.get_tile(spawn_x, 0, body_z)),
+	])
 	player.crafting_toggle_requested.connect(_on_crafting_toggle_requested)
 	player.drop_requested.connect(_on_drop_requested)
 	player.zoom_changed.connect(_on_zoom_changed)
@@ -122,6 +162,18 @@ func _build_player() -> void:
 
 
 func _build_hover_overlay() -> void:
+	particles = ParticleBurst.new()
+	particles.name = "Particles"
+	particles.z_index = 90
+	add_child(particles)
+
+	mining = MiningController.new()
+	mining.name = "Mining"
+	mining.z_index = 95
+	add_child(mining)
+	mining.setup(world, particles)
+	mining.tile_broken.connect(_on_tile_broken)
+
 	hover_overlay = HoverOverlay.new()
 	hover_overlay.name = "HoverOverlay"
 	hover_overlay.z_index = 100
@@ -145,6 +197,12 @@ func _build_hud() -> void:
 	inventory_ui.visible = false
 	canvas.add_child(inventory_ui)
 	inventory_ui.call("setup", player)
+	# The sheet opens itself on Escape and reports the result; main.gd only owns
+	# the pause and the scene changes that follow.
+	inventory_ui.connect("toggled", _on_inventory_toggled)
+	inventory_ui.connect("settings_scene_requested", _on_settings_scene_requested)
+	inventory_ui.connect("quit_to_menu_requested", _on_quit_to_menu_requested)
+	inventory_ui.connect("quit_to_desktop_requested", _on_quit_to_desktop_requested)
 
 	crafting_ui = load(CRAFTING_UI_SCENE).instantiate()
 	crafting_ui.visible = false
@@ -180,23 +238,73 @@ func _make_label(pos: Vector2, size: int) -> Label:
 func _update_chunks() -> void:
 	if player == null:
 		return
-	var p := player.get_tile_pos()
-	chunk_manager.update(int(floor(p.x)), int(floor(p.y)), player.current_z)
+	var p: Vector2 = player.get_tile_pos()
+	# The 2D world is one sheet at y = 0, so the chunk row is pinned to 0 and
+	# the player's Z drives the vertical bucket instead.
+	chunk_manager.update(int(floor(p.x)), 0, player.current_z)
 
 
 func _sync_view_z() -> void:
 	if world_renderer == null or player == null:
 		return
 	world_renderer.set_view_z(player.current_z, player.is_underground())
+	# The surface behind the player drives the underground cull, so the
+	# renderer's column has to follow them horizontally.
+	world_renderer.player_x = int(floor(player.get_tile_pos().x))
+	world_renderer.light_tile = player.get_tile_pos()
+	_push_view_band()
+
+
+# The world mesh culls the surface once the player is properly underground.
+# Trees and decor are separate nodes from that mesh, so they have to be given
+# the same band or they keep drawing in the void above a dug-out player.
+func _push_view_band() -> void:
+	if world_renderer == null:
+		return
+	if tree_layer != null:
+		tree_layer.set_view_band(world_renderer.view_z_min, world_renderer.view_z_max)
+	if decor_layer != null:
+		decor_layer.set_view_band(world_renderer.view_z_min, world_renderer.view_z_max)
 
 
 func _update_hover() -> void:
 	if world_renderer == null:
 		return
-	var world_mouse := get_global_mouse_position()
+	var world_mouse: Vector2 = get_global_mouse_position()
 	hover_cell = world_renderer.pick_cell(world_mouse)
-	if hover_overlay != null:
-		hover_overlay.set_cell(hover_cell, selected_tile)
+	if hover_overlay == null:
+		return
+	hover_overlay.set_cell(hover_cell, selected_tile)
+	# Reach is measured from the player, so it is recomputed every frame and
+	# pushed into the cursor as well as the mining controller.
+	var origin: Vector2 = player.position if player != null else world_mouse
+	hover_in_reach = hover_cell.x > -1000 and mining != null \
+		and mining.is_in_reach(hover_cell, origin)
+	hover_overlay.set_in_reach(hover_in_reach)
+
+
+# Mining is a hold, not a click: the controller accumulates progress on the
+# cell under the cursor while the button is down and emits tile_broken when it
+# completes. Right-click placing stays instant in _unhandled_input().
+func _update_mining(delta: float) -> void:
+	if mining == null:
+		return
+	# The reach test is relative to the player, so it is refreshed here before
+	# the controller decides whether the hovered tile is a valid target.
+	mining.player_position = player.position if player != null else Vector2.ZERO
+	# The controller returns true on the frame a tile gives way; the signal it
+	# emits is what actually clears the tile and spawns the debris.
+	mining.update(delta, hover_cell, Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))
+
+
+# The sky only shows while the camera is anywhere near the surface; underground
+# the void colour from background_color_for_z() takes over.
+func _update_sky() -> void:
+	if sky == null or player == null:
+		return
+	var surface: int = world.get_surface_z(int(floor(player.get_tile_pos().x)), 0)
+	var below: float = float(surface - player.current_z)
+	sky.set_visibility(1.0 - clampf(below / float(SkyLayer.HIDE_DEPTH), 0.0, 1.0))
 
 
 # ============================================================
@@ -206,26 +314,37 @@ func _update_hover() -> void:
 func _update_hud() -> void:
 	if player == null:
 		return
-	var fps := Engine.get_frames_per_second()
-	var p := player.get_tile_pos()
-	hud_label.text = "Vortex | FPS: %d | Pos: (%.1f, %.1f) Z %d | %s" % [
-		fps, p.x, p.y, player.current_z, chunk_manager.get_stats()
+	var fps: int = Engine.get_frames_per_second()
+	var p: Vector2 = player.get_tile_pos()
+	hud_label.text = "Vortex | FPS: %d | X: %.1f  Z %d | %s" % [
+		fps, p.x, player.current_z, chunk_manager.get_stats()
 	]
 
-	var tile_name := _tile_display_name(selected_tile)
-	selector_label.text = "Selected: %s | [R] cycle | [E] inventory | [C] craft | [A] drop | [1-0] hotbar | [wheel] zoom | [LMB] dig | [RMB] place" % tile_name
+	var tile_name: String = _tile_display_name(selected_tile)
+	selector_label.text = "Selected: %s | [Space] jump | [Esc] inventory | [R] cycle | [C] craft | [A] drop | [1-0] hotbar | [wheel] zoom | [LMB] dig | [RMB] place" % tile_name
 
 	if hover_cell.x > -1000:
-		var t := world.get_tile(hover_cell.x, hover_cell.y, hover_cell.z)
-		coord_label.text = "Hover: (%d, %d) Z %d | %s" % [
-			hover_cell.x, hover_cell.y, hover_cell.z, _tile_display_name(t)
+		var t: int = world.get_tile(hover_cell.x, 0, hover_cell.z)
+		var line: String = "Hover: X %d  Z %d | %s" % [
+			hover_cell.x, hover_cell.z, _tile_display_name(t)
 		]
+		# While a tile is being held, show how far through it the player is.
+		if mining != null and mining.holding and mining.progress > 0.0:
+			line += "  [mining %d%%]" % int(round(mining.progress * 100.0))
+		coord_label.text = line
 	else:
 		coord_label.text = ""
 
 
 func _tile_display_name(t: int) -> String:
 	return Constants.tile_name(t)
+
+# The player is a box roughly one tile wide and two tall standing on the ground
+# tile, so the two levels at and above the feet have to be walkable.
+func _spawn_column_clear(x: int, body_z: int) -> bool:
+	if Constants.is_solid(world.get_tile(x, 0, body_z)):
+		return false
+	return not Constants.is_solid(world.get_tile(x, 0, body_z + 1))
 
 
 # ============================================================
@@ -241,9 +360,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		var mb := event as InputEventMouseButton
 		if not mb.pressed:
 			return
-		if mb.button_index == MOUSE_BUTTON_LEFT:
-			_dig_at(hover_cell)
-		elif mb.button_index == MOUSE_BUTTON_RIGHT:
+		# Left click is handled by the hold-to-mine controller in _process, so
+		# it is deliberately absent here. Right click places instantly.
+		if mb.button_index == MOUSE_BUTTON_RIGHT:
 			_place_at(hover_cell)
 
 
@@ -255,22 +374,33 @@ func _cycle(dir: int) -> void:
 	selected_tile = TILE_PALETTE[idx]
 
 
-func _dig_at(cell: Vector3i) -> void:
-	if cell.x < -1000:
+# A tile finished mining. Clear it, throw debris, and drop whatever it yields.
+func _on_tile_broken(cell: Vector3i, tile: int) -> void:
+	if not world.dig(cell.x, 0, cell.z):
 		return
-	var tile: int = world.get_tile(cell.x, cell.y, cell.z)
-	if world.dig(cell.x, cell.y, cell.z):
-		world_renderer.request_redraw()
-		var item_id: String = ItemRegistry.item_for_tile(tile)
-		if not item_id.is_empty():
-			_spawn_drop(item_id, cell)
+	world_renderer.request_redraw()
+	# The terrain changed but the loaded chunk set did not, so TreeLayer and
+	# DecorLayer would keep their cached props floating over the new hole until
+	# the player crossed a chunk boundary. Nudge them now.
+	chunk_manager.notify_tile_changed(cell.x, cell.z)
+	if particles != null:
+		particles.burst(
+			Constants.tile_rect(cell.x, cell.z).get_center(),
+			Constants.side_color(tile),
+		)
+	var item_id: String = ItemRegistry.item_for_tile(tile)
+	if not item_id.is_empty():
+		_spawn_drop(item_id, cell)
 
 
 func _place_at(cell: Vector3i) -> void:
 	if cell.x < -1000:
 		return
-	if world.place(cell.x, cell.y, cell.z, selected_tile):
+	if world.place(cell.x, 0, cell.z, selected_tile):
 		world_renderer.request_redraw()
+		# A placed block can bury a prop or become the new surface it stands on,
+		# so the cached placement has to be re-checked here too.
+		chunk_manager.notify_tile_changed(cell.x, cell.z)
 
 
 func _spawn_drop(item_id: String, cell: Vector3i) -> void:
@@ -279,14 +409,32 @@ func _spawn_drop(item_id: String, cell: Vector3i) -> void:
 	item.call("setup", item_id, 1, cell, world, player)
 
 
-func _on_inventory_toggle_requested() -> void:
-	if inventory_ui == null:
-		return
-	inventory_ui.visible = not inventory_ui.visible
-	if inventory_ui.visible:
+# Escape is owned by the sheet itself; this only reacts to the open/close the
+# sheet reports, so pausing stays in one place.
+func _on_inventory_toggled(open: bool) -> void:
+	get_tree().paused = open
+	if open:
 		if crafting_ui != null:
 			crafting_ui.visible = false
-		inventory_ui.call("refresh")
+	else:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _on_settings_scene_requested() -> void:
+	get_tree().paused = false
+	# Back from the settings has to land back in the world, not the front end.
+	GameSession.keybind_return_scene = GameSession.GAMEPLAY_SCENE
+	GameSession.go_to(GameSession.KEYBIND_MENU_SCENE)
+
+
+func _on_quit_to_menu_requested() -> void:
+	get_tree().paused = false
+	GameSession.go_to(GameSession.MAIN_MENU_SCENE)
+
+
+func _on_quit_to_desktop_requested() -> void:
+	get_tree().paused = false
+	get_tree().quit()
 
 
 func _on_crafting_toggle_requested() -> void:
@@ -301,7 +449,8 @@ func _on_crafting_toggle_requested() -> void:
 
 func _on_drop_requested(item_id: String) -> void:
 	var tp: Vector2 = player.get_tile_pos()
-	var cell := Vector3i(int(floor(tp.x)), int(floor(tp.y)), player.current_z)
+	# The drop leaves at the player's own column and level, not under the cursor.
+	var cell := Vector3i(int(floor(tp.x)), 0, player.current_z)
 	_spawn_drop(item_id, cell)
 
 
@@ -333,12 +482,11 @@ func _spawn_treasure_chests_near_player() -> void:
 		return
 
 	var tp: Vector2 = player.get_tile_pos()
-	var px := int(floor(tp.x))
-	var py := int(floor(tp.y))
+	var px: int = int(floor(tp.x))
 
 	var found: Array[Vector3i] = world.treasure_chests_in_region(
-		px - CHEST_SCAN_RADIUS, py - CHEST_SCAN_RADIUS,
-		px + CHEST_SCAN_RADIUS, py + CHEST_SCAN_RADIUS
+		px - CHEST_SCAN_RADIUS, 0,
+		px + CHEST_SCAN_RADIUS, 0
 	)
 	for cell: Vector3i in found:
 		if _chests.has(cell):
@@ -354,7 +502,7 @@ func _spawn_treasure_chests_near_player() -> void:
 		if not is_instance_valid(node):
 			_chests.erase(cell)
 			continue
-		if absi(cell.x - px) > CHEST_DESPAWN_RADIUS or absi(cell.y - py) > CHEST_DESPAWN_RADIUS:
+		if absi(cell.x - px) > CHEST_DESPAWN_RADIUS:
 			var live: Node = node
 			live.queue_free()
 			_chests.erase(cell)

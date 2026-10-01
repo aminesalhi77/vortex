@@ -51,6 +51,14 @@ func get_version() -> int:
 	return version
 
 
+# A tile edit changed the world without the player having crossed a chunk
+# boundary. Bump the version so layers that cache geometry from it (trees,
+# surface decor) re-evaluate immediately instead of drifting out of sync until
+# the next boundary crossing.
+func notify_tile_changed(_world_x: int, _world_z: int) -> void:
+	version += 1
+
+
 func get_stats() -> String:
 	return "%d chunks | center c(%d,%d)" % [
 		loaded.size(),

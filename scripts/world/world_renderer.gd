@@ -15,9 +15,12 @@ const TILE_H := Constants.TILE_H
 # before the rebuild lands.
 const CULL_MARGIN := 3
 
-# Atlas layout: 29 tile types x 3 variants, one 16x16 cell each.
-const ATLAS_COLS := 8
+# Atlas layout: 29 tile types x 16 merge masks x 3 jitters, one 16x16 cell each.
+# 1392 cells laid out 32 wide keeps the atlas at 512x704.
+const ATLAS_COLS := 32
 const VARIANT_COUNT := 3
+const MASK_COUNT := TileGenerator.MASK_COUNT
+const CELLS_PER_TILE := MASK_COUNT * VARIANT_COUNT
 const TILE_COUNT := 29
 
 # --- Underground visibility cull ---
@@ -50,6 +53,41 @@ var _atlas: ImageTexture
 var _cell_uv: Dictionary = {}
 var _atlas_size: Vector2i = Vector2i.ZERO
 
+# Autotile cache stats, filled in by _build_atlas and read by the debug overlay.
+var autotile_build_ms: float = 0.0
+var autotile_atlas_mb: float = 0.0
+var autotile_cells: int = 0
+
+# ============================================================
+#	Light map
+# ============================================================
+# One RGB value per tile of the visible region, reused between rebuilds: the
+# buffer is allocated once and refilled in place, never reallocated, because a
+# fresh array every rebuild is exactly the per-frame allocation the skill doc
+# warns about. Three floats per tile, row-major over the region.
+var _light_buf: PackedFloat32Array = PackedFloat32Array()
+var _light_region: Rect2i = Rect2i()
+var _light_valid: bool = false
+var light_rebuild_ms: float = 0.0
+var light_sources: int = 0
+
+# The region's tile ids, read once per rebuild and reused by both the light map
+# and the quad emit. get_tile() is the most expensive call in this file, so it
+# is made exactly once per tile: a second pass to hunt for light sources, and a
+# third inside the mask lookup, together cost more than everything else in the
+# rebuild put together.
+var _region_tiles: PackedInt32Array = PackedInt32Array()
+var _region_pos: Vector2i = Vector2i.ZERO
+var _region_size: Vector2i = Vector2i.ZERO
+# Light sources as flat x, tile, z triples. A packed int array rather than an
+# Array of Vector3i because every element of the latter is a boxed Variant, and
+# this is read once per source on every rebuild.
+var _sources: PackedInt32Array = PackedInt32Array()
+
+# Extra atlas cells beyond TYPES: props drawn on their own, not terrain. The
+# torch is here because cave_probe asserts TYPES.size() == 29.
+const EXTRA_TILES: Array = [Constants.T_TORCH]
+
 var _mesh: ArrayMesh
 var _built_region: Rect2i = Rect2i()
 var _region_valid: bool = false
@@ -60,8 +98,12 @@ var _have_camera: bool = false
 # Position of the light source in tile space; tiles far from it are dimmed on
 # top of the depth shade.
 var light_tile: Vector2 = Vector2.ZERO
-const LIGHT_RADIUS := 14.0
-const LIGHT_MIN := 0.34
+const LIGHT_RADIUS := 24.0
+# Floor for tiles outside the radius. At 0.34 the far field flattened to ~0.18
+# luminance against a #050508 void and read as "the world ends" rather than as
+# dim terrain. 0.50 keeps it clearly visible while staying far darker than the
+# lit tiles, and a torch (radius 8) still stands out against it.
+const LIGHT_MIN := 0.50
 
 
 func setup(world_ref: WorldData, manager_ref: ChunkManager) -> void:
@@ -143,29 +185,52 @@ func _process(_delta: float) -> void:
 func _build_atlas() -> void:
 	if _atlas != null:
 		return
+	var started: int = Time.get_ticks_usec()
 	var cell := TILE_W
-	var rows: int = int(ceil(float(TILE_COUNT * VARIANT_COUNT) / float(ATLAS_COLS)))
+	var slots: int = TILE_COUNT + EXTRA_TILES.size()
+	var total: int = slots * CELLS_PER_TILE
+	var rows: int = int(ceil(float(total) / float(ATLAS_COLS)))
 	var img := Image.create(cell * ATLAS_COLS, cell * rows, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0, 0, 0, 0))
 	_atlas_size = img.get_size()
 	for t in TileGenerator.TYPES:
 		var tile: int = t
 		for v in VARIANT_COUNT:
-			var tex: Texture2D = TileGenerator.texture(tile, v)
-			if tex == null:
-				continue
-			# Imported PNGs decode to a compressed format, which blit_rect
-			# refuses to copy into an RGBA8 atlas. Converting first keeps the
-			# hand-made tiles copyable alongside the procedural ones.
-			var src: Image = tex.get_image()
-			if src.get_format() != Image.FORMAT_RGBA8:
-				src.convert(Image.FORMAT_RGBA8)
-			img.blit_rect(_fit_to_cell(src), Rect2i(0, 0, cell, cell), _cell_origin(tile, v))
+			# Fit the source art to a full cell once, then derive all 16 merge
+			# variants from that one fitted image. Fitting first matters: the
+			# merge copies interior pixels out to the border, so running it on
+			# the raw file would extrude transparent margin instead of material.
+			var fitted: Image = _fit_to_cell(TileGenerator.base_image(tile, v))
+			for m in MASK_COUNT:
+				var mask: int = m
+				var variant_img: Image = fitted.duplicate() as Image
+				TileGenerator.merge_edges(variant_img, mask)
+				img.blit_rect(variant_img, Rect2i(0, 0, cell, cell), _cell_origin(tile, mask, v))
+	# Props: already full-cell and transparent where empty, so they are blitted
+	# as drawn rather than cropped, scaled and border-bled like terrain.
+	for e in EXTRA_TILES:
+		var prop: int = e
+		var art: Image = TileGenerator.torch_image()
+		img.blit_rect(art, Rect2i(0, 0, cell, cell), _cell_origin(prop, 0, 0))
 	for t2 in TileGenerator.TYPES:
 		var tile2: int = t2
 		for v2 in VARIANT_COUNT:
-			_cell_uv[_cell_key(tile2, v2)] = _uv_of(tile2, v2)
+			for m2 in MASK_COUNT:
+				_cell_uv[_cell_key(tile2, m2, v2)] = _uv_of(tile2, m2, v2)
+	for e2 in EXTRA_TILES:
+		var prop2: int = e2
+		_cell_uv[_cell_key(prop2, 0, 0)] = _uv_of(prop2, 0, 0)
 	_atlas = ImageTexture.create_from_image(img)
+	var ms: float = float(Time.get_ticks_usec() - started) / 1000.0
+	# The atlas is the whole autotile cache, so its byte size is the number worth
+	# reporting: width * height * 4 for RGBA8.
+	var mb: float = float(_atlas_size.x * _atlas_size.y * 4) / (1024.0 * 1024.0)
+	autotile_build_ms = ms
+	autotile_atlas_mb = mb
+	autotile_cells = total
+	print("[Vortex] autotile atlas: %d cells (%dx%d) %.1f MB in %.1f ms" % [
+		total, _atlas_size.x, _atlas_size.y, mb, ms,
+	])
 
 
 # Pads a source tile out to a full TILE_W x TILE_H cell.
@@ -307,26 +372,39 @@ func _nearest_opaque(img: Image, at: Vector2i) -> Color:
 
 
 
-func _cell_key(tile: int, variant: int) -> Vector2i:
-	return Vector2i(tile, variant)
+func _cell_key(tile: int, mask: int, variant: int) -> Vector2i:
+	# Mask and variant share one int: 16 masks x 3 jitters fits in 6 bits, and
+	# packing them keeps the per-tile lookup a single dict hit in the draw loop.
+	return Vector2i(tile, mask * VARIANT_COUNT + variant)
 
 
-func _cell_index(tile: int, variant: int) -> int:
-	var ti: int = TileGenerator.TYPES.find(tile)
+func _cell_index(tile: int, mask: int, variant: int) -> int:
+	var ti: int = _atlas_tile_index(tile)
 	if ti < 0:
 		return -1
-	return ti * VARIANT_COUNT + variant
+	return ti * CELLS_PER_TILE + mask * VARIANT_COUNT + variant
 
 
-func _cell_origin(tile: int, variant: int) -> Vector2i:
-	var idx: int = _cell_index(tile, variant)
+# Position of a tile id in the atlas, counting TYPES first then the extras.
+func _atlas_tile_index(tile: int) -> int:
+	var ti: int = TileGenerator.TYPES.find(tile)
+	if ti >= 0:
+		return ti
+	var ei: int = EXTRA_TILES.find(tile)
+	if ei >= 0:
+		return TILE_COUNT + ei
+	return -1
+
+
+func _cell_origin(tile: int, mask: int, variant: int) -> Vector2i:
+	var idx: int = _cell_index(tile, mask, variant)
 	if idx < 0:
 		return Vector2i.ZERO
 	return Vector2i((idx % ATLAS_COLS) * TILE_W, (idx / ATLAS_COLS) * TILE_H)
 
 
-func _uv_of(tile: int, variant: int) -> Rect2:
-	var origin: Vector2i = _cell_origin(tile, variant)
+func _uv_of(tile: int, mask: int, variant: int) -> Rect2:
+	var origin: Vector2i = _cell_origin(tile, mask, variant)
 	return Rect2(
 		float(origin.x) / float(_atlas_size.x),
 		float(origin.y) / float(_atlas_size.y),
@@ -418,6 +496,9 @@ func _rebuild() -> void:
 	_built_region = region
 	_region_valid = true
 	_built_light = light_tile
+	# One pass over the region covers the tile reads, the light map and the quad
+	# emit, so a camera move or a tile edit pays for get_tile exactly once.
+	rebuild_light(region)
 	_mesh = _build_mesh(region)
 
 
@@ -453,27 +534,157 @@ func _push_tile(
 	colors: PackedColorArray, indices: PackedInt32Array
 ) -> void:
 	# Only the y = 0 slice is drawn: the 2D side-view has no second grid axis,
-	# so the world is read as a single vertical sheet.
-	var tile: int = world.get_tile(x, 0, z)
+	# so the world is read as a single vertical sheet. The tile id comes from the
+	# scan buffer, so this pass costs no world queries.
+	var tile: int = _tile_cached(x, z)
 	if tile == Constants.T_AIR:
 		return
 	var variant: int = TileGenerator.variant_for(x, z)
-	var uv: Variant = _cell_uv.get(_cell_key(tile, variant))
+	var uv: Variant = _cell_uv.get(_cell_key(tile, _mask_for(x, z, tile), variant))
 	if uv == null:
 		return
 	var uv_rect: Rect2 = uv
 	_push_quad(Constants.tile_rect(x, z), uv_rect, _shade_for(x, z), verts, uvs, colors, indices)
 
+
+# The 4-bit cardinal merge mask for a tile, read straight from its four
+# neighbours. Z increases upward here, so z+1 is north and z-1 is south, which
+# matches the edges the generator fills for those two bits.
+#
+# Recomputed for every tile on every mesh rebuild rather than cached per tile:
+# the renderer already rebuilds the whole visible region whenever a tile
+# changes, so this is always current, and it keeps the invalidation rule out of
+# WorldData, which is not this system's to change.
+func _mask_for(x: int, z: int, tile: int) -> int:
+	# A torch is a prop: it must never fuse with the wall it stands against, or
+	# with another torch, so it always draws its bare art.
+	if tile == Constants.T_TORCH:
+		return 0
+	var m: int = 0
+	if TileGenerator.connects(tile, _tile_cached(x, z + 1)):
+		m |= TileGenerator.MASK_N
+	if TileGenerator.connects(tile, _tile_cached(x + 1, z)):
+		m |= TileGenerator.MASK_E
+	if TileGenerator.connects(tile, _tile_cached(x, z - 1)):
+		m |= TileGenerator.MASK_S
+	if TileGenerator.connects(tile, _tile_cached(x - 1, z)):
+		m |= TileGenerator.MASK_W
+	return m
+
 # Depth shade, then a falloff around the light source so a lit pocket reads
-# against the dark around it without a second pass.
+# against the dark around it without a second pass, then any torch or emissive
+# tile from the light map, taken as a max so a torch in a dark cave lifts the
+# whole pocket toward full brightness instead of only tinting it.
 func _shade_for(x: int, z: int) -> Color:
 	var base: Color = Constants.tile_shade(z)
 	var d: float = Vector2(float(x), float(z)).distance_to(light_tile)
 	if d >= LIGHT_RADIUS:
-		return Color(base.r * LIGHT_MIN, base.g * LIGHT_MIN, base.b * LIGHT_MIN, 1.0)
+		var far := Color(base.r * LIGHT_MIN, base.g * LIGHT_MIN, base.b * LIGHT_MIN, 1.0)
+		return _max_with_light(far, x, z)
 	var t: float = 1.0 - d / LIGHT_RADIUS
 	var mul: float = LIGHT_MIN + (1.0 - LIGHT_MIN) * t * t
-	return Color(base.r * mul, base.g * mul, base.b * mul, 1.0)
+	return _max_with_light(Color(base.r * mul, base.g * mul, base.b * mul, 1.0), x, z)
+
+
+func _max_with_light(shaded: Color, x: int, z: int) -> Color:
+	var l: Color = light_at(x, z)
+	if l.r == 0.0 and l.g == 0.0 and l.b == 0.0:
+		return shaded
+	return Color(maxf(shaded.r, l.r), maxf(shaded.g, l.g), maxf(shaded.b, l.b), 1.0)
+
+
+# Light contribution for one tile, or black outside the computed region.
+func light_at(x: int, z: int) -> Color:
+	if not _light_valid:
+		return Color(0, 0, 0, 1)
+	var lx: int = x - _light_region.position.x
+	var lz: int = z - _light_region.position.y
+	if lx < 0 or lz < 0 or lx >= _light_region.size.x or lz >= _light_region.size.y:
+		return Color(0, 0, 0, 1)
+	var i: int = (lz * _light_region.size.x + lx) * 3
+	return Color(_light_buf[i], _light_buf[i + 1], _light_buf[i + 2], 1.0)
+
+
+# Reads every tile in the region once into a reusable buffer and notes which of
+# them are light sources. This is the only place the rebuild touches the world.
+func _scan_region(region: Rect2i) -> void:
+	var w: int = maxi(region.size.x, 1)
+	var h: int = maxi(region.size.y, 1)
+	if _region_tiles.size() != w * h:
+		_region_tiles.resize(w * h)
+	_region_pos = region.position
+	_region_size = Vector2i(w, h)
+	_sources.clear()
+	for z in h:
+		var wz: int = region.position.y + z
+		var row: int = z * w
+		for x in w:
+			var t: int = world.get_tile(region.position.x + x, 0, wz)
+			_region_tiles[row + x] = t
+			if TileGenerator.emits(t):
+				_sources.append(region.position.x + x)
+				_sources.append(t)
+				_sources.append(wz)
+
+
+# A tile's id, from the scan buffer when it is inside the region and from the
+# world only for the one-tile ring outside it.
+func _tile_cached(x: int, z: int) -> int:
+	var lx: int = x - _region_pos.x
+	var lz: int = z - _region_pos.y
+	if lx < 0 or lz < 0 or lx >= _region_size.x or lz >= _region_size.y:
+		return world.get_tile(x, 0, z)
+	return _region_tiles[lz * _region_size.x + lx]
+
+
+# Refills the light map for a region. Called from _rebuild() whenever the region
+# moves or a tile changes, never per frame: the player light is a separate
+# per-tile term and needs no map at all.
+func rebuild_light(region: Rect2i) -> void:
+	var started: int = Time.get_ticks_usec()
+	_scan_region(region)
+	var w: int = _region_size.x
+	var h: int = _region_size.y
+	var need: int = w * h * 3
+	if _light_buf.size() != need:
+		_light_buf.resize(need)
+	_light_region = region
+	_light_buf.fill(0.0)
+	var i: int = 0
+	while i < _sources.size():
+		_splat(_sources[i], _sources[i + 2], _sources[i + 1])
+		i += 3
+	_light_valid = true
+	light_sources = _sources.size() / 3
+	light_rebuild_ms = float(Time.get_ticks_usec() - started) / 1000.0
+
+
+# One source's contribution, linear falloff to its radius, clamped to the map.
+func _splat(sx: int, sz: int, tile: int) -> void:
+	var color: Color = TileGenerator.emission_color(tile)
+	var radius: float = TileGenerator.emission_radius(tile)
+	var strength: float = TileGenerator.emission_strength(tile)
+	if radius <= 0.0:
+		return
+	var lo: int = maxi(sx - int(radius), _light_region.position.x)
+	var hi: int = mini(sx + int(radius), _light_region.position.x + _light_region.size.x - 1)
+	var lo_z: int = maxi(sz - int(radius), _light_region.position.y)
+	var hi_z: int = mini(sz + int(radius), _light_region.position.y + _light_region.size.y - 1)
+	var r2: float = radius * radius
+	for z in range(lo_z, hi_z + 1):
+		for x in range(lo, hi + 1):
+			var dx: float = float(x - sx)
+			var dz: float = float(z - sz)
+			var d2: float = dx * dx + dz * dz
+			if d2 > r2:
+				continue
+			var fall: float = (1.0 - sqrt(d2) / radius) * strength
+			var lx: int = x - _light_region.position.x
+			var lz: int = z - _light_region.position.y
+			var i: int = (lz * _light_region.size.x + lx) * 3
+			_light_buf[i] = maxf(_light_buf[i], color.r * fall)
+			_light_buf[i + 1] = maxf(_light_buf[i + 1], color.g * fall)
+			_light_buf[i + 2] = maxf(_light_buf[i + 2], color.b * fall)
 
 
 func _push_quad(
