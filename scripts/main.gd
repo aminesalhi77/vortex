@@ -378,7 +378,7 @@ func _cycle(dir: int) -> void:
 func _on_tile_broken(cell: Vector3i, tile: int) -> void:
 	if not world.dig(cell.x, 0, cell.z):
 		return
-	world_renderer.request_redraw()
+	world_renderer.notify_tile_edited(cell)
 	# The terrain changed but the loaded chunk set did not, so TreeLayer and
 	# DecorLayer would keep their cached props floating over the new hole until
 	# the player crossed a chunk boundary. Nudge them now.
@@ -397,7 +397,7 @@ func _place_at(cell: Vector3i) -> void:
 	if cell.x < -1000:
 		return
 	if world.place(cell.x, 0, cell.z, selected_tile):
-		world_renderer.request_redraw()
+		world_renderer.notify_tile_edited(cell)
 		# A placed block can bury a prop or become the new surface it stands on,
 		# so the cached placement has to be re-checked here too.
 		chunk_manager.notify_tile_changed(cell.x, cell.z)
