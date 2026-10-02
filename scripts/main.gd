@@ -20,6 +20,9 @@ const CHEST_SCENE := preload("res://scenes/entities/treasure_chest.tscn")
 const CHEST_SCAN_INTERVAL := 30
 const CHEST_SCAN_RADIUS := 20
 const CHEST_DESPAWN_RADIUS := 40
+# Sideways speed range (px/s) for a stack thrown out of the inventory, so it
+# scatters a little instead of landing dead on the one below it.
+const TOSS_SPREAD := 70.0
 const INVENTORY_UI_SCENE := "res://scenes/ui/inventory_ui.tscn"
 const CRAFTING_UI_SCENE := "res://scenes/ui/crafting_ui.tscn"
 const ZOOM_REDRAW_DELAY := 0.2
@@ -218,6 +221,9 @@ func _build_hud() -> void:
 	inventory_ui.connect("settings_scene_requested", _on_settings_scene_requested)
 	inventory_ui.connect("quit_to_menu_requested", _on_quit_to_menu_requested)
 	inventory_ui.connect("quit_to_desktop_requested", _on_quit_to_desktop_requested)
+	# A stack released outside the sheet becomes a world drop; main.gd owns the
+	# DroppedItem spawn, so the sheet only reports it.
+	inventory_ui.connect("item_dropped", _on_inventory_item_dropped)
 
 	crafting_ui = load(CRAFTING_UI_SCENE).instantiate()
 	crafting_ui.visible = false
@@ -424,6 +430,7 @@ func _toggle_debug_menu() -> void:
 		_debug_menu.add_option("Give 10 next weapons", give_next_weapons.bind(10))
 		_debug_menu.add_option("Give item...", _debug_menu.show_give_section)
 		_debug_menu.add_option("Toggle god mode", _debug_toggle_god_mode)
+		_debug_menu.add_option("Toggle ghost mode", _debug_toggle_ghost_mode)
 		_debug_menu.add_option("Teleport to spawn", _debug_teleport_to_spawn)
 		_debug_menu.add_option("Full heal", _debug_full_heal)
 		_debug_menu.add_option("Print player state", _debug_print_state)
@@ -443,6 +450,23 @@ func _debug_toggle_god_mode() -> void:
 	var on: bool = not bool(player.get_meta(DebugMenu.GOD_MODE_META, false))
 	player.set_meta(DebugMenu.GOD_MODE_META, on)
 	print("[Debug] god mode: %s" % ("ON" if on else "OFF"))
+
+
+# Ghost mode is noclip flight for world building: no tile collision, no gravity,
+# and movement in every direction. It is stored beside god mode as player meta
+# and checked at the top of VortexPlayer._physics_process. Turning it on also
+# turns god mode on, because flying through rock while enemies chew on you is
+# not what a build tool is for; turning god mode back off does NOT turn ghost
+# mode off, so the two can be driven independently from here.
+func _debug_toggle_ghost_mode() -> void:
+	if player == null:
+		return
+	var on: bool = not bool(player.get_meta(DebugMenu.GHOST_MODE_META, false))
+	player.set_meta(DebugMenu.GHOST_MODE_META, on)
+	if on and not bool(player.get_meta(DebugMenu.GOD_MODE_META, false)):
+		player.set_meta(DebugMenu.GOD_MODE_META, true)
+		print("[Debug] god mode: ON (forced by ghost mode)")
+	print("[Debug] ghost mode: %s" % ("ON" if on else "OFF"))
 
 
 # Same stand-level resolution as _build_player(): find_spawn() plus the walk up
@@ -584,10 +608,11 @@ func _has_solid_neighbour(cell: Vector3i) -> bool:
 	return false
 
 
-func _spawn_drop(item_id: String, cell: Vector3i, count: int = 1) -> void:
+func _spawn_drop(item_id: String, cell: Vector3i, count: int = 1) -> Node2D:
 	var item: Node2D = DROPPED_ITEM_SCENE.instantiate()
 	entities_root.add_child(item)
 	item.call("setup", item_id, count, cell, world, player)
+	return item
 
 
 # Escape is owned by the sheet itself; this only reacts to the open/close the
@@ -633,6 +658,16 @@ func _on_drop_requested(item_id: String) -> void:
 	# The drop leaves at the player's own column and level, not under the cursor.
 	var cell := Vector3i(int(floor(tp.x)), 0, player.current_z)
 	_spawn_drop(item_id, cell)
+
+
+# A stack thrown out of the inventory sheet. It lands at the player's feet and
+# gets a small sideways shove so it does not stack perfectly on the one below.
+func _on_inventory_item_dropped(item_id: String, count: int) -> void:
+	var tp: Vector2 = player.get_tile_pos()
+	var cell := Vector3i(int(floor(tp.x)), 0, player.current_z)
+	var item: Node2D = _spawn_drop(item_id, cell, count)
+	if item != null:
+		item.set("toss_velocity", Vector2(randf_range(-TOSS_SPREAD, TOSS_SPREAD), 0.0))
 
 
 func _on_zoom_changed() -> void:
