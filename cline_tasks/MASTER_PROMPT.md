@@ -1,7 +1,5 @@
 # Prompts to paste into Cline
 
-> **Don't use this file for new work. Use `PROMPTS.md`** (steps U, 10A, 11A, 11B, 11C, 12) **and `START_HERE.md`** (the order). Tasks 01–04 are done. The prompts below are the original ones for tasks 01–02c, kept only for reference; the task order at the bottom of prompt 1 is out of date (05 and 06 are replaced, never run them).
-
 Use **one new Cline chat per task**. Paste prompt 0 once, in the very first chat. For every task after that, paste prompt 1 and change only the `TASK FILE` line. After the patches are in, prompt 2 checks the look against the reference pictures.
 
 ---
@@ -36,7 +34,7 @@ This message is an instruction to act, not a question. It counts as the "go" tha
 HOW TO WORK
 1. Start clean. `git status` must show no changes. If it shows any, stop and show them to me. Then make sure the previous task's commit exists (git log -3) and tell me which commit you are starting from.
 2. Follow the task file step by step. It is the authority. If .clinerules and the task file disagree, the task file wins for this task.
-3. Tasks 01, 02, 02b and 02c contain FINISHED, TESTED code. APPLY them exactly with `git apply` (run `git apply --check` first). If the check fails, use the copy-files fallback the task file describes. Do NOT rewrite, reformat, "improve", partially apply, or hand-merge these patches. Do NOT touch files the patch doesn't touch.
+3. Tasks 01, 02, 02b, 02c and 13 contain FINISHED, TESTED code. APPLY them exactly with `git apply` (run `git apply --check` first). If the check fails, use the copy-files fallback the task file describes. Do NOT rewrite, reformat, "improve", partially apply, or hand-merge these patches. Do NOT touch files the patch doesn't touch. One exception: if the check for task 13 fails, follow its step 3, which ports the world_renderer.gd change by hand.
 4. For tasks where you write the code yourself (03 to 09): write a short plan first (files + what changes in each), then implement it. Make small, surgical edits. Follow .clinerules (typed GDScript, tabs, no invented Godot API). Use UITheme for any UI. Never hand-edit the art PNGs.
 5. Use the Godot command from the setup chat (call it GODOT). Always pass --path . to it. Use --headless for tests and imports, never for screenshots.
 6. After the code: run GODOT --headless --path . --import, then EVERY command in the task's "Done when" section, and also:
@@ -44,6 +42,7 @@ HOW TO WORK
    GODOT --headless --path . -s res://tests/gameplay_probe.gd   (after task 02)
    GODOT --headless --path . -s res://tests/ui_probe.gd         (after task 02b)
    GODOT --headless --path . -s res://tests/tiles_probe.gd      (after task 02c)
+   GODOT --headless --path . -s res://tests/smooth_probe.gd     (after task 13)
    GODOT --headless --path . -s res://tests/perf_walk.gd
    GODOT --headless --path . res://scenes/main.tscn --quit-after 400   (must print no "SCRIPT ERROR")
    Show me the exact PASS/FAIL lines.
@@ -67,7 +66,19 @@ NEVER
 - skip a test or mark a task done with a failing test
 ```
 
-Task order: out of date. See `START_HERE.md` (01–04 done; next: U, 10A, 11A, 11B, 11C, 12; 05/06 replaced).
+Task order (one chat each, change the TASK FILE line):
+1. `cline_tasks/tasks/01_apply_performance_fix.md`
+2. `cline_tasks/tasks/02_apply_gameplay_fixes.md`
+3. `cline_tasks/tasks/02b_items_and_ui.md`
+4. `cline_tasks/tasks/02c_blocks.md`
+5. Then prompt 2 below (full visual check)
+6. `cline_tasks/tasks/03_cleanup_project.md`
+7. `cline_tasks/tasks/04_building_blocks.md`
+8. `cline_tasks/tasks/05_health_damage_death.md`
+9. `cline_tasks/tasks/06_first_enemy.md`
+10. `cline_tasks/tasks/07_save_load.md`
+11. `cline_tasks/tasks/09_blocks_autotile_worldgen.md`: Part A in one chat, Part B in the next, Part C in the next. Add the line `PART: A` (or B, or C) under TASK FILE.
+12. Skip 08 for now.
 
 ---
 
