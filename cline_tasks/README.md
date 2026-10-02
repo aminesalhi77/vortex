@@ -1,73 +1,73 @@
 # Vortex — Cline task pack
 
-This folder holds tested fixes and ready-to-paste tasks for Cline. Do the tasks **in order, one per Cline chat**.
+This folder holds tested code and ready-to-paste prompts for Cline. Do the steps **in order, one per Cline chat**.
 
-## Setup (once)
+## ⭐ Start here: START_HERE.md, then PROMPTS.md
+- `START_HERE.md`: what's done, what's next, what to skip (updated October 2, 2026 from your project).
+- `PROMPTS.md`: the exact prompt for every step (U, 10A, 11A, 11B, 11C, 12, and R to resume).
+- `tools/run_tests.sh`: runs every test and prints one table that ends in `ALL GREEN`.
+- `reference/`: pictures your game should match. `reference/combat/` was taken from your real game.
 
-1. Copy this whole `cline_tasks` folder into your project root, next to `project.godot`:
-   ```
-   vortex/
-   ├── project.godot
-   ├── cline_tasks/      <- here
-   ├── scripts/
-   └── ...
-   ```
-   The empty `.gdignore` file inside it stops Godot from loading the scripts in here (otherwise you would get "class_name already declared" errors).
-2. **Back up your project first.** Use a git commit or a copy of the folder, so you can undo anything.
-
-## ⭐ Start here: MASTER_PROMPT.md
-`MASTER_PROMPT.md` has the exact prompts to paste into Cline: a one-time setup check, the prompt for every task, and a visual check. `reference/` holds the screenshots your game should match after task 02c; `tools/screenshots.gd` takes the same 7 shots of your game so you can compare.
-
-## How to run a task
-
-1. Open a **new** Cline chat (a fresh chat costs less and gets confused less).
-2. Type: `Do the task in cline_tasks/tasks/01_apply_performance_fix.md. This is an instruction, not a question: go.`
-3. Let it finish. It runs the tests itself and must show the expected results listed under "Done when".
-4. Play the game for 2 minutes (F5) and check the thing the task changed.
-5. Commit (or copy the folder), then start the next task in a new chat.
-
-If a task fails or Cline starts changing files the task doesn't list, stop it, undo (git checkout or your copy), and run the task again in a new chat.
+## Setup
+This folder lives in your project root, next to `project.godot`:
+```
+vortex/
+├── project.godot
+├── cline_tasks/      <- here (replace the old one with this one)
+├── scripts/
+└── ...
+```
+The empty `.gdignore` file inside it stops Godot from loading the scripts in here (otherwise you would get "class_name already declared" errors). Keep it.
 
 ## The tasks
+| # | Task | Status | Code |
+|---|---|---|---|
+| 01 | Walking stutter fix (block-mesh renderer) | ✅ done | patch |
+| 02 | Trees, tool tiers, block placing, menu seed, more ore | ✅ done | patch |
+| 02b | 415 item icons + "Deep Well" UI | ✅ done | patch |
+| 02c | 121 blocks (16×16, 3 variants each) | ✅ done | patch |
+| 03 | Clean up the project, fix the docs | ✅ done | Cline |
+| 04 | Placeable planks and stone bricks, dark-stone recipes | ✅ done | Cline |
+| U | Install this pack update | **next** | prompt only |
+| 10A | The 208 class weapons as items (F8) | to do | patch, checked on your project |
+| 11A | Life, mana, death, hearts HUD | to do | finished files + small wiring |
+| 11B | Slimes, spawner, drops, F9 | to do | finished files + small wiring |
+| 11C | Every weapon attacks (9 kinds) | to do | finished files + small wiring |
+| 12 | Each weapon's own animation sheets | to do | finished files + small wiring |
+| ~~05~~ | ~~Health, damage, death~~ | replaced by 11A | — |
+| ~~06~~ | ~~First enemy~~ | replaced by 11B + 11C | — |
+| ~~10B~~ | ~~Weapons attack~~ | replaced by 11C | — |
+| 07 | Save and load | later | Cline writes it |
+| 08 | Make the world truly 2D | plan only | — |
+| 09 | Register all blocks (ids from 32), Terraria edges, layer world-gen | later, 3 parts | Cline writes it |
+| 10C | Where weapons come from (chests, recipes; bosses need a boss system) | later | Cline writes it |
 
-| # | Task | Code already written & tested? |
+## Tests (your October 2 project)
+| Test | Checks | Expected |
 |---|---|---|
-| 01 | Fix the walking stutter (performance) | ✅ yes — apply patch |
-| 02 | Gameplay fixes: choppable trees, tool tiers, real block placing, menu seed, more ore | ✅ yes — apply patch |
-| 02b | **415 item icons + "Deep Well" UI** (inventory, hotbar, crafting, menus, tooltips, held item) | ✅ yes — apply patch |
-| 02c | **121 blocks (16×16, 3 variants each)** for sky, surface and every underground layer; all 29 current tile types switch to the new art | ✅ yes — apply patch |
-| 03 | Clean up the project (junk files, empty scripts, wrong docs) | Cline does it (simple) |
-| 04 | Building blocks: make planks and stone bricks placeable, use dark stone | Cline writes it |
-| 05 | Health, damage and death | Cline writes it |
-| 06 | First enemy | Cline writes it |
-| 07 | Save and load | Cline writes it |
-| 08 | (Later) Make the world truly 2D | Plan only — don't run yet |
-| 09 | Autotiling (Terraria edges) + every layer uses its own blocks in world generation | Cline writes it (3 parts) |
+| `cave_probe` | world gen, caves, ores, top-Z, chests, 31 tile types | 161 |
+| `gameplay_probe` | seed, trees, tool tiers, placing, planks/bricks, recipes | 27 |
+| `ui_probe` | icons, UI frames, font, recipe art | 26 |
+| `tiles_probe` | every tile has 16×16 art + variants, block catalog matches | 7 |
+| `perf_walk` | 99% of frames under 16.7 ms while walking | PERF PASS (≈ 6.9 ms avg) |
+| `weapons_probe` (10A) | 208 weapons are items, icons, grip | 13 |
+| `combat_probe_a` (11A) | health, life + mana, death/respawn, HUD | 27 |
+| `combat_probe_b` (11B) | slimes, spawner, contact damage, drops in caves, F9 | 12 |
+| `combat_probe_c` (11C) | catalog, 9 rigs, rig.kind for all 208, hits, mana, minions, wiring | 25 |
+| `weapon_fx_probe` (12) | every weapon group plays its sheets, nothing leaks | 4 |
 
-## What tasks 01 and 02 change (measured on your project with Godot 4.7.2)
+## What's in here
+- `tasks/`: one file per task (the authority for that task).
+- `patches/` + `files/step1 … step2c, step10`: the patches and their copy-fallback files.
+- `files/step11a … step12`: the finished combat code and its tests.
+- `weapons/`: the Vortex Armory page (open `Vortex_Armory.html` in a browser to see every weapon attack), its JS engine and the generator.
+- `art_tools/`, `block_art/`, `catalog_poster.png`: the item and block art generators and posters.
+- `tools/`: `run_tests.sh`, `screenshots.gd` (7 UI/world shots), `combat_shots.gd` (every weapon type, both directions).
+- `harness/`: an optional small Godot project to test combat changes in seconds (see its README).
 
-| | Before | After |
-|---|---|---|
-| Average frame while walking | 48.6 ms | 6.9 ms |
-| 99% of frames under | 133 ms | 7.5 ms |
-| Copper / iron / gold tiles per 1,000 columns | 63 / 66 / 45 | 445 / 464 / 242 |
-| Can you get wood? | No — trees can't be chopped | Yes — hold left-click on a tree |
-| Do tools matter? | No | Pickaxe tier gates ores, and tools mine faster |
-| Placing blocks | Free, any range, even inside the player | Uses the hotbar item, needs reach, can't float or go inside the player |
-| Seed from the world-create menu | Ignored | Used |
+## Developer keys
+- **F8** gives the next 10 Armory weapons (after 10A), **F9** spawns a slime (after 11B). Both are behind `DEV_WEAPON_KEY` in `scripts/main.gd`; task 10C turns it off for players.
+- `const CREATIVE_MODE := false` in `scripts/main.gd`: set it to `true` for the old free-building mode while testing.
 
-Tests after all three patches: `cave_probe` 161/161, `gameplay_probe` 19/19, `ui_probe` 26/26, `perf_walk` PASS.
-
-## Items and UI (task 02b)
-- **415 items**, 32×32 pixel art: 9 material tiers (Wood → Copper → Iron → Gold → Crystal → Sporesteel → Obsidian → Emberite → Vortexium), each with tools, weapons and an armor set. Also ores, bars, gems, rings, amulets, potions, food, blocks, furniture, lore items, pet eggs and mount items. See `catalog_poster.png`.
-- `data/items_catalog.json` has every item's name, stats and lore line. The game loads it next to `items.json`, so the items exist with icons and tooltips. Recipes and drops for the new items are yours to add later.
-- `art_tools/` has the generator, so new items match the style.
-
-## Blocks (task 02c)
-- **121 blocks** at 16×16 (your game's tile size), 3 variants each, all seamless. See `block_art/blocks_poster_16.png`.
-- `block_art/hd_32x32/` has the same blocks at 32×32: use them as item icons for blocks, or for a future zoomed-in mode.
-- `data/blocks_catalog.json` has every block's layer, hardness, tier, merge family, light and drop. Task 09 uses it to put the blocks into each layer and add Terraria-style edges.
-
-## Developer mode
-
-In `scripts/main.gd`, `const CREATIVE_MODE := false`. Set it to `true` to get the old free-building mode back (the [R] tile palette, no reach limit) while you test things.
+## Tuning later (no new task needed)
+Weapon feel per family: `WeaponCatalog.classify()`. Slime strength per depth: `enemy_spawner.gd`. Swing angle: `PlayerAttack.SWING_TILT`.

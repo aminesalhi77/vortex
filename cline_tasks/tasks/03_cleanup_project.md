@@ -1,3 +1,5 @@
+> **✅ DONE — verified on your October 2 project snapshot. Don't run this task again.** Kept for reference. Next steps: `cline_tasks/START_HERE.md`.
+
 # Task 03 — Clean up the project and fix the docs
 
 **This is an instruction to act, not a question. Do it now; do not wait for "go".**
@@ -11,6 +13,8 @@ Delete these files. They are scratch output from earlier sessions and nothing re
 
 ## Part B — Delete the empty placeholder scripts
 These 32 scripts are 0 bytes. None is referenced by any `.gd`, `.tscn` or `project.godot` (checked). Before deleting, re-check with one search across the project (`grep -rl "<filename>" --include=*.gd --include=*.tscn --include=*.godot .`). Delete each `.gd` together with its `.gd.uid`. If one IS referenced now, keep it and tell the user.
+
+**Only delete a file that is still 0 bytes** (`[ ! -s file ]`). Later tasks reuse some of these paths with real code (for example `scripts/combat/projectile.gd` in task 11C). A file with content is never deleted by this task: list it for the user instead.
 
 ```
 scripts/game.gd
@@ -52,13 +56,15 @@ Edit only these doc files: `.clinerules`, `PROJECT_BRIEF.md`, `TILE_REFERENCE.md
    - Gameplay:    godot --headless -s res://tests/gameplay_probe.gd  → PASS=19 FAIL=0 (number grows as tasks add checks)
    - UI/art:      godot --headless -s res://tests/ui_probe.gd        → PASS=26 FAIL=0
    - Performance: godot --headless -s res://tests/perf_walk.gd       → PERF PASS
+   - Everything:  GODOT=godot bash cline_tasks/tools/run_tests.sh  → ALL GREEN (one table for all tests)
    - Boot:        godot --headless --path . res://scenes/main.tscn --quit-after 400 → no SCRIPT ERROR
    - Test scripts run with -s cannot see autoloads at compile time: never type a variable as
      VortexPlayer / DroppedItem / TreasureChest in tests/*.gd; use Node2D + get()/call().
    ```
 9. **`.clinerules` UI rule**: add a section "UI": every UI uses `UITheme` (`scripts/ui/ui_theme.gd`): `theme = UITheme.theme()` on the root, `UITheme.box(...)` for frames, `UITheme.make_icon(id)` for items. No `StyleBoxFlat`, no hard-coded colors. New item art comes from `cline_tasks/art_tools/`, never hand-edited.
-10. **`.clinerules` "Progress notes"**: replace it with the current state in 4–6 lines (what works, what's next = tasks 04–07 in `cline_tasks/`).
-11. **`ROADMAP_ADDITIONS.md`**: the "~40 hours / 3-4 weeks" estimate is unrealistic for 26 phases. Replace it with "Estimate per phase when starting it; first goal is the vertical slice (tasks 04–07)".
+10. **`.clinerules` "Progress notes"**: replace it with the current state in 4–6 lines (what works, and "what's next: see cline_tasks/START_HERE.md").
+10b. **`.clinerules` "Key invariants"**: add "All damage goes through `Combat.hit()` (from task 11A). No `hp -=` anywhere else."
+11. **`ROADMAP_ADDITIONS.md`**: the "~40 hours / 3-4 weeks" estimate is unrealistic for 26 phases. Replace it with "Estimate per phase when starting it; first goal is the vertical slice (see cline_tasks/START_HERE.md)".
 
 ## Rules
 - Part D edits docs only. No `.gd` or `.tscn` changes in this task.
@@ -67,7 +73,7 @@ Edit only these doc files: `.clinerules`, `PROJECT_BRIEF.md`, `TILE_REFERENCE.md
 ## Done when
 - None of the files in Parts A and B exist.
 - `godot --headless --import` shows no errors, and booting `main.tscn` for 400 frames shows no `SCRIPT ERROR`.
-- All three test suites still pass (same numbers as after task 02).
+- `GODOT=<godot> bash cline_tasks/tools/run_tests.sh` → ALL GREEN, every number the same as before this task.
 - Show the user a short list of every doc line you changed.
 
 ## Commit message

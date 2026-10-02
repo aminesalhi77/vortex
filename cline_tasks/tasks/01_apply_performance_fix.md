@@ -1,3 +1,5 @@
+> **✅ DONE — verified on your October 2 project snapshot. Don't run this task again.** Kept for reference. Next steps: `cline_tasks/START_HERE.md`.
+
 # Task 01 — Apply the performance fix (walking stutter)
 
 **This is an instruction to act, not a question. Do it now; do not wait for "go".**

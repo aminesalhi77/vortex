@@ -7,9 +7,9 @@ Read first: `.clinerules`, `docs/skills/tile-rendering-lighting.md`, `docs/skill
 ---
 
 ## Part A — Register all 121 blocks as tiles
-Today the engine knows 29 tile types (`Constants.T_*`, ids 0..28). `data/blocks_catalog.json` has 121 blocks; the 29 existing ones are marked with `"existing": "T_..."`.
+Today the engine knows 32 tile ids (`Constants.T_*`, 0..31: 29 terrain types, the torch, planks and stone brick). `data/blocks_catalog.json` has 121 blocks; the 29 existing ones are marked with `"existing": "T_..."`.
 
-1. Add a tile constant for every block without `existing`. **Append ids from 29 upward, in catalog order; never renumber.** Saves will store these numbers.
+1. Add a tile constant for every block without `existing`. **Append ids from 32 upward, in catalog order; never renumber.** Ids in use today: 0–28 terrain, 29 `T_TORCH` (a placeable prop, not in `TileGenerator.TYPES`), 30 `T_PLANKS`, 31 `T_STONE_BRICK`. Saves will store these numbers. The catalog's `planks` and `stone_brick` blocks have no `existing` field: map them to 30 and 31 instead of adding new ids. The torch is not in the catalog; leave it as it is.
 2. Generate these tables from the catalog instead of typing 121 entries by hand: tile id ↔ block id, `IMAGE_TILES` (file16), `HARDNESS` (hardness; `-1` = unbreakable), `MIN_TIER` (tier), `is_solid` (solid), the light colour, and the drop item (drop).
    - Recommended: a small `scripts/world/block_registry.gd` that loads the catalog once at startup.
    - Keep `Constants.T_*` for the ids the code already uses.
@@ -19,7 +19,7 @@ Today the engine knows 29 tile types (`Constants.T_*`, ids 0..28). `data/blocks_
    - `ItemRegistry.TILE_ITEMS` gets block id → item id for each block.
    - Each block that drops itself needs an item. Add the missing ones to `data/items_catalog.json`. Use the block's `_16x16.png` scaled ×2 as the icon until art is made: copy `cline_tasks/block_art/hd_32x32/<id>_32x32.png` to `assets/items/<id>.png`. It's already 32×32.
 4. Tests:
-   - Update `cave_probe`'s "29 tile types" check to the new count.
+   - Update `cave_probe`'s "31 tile types generated" check (`TileGenerator.TYPES.size() == 31` today) to the new count.
    - Add to `tiles_probe`: every catalog block has a tile id, art, hardness and a drop item that exists.
 
 ## Part B — Terraria-style autotiling (edge framing)

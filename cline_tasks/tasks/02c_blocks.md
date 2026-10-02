@@ -1,3 +1,5 @@
+> **✅ DONE — verified on your October 2 project snapshot. Don't run this task again.** Kept for reference. Next steps: `cline_tasks/START_HERE.md`.
+
 # Task 02c — The Vortex block set (121 blocks, 16×16)
 
 **This is an instruction to act, not a question. Do it now; do not wait for "go".**

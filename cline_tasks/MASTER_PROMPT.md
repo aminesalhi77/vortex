@@ -1,5 +1,7 @@
 # Prompts to paste into Cline
 
+> **Don't use this file for new work. Use `PROMPTS.md`** (steps U, 10A, 11A, 11B, 11C, 12) **and `START_HERE.md`** (the order). Tasks 01–04 are done. The prompts below are the original ones for tasks 01–02c, kept only for reference; the task order at the bottom of prompt 1 is out of date (05 and 06 are replaced, never run them).
+
 Use **one new Cline chat per task**. Paste prompt 0 once, in the very first chat. For every task after that, paste prompt 1 and change only the `TASK FILE` line. After the patches are in, prompt 2 checks the look against the reference pictures.
 
 ---
@@ -65,19 +67,7 @@ NEVER
 - skip a test or mark a task done with a failing test
 ```
 
-Task order (one chat each, change the TASK FILE line):
-1. `cline_tasks/tasks/01_apply_performance_fix.md`
-2. `cline_tasks/tasks/02_apply_gameplay_fixes.md`
-3. `cline_tasks/tasks/02b_items_and_ui.md`
-4. `cline_tasks/tasks/02c_blocks.md`
-5. Then prompt 2 below (full visual check)
-6. `cline_tasks/tasks/03_cleanup_project.md`
-7. `cline_tasks/tasks/04_building_blocks.md`
-8. `cline_tasks/tasks/05_health_damage_death.md`
-9. `cline_tasks/tasks/06_first_enemy.md`
-10. `cline_tasks/tasks/07_save_load.md`
-11. `cline_tasks/tasks/09_blocks_autotile_worldgen.md`: Part A in one chat, Part B in the next, Part C in the next. Add the line `PART: A` (or B, or C) under TASK FILE.
-12. Skip 08 for now.
+Task order: out of date. See `START_HERE.md` (01–04 done; next: U, 10A, 11A, 11B, 11C, 12; 05/06 replaced).
 
 ---
 

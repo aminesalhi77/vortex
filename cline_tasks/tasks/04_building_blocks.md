@@ -1,3 +1,5 @@
+> **✅ DONE — verified on your October 2 project snapshot. Don't run this task again.** Kept for reference. Next steps: `cline_tasks/START_HERE.md`.
+
 # Task 04 — Building blocks: placeable planks and stone bricks, and a use for dark stone
 
 **This is an instruction to act, not a question.** First write a short plan (files + what changes in each), show it, then do it without waiting.
@@ -14,7 +16,7 @@
 `.clinerules`, `docs/skills/sandbox-gameplay-systems.md`, `scripts/core/constants.gd`, `scripts/world/tile_generator.gd`, `scripts/items/item_registry.gd`, `data/recipes.json`.
 
 ## Steps
-1. **Constants** (`constants.gd`): add `const T_PLANKS := 29` and `const T_STONE_BRICK := 30` after the last tile id. Then add to each table:
+1. **Constants** (`constants.gd`): add `const T_PLANKS := 29` and `const T_STONE_BRICK := 30` (as applied: torch = 29, planks = 30, stone brick = 31) after the last tile id. Then add to each table:
    - `PALETTES`: planks are warm light brown (top `#a9752f`, side darker); stone brick is grey (top `#9a9aa4`, side darker).
    - `HARDNESS`: planks 0.5 (axe kind), stone brick 1.0.
    - `tile_name()`: "Planks" and "Stone Brick".

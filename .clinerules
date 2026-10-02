@@ -40,9 +40,9 @@ Skill doc > this file > guesses, when they conflict.
 - Rendering: light is a shader uniform in `WorldRenderer` (`TILE_SHADER_CODE`). Never bake light into meshes, because that forces rebuilds.
 - Gameplay: ONE entry point for tile edits — `WorldData.dig()` / `WorldData.place()` (they emit `tile_changed`; the renderer listens). Never write `edits` directly.
 - Gameplay: resolve X then Y separately in collision. Never rotate AABBs.
-- Combat: ONE damage pipeline function. Never compute damage inline.
+- Combat: ONE damage path, `Combat.hit()` (from task 11A). No `hp -=` anywhere else. Never compute damage inline.
 - Combat: stats recompute from base every tick. Never permanently add/subtract bonuses.
-- Combat: i-frames tracked PER source, not globally.
+- Combat: the player gets i-frames after any hit (`Health.invuln_time`, Terraria-style); one swing or one projectile hits a given enemy only once.
 - Progression: ONE condition evaluator (all/any/not). Reused everywhere.
 - Progression: bosses are state machines with phases. Never random every tick.
 - All: build a debug exporter/overlay early, before tuning.
@@ -123,9 +123,10 @@ Skill doc > this file > guesses, when they conflict.
 ```
 - Import:      godot --headless --import
 - World gen:   godot --headless -s res://tests/cave_probe.gd      → PASS=161 FAIL=0
-- Gameplay:    godot --headless -s res://tests/gameplay_probe.gd  → PASS=19 FAIL=0 (number grows as tasks add checks)
+- Gameplay:    godot --headless -s res://tests/gameplay_probe.gd  → PASS=27 FAIL=0 (number grows as tasks add checks)
 - UI/art:      godot --headless -s res://tests/ui_probe.gd        → PASS=26 FAIL=0
 - Performance: godot --headless -s res://tests/perf_walk.gd       → PERF PASS
+- Everything:  GODOT=godot bash cline_tasks/tools/run_tests.sh  → ALL GREEN (one table for all tests)
 - Boot:        godot --headless --path . res://scenes/main.tscn --quit-after 400 → no SCRIPT ERROR
 - Test scripts run with -s cannot see autoloads at compile time: never type a variable as
   VortexPlayer / DroppedItem / TreasureChest in tests/*.gd; use Node2D + get()/call().
@@ -146,12 +147,10 @@ Never write or edit files in response to a question.
 Every UI uses `UITheme` (`scripts/ui/ui_theme.gd`): `theme = UITheme.theme()` on the root, `UITheme.box(...)` for frames, `UITheme.make_icon(id)` for items. No `StyleBoxFlat`, no hard-coded colors. New item art comes from `cline_tasks/art_tools/`, never hand-edited.
 
 ## Progress notes
-- Done: 2D side-scroller skeleton — walk both ways, jump, mine, place, gravity, tile collision.
-- Done: block art — 121 blocks (16×16, 3 variants), all 29 tile types on PNG; 415 item icons + catalogs.
-- Done: UI kit — Deep Well theme, inventory, hotbar, crafting, menus, tooltips, held item.
-- Done: seed-driven world gen, flat ore veins, choppable trees, tool tiers, block placing with reach.
-- Done: walking stutter fixed (48.6 ms → 6.9 ms average frame).
-- Next: tasks 04–07 in `cline_tasks/` — building blocks, health/damage/death, first enemy, save and load.
+- Done: tasks 01-04 (renderer + light grid, trees, tool tiers, placing, 415 icons + Deep Well UI, 121 blocks, building blocks, torch).
+- Tile ids are saved in saves later: never renumber. 0-28 terrain, 29 torch, 30 planks, 31 stone brick. Next new tile id: 32.
+- Next: the combat steps in cline_tasks/START_HERE.md (10A, 11A, 11B, 11C, 12), one Cline chat each, prompts in cline_tasks/PROMPTS.md.
+- Tests: GODOT=<godot> bash cline_tasks/tools/run_tests.sh must end with ALL GREEN.
 
 ## Priorities (VISION.md §7)
 1. **Stability** — bugs first. Movement, mining, physics.
