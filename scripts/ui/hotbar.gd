@@ -20,6 +20,12 @@ var _held_name: Label
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Opening the inventory pauses the tree, and a pausable node stops receiving
+	# _unhandled_input entirely. Without this the 1-0 keys go dead the moment the
+	# sheet opens, which is also where players most want to rearrange their
+	# hotbar. PROCESS_MODE_ALWAYS costs nothing here: the handler only reads
+	# input and writes the selection, and refresh() already runs off the signal.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build()
 
 
