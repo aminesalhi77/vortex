@@ -17,6 +17,9 @@ func _initialize() -> void:
 	for id_v: Variant in ids:
 		var id: String = str(id_v)
 		var path: String = ItemRegistry.ICON_DIR + id + ".png"
+		var def: ItemDef = ItemRegistry.get_item(id)
+		if def != null and not def.icon_path.is_empty():
+			path = def.icon_path
 		if not ResourceLoader.exists(path):
 			missing.append(id)
 			continue

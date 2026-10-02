@@ -10,6 +10,10 @@ const DEFAULT_SEED := 20260227
 # Developer mode: place any tile from the [R] palette, for free, at any range.
 # Off for normal play, where blocks come from the selected hotbar slot.
 const CREATIVE_MODE := false
+# Developer key: F8 puts the next 10 special weapons into the inventory, so the
+# 208 weapons can be tried before they drop in the world. Set false to ship.
+const DEV_WEAPON_KEY := true
+var _dev_weapon_index: int = 0
 const DROPPED_ITEM_SCENE := preload("res://scenes/entities/dropped_item.tscn")
 const CHEST_SCENE := preload("res://scenes/entities/treasure_chest.tscn")
 const CHEST_SCAN_INTERVAL := 30
@@ -379,6 +383,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if CREATIVE_MODE and event.is_action_pressed("cycle_tile"):
 		_cycle(1)
 		return
+	if DEV_WEAPON_KEY and event is InputEventKey and (event as InputEventKey).pressed \
+			and not (event as InputEventKey).echo and (event as InputEventKey).keycode == KEY_F8:
+		give_next_weapons(10)
+		return
 
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
@@ -388,6 +396,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		# it is deliberately absent here. Right click places instantly.
 		if mb.button_index == MOUSE_BUTTON_RIGHT:
 			_place_at(hover_cell)
+
+
+# Gives the next `count` special weapons (cycling through all 208).
+func give_next_weapons(count: int) -> void:
+	var ids: Array[String] = ItemRegistry.special_weapon_ids()
+	if ids.is_empty():
+		return
+	for i in count:
+		player.inventory.add_item(ids[_dev_weapon_index % ids.size()], 1)
+		_dev_weapon_index += 1
 
 
 func _cycle(dir: int) -> void:

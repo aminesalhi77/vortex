@@ -9,6 +9,8 @@ const ITEMS_PATH := "res://data/items.json"
 # 400+ item catalog: icons, names, stats and lore for items the game will grow
 # into. Loaded after ITEMS_PATH; items.json wins for any id defined in both.
 const CATALOG_PATH := "res://data/items_catalog.json"
+# 208 special weapons (4 classes x 52): icon, stats, sprite sheets and attack rig.
+const WEAPONS_PATH := "res://data/weapons_catalog.json"
 const ICON_DIR := "res://assets/items/"
 const ICON_SIZE := 32
 
@@ -100,7 +102,12 @@ static func _ensure_loaded() -> void:
 	for record: Dictionary in _read_items(ITEMS_PATH, true):
 		var def: ItemDef = ItemDef.from_json(record)
 		_items[def.id] = def
-	for record: Dictionary in _read_items(CATALOG_PATH, false):
+	for path: String in [CATALOG_PATH, WEAPONS_PATH]:
+		_merge_records(_read_items(path, false))
+
+
+static func _merge_records(records: Array[Dictionary]) -> void:
+	for record: Dictionary in records:
 		var id: String = str(record.get("id", ""))
 		if id.is_empty():
 			continue
@@ -128,6 +135,33 @@ static func _read_items(path: String, required: bool) -> Array[Dictionary]:
 	for entry: Variant in (list as Array):
 		if entry is Dictionary:
 			out.append(entry as Dictionary)
+	return out
+
+
+# True for the 208 special weapons from data/weapons_catalog.json (they carry an
+# attack "rig"). The basic tier weapons in items_catalog.json are not included.
+static func is_special_weapon(item_id: String) -> bool:
+	var def: ItemDef = get_item(item_id)
+	return def != null and def.raw.has("rig")
+
+
+# A special weapon's full catalog record: weapon_class, element, rig, sprites, ...
+static func weapon_data(item_id: String) -> Dictionary:
+	var def: ItemDef = get_item(item_id)
+	if def == null or not def.raw.has("rig"):
+		return {}
+	return def.raw
+
+
+# All special weapon ids, optionally one class ("warrior", "ranger", "mage", "summoner").
+static func special_weapon_ids(weapon_class: String = "") -> Array[String]:
+	_ensure_loaded()
+	var out: Array[String] = []
+	for id: Variant in _items.keys():
+		var def: ItemDef = _items[id]
+		if def.raw.has("rig") and (weapon_class.is_empty() or str(def.raw.get("weapon_class", "")) == weapon_class):
+			out.append(str(id))
+	out.sort()
 	return out
 
 

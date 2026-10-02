@@ -386,8 +386,16 @@ func set_held(item_id: String, swinging: bool) -> void:
 			_held_sprite.texture = ItemRegistry.icon(item_id)
 			var def: ItemDef = ItemRegistry.get_item(item_id)
 			# Tools and weapons are held full size; blocks and the rest smaller.
-			var big: bool = def != null and not def.tool_kind.is_empty()
+			var weapon: bool = def != null and def.raw.has("rig")
+			var big: bool = def != null and (weapon or def.category == "weapon" or not def.tool_kind.is_empty())
 			_held_sprite.scale = Vector2.ONE * (0.75 if big else 0.5)
+			# Special weapons carry their grip point (icon pixels) in the catalog
+			# rig, so a gun is held by its handle and a staff by its shaft.
+			_held_sprite.offset = GRIP_OFFSET
+			if weapon:
+				var grip: Variant = (def.raw.get("rig", {}) as Dictionary).get("grip", null)
+				if grip is Array and (grip as Array).size() == 2:
+					_held_sprite.offset = Vector2(16.0 - float(grip[0]), 16.0 - float(grip[1]))
 	if swinging and not _swinging:
 		_swing_t = 0.0
 	_swinging = swinging
