@@ -246,8 +246,7 @@ const IMAGE_TILES := {
 	Constants.T_GOLD_EXPOSED: "gold_ore_exposed_16x16.png",
 	Constants.T_CRYSTAL_EXPOSED: "crystal_ore_exposed_16x16.png",
 	Constants.T_OBSIDIAN_EXPOSED: "obsidian_ore_exposed_16x16.png",
-	# Built blocks. No hand-drawn file ships yet, so these fall back to the
-	# procedural art below until art is dropped into assets/tiles/custom/.
+	# Built blocks from the Vortex block set (planks / stone_brick, each with _v1/_v2).
 	Constants.T_PLANKS: "planks_16x16.png",
 	Constants.T_STONE_BRICK: "stone_brick_16x16.png",
 }
