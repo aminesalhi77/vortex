@@ -10,6 +10,9 @@ extends CanvasLayer
 # future debug action is one line in main.gd.
 
 const GOD_MODE_META := "debug_god_mode"
+# Ghost mode is noclip flight, stored beside god mode. Debug-only: it is never
+# saved and never bound to a key, so it can only be reached from this menu.
+const GHOST_MODE_META := "debug_ghost_mode"
 const PANEL_SIZE := Vector2(500, 400)
 const BG_COLOR := Color(0, 0, 0, 0.7)
 const COMMON_IDS := ["wood", "stone", "planks", "torch", "copper_ore", "iron_ore"]

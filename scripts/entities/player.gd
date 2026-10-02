@@ -37,6 +37,15 @@ const ZOOM_STEP := 0.1
 const ZOOM_DEFAULT := 1.3
 const ZOOM_SMOOTH := 20.0
 
+# Ghost mode (debug only, toggled from the * menu). Faster than a sprint and it
+# ignores the jump arc entirely, so flying through a cave reads as flight
+# rather than as a very high jump.
+const GHOST_SPEED := 320.0
+const GHOST_ACCEL := 2400.0
+const GHOST_BRAKE := 3200.0
+# Meta key, kept as a literal so the player never has to reach into DebugMenu.
+const GHOST_MODE_META := "debug_ghost_mode"
+
 const SHADOW_COLOR := Color(0, 0, 0, 0.32)
 const SPRITE_SCRIPT := preload("res://scripts/entities/player_sprite.gd")
 
@@ -188,6 +197,11 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	# Ghost mode replaces the whole step: no gravity, no move_and_slide, no tile
+	# resolver. It is checked first so nothing below can pull the player back.
+	if bool(get_meta(GHOST_MODE_META, false)):
+		_ghost_physics(delta)
+		return
 	_horizontal(delta)
 	_vertical(delta)
 	move_and_slide()
@@ -199,6 +213,50 @@ func _physics_process(delta: float) -> void:
 	_sync_from_screen()
 
 	var moving: bool = absf(velocity.x) > 12.0
+	anim.update(delta, facing, moving)
+	sprite.texture = anim.texture()
+	sprite.flip_h = anim.flipped
+
+
+func is_ghost() -> bool:
+	return bool(get_meta(GHOST_MODE_META, false))
+
+
+# Debug flight. Reads the four direction actions directly and moves the body
+# without consulting the world, so walls, floors and ceilings simply do not
+# exist. Position is still the authority (it is written here and read back by
+# _sync_from_screen) so the camera, chunk streaming and the minimap all keep
+# tracking a real tile position while flying.
+func _ghost_physics(delta: float) -> void:
+	var dir := Vector2(
+		Input.get_axis("move_left", "move_right"),
+		Input.get_axis("move_up", "move_down"),
+	)
+	# Space lifts and Shift sinks, matching the jump and sprint bindings the
+	# player already knows, so WASD/arrows fly and Space/Shift change altitude.
+	var lift: float = Input.get_action_strength("jump") - Input.get_action_strength("sprint")
+	dir.y = clampf(dir.y - lift, -1.0, 1.0)
+	if dir.length() > 1.0:
+		dir = dir.normalized()
+
+	if dir.length_squared() > 0.0001:
+		velocity = velocity.move_toward(dir * GHOST_SPEED, GHOST_ACCEL * delta)
+		if absf(dir.x) > 0.01:
+			# Guard the sign: a zero X reads as "facing right" and would snap the
+			# sprite when the axis dips inside its deadzone.
+			var face: float = -1.0 if dir.x < 0.0 else 1.0
+			facing = Vector2(face, 0.0)
+	else:
+		velocity = velocity.move_toward(Vector2.ZERO, GHOST_BRAKE * delta)
+
+	# No move_and_slide and no _resolve_collision: the body goes exactly where
+	# it was told, through anything in the way.
+	position += velocity * delta
+	# Staying airborne keeps the camera from re-acquiring a floor each frame.
+	_on_floor = true
+	_sync_from_screen()
+
+	var moving: bool = velocity.length() > 12.0
 	anim.update(delta, facing, moving)
 	sprite.texture = anim.texture()
 	sprite.flip_h = anim.flipped
