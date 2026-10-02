@@ -10,10 +10,11 @@ const DEFAULT_SEED := 20260227
 # Developer mode: place any tile from the [R] palette, for free, at any range.
 # Off for normal play, where blocks come from the selected hotbar slot.
 const CREATIVE_MODE := false
-# Developer key: F8 puts the next 10 special weapons into the inventory, so the
-# 208 weapons can be tried before they drop in the world. Set false to ship.
+# Developer key: * (ASCII 42) opens the debug menu — give 10 weapons, give
+# items, god mode, teleport to spawn, full heal, print state. Set false to ship.
 const DEV_WEAPON_KEY := true
 var _dev_weapon_index: int = 0
+var _debug_menu: DebugMenu = null
 const DROPPED_ITEM_SCENE := preload("res://scenes/entities/dropped_item.tscn")
 const CHEST_SCENE := preload("res://scenes/entities/treasure_chest.tscn")
 const CHEST_SCAN_INTERVAL := 30
@@ -383,9 +384,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if CREATIVE_MODE and event.is_action_pressed("cycle_tile"):
 		_cycle(1)
 		return
+	# * (ASCII 42), layout-agnostic: QWERTY Shift+8 and AZERTY both produce it.
+	# F8/F9 are Godot editor shortcuts and ` opens the terminal — all off-limits.
 	if DEV_WEAPON_KEY and event is InputEventKey and (event as InputEventKey).pressed \
-			and not (event as InputEventKey).echo and (event as InputEventKey).keycode == KEY_F8:
-		give_next_weapons(10)
+			and not (event as InputEventKey).echo and (event as InputEventKey).unicode == 42:
+		_toggle_debug_menu()
 		return
 
 	if event is InputEventMouseButton:
@@ -406,6 +409,74 @@ func give_next_weapons(count: int) -> void:
 	for i in count:
 		player.inventory.add_item(ids[_dev_weapon_index % ids.size()], 1)
 		_dev_weapon_index += 1
+
+
+# ============================================================
+#	Debug menu (the * key)
+# ============================================================
+
+func _toggle_debug_menu() -> void:
+	if _debug_menu == null:
+		_debug_menu = DebugMenu.new()
+		_debug_menu.name = "DebugMenu"
+		add_child(_debug_menu)
+		_debug_menu.setup(player)
+		_debug_menu.add_option("Give 10 next weapons", give_next_weapons.bind(10))
+		_debug_menu.add_option("Give item...", _debug_menu.show_give_section)
+		_debug_menu.add_option("Toggle god mode", _debug_toggle_god_mode)
+		_debug_menu.add_option("Teleport to spawn", _debug_teleport_to_spawn)
+		_debug_menu.add_option("Full heal", _debug_full_heal)
+		_debug_menu.add_option("Print player state", _debug_print_state)
+	# The tree is paused while the menu is open, so main.gd only ever receives
+	# the * key with the menu closed; the toggle branch is kept for symmetry.
+	if _debug_menu.is_open:
+		_debug_menu.close()
+	else:
+		_debug_menu.open()
+
+
+# The flag lives as meta on the player so the damage pipeline (task 11A) can
+# check player.get_meta("debug_god_mode", false) and return 0 damage while true.
+func _debug_toggle_god_mode() -> void:
+	if player == null:
+		return
+	var on: bool = not bool(player.get_meta(DebugMenu.GOD_MODE_META, false))
+	player.set_meta(DebugMenu.GOD_MODE_META, on)
+	print("[Debug] god mode: %s" % ("ON" if on else "OFF"))
+
+
+# Same stand-level resolution as _build_player(): find_spawn() plus the walk up
+# to the first clear two-tile column, but without any death bookkeeping.
+func _debug_teleport_to_spawn() -> void:
+	if player == null:
+		return
+	var spawn: Vector3i = world.find_spawn()
+	var ground: int = world.get_top_solid_z(spawn.x, 0)
+	var body_z: int = ground
+	while body_z + 1 < world.depth and not _spawn_column_clear(spawn.x, body_z):
+		body_z += 1
+	player.set_tile_pos(Vector2(float(spawn.x), float(body_z)))
+
+
+func _debug_full_heal() -> void:
+	print("no health system yet")
+
+
+func _debug_print_state() -> void:
+	if player == null:
+		return
+	var p: Vector2 = player.get_tile_pos()
+	var biome: String = sky.current_biome(int(floor(p.x)), player.current_z) if sky != null else "unknown"
+	var held: ItemDef = _hotbar_item()
+	print("[Debug] position: (%.1f, %d) | chunk: c(%d, %d) | biome: %s | hp: no health system yet | item: %s | fps: %d" % [
+		p.x,
+		player.current_z,
+		chunk_manager.last_player_chunk.x,
+		chunk_manager.last_player_chunk.y,
+		biome,
+		held.item_name if held != null else "Hand",
+		Engine.get_frames_per_second(),
+	])
 
 
 func _cycle(dir: int) -> void:
