@@ -165,6 +165,24 @@ func split_stack(area: int, index: int) -> bool:
 	return false
 
 
+# Same split, but the half is removed from the slot and RETURNED instead of
+# being parked in the first empty slot. The UI cursor uses this for a
+# right-click: the split half rides the cursor, the rest stays put. Returns
+# null when there is nothing to split (empty slot, or a stack of one).
+func take_half(area: int, index: int) -> Variant:
+	var data: Variant = get_slot(area, index)
+	if data == null:
+		return null
+	var stack: Dictionary = data
+	var have: int = int(stack.get("count", 0))
+	if have < 2:
+		return null
+	var half: int = int(floor(float(have) * 0.5))
+	stack["count"] = have - half
+	changed.emit()
+	return {"item_id": str(stack.get("item_id", "")), "count": half}
+
+
 # Removes one unit from the selected hotbar slot and returns it, or null.
 func drop_from_hotbar() -> Variant:
 	var data: Variant = get_hotbar_selected()
@@ -187,41 +205,74 @@ func drop_from_hotbar() -> Variant:
 #	Drag and drop
 # ============================================================
 
+# Removes the whole stack from a slot and hands it to the caller, leaving the
+# slot empty. The cursor in InventoryUI holds this stack between two clicks, so
+# the pick-up has to be a take, not a copy. Returns null for an empty slot.
+func take_stack(area: int, index: int) -> Variant:
+	var data: Variant = get_slot(area, index)
+	if data == null:
+		return null
+	_put(area, index, null)
+	changed.emit()
+	return data
+
+
+# Puts a stack the cursor is carrying into a slot. Same item merges up to the
+# stack limit and returns whatever did not fit (which the cursor keeps holding);
+# a different item, or a full stack of the same one, swaps and returns null.
+# This is the inverse of take_stack() and the one entry point the UI needs:
+# merge, swap and plain-place all fall out of the same call.
+func place_stack(area: int, index: int, stack: Variant) -> Variant:
+	if stack == null:
+		return null
+	var src: Dictionary = stack
+	var dst: Variant = get_slot(area, index)
+
+	if dst == null:
+		_put(area, index, src)
+		changed.emit()
+		return null
+
+	var target: Dictionary = dst
+	if str(target.get("item_id", "")) == str(src.get("item_id", "")):
+		var def: ItemDef = ItemRegistry.get_item(str(src.get("item_id", "")))
+		var max_stack: int = ItemDef.DEFAULT_STACK_SIZE if def == null else def.stack_size
+		var have: int = int(target.get("count", 0))
+		var moving: int = int(src.get("count", 0))
+		var space: int = max_stack - have
+		if space <= 0:
+			# Nothing fits, so this is a swap rather than a merge.
+			_put(area, index, src)
+			changed.emit()
+			return null
+		var moved: int = mini(space, moving)
+		target["count"] = have + moved
+		var left: int = moving - moved
+		if left <= 0:
+			changed.emit()
+			return null
+		# Partial merge: the cursor keeps the remainder.
+		src["count"] = left
+		changed.emit()
+		return src
+
+	_put(area, index, src)
+	changed.emit()
+	return null
+
+
 func move_or_stack(src_area: int, src_index: int, dst_area: int, dst_index: int) -> void:
 	if src_area == dst_area and src_index == dst_index:
 		return
 	var src_data: Variant = get_slot(src_area, src_index)
 	if src_data == null:
 		return
-	var source: Dictionary = src_data
-	var dst_data: Variant = get_slot(dst_area, dst_index)
-
-	if dst_data == null:
-		_put(dst_area, dst_index, source)
+	var leftover: Variant = place_stack(dst_area, dst_index, src_data)
+	if leftover == null:
 		_put(src_area, src_index, null)
 		changed.emit()
-		return
-
-	var target: Dictionary = dst_data
-	if str(target.get("item_id", "")) == str(source.get("item_id", "")):
-		var def: ItemDef = ItemRegistry.get_item(str(target.get("item_id", "")))
-		var max_stack: int = ItemDef.DEFAULT_STACK_SIZE if def == null else def.stack_size
-		var have: int = int(target.get("count", 0))
-		var moving: int = int(source.get("count", 0))
-		var space: int = max_stack - have
-		if space <= 0:
-			return
-		var moved: int = mini(space, moving)
-		target["count"] = have + moved
-		var left: int = moving - moved
-		if left <= 0:
-			_put(src_area, src_index, null)
-		else:
-			source["count"] = left
 	else:
-		_put(dst_area, dst_index, source)
-		_put(src_area, src_index, dst_data)
-	changed.emit()
+		_put(src_area, src_index, leftover)
 
 
 # ============================================================

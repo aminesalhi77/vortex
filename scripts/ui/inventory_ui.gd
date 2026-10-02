@@ -19,6 +19,9 @@ signal toggled(open: bool)
 signal settings_scene_requested
 signal quit_to_menu_requested
 signal quit_to_desktop_requested
+# Emitted when a held stack is released outside the sheet and drops into the
+# world. main.gd owns the DroppedItem spawn, so it listens for this.
+signal item_dropped(item_id: String, count: int)
 
 const SLOT_SIZE := 44.0
 const ICON_SIZE := 32.0
@@ -53,6 +56,12 @@ const TIN_BORDER := [
 const DEFAULT_BLUR := 2.0
 const BLUR_SHADER := preload("res://assets/shaders/blur_bg.gdshader")
 
+# The held icon is drawn slightly off the mouse tip so it does not sit under
+# the cursor arrow, with the count tucked into its bottom-right corner.
+const CURSOR_ICON_SIZE := 48.0
+const CURSOR_OFFSET := Vector2(8.0, 8.0)
+const CURSOR_COUNT_OFFSET := Vector2(18.0, 24.0)
+
 # Which mirror a built slot is registered into. The two blue rows show the same
 # ten hotbar cells, so they need separate arrays to be refreshed independently.
 const BUCKET_GRID := 0
@@ -83,6 +92,25 @@ var _blur_copy: BackBufferCopy = null
 var _blur_material: ShaderMaterial
 var _settings_button: Button
 var _pause_menu: PauseMenu
+# The visible frame of the sheet. A release outside this rect is a drop into
+# the world rather than a click on empty sheet.
+var _panel: PanelContainer
+
+# ============================================================
+#	Held stack (the cursor between the two clicks)
+# ============================================================
+# The stack currently riding the mouse, and where it came from. Held as its own
+# copy rather than left in the slot: the slot has to read empty while the item
+# is in hand, and the origin is what Escape puts the item back into.
+var _held: Variant = null
+var _held_area: int = 0
+var _held_index: int = 0
+var _held_origin_area: int = 0
+var _held_origin_index: int = 0
+
+# Drawn icon that follows the mouse while a stack is held.
+var _cursor_icon: TextureRect
+var _cursor_count: Label
 
 
 class Slot extends Control:
@@ -152,39 +180,23 @@ class Slot extends Control:
 			name = "slot_empty"
 		_back.add_theme_stylebox_override("panel", UITheme.box(name))
 
-	func _get_drag_data(_at_position: Vector2) -> Variant:
-		if host == null:
-			return null
-		var inv: PlayerInventory = host.slot_inventory()
-		if inv == null:
-			return null
-		var data: Variant = inv.get_slot(area, index)
-		if data == null:
-			return null
-		var stack: Dictionary = data
-		var preview := UITheme.make_icon(str(stack.get("item_id", "")), ICON_SIZE * 1.5)
-		preview.modulate = Color(1, 1, 1, 0.9)
-		set_drag_preview(preview)
-		return {"area": area, "index": index}
-
-	func _drop_data(_at_position: Vector2, data: Variant) -> void:
-		if host == null or not (data is Dictionary):
-			return
-		var inv: PlayerInventory = host.slot_inventory()
-		if inv == null:
-			return
-		var payload: Dictionary = data
-		if not payload.has("area"):
-			return
-		inv.move_or_stack(int(payload["area"]), int(payload["index"]), area, index)
-
+	# Pick up and put down are both decided by InventoryUI, which owns the single
+	# held-stack cursor shared by every slot. Godot's own drag-and-drop is not
+	# used: its drop target is only offered when _can_drop_data() accepts the
+	# payload, and a cursor that can travel outside the sheet (to drop into the
+	# world) has to outlive the press anyway.
 	func _gui_input(event: InputEvent) -> void:
-		if event is InputEventMouseButton:
-			var mb := event as InputEventMouseButton
-			if mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed and host != null:
-				var inv: PlayerInventory = host.slot_inventory()
-				if inv != null:
-					inv.split_stack(area, index)
+		if host == null or not (event is InputEventMouseButton):
+			return
+		var mb := event as InputEventMouseButton
+		if not mb.pressed:
+			return
+		if mb.button_index == MOUSE_BUTTON_LEFT:
+			host.on_slot_pressed(self)
+			accept_event()
+		elif mb.button_index == MOUSE_BUTTON_RIGHT:
+			host.on_slot_right_pressed(self)
+			accept_event()
 
 	func _on_hover_enter() -> void:
 		_hovered = true
@@ -226,6 +238,181 @@ func slot_inventory() -> PlayerInventory:
 
 
 # ============================================================
+#	Held stack: pick up, put down, split, cancel
+# ============================================================
+
+func has_held() -> bool:
+	return _held != null
+
+
+# Left click on a slot. An empty hand picks the stack up; a full hand puts the
+# held stack down, and keeps holding whatever would not fit.
+func on_slot_pressed(slot: Slot) -> void:
+	var inv: PlayerInventory = slot_inventory()
+	if inv == null:
+		return
+	if _held == null:
+		var taken: Variant = inv.take_stack(slot.area, slot.index)
+		if taken == null:
+			return
+		_held = taken
+		_held_area = slot.area
+		_held_index = slot.index
+		_held_origin_area = slot.area
+		_held_origin_index = slot.index
+		_update_cursor()
+		refresh()
+		return
+	# Clicking the slot it came from is a put-back, not a no-op merge.
+	if slot.area == _held_area and slot.index == _held_index:
+		_return_held()
+		return
+	var leftover: Variant = inv.place_stack(slot.area, slot.index, _held)
+	_held = leftover
+	_update_cursor()
+	refresh()
+
+
+# Right click splits: with an empty hand it lifts half the stack onto the
+# cursor, and with a full hand it drops a single unit into the slot. One unit
+# at a time is what makes stacking a large haul practical without ending up
+# with a cursor full of items.
+func on_slot_right_pressed(slot: Slot) -> void:
+	var inv: PlayerInventory = slot_inventory()
+	if inv == null:
+		return
+	if _held != null:
+		var stack: Dictionary = _held
+		var have: int = int(stack.get("count", 0))
+		if have <= 0:
+			return
+		var one: Dictionary = {"item_id": str(stack.get("item_id", "")), "count": 1}
+		var leftover: Variant = inv.place_stack(slot.area, slot.index, one)
+		if leftover == null:
+			if have <= 1:
+				_held = null
+			else:
+				stack["count"] = have - 1
+				_held = stack
+		_update_cursor()
+		refresh()
+		return
+	var half: Variant = inv.take_half(slot.area, slot.index)
+	if half == null:
+		return
+	_held = half
+	_held_area = slot.area
+	_held_index = slot.index
+	_held_origin_area = slot.area
+	_held_origin_index = slot.index
+	_update_cursor()
+	refresh()
+
+
+# Escape while holding cancels the pick-up: the stack goes back where it came
+# from. Called from _unhandled_input so it runs before the sheet closes.
+func cancel_held() -> bool:
+	if _held == null:
+		return false
+	_return_held()
+	return true
+
+
+# Escape closes the sheet, so a held stack has to be resolved first. Dropping it
+# on the floor instead of putting it back would lose the item on a mis-press.
+func _unhandled_input(event: InputEvent) -> void:
+	if not event.is_action_pressed("ui_cancel"):
+		return
+	if cancel_held():
+		get_viewport().set_input_as_handled()
+		return
+	if _pause_menu != null and _pause_menu.visible:
+		_pause_menu.close()
+	elif visible:
+		close()
+	else:
+		open()
+	get_viewport().set_input_as_handled()
+
+
+func _return_held() -> void:
+	var inv: PlayerInventory = slot_inventory()
+	if inv != null:
+		var leftover: Variant = inv.place_stack(_held_origin_area, _held_origin_index, _held)
+		# The origin cannot have filled up underneath the cursor, so anything
+		# left over goes back to wherever it does fit rather than vanishing.
+		if leftover != null:
+			var dropped: int = inv.add_item(str((leftover as Dictionary)["item_id"]), int((leftover as Dictionary)["count"]))
+			if dropped > 0:
+				push_warning("[Vortex] held stack could not be returned: %d item(s)" % dropped)
+	_held = null
+	_update_cursor()
+	refresh()
+
+
+func _process(_delta: float) -> void:
+	# The cursor icon is a child of the sheet and follows the mouse in screen
+	# space, so it has to be repositioned every frame rather than on click.
+	if _held != null and _cursor_icon != null:
+		var p: Vector2 = get_global_mouse_position()
+		_cursor_icon.position = p + CURSOR_OFFSET
+		_cursor_count.position = p + CURSOR_COUNT_OFFSET
+
+
+# A release that lands on empty sheet, or off the sheet entirely, throws the
+# held stack into the world. This is the root's _gui_input rather than
+# _unhandled_input: the root has MOUSE_FILTER_STOP, so it is the control that
+# sees the release when no slot swallowed it, and the click that picked the item
+# up never had to be held down.
+func _gui_input(event: InputEvent) -> void:
+	if _held == null or not (event is InputEventMouseButton):
+		return
+	var mb := event as InputEventMouseButton
+	if mb.button_index != MOUSE_BUTTON_LEFT or not mb.pressed:
+		return
+	# A slot consumed this one if it was a slot press.
+	if _cursor_over_panel():
+		return
+	_drop_held_in_world()
+	get_viewport().set_input_as_handled()
+
+
+func _cursor_over_panel() -> bool:
+	if _panel == null:
+		return true
+	return _panel.get_global_rect().has_point(get_global_mouse_position())
+
+
+func _drop_held_in_world() -> void:
+	if _held == null:
+		return
+	var stack: Dictionary = _held
+	var item_id: String = str(stack.get("item_id", ""))
+	var n: int = int(stack.get("count", 0))
+	_held = null
+	_update_cursor()
+	refresh()
+	if item_id.is_empty() or n <= 0:
+		return
+	item_dropped.emit(item_id, n)
+
+
+func _update_cursor() -> void:
+	var holding: bool = _held != null
+	if _cursor_icon == null:
+		return
+	_cursor_icon.visible = holding
+	_cursor_count.visible = holding
+	if not holding:
+		return
+	var stack: Dictionary = _held
+	var id: String = str(stack.get("item_id", ""))
+	_cursor_icon.texture = ItemRegistry.icon(id)
+	var n: int = int(stack.get("count", 0))
+	_cursor_count.text = str(n) if n > 1 else ""
+
+
+# ============================================================
 #	Open / close
 # ============================================================
 
@@ -238,24 +425,16 @@ func open() -> void:
 
 
 func close() -> void:
+	# Closing the sheet never drops what the cursor is holding: a held stack is
+	# put back so it cannot be lost by closing mid-pick-up.
+	if cancel_held():
+		return
 	if _pause_menu != null:
 		_pause_menu.close()
 	visible = false
 	hide_tooltip()
 	_destroy_blur()
 	toggled.emit(false)
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if not event.is_action_pressed("ui_cancel"):
-		return
-	if _pause_menu != null and _pause_menu.visible:
-		_pause_menu.close()
-	elif visible:
-		close()
-	else:
-		open()
-	get_viewport().set_input_as_handled()
 
 
 func _apply_blur() -> void:
@@ -355,6 +534,7 @@ func _build() -> void:
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", UITheme.box("panel", 10.0))
 	center.add_child(panel)
+	_panel = panel
 
 	var margin := MarginContainer.new()
 	margin.add_theme_constant_override("margin_left", 20)
@@ -475,6 +655,27 @@ func _build() -> void:
 	_tooltip_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_tooltip_desc.custom_minimum_size = Vector2(230.0, 0.0)
 	tip_col.add_child(_tooltip_desc)
+
+	_build_cursor()
+
+
+# The icon that rides the mouse while a stack is held. Built last so it draws
+# over the sheet and the tooltip, and it never takes mouse input itself.
+func _build_cursor() -> void:
+	_cursor_icon = UITheme.make_icon("", CURSOR_ICON_SIZE)
+	_cursor_icon.name = "HeldCursor"
+	_cursor_icon.size = Vector2(CURSOR_ICON_SIZE, CURSOR_ICON_SIZE)
+	_cursor_icon.visible = false
+	add_child(_cursor_icon)
+
+	_cursor_count = UITheme.make_label("", FONT_COUNT + 2, UITheme.TEXT)
+	_cursor_count.name = "HeldCursorCount"
+	_cursor_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_cursor_count.size = Vector2(CURSOR_ICON_SIZE - 8.0, 20.0)
+	_cursor_count.add_theme_color_override("font_outline_color", UITheme.OUTLINE)
+	_cursor_count.add_theme_constant_override("outline_size", 4)
+	_cursor_count.visible = false
+	add_child(_cursor_count)
 
 
 func _make_slot(area: int, index: int, tint: int, bucket: int) -> Slot:
