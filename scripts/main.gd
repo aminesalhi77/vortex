@@ -37,6 +37,7 @@ var entities_root: Node2D
 var player: VortexPlayer
 var player_combat: PlayerCombat
 var player_attack: PlayerAttack
+var weapon_fx: WeaponFX
 var hover_overlay: HoverOverlay
 var mining: MiningController
 var particles: ParticleBurst
@@ -206,6 +207,11 @@ func _build_player() -> void:
 	player_attack.name = "PlayerAttack"
 	player.add_child(player_attack)
 	player_attack.player_class = GameSession.character_class().to_lower()
+
+	weapon_fx = WeaponFX.new()
+	weapon_fx.name = "WeaponFX"
+	add_child(weapon_fx)
+	weapon_fx.setup(player_attack)
 
 
 func _build_hover_overlay() -> void:
