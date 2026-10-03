@@ -35,6 +35,7 @@ var surface: PackedInt32Array = PackedInt32Array()
 var biome: PackedByteArray = PackedByteArray()
 var rock_line: PackedInt32Array = PackedInt32Array()		# Z of the topsoil rock line
 var top_solid: PackedInt32Array = PackedInt32Array()		# highest non-air tile (pass finalize)
+var carve_limits: PackedInt32Array = PackedInt32Array()	# CaveCarver.top_limits() cache
 var layer_lines: Array[PackedInt32Array] = []				# 5 arrays of boundary Z
 
 # Plans and records (filled by later tasks).

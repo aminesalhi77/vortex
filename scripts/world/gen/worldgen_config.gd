@@ -85,6 +85,138 @@ const STONEBEDS_SPLIT_DEPTH := 360	# upper stone / lower dark stone
 const STONEBEDS_SPLIT_BLEND := 30
 
 
+# --- Caves (task 14e) ---
+# Every carve keeps this much rock under the surface, except entrances, surface
+# tunnels that are allowed to break through, ravines and wells.
+const CAVE_COVER_MIN := 8
+# Spawn safe zone: no cave opens within SAFE_ZONE_HALF columns of x = 0 down to
+# SAFE_ZONE_DEPTH under the surface (the spawn pass in 14h relies on it).
+const SAFE_ZONE_HALF := 60
+const SAFE_ZONE_DEPTH := 40
+const CARVE_FLOOR_Z := 8			# nothing carves into the bottom 8 rows (bedrock + margin)
+
+# Worms (Terraria's TileRunner): ~1 per WORM_AREA tiles^2 of underground.
+const WORM_AREA := 14000.0			# fewer but longer worms than the spec's 7,000 (same open volume, longer tunnels)
+const WORM_LENGTH_MIN := 140		# path length in tiles
+const WORM_LENGTH_MAX := 460
+const WORM_BRANCH_CHANCE := 0.012	# per step: a side tunnel splits off
+const CAVE_THREADS := true			# carve worm strips on WorkerThreadPool (same result either way)
+# Regional density: a slow 2D field thins worm starts, so some regions are
+# riddled with caves and others stay solid (Terraria's underground is uneven).
+const CAVE_DENSITY_PERIOD := Vector2(700.0, 320.0)
+const CAVE_DENSITY_EDGES := Vector2(-0.45, 0.35)	# smoothstep range on the noise
+const CAVE_DENSITY_FLOOR := 0.12	# even the emptiest region keeps some tunnels
+const WORM_TURN := 0.28				# how much the heading changes per step
+const WORM_VERTICAL_DAMP := 0.5		# < 1: tunnels lean horizontal, like Terraria's
+const WORM_STEP_SHARE := 0.75		# step length = radius * this (fewer, overlapping discs)
+# Radius range by layer (tiles). Tunnels widen as they go deeper.
+const WORM_RADIUS := {
+	LAYER_TOPSOIL: Vector2(2.5, 5.0),
+	LAYER_STONEBEDS: Vector2(3.0, 7.0),
+	LAYER_CRYSTAL: Vector2(4.0, 10.0),
+	LAYER_FUNGAL: Vector2(5.0, 12.0),
+	LAYER_ASH: Vector2(4.0, 10.0),
+	LAYER_MOUTH: Vector2(3.0, 8.0),
+}
+const TOPSOIL_WORM_SHARE := 1.0		# topsoil worms per WORM_AREA of topsoil
+
+# Small holes: little pockets everywhere below 20 tiles.
+const HOLE_AREA := 3200.0
+const HOLE_RADIUS := Vector2(1.0, 2.6)
+const HOLE_STEPS_MAX := 6
+const HOLE_MIN_DEPTH := 20
+
+# Canals: long, mostly flat tunnels (D7).
+const CANALS_PER_1000 := 2.0
+const CANAL_LENGTH := Vector2i(300, 1500)
+const CANAL_HALF_HEIGHT := Vector2(2.0, 4.0)	# 4-8 tall
+const CANAL_DRIFT := Vector2(6.0, 20.0)		# how far the path wanders up and down
+const CANAL_DRIFT_PERIOD := 180.0
+const CANAL_RIVER_SHARE := 0.45				# Stonebeds/Crystal canals tagged as rivers (14f fills)
+# Which layer a canal runs in, and how likely each is.
+const CANAL_LAYERS := {
+	LAYER_STONEBEDS: 0.35,
+	LAYER_CRYSTAL: 0.30,
+	LAYER_FUNGAL: 0.15,
+	LAYER_ASH: 0.20,				# Ash canals are lava rivers
+}
+
+# Ravines: rare deep cracks from the surface (D7).
+const RAVINES_PER_1000 := 0.25
+const RAVINE_DEPTH := Vector2i(300, 900)
+const RAVINE_HALF_WIDTH := Vector2(5.0, 9.0)	# 11-19 wide at the top; narrows to a slot at the bottom
+const RAVINE_SPAWN_GUARD := 300
+
+# Big rooms per layer: [count per 1,000 columns, half width min, max,
+# roof height min, max, floor depth share of roof]. Heights are tiles.
+const ROOMS := {
+	"chamber": {"layer": LAYER_STONEBEDS, "per_1000": 3.5, "half_w": Vector2i(40, 90), "roof": Vector2i(10, 22), "floor": 0.5, "cat": 3},
+	"geode": {"layer": LAYER_CRYSTAL, "per_1000": 1.8, "half_w": Vector2i(60, 170), "roof": Vector2i(20, 55), "floor": 0.8, "cat": 3},
+	"fungal_cavern": {"layer": LAYER_FUNGAL, "per_1000": 1.0, "half_w": Vector2i(150, 350), "roof": Vector2i(40, 100), "floor": 0.45, "cat": 4},
+	"ash_hall": {"layer": LAYER_ASH, "per_1000": 0.5, "half_w": Vector2i(300, 700), "roof": Vector2i(32, 62), "floor": 0.4, "cat": 4},
+	"void": {"layer": LAYER_MOUTH, "per_1000": 1.2, "half_w": Vector2i(20, 80), "roof": Vector2i(20, 80), "floor": 1.0, "cat": 4},
+}
+const ROOM_RIM_NOISE := 0.22		# jagged roof/floor, as a share of the height
+const ROOM_LAYER_MARGIN := 25		# rooms keep this far inside their layer
+
+# Cave volume (share of open cells) each layer should land in. worldgen_probe
+# W23 checks these; tune the numbers above, then these, never the other way.
+const CAVE_VOLUME := {
+	LAYER_TOPSOIL: Vector2(0.05, 0.16),
+	LAYER_STONEBEDS: Vector2(0.12, 0.30),
+	LAYER_CRYSTAL: Vector2(0.15, 0.34),
+	LAYER_FUNGAL: Vector2(0.18, 0.40),
+	LAYER_ASH: Vector2(0.15, 0.36),
+	LAYER_MOUTH: Vector2(0.10, 0.30),
+}
+
+# Boss arenas (depth below sea level x 0.4 from the spec): id, depth, half
+# width, half height, kind. Later tasks fill them by kind (flooded, hive...).
+const BOSS_ROOMS := [
+	["iron_congregation", 400, 55, 14, "forge"],
+	["buried_king", 540, 45, 15, "throne"],
+	["drowned_choir_below", 1040, 60, 20, "flooded"],
+	["the_choir", 1200, 70, 25, "choir"],
+	["forgotten_king", 1320, 40, 15, "secret"],
+	["hive_mother", 1760, 60, 30, "hive"],
+	["the_rotmother", 2160, 80, 25, "rot"],
+	["singed_one", 2920, 60, 20, "magma"],
+	["mouths_keeper", 3080, 160, 20, "bridge"],
+	["first_visitor", 3440, 60, 22, "visitor"],
+	["the_mouth", 3560, 100, 22, "final"],
+]
+const BOSS_EDGE_MARGIN := 600
+const BOSS_SPAWN_GUARD := 400		# every arena but The Mouth stays this far from x = 0
+const BOSS_GAP := 150
+const SECRET_SHELL := 4				# solid rock around the Forgotten King's sealed room
+const BRIDGE_PIT := Vector2i(40, 25)	# Mouth's Keeper: pit width x depth in the hall floor
+
+# The Wells of Vael (D4): nine on every world.
+const WELL_COUNT := 9
+const WELL_HALF_WIDTH := 2			# 5 wide
+const WELL_EDGE_MARGIN := 400
+const WELL_SPAWN_GUARD := 300
+const WELL_WOBBLE := 2.0
+const WELL_RING_DEPTH := 6			# well_stone lining under the surface
+const WELL_PILLAR_HEIGHT := 3		# well_stone posts above the surface
+const WELL_BOTTOM_ROOM := Vector2i(20, 8)	# half width, roof
+
+# Entrances: from the grass down, ~1 per ENTRANCE_SPACING columns.
+const ENTRANCE_SPACING := 400
+const ENTRANCE_JITTER := 150
+const ENTRANCE_GUARD := 120			# none this close to spawn
+const ENTRANCE_RADIUS := Vector2(2.0, 3.2)
+const ENTRANCE_DOWN_BIAS := 0.45	# lower = more winding on the way down
+const ENTRANCE_DEPTH := Vector2i(60, 180)
+
+# Surface tunnels: short shallow tunnels and arches.
+const SURFACE_TUNNELS_PER_1000 := 3.0
+const SURFACE_TUNNEL_DEPTH := Vector2i(5, 14)
+const SURFACE_TUNNEL_RADIUS := Vector2(1.5, 2.8)
+const SURFACE_TUNNEL_LENGTH := Vector2i(20, 60)
+const SURFACE_TUNNEL_BREACH := 0.25	# share allowed to break through (arches)
+
+
 # Host rock of each layer, top to bottom. Pocket rocks (14b) and biome roots
 # (14d) replace these; nothing else does.
 static func host_rock(layer: int, depth: int) -> int:

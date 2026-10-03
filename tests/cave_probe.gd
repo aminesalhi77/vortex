@@ -45,12 +45,19 @@ func _sweep(world: WorldData) -> void:
 	var t0 := Time.get_ticks_msec()
 	var bedrock_breaches := 0
 	var unknown := 0
+	var cave_air := 0
+	var no_category := 0
 	for x in range(SWEEP_X0, SWEEP_X1):
+		var surf := world.get_surface_z(x, 0)
 		for z in world.depth:
 			var t := world.get_tile(x, 0, z)
 			_tile_counts[t] = int(_tile_counts.get(t, 0)) + 1
 			if t != Constants.T_AIR and not Constants.has_palette(t):
 				unknown += 1
+			if t == Constants.T_AIR and z < surf:
+				cave_air += 1
+				if world.cave_size_at(x, 0, z) == Constants.CAVE_NONE:
+					no_category += 1
 		# Bedrock is a hard floor, independent of every pass above it.
 		for z in 4:
 			if world.get_tile(x, 0, z) != Constants.T_BEDROCK:
@@ -58,6 +65,10 @@ func _sweep(world: WorldData) -> void:
 	print("[Probe] %d columns x full depth in %d ms" % [SWEEP_X1 - SWEEP_X0, Time.get_ticks_msec() - t0])
 	_assert(bedrock_breaches == 0, "z<4 is always bedrock (%d breaches)" % bedrock_breaches)
 	_assert(unknown == 0, "every generated tile is a known type with a palette (%d unknown)" % unknown)
+	# Enemies pick spawns by cave system, so open air underground must always
+	# say which system carved it (task 14e).
+	_assert(cave_air > 0 and no_category == 0,
+		"every cave air tile reports a cave category (%d of %d without)" % [no_category, cave_air])
 	# The y axis is accepted for compatibility but the world is one slice.
 	_assert(world.get_tile(10, 0, 3500) == world.get_tile(10, 77, 3500),
 		"every y reads the same generated slice")
