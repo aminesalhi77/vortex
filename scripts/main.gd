@@ -35,6 +35,7 @@ var tree_layer: TreeLayer
 var decor_layer: DecorLayer
 var entities_root: Node2D
 var player: VortexPlayer
+var player_combat: PlayerCombat
 var hover_overlay: HoverOverlay
 var mining: MiningController
 var particles: ParticleBurst
@@ -88,6 +89,7 @@ func _ready() -> void:
 	# preview; take that grid instead of making the same world twice.
 	var pre: WorldGrid = GameSession.take_pregenerated(world_seed, world_size)
 	world = WorldData.new(world_seed, world_size, pre)
+	Combat.world = world
 	if pre != null:
 		print("[Vortex] using the world generated for the preview")
 	var t1 := Time.get_ticks_msec()
@@ -189,6 +191,11 @@ func _build_player() -> void:
 	player.drop_requested.connect(_on_drop_requested)
 	player.zoom_changed.connect(_on_zoom_changed)
 	entities_root.add_child(player)
+	Combat.effects_root = entities_root
+	player_combat = PlayerCombat.new()
+	player_combat.name = "PlayerCombat"
+	player_combat.respawn_point = player.position
+	player.add_child(player_combat)
 
 
 func _build_hover_overlay() -> void:
@@ -247,6 +254,9 @@ func _build_hud() -> void:
 	var hotbar := Hotbar.new()
 	hotbar.name = "Hotbar"
 	canvas.add_child(hotbar)
+	var combat_hud: Control = preload("res://scripts/combat/combat_hud.gd").new()
+	combat_hud.name = "CombatHUD"
+	canvas.add_child(combat_hud)
 	hotbar.setup(player)
 
 	var timer := Timer.new()
