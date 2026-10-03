@@ -350,7 +350,7 @@ func _update_hud() -> void:
 	else:
 		var held: ItemDef = _hotbar_item()
 		var held_name: String = held.item_name if held != null else "Hand"
-		selector_label.text = "Holding: %s | [Space] jump | [Esc] inventory | [C] craft | [%s] drop | [1-0] hotbar | [wheel] zoom | [LMB] dig/chop | [RMB] place" % [
+		selector_label.text = "Holding: %s | [Space] jump | [Esc] inventory | [C] craft | [%s] drop | [1-0] hotbar | [wheel]/[+][-] zoom | [LMB] dig/chop | [RMB] place" % [
 			held_name, OS.get_keycode_string(InputBindings.get_binding("drop")),
 		]
 

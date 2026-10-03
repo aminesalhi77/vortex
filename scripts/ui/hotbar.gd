@@ -45,12 +45,9 @@ func refresh() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if player == null:
+	if player == null or not (event is InputEventKey):
 		return
-	if event is InputEventKey:
-		_handle_key(event as InputEventKey)
-	elif event is InputEventMouseButton:
-		_handle_wheel(event as InputEventMouseButton)
+	_handle_key(event as InputEventKey)
 
 
 # physical_keycode, NOT keycode: the number row is matched by POSITION, so the
@@ -58,6 +55,10 @@ func _unhandled_input(event: InputEvent) -> void:
 # needs Shift on AZERTY (where the row prints & é " ' ( è ! ç à), which is why
 # only one of the ten keys ever responded there. KEY_0 sits left of KEY_1, so
 # slot 10 is that key and not the one to its right.
+#
+# The wheel is deliberately NOT bound here: it belongs to the camera (see
+# VortexPlayer._step_zoom), and having both react to one notch made a scroll
+# change the slot as well as the zoom.
 func _handle_key(k: InputEventKey) -> void:
 	if not k.pressed or k.echo:
 		return
@@ -72,23 +73,6 @@ func _handle_key(k: InputEventKey) -> void:
 		KEY_8: player.inventory.select_hotbar(7)
 		KEY_9: player.inventory.select_hotbar(8)
 		KEY_0: player.inventory.select_hotbar(9)
-
-
-# The wheel walks the bar and wraps at both ends, which select_hotbar() cannot
-# do on its own: it clamps, so slot 10 would be a dead stop. The `pressed` guard
-# keeps one notch to one step, since a scroll emits a press and a release.
-func _handle_wheel(mb: InputEventMouseButton) -> void:
-	if not mb.pressed:
-		return
-	var step: int = 0
-	if mb.button_index == MOUSE_BUTTON_WHEEL_UP:
-		step = -1
-	elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-		step = 1
-	else:
-		return
-	var next: int = wrapi(player.inventory.selected + step, 0, PlayerInventory.HOTBAR_SIZE)
-	player.inventory.select_hotbar(next)
 
 
 # ============================================================

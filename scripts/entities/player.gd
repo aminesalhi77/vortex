@@ -34,6 +34,9 @@ const BODY_H := 26.0
 const ZOOM_MIN := 0.7
 const ZOOM_MAX := 2.5
 const ZOOM_STEP := 0.1
+# Zoom units per second while + / - is held. A tap lands well under one notch,
+# a hold sweeps the whole range in about a second and a half.
+const ZOOM_HOLD_RATE := 1.5
 const ZOOM_DEFAULT := 1.3
 const ZOOM_SMOOTH := 20.0
 
@@ -430,6 +433,7 @@ func _resolve_axis_y(was_falling: bool) -> void:
 
 func _process(delta: float) -> void:
 	_apply_step_offset(delta)
+	_apply_held_zoom(delta)
 	camera.zoom = camera.zoom.lerp(Vector2.ONE * zoom_target, 1.0 - exp(-ZOOM_SMOOTH * delta))
 	_update_camera_offset(delta)
 	_update_held(delta)
@@ -614,6 +618,28 @@ func _step_zoom(dir: float) -> void:
 	zoom_changed.emit()
 
 
+# Holding + / - sweeps the zoom at a fixed rate, so one press is one continuous
+# motion that stops on release. Reading the action per frame (rather than the
+# key event) means no repeat-timer tuning, and both directions held at once
+# cancel out instead of fighting over the same value.
+func _apply_held_zoom(delta: float) -> void:
+	var dir: float = 0.0
+	if Input.is_action_pressed("zoom_in"):
+		dir += 1.0
+	if Input.is_action_pressed("zoom_out"):
+		dir -= 1.0
+	if is_zero_approx(dir):
+		return
+	var next: float = clampf(zoom_target + dir * ZOOM_HOLD_RATE * delta, ZOOM_MIN, ZOOM_MAX)
+	if is_equal_approx(next, zoom_target):
+		return
+	zoom_target = next
+	# Deferred, exactly as the wheel does: a hold writes once when it ends
+	# rather than sixty times a second.
+	InputBindings.set_setting_deferred("zoom", zoom_target)
+	zoom_changed.emit()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	# Escape is deliberately NOT handled here: the sheet owns it so it can keep
 	# reacting while the tree is paused behind it. The E binding is left free for
@@ -626,12 +652,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if dropped != null:
 			drop_requested.emit(str((dropped as Dictionary)["item_id"]))
 		return
-	if event.is_action_pressed("zoom_in"):
-		_step_zoom(1.0)
-		return
-	if event.is_action_pressed("zoom_out"):
-		_step_zoom(-1.0)
-		return
+	# + / - are NOT stepped here: _apply_held_zoom() owns them so a hold keeps
+	# moving. Only the wheel stays a one-notch-per-notch event.
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_WHEEL_UP:
