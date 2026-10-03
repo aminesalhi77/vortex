@@ -33,7 +33,6 @@ const BODY_H := 26.0
 
 const ZOOM_MIN := 0.7
 const ZOOM_MAX := 2.5
-const ZOOM_STEP := 0.1
 # Zoom units per second while + / - is held. A tap lands well under one notch,
 # a hold sweeps the whole range in about a second and a half.
 const ZOOM_HOLD_RATE := 1.5
@@ -608,16 +607,6 @@ func _sky_bias() -> float:
 	return -SKY_BIAS * (1.0 - t)
 
 
-func _step_zoom(dir: float) -> void:
-	var next: float = clampf(zoom_target + dir * ZOOM_STEP, ZOOM_MIN, ZOOM_MAX)
-	if is_equal_approx(next, zoom_target):
-		return
-	zoom_target = next
-	# Saved once the wheel stops, not on every notch.
-	InputBindings.set_setting_deferred("zoom", zoom_target)
-	zoom_changed.emit()
-
-
 # Holding + / - sweeps the zoom at a fixed rate, so one press is one continuous
 # motion that stops on release. Reading the action per frame (rather than the
 # key event) means no repeat-timer tuning, and both directions held at once
@@ -652,14 +641,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if dropped != null:
 			drop_requested.emit(str((dropped as Dictionary)["item_id"]))
 		return
-	# + / - are NOT stepped here: _apply_held_zoom() owns them so a hold keeps
-	# moving. Only the wheel stays a one-notch-per-notch event.
-	if event is InputEventMouseButton:
-		var mb := event as InputEventMouseButton
-		if mb.button_index == MOUSE_BUTTON_WHEEL_UP:
-			_step_zoom(1.0)
-		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			_step_zoom(-1.0)
+	# The wheel is not handled here: it belongs to the hotbar (see
+	# Hotbar._handle_wheel). It used to step the zoom from here too, so one
+	# notch changed the slot AND the camera. Zoom is held-key only now, and
+	# _apply_held_zoom() keeps the continuous sweep.
 
 
 # ============================================================

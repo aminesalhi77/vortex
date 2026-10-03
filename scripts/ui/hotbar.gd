@@ -45,9 +45,36 @@ func refresh() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if player == null or not (event is InputEventKey):
+	if player == null:
 		return
-	_handle_key(event as InputEventKey)
+	# The wheel is checked before the keys so a notch is only ever one thing.
+	if event is InputEventMouseButton:
+		_handle_wheel(event as InputEventMouseButton)
+		return
+	if event is InputEventKey:
+		_handle_key(event as InputEventKey)
+
+
+# Scroll walks the hotbar and wraps both ways: up is the previous slot, down
+# the next. It used to zoom the camera from here as well, so one notch moved
+# the slot AND the zoom; + / - own the zoom now (VortexPlayer._apply_held_zoom),
+# which keeps a continuous hold for zoom and leaves the wheel as slots only.
+# PROCESS_MODE_ALWAYS means this still runs with the inventory sheet open and
+# the tree paused.
+func _handle_wheel(mb: InputEventMouseButton) -> void:
+	if not mb.pressed:
+		return
+	var step: int = 0
+	match mb.button_index:
+		MOUSE_BUTTON_WHEEL_UP:
+			step = -1
+		MOUSE_BUTTON_WHEEL_DOWN:
+			step = 1
+		_:
+			return
+	var inv: PlayerInventory = player.inventory
+	inv.select_hotbar(wrapi(inv.selected + step, 0, PlayerInventory.HOTBAR_SIZE))
+	get_viewport().set_input_as_handled()
 
 
 # physical_keycode, NOT keycode: the number row is matched by POSITION, so the
@@ -56,9 +83,8 @@ func _unhandled_input(event: InputEvent) -> void:
 # only one of the ten keys ever responded there. KEY_0 sits left of KEY_1, so
 # slot 10 is that key and not the one to its right.
 #
-# The wheel is deliberately NOT bound here: it belongs to the camera (see
-# VortexPlayer._step_zoom), and having both react to one notch made a scroll
-# change the slot as well as the zoom.
+# The wheel is not bound here: it walks the hotbar in _handle_wheel(), so a
+# notch is slots only and never also a zoom step.
 func _handle_key(k: InputEventKey) -> void:
 	if not k.pressed or k.echo:
 		return
