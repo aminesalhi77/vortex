@@ -40,6 +40,27 @@ func seed_value() -> int:
 	return int(world_draft.get("seed_value", 0))
 
 
+# Small / Medium / Large / Massive (WorldGenConfig.SIZES). Same seed + same size
+# = same world.
+func world_size() -> String:
+	var size := str(world_draft.get("size", WorldGenConfig.DEFAULT_SIZE))
+	return size if WorldGenConfig.is_valid_size(size) else WorldGenConfig.DEFAULT_SIZE
+
+
+# The world being played, as the player should see it: the seed text to share
+# (never empty: a blank seed was replaced by the number drawn for it) and the
+# size. main.gd fills this at boot; the pause menu shows it.
+var active_world: Dictionary = {}
+
+
+func active_seed_text() -> String:
+	return str(active_world.get("seed_text", ""))
+
+
+func active_size_label() -> String:
+	return str(active_world.get("size", WorldGenConfig.DEFAULT_SIZE)).capitalize()
+
+
 func difficulty() -> String:
 	return str(world_draft.get("difficulty", DEFAULT_DIFFICULTY))
 

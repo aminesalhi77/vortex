@@ -91,8 +91,15 @@ func _run() -> void:
 		_check(t_axe < t_hand, "an axe chops faster than the hand (%.1fs vs %.1fs)" % [t_axe, t_hand])
 
 	# --- Tool tiers ---
-	var ore_cell: Variant = _find_tile(world, Constants.T_GOLD)
-	_check(ore_cell != null, "found gold ore on the 2D slice")
+	# The tier rules are a mining question, not a generation one, so the probe
+	# puts its own gold block in solid ground. Where gold generates (520-1,040
+	# deep since task 14a) is checked by worldgen_probe W18-W19.
+	var gx := 40
+	var gz: int = world.get_surface_z(gx, 0) - 6
+	world.dig(gx, 0, gz)
+	world.place(gx, 0, gz, Constants.T_GOLD)
+	var ore_cell: Variant = Vector3i(gx, 0, gz) if world.get_tile(gx, 0, gz) == Constants.T_GOLD else null
+	_check(ore_cell != null, "a gold ore block sits in the ground")
 	if ore_cell != null:
 		var oc: Vector3i = ore_cell
 		player.call("set_tile_pos", Vector2(float(oc.x) + 0.5, float(oc.z + 1)))
@@ -103,9 +110,14 @@ func _run() -> void:
 		mining.set_tool(ItemRegistry.get_item("wooden_pickaxe"))
 		mining.update(0.0, oc, true)
 		_check(not mining.blocked_reason.is_empty(), "wooden pickaxe cannot mine gold either")
+		# Pickaxe chain (task 14a, decision D3): an ore needs the pickaxe one tier
+		# below the one it makes, so gold (-> gold pickaxe, tier 4) needs iron (3).
 		mining.set_tool(ItemRegistry.get_item("copper_pickaxe"))
 		mining.update(0.0, oc, true)
-		_check(mining.blocked_reason.is_empty(), "copper pickaxe can mine gold")
+		_check(not mining.blocked_reason.is_empty(), "copper pickaxe cannot mine gold")
+		mining.set_tool(ItemRegistry.get_item("iron_pickaxe"))
+		mining.update(0.0, oc, true)
+		_check(mining.blocked_reason.is_empty(), "iron pickaxe can mine gold")
 		var fast: float = mining.break_time(oc)
 		mining.set_tool(ItemRegistry.get_item("gold_pickaxe"))
 		_check(mining.break_time(oc) < fast, "a better pickaxe mines faster")
@@ -196,12 +208,3 @@ func _select(inv: PlayerInventory, item_id: String) -> void:
 	inv.remove_item(item_id, count)
 	inv.set_slot(PlayerInventory.AREA_HOTBAR, 0, {"item_id": item_id, "count": count})
 	inv.select_hotbar(0)
-
-
-func _find_tile(world: WorldData, tile: int) -> Variant:
-	for x in range(0, 2000):
-		var surf: int = world.get_surface_z(x, 0)
-		for z in range(surf - 280, surf - 90):
-			if world.get_tile(x, 0, z) == tile:
-				return Vector3i(x, 0, z)
-	return null

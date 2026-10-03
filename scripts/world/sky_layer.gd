@@ -68,15 +68,11 @@ const BIOME_FILES := {
 # _pick_biome() id → name, for the surface band only.
 const SURFACE_BIOME_NAMES := ["verdant_hills", "forest", "desert", "tundra"]
 
-# Depth below the local surface → biome, walked in order. The first band whose
-# range contains the depth wins; anything past the last is "mouth".
-const DEPTH_BANDS := [
-	[10, 60, "topsoil"],
-	[60, 200, "stonebeds"],
-	[200, 500, "crystal"],
-	[500, 700, "fungal"],
-	[700, 900, "ash"],
-]
+# Underground backgrounds follow the generator's layers (task 14a):
+# WorldData.layer_name_at() returns one of WorldGenConfig.LAYER_NAMES, and the
+# underground ones are the keys of the background table above. The first
+# TOPSOIL_ART_DEPTH tiles keep the surface art, as before.
+const TOPSOIL_ART_DEPTH := 10
 
 const BG_CANVAS_LAYER := -50
 
@@ -270,22 +266,22 @@ func _update_background(delta: float) -> void:
 
 
 # Which background the player is standing in. The surface band follows the
-# horizontal biome noise so walking cross-country crossfades; everything deeper
-# is a pure function of depth below the local surface.
+# horizontal biome so walking cross-country crossfades; everything deeper
+# follows the generated layer the player is standing in.
 func current_biome(player_x: int, player_z: int) -> String:
 	if _world == null:
 		return "verdant_hills"
 	var surface: int = _world.get_surface_z(player_x, 0)
 	var depth: int = surface - player_z
-	if depth < 10:
+	if depth < TOPSOIL_ART_DEPTH:
 		var id: int = int(_world._pick_biome(player_x, 0))
 		if id >= 0 and id < SURFACE_BIOME_NAMES.size():
 			return String(SURFACE_BIOME_NAMES[id])
 		return "verdant_hills"
-	for band: Array in DEPTH_BANDS:
-		if depth >= int(band[0]) and depth < int(band[1]):
-			return String(band[2])
-	return "mouth"
+	var layer: String = _world.layer_name_at(player_x, player_z)
+	if layer == "sky":
+		return "verdant_hills"
+	return layer
 
 
 # How strongly the background should show at this depth: 1 at the surface, 0 in

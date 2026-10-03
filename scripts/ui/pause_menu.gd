@@ -57,6 +57,14 @@ func _build() -> void:
 
 	column.add_child(UITheme.make_title("Paused", 22))
 
+	# The seed is how a world is shared: same seed + same size = same world.
+	var seed_text := GameSession.active_seed_text()
+	if not seed_text.is_empty():
+		var info := UITheme.make_label("Seed: %s  ·  %s world" % [seed_text, GameSession.active_size_label()], 14)
+		info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		info.name = "SeedLabel"
+		column.add_child(info)
+
 	column.add_child(_make_button("Resume Game", _on_resume))
 	column.add_child(_make_button("Settings", _on_settings))
 
@@ -64,6 +72,9 @@ func _build() -> void:
 	achievements.disabled = true
 	achievements.tooltip_text = "Coming soon"
 	column.add_child(achievements)
+	# After Resume, so keyboard focus still lands on Resume Game first.
+	if not seed_text.is_empty():
+		column.add_child(_make_button("Copy Seed", _on_copy_seed))
 
 	column.add_child(HSeparator.new())
 	column.add_child(_make_button("Quit to Main Menu", _on_quit_to_menu))
@@ -130,6 +141,10 @@ func _first_button(node: Node) -> Button:
 		if found != null:
 			return found
 	return null
+
+
+func _on_copy_seed() -> void:
+	DisplayServer.clipboard_set(GameSession.active_seed_text())
 
 
 func _on_resume() -> void:

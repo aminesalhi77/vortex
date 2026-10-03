@@ -8,15 +8,17 @@ extends RefCounted
 # --- World size ---
 const MAP_W := 48
 const MAP_H := 48
-# Total Z extent. Sized so the sky above the surface is generous rather than
-# cramped: the surface sits near Z 916, so this leaves ~620 open-air tiles
-# above it. Raising this must go through here only — WorldData.DEPTH derives
-# from it.
-const WORLD_DEPTH := 1536
+# Total Z extent: 4,000 for every world size (task 14a). The average surface
+# (SEA_LEVEL_Z) leaves 400 tiles of sky above it and 3,600 of underground below.
+# WorldData.DEPTH derives from this; the generator's copy is
+# WorldGenConfig.HEIGHT and the two must match.
+const WORLD_DEPTH := 4000
+const SEA_LEVEL_Z := 3600
 
 # --- Surface height range (Z levels near the top of the world) ---
-const MIN_SURFACE_Z := 890
-const MAX_SURFACE_Z := 940
+# Hills +-25, rare mountains to +170, rare valleys to -45 around SEA_LEVEL_Z.
+const MIN_SURFACE_Z := 3555
+const MAX_SURFACE_Z := 3770
 const BEDROCK_Z := 0
 
 # --- Tile dimensions (flat 2D side-view: squares, no isometric math) ---
@@ -84,6 +86,57 @@ const T_TORCH := 29
 const T_PLANKS := 30
 const T_STONE_BRICK := 31
 
+# --- World layer blocks (task 14a; WORLDGEN_PIPELINE.md section 7) ---
+# Appended, never renumbered. Art: assets/tiles/vortex/<catalog id>_16x16.png.
+const T_GRANITE := 32
+const T_SLATE := 33
+const T_LIMESTONE := 34
+const T_CRYSTAL_ROCK := 35
+const T_FUNGAL_ROCK := 36
+const T_ASH_STONE := 37
+const T_BASALT := 38
+const T_MAGMA_ROCK := 39
+const T_VOIDSTONE := 40
+const T_COAL := 41
+const T_SILVER := 42
+const T_DIAMOND := 43
+const T_SPORESTEEL := 44
+const T_EMBERITE := 45
+const T_VORTEXIUM := 46
+const T_HONEY := 47
+const T_CLAY := 48
+const T_MUD := 49
+const T_SWAMP_GRASS := 50
+const T_DUNE_SAND := 51
+const T_HARDENED_SAND := 52
+const T_SANDSTONE := 53
+const T_ICE := 54
+const T_ICE_STONE := 55
+const T_MYCELIUM := 56
+const T_SPORE_SOIL := 57
+const T_FUNGAL_STEM := 58
+const T_FUNGAL_CAP := 59
+const T_MARBLE := 60
+const T_GLOWING_QUARTZ := 61
+const T_AMETHYST := 62
+const T_GEODE := 63
+const T_ASH := 64
+const T_OBSIDIAN_BLOCK := 65
+const T_VOID_CRYSTAL := 66
+const T_IMPOSSIBLE := 67
+const T_WELL_STONE := 68
+const T_SPORE_BLOCK := 69
+
+# Every id world generation can place that is not one of the original 31.
+const WORLD_LAYER_TILES: Array[int] = [
+	T_GRANITE, T_SLATE, T_LIMESTONE, T_CRYSTAL_ROCK, T_FUNGAL_ROCK, T_ASH_STONE,
+	T_BASALT, T_MAGMA_ROCK, T_VOIDSTONE, T_COAL, T_SILVER, T_DIAMOND, T_SPORESTEEL,
+	T_EMBERITE, T_VORTEXIUM, T_HONEY, T_CLAY, T_MUD, T_SWAMP_GRASS, T_DUNE_SAND,
+	T_HARDENED_SAND, T_SANDSTONE, T_ICE, T_ICE_STONE, T_MYCELIUM, T_SPORE_SOIL,
+	T_FUNGAL_STEM, T_FUNGAL_CAP, T_MARBLE, T_GLOWING_QUARTZ, T_AMETHYST, T_GEODE,
+	T_ASH, T_OBSIDIAN_BLOCK, T_VOID_CRYSTAL, T_IMPOSSIBLE, T_WELL_STONE, T_SPORE_BLOCK,
+]
+
 # --- Sun / lighting ---
 const SUN_DIR := Vector2(-0.5524, -0.8336)
 const SUN_COLOR := Color(1.0, 0.96, 0.88)
@@ -94,74 +147,31 @@ const CAVE_DARKEN := 0.55	# multiply factor for tiles deep underground
 
 # Underground backdrop. Blended by view Z between BG_FADE_TOP_Z and
 # BG_FADE_BOTTOM_Z so a cave shows a void instead of sky-blue clear color.
-const BG_FADE_TOP_Z := 890
-const BG_FADE_BOTTOM_Z := 700
+# Top = the lowest surface; the fade takes the same 190 tiles it always did.
+const BG_FADE_TOP_Z := MIN_SURFACE_Z
+const BG_FADE_BOTTOM_Z := MIN_SURFACE_Z - 190
 const CAVE_BG_MID := Color(0.043, 0.071, 0.149)
 const CAVE_BG_DEEP := Color(0.020, 0.020, 0.063)
 
-# Depth-darkening curve. Fits surface 1.00, z=700 ~0.35, z=400 ~0.21, floor 0.15.
-const DARKNESS_SPAN := 740.0
+# Depth-darkening curve, measured down from LIGHT_FULL_Z. The span covers most
+# of the 3,600-tile underground (it was 740 of ~916 before task 14a), so the
+# upper layers stay readable and only The Mouth sits on the floor.
+# Fits: at LIGHT_FULL_Z 1.00, 600 below it ~0.41, 1,500 below ~0.27, bedrock 0.15.
+const LIGHT_FULL_Z := SEA_LEVEL_Z + 25
+const DARKNESS_SPAN := 2900.0
 const DARKNESS_FLOOR := 0.15
 const DARKNESS_CURVE := 0.238
 
-# --- Cave carving ---
-const CAVE_TUNNEL_THRESHOLD := 0.048		# |noise| below this becomes air
-const CAVE_WARP_AMPLITUDE := 8.0
-const CAVE_VERTICAL_COMPRESS := 0.8	# <1 flattens chambers into wide rooms
-const CAVE_SURFACE_CAP := 3			# never carve the top N tiles of a column
-const CAVE_ENTRANCE_CHANCE := 0.10
-const CAVE_ENTRANCE_ORIGIN_GUARD := 8	# no entrance this close to spawn
-const CAVE_ENTRANCE_DEPTH := 3		# entrance shaft depth
-const CAVE_CEILING_MOSS := true
-const CAVE_CEILING_MOSS_CHANCE := 0.35
-
-# --- Cave systems (Phase 7.8) ---
-# Four overlapping fields replace the single carve noise. Frequency sets the
-# feature size and the threshold sets how much of the field opens up, so one
-# coarse high-threshold field gives caverns and a fine low one gives tunnels.
-# cave_size_at() reports which system owns a cell, so consumers never have to
-# guess the system from a tile id.
+# --- Cave categories ---
+# cave_size_at() reports which cave system owns a carved cell. Since task 14a
+# the generator stores this in WorldGrid.meta; the numbers carving the caves
+# live in WorldGenConfig.
 const CAVE_NONE := 0
 const CAVE_POCKET := 1
 const CAVE_TUNNEL := 2
 const CAVE_CHAMBER := 3
 const CAVE_CAVERN := 4
-
-const CAVE_POCKET_FREQ := 0.12
-const CAVE_POCKET_THRESHOLD := 0.007
-const CAVE_TUNNEL_FREQ := 0.06
-const CAVE_CHAMBER_FREQ := 0.03
-const CAVE_CHAMBER_THRESHOLD := 0.020
-const CAVE_CHAMBER_MIN_DEPTH := 50
-const CAVE_CAVERN_FREQ := 0.012
-const CAVE_CAVERN_THRESHOLD := 0.007
-const CAVE_CAVERN_MIN_DEPTH := 200
-
-# Chamber features key off a coarse cell, so one room gets one cluster, one lake
-# and one chest roll however many tiles it spans.
-const CAVE_CELL := 32
-const CAVE_CLUSTER_CHANCE := 0.15
-const CAVE_CLUSTER_ORE_RATIO := 0.70
-const CAVE_CLUSTER_PLATE_SHARE := 0.6
-const CAVE_LAKE_CHANCE := 0.10
-const CAVE_LAKE_DEPTH_MIN := 300
-const CAVE_LAKE_DEPTH_MAX := 500
-const CAVE_LAKE_DEEP_CHANCE := 0.5
-const CAVE_CHEST_CHANCE := 0.005
 const CAVE_CHEST_OPENED := 1
-
-# --- Cave biome bands (depth below the local surface, not absolute Z) ---
-const CAVE_STONE_START_DEPTH := 20
-const CAVE_CRYSTAL_DEPTH_MIN := 250
-const CAVE_CRYSTAL_DEPTH_MAX := 500
-const CAVE_CRYSTAL_CHANCE := 0.05
-const CAVE_MUSHROOM_DEPTH_MIN := 500
-const CAVE_MUSHROOM_DEPTH_MAX := 700
-const CAVE_MUSHROOM_CHANCE := 0.03
-const CAVE_DEEP_DEPTH := 500
-const CAVE_LAVA_DEPTH_MIN := 700
-const CAVE_LAVA_DEPTH_MAX := 900
-const CAVE_LAVA_CHANCE := 0.04
 
 # --- Tile palettes ---
 const PALETTES := {
@@ -201,32 +211,45 @@ const PALETTES := {
 	# the rock they are cut from so a built wall reads against a cave wall.
 	T_PLANKS:		{ "top": Color(0.663, 0.459, 0.184), "side": Color(0.451, 0.298, 0.122) },
 	T_STONE_BRICK:	{ "top": Color(0.604, 0.604, 0.643), "side": Color(0.396, 0.396, 0.435) },
-}
-
-# --- Layer depth ranges (relative to surface Z of a column) ---
-# These are OFFSETS from the column's surface Z (which is ~890-940)
-const LAYER_DIRT_THICKNESS := 6		 # dirt extends Z-0 to Z-6 below surface
-const LAYER_GRAVEL_THICKNESS := 10	 # gravel transition Z-6 to Z-16
-# Below that is stone until Z 0
-
-# --- Ore veins (depth-relative: offset below the column's surface Z) ---
-# The surface varies MIN_SURFACE_Z..MAX_SURFACE_Z, so absolute Z bands would
-# bias every ore toward one part of the world.
-const ORE_REGION_SIZE := 32	# every ore seeds its veins inside a region this wide
-const ORE_VEIN_MIN_SIZE := 1	# tiles in the smallest vein of any band
-const ORE_VEIN_MAX_SIZE := 9	# tiles in the largest vein of any band
-const ORE_VEIN_REACH := 2	# max offset from a vein anchor, in tiles
-const ORE_BANDS := {
-	# veins = veins per ORE_REGION_SIZE x ORE_REGION_SIZE column region. Deeper
-	# bands get fewer and smaller veins, so rare ore stays a hunt while common
-	# ore clusters thickly near the surface where the player can find it.
-	# Veins are flat (one per x slot on a 2D slice). At most ORE_REGION_SIZE /
-	# (2 * ORE_VEIN_REACH + 1) = 6 veins fit in a region.
-	Constants.T_COPPER:	{ "depth_min": 5,	"depth_max": 50,	"veins": 3, "size_min": 5, "size_max": 9, "salt": 100 },
-	Constants.T_IRON:	{ "depth_min": 30,	"depth_max": 120,	"veins": 3, "size_min": 4, "size_max": 8, "salt": 200 },
-	Constants.T_GOLD:	{ "depth_min": 100,	"depth_max": 280,	"veins": 2, "size_min": 3, "size_max": 6, "salt": 300 },
-	Constants.T_CRYSTAL:	{ "depth_min": 250,	"depth_max": 550,	"veins": 2, "size_min": 3, "size_max": 5, "salt": 400 },
-	Constants.T_OBSIDIAN:	{ "depth_min": 500,	"depth_max": 950,	"veins": 1, "size_min": 2, "size_max": 4, "salt": 500 },
+	# World layer blocks (task 14a): the average colour of each tile's art.
+	T_GRANITE:	{ "top": Color(0.551, 0.453, 0.462), "side": Color(0.342, 0.281, 0.286) },
+	T_SLATE:	{ "top": Color(0.262, 0.283, 0.328), "side": Color(0.163, 0.175, 0.204) },
+	T_LIMESTONE:	{ "top": Color(0.631, 0.585, 0.500), "side": Color(0.391, 0.363, 0.310) },
+	T_CRYSTAL_ROCK:	{ "top": Color(0.168, 0.196, 0.375), "side": Color(0.104, 0.121, 0.232) },
+	T_FUNGAL_ROCK:	{ "top": Color(0.204, 0.242, 0.204), "side": Color(0.127, 0.150, 0.126) },
+	T_ASH_STONE:	{ "top": Color(0.406, 0.198, 0.169), "side": Color(0.252, 0.123, 0.105) },
+	T_BASALT:	{ "top": Color(0.258, 0.258, 0.303), "side": Color(0.160, 0.160, 0.188) },
+	T_MAGMA_ROCK:	{ "top": Color(0.566, 0.353, 0.245), "side": Color(0.351, 0.219, 0.152) },
+	T_VOIDSTONE:	{ "top": Color(0.218, 0.124, 0.389), "side": Color(0.135, 0.077, 0.241) },
+	T_COAL:	{ "top": Color(0.323, 0.323, 0.378), "side": Color(0.200, 0.200, 0.234) },
+	T_SILVER:	{ "top": Color(0.380, 0.382, 0.438), "side": Color(0.235, 0.237, 0.272) },
+	T_DIAMOND:	{ "top": Color(0.250, 0.286, 0.441), "side": Color(0.155, 0.177, 0.273) },
+	T_SPORESTEEL:	{ "top": Color(0.248, 0.304, 0.224), "side": Color(0.154, 0.188, 0.139) },
+	T_EMBERITE:	{ "top": Color(0.276, 0.240, 0.257), "side": Color(0.171, 0.149, 0.159) },
+	T_VORTEXIUM:	{ "top": Color(0.170, 0.125, 0.274), "side": Color(0.105, 0.078, 0.170) },
+	T_HONEY:	{ "top": Color(0.930, 0.660, 0.160), "side": Color(0.660, 0.420, 0.080) },
+	T_CLAY:	{ "top": Color(0.662, 0.470, 0.387), "side": Color(0.411, 0.292, 0.240) },
+	T_MUD:	{ "top": Color(0.301, 0.224, 0.155), "side": Color(0.187, 0.139, 0.096) },
+	T_SWAMP_GRASS:	{ "top": Color(0.266, 0.295, 0.159), "side": Color(0.165, 0.183, 0.099) },
+	T_DUNE_SAND:	{ "top": Color(0.822, 0.549, 0.289), "side": Color(0.510, 0.340, 0.179) },
+	T_HARDENED_SAND:	{ "top": Color(0.821, 0.668, 0.430), "side": Color(0.509, 0.414, 0.267) },
+	T_SANDSTONE:	{ "top": Color(0.688, 0.540, 0.346), "side": Color(0.427, 0.335, 0.215) },
+	T_ICE:	{ "top": Color(0.705, 0.868, 0.946), "side": Color(0.437, 0.538, 0.586) },
+	T_ICE_STONE:	{ "top": Color(0.352, 0.359, 0.418), "side": Color(0.218, 0.223, 0.259) },
+	T_MYCELIUM:	{ "top": Color(0.382, 0.184, 0.467), "side": Color(0.237, 0.114, 0.290) },
+	T_SPORE_SOIL:	{ "top": Color(0.307, 0.169, 0.377), "side": Color(0.190, 0.105, 0.234) },
+	T_FUNGAL_STEM:	{ "top": Color(0.719, 0.673, 0.582), "side": Color(0.446, 0.417, 0.361) },
+	T_FUNGAL_CAP:	{ "top": Color(0.559, 0.227, 0.560), "side": Color(0.347, 0.141, 0.347) },
+	T_MARBLE:	{ "top": Color(0.786, 0.786, 0.836), "side": Color(0.488, 0.488, 0.519) },
+	T_GLOWING_QUARTZ:	{ "top": Color(0.313, 0.339, 0.476), "side": Color(0.194, 0.210, 0.295) },
+	T_AMETHYST:	{ "top": Color(0.196, 0.198, 0.390), "side": Color(0.121, 0.123, 0.242) },
+	T_GEODE:	{ "top": Color(0.221, 0.222, 0.373), "side": Color(0.137, 0.137, 0.231) },
+	T_ASH:	{ "top": Color(0.337, 0.300, 0.308), "side": Color(0.209, 0.186, 0.191) },
+	T_OBSIDIAN_BLOCK:	{ "top": Color(0.167, 0.129, 0.300), "side": Color(0.104, 0.080, 0.186) },
+	T_VOID_CRYSTAL:	{ "top": Color(0.153, 0.104, 0.254), "side": Color(0.095, 0.064, 0.158) },
+	T_IMPOSSIBLE:	{ "top": Color(0.236, 0.146, 0.399), "side": Color(0.146, 0.091, 0.248) },
+	T_WELL_STONE:	{ "top": Color(0.352, 0.273, 0.514), "side": Color(0.218, 0.169, 0.319) },
+	T_SPORE_BLOCK:	{ "top": Color(0.408, 0.192, 0.443), "side": Color(0.253, 0.119, 0.275) },
 }
 
 # --- Naming ---
@@ -294,20 +317,77 @@ const HARDNESS := {
 	T_BEDROCK: INF,
 	T_LAVA: INF,
 	T_WATER: INF,
+	T_HONEY: INF,
+	T_WELL_STONE: INF,
+	# World layer blocks (task 14a), from data/blocks_catalog.json.
+	T_GRANITE: 1.10,
+	T_SLATE: 1.00,
+	T_LIMESTONE: 0.80,
+	T_CRYSTAL_ROCK: 1.10,
+	T_FUNGAL_ROCK: 1.10,
+	T_ASH_STONE: 1.40,
+	T_BASALT: 1.40,
+	T_MAGMA_ROCK: 1.60,
+	T_VOIDSTONE: 2.20,
+	T_COAL: 1.20,
+	T_SILVER: 1.50,
+	T_DIAMOND: 1.65,
+	T_SPORESTEEL: 1.80,
+	T_EMBERITE: 2.10,
+	T_VORTEXIUM: 2.40,
+	T_CLAY: 0.45,
+	T_MUD: 0.35,
+	T_SWAMP_GRASS: 0.35,
+	T_DUNE_SAND: 0.30,
+	T_HARDENED_SAND: 0.80,
+	T_SANDSTONE: 1.00,
+	T_ICE: 0.50,
+	T_ICE_STONE: 1.00,
+	T_MYCELIUM: 0.45,
+	T_SPORE_SOIL: 0.45,
+	T_FUNGAL_STEM: 0.60,
+	T_FUNGAL_CAP: 0.50,
+	T_MARBLE: 1.10,
+	T_GLOWING_QUARTZ: 1.20,
+	T_AMETHYST: 1.50,
+	T_GEODE: 1.60,
+	T_ASH: 0.40,
+	T_OBSIDIAN_BLOCK: 2.00,
+	T_VOID_CRYSTAL: 2.00,
+	T_IMPOSSIBLE: 2.50,
+	T_SPORE_BLOCK: 0.40,
 }
 
 
 # Lowest pickaxe tier that can mine a tile. Anything not listed is tier 0, so
 # the bare hand can still dig dirt, stone and wood (slowly) and the game can
-# always be started. Tiers: 0 hand, 1 wood, 2 copper, 3 iron, 4 gold.
+# always be started.
+# The chain (decision D3): an ore needs the pickaxe one tier below the pickaxe
+# it makes, and each layer's host rock needs the best pickaxe of the layer
+# above. Tiers match the pickaxes in data/items_catalog.json.
 const MIN_TIER := {
-	T_COPPER: 1, T_COPPER_EXPOSED: 1,
-	T_IRON: 1, T_IRON_EXPOSED: 1,
-	T_GOLD: 2, T_GOLD_EXPOSED: 2,
-	T_CRYSTAL: 3, T_CRYSTAL_EXPOSED: 3, T_CRYSTAL_FORMATION: 3,
-	T_OBSIDIAN: 4, T_OBSIDIAN_EXPOSED: 4,
+	# 1 Wooden
+	T_COPPER: 1, T_COPPER_EXPOSED: 1, T_GRANITE: 1, T_SLATE: 1, T_ICE_STONE: 1,
+	# 2 Copper
+	T_IRON: 2, T_IRON_EXPOSED: 2, T_SILVER: 2,
+	# 3 Iron
+	T_GOLD: 3, T_GOLD_EXPOSED: 3, T_CRYSTAL_ROCK: 3, T_MARBLE: 3, T_GLOWING_QUARTZ: 3,
+	# 4 Gold
+	T_CRYSTAL: 4, T_CRYSTAL_EXPOSED: 4, T_CRYSTAL_FORMATION: 4, T_DIAMOND: 4,
+	T_AMETHYST: 4, T_GEODE: 4,
+	# 5 Crystal
+	T_FUNGAL_ROCK: 5, T_SPORESTEEL: 5,
+	# 6 Sporesteel
+	T_ASH_STONE: 6, T_BASALT: 6, T_OBSIDIAN: 6, T_OBSIDIAN_EXPOSED: 6, T_OBSIDIAN_BLOCK: 6,
+	# 7 Obsidian
+	T_EMBERITE: 7, T_MAGMA_ROCK: 7,
+	# 8 Emberite
+	T_VOIDSTONE: 8, T_VORTEXIUM: 8, T_VOID_CRYSTAL: 8, T_IMPOSSIBLE: 8,
 }
-const TIER_NAMES := ["Hand", "Wooden", "Copper", "Iron", "Gold"]
+const TIER_NAMES := [
+	"Hand", "Wooden", "Copper", "Iron", "Gold",
+	"Crystal", "Sporesteel", "Obsidian", "Emberite", "Vortexium",
+]
 
 
 static func min_tier(tile: int) -> int:
@@ -348,7 +428,7 @@ static func side_color(tile: int) -> Color:
 
 
 static func is_solid(tile: int) -> bool:
-	if tile == T_AIR or tile == T_LEAVES or tile == T_WATER:
+	if tile == T_AIR or tile == T_LEAVES or tile == T_WATER or tile == T_HONEY:
 		return false
 	# A torch is a prop standing in the world, not a block: the player walks
 	# through it and it never becomes load-bearing terrain.
@@ -362,6 +442,8 @@ static func is_breakable(tile: int) -> bool:
 	if tile == T_WATER: return false
 	if tile == T_BEDROCK: return false
 	if tile == T_LAVA: return false
+	if tile == T_HONEY: return false
+	if tile == T_WELL_STONE: return false
 	return true
 
 
@@ -400,6 +482,44 @@ static func tile_name(tile: int) -> String:
 		T_OBSIDIAN_EXPOSED: return "Obsidian in Stone"
 		T_PLANKS: return "Planks"
 		T_STONE_BRICK: return "Stone Brick"
+		T_GRANITE: return "Granite"
+		T_SLATE: return "Slate"
+		T_LIMESTONE: return "Limestone"
+		T_CRYSTAL_ROCK: return "Crystal Rock"
+		T_FUNGAL_ROCK: return "Fungal Rock"
+		T_ASH_STONE: return "Ash Stone"
+		T_BASALT: return "Basalt"
+		T_MAGMA_ROCK: return "Magma Rock"
+		T_VOIDSTONE: return "Voidstone"
+		T_COAL: return "Coal Ore"
+		T_SILVER: return "Silver Ore"
+		T_DIAMOND: return "Diamond Ore"
+		T_SPORESTEEL: return "Sporesteel Ore"
+		T_EMBERITE: return "Emberite Ore"
+		T_VORTEXIUM: return "Vortexium Ore"
+		T_HONEY: return "Honey"
+		T_CLAY: return "Clay"
+		T_MUD: return "Mud"
+		T_SWAMP_GRASS: return "Swamp Grass"
+		T_DUNE_SAND: return "Dune Sand"
+		T_HARDENED_SAND: return "Hardened Sand"
+		T_SANDSTONE: return "Sandstone"
+		T_ICE: return "Ice"
+		T_ICE_STONE: return "Ice Stone"
+		T_MYCELIUM: return "Mycelium"
+		T_SPORE_SOIL: return "Spore Soil"
+		T_FUNGAL_STEM: return "Fungal Stem"
+		T_FUNGAL_CAP: return "Fungal Cap"
+		T_MARBLE: return "Marble"
+		T_GLOWING_QUARTZ: return "Glowing Quartz"
+		T_AMETHYST: return "Amethyst Cluster"
+		T_GEODE: return "Geode"
+		T_ASH: return "Ash"
+		T_OBSIDIAN_BLOCK: return "Obsidian Block"
+		T_VOID_CRYSTAL: return "Void Crystal"
+		T_IMPOSSIBLE: return "Impossible Geometry"
+		T_WELL_STONE: return "Well Stone"
+		T_SPORE_BLOCK: return "Spore Block"
 	return "Unknown"
 
 
@@ -447,7 +567,7 @@ static func screen_to_iso(_screen: Vector2) -> Vector2:
 # instead of fading forever.
 static func depth_darken(z: int) -> float:
 	var d: float = clampf(
-		(float(MAX_SURFACE_Z) - float(z)) / DARKNESS_SPAN, 0.0, 1.0
+		(float(LIGHT_FULL_Z) - float(z)) / DARKNESS_SPAN, 0.0, 1.0
 	)
 	var factor: float = 1.0 - (1.0 - DARKNESS_FLOOR) * pow(d, DARKNESS_CURVE)
 	return clampf(factor, DARKNESS_FLOOR, 1.0)

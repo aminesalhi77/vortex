@@ -34,7 +34,9 @@ Skill doc > this file > guesses, when they conflict.
 
 ### Key invariants (never violate)
 - World gen: pure function of (seed, config). No randf()/randi(). Derive per-pass sub-seeds.
-- World-gen numbers live in `Constants` (`ORE_BANDS`, `CAVE_*`, `MIN/MAX_SURFACE_Z`). Don't add new literals in `world_data.gd`.
+- World gen is an ordered list of passes (`scripts/world/gen/`, design in `cline_tasks/WORLDGEN_PIPELINE.md`). Every gen number lives in `WorldGenConfig`; tile ids, hardness and pickaxe tiers stay in `Constants`. Don't add literals to passes or `world_data.gd`.
+- World gen randomness: each pass uses its own `rng` / `GenRng.hash3(x, z, seed)` from `GenRng.pass_seed(world_seed, pass_name)`. Pass names are frozen once shipped. A planner never reads `grid.tiles`.
+- Seeds: same seed + same size + `WorldGenConfig.GEN_VERSION` = the same world. Text seeds go through `WorldSeed`/`GenRng`, never `String.hash()`.
 - Rendering: never one node per tile. Batch. Cull to camera + 1-2 tile margin.
 - Rendering: the world is drawn in BLOCK×BLOCK meshes (`WorldRenderer.BLOCK`). Never rebuild every block; edits go through `tile_changed`.
 - Rendering: light is a shader uniform in `WorldRenderer` (`TILE_SHADER_CODE`). Never bake light into meshes, because that forces rebuilds.
@@ -122,14 +124,15 @@ Skill doc > this file > guesses, when they conflict.
 ## Test workflow
 ```
 - Import:      godot --headless --import
-- World gen:   godot --headless -s res://tests/cave_probe.gd      → PASS=161 FAIL=0
-- Gameplay:    godot --headless -s res://tests/gameplay_probe.gd  → PASS=27 FAIL=0 (number grows as tasks add checks)
+- World gen:   godot --headless -s res://tests/worldgen_probe.gd  → PASS>=11 FAIL=0 (rises with tasks 14b-14h)
+- World API:   godot --headless -s res://tests/cave_probe.gd      → PASS=124 FAIL=0
+- Gameplay:    godot --headless -s res://tests/gameplay_probe.gd  → PASS=28 FAIL=0 (number grows as tasks add checks)
 - UI/art:      godot --headless -s res://tests/ui_probe.gd        → PASS=26 FAIL=0
 - Performance: godot --headless -s res://tests/perf_walk.gd       → PERF PASS
 - Everything:  GODOT=godot bash cline_tasks/tools/run_tests.sh  → ALL GREEN (one table for all tests)
 - Boot:        godot --headless --path . res://scenes/main.tscn --quit-after 400 → no SCRIPT ERROR
 - Test scripts run with -s cannot see autoloads at compile time: never type a variable as
-  VortexPlayer / DroppedItem / TreasureChest in tests/*.gd; use Node2D + get()/call().
+  VortexPlayer / DroppedItem / TreasureChest / PauseMenu in tests/*.gd; use Node2D + get()/call().
 ```
 - Manual: F5 in editor
 

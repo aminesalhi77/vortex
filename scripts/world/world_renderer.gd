@@ -1104,7 +1104,15 @@ func _draw_background() -> void:
 	if _background == null or world == null:
 		return
 	var bounds: Rect2 = _canvas_bounds()
-	var surface_y: float = Constants.tile_to_screen(0, _surface_z).y
+	# The void starts under the LOWEST surface on screen, not the player's own
+	# column: since task 14a mountains rise up to 170 tiles, and keying the
+	# horizon to a peak painted the open sky beside it as cave void.
+	var horizon_z: int = _surface_z
+	var col0: int = int(floor(bounds.position.x / float(TILE_W)))
+	var col1: int = int(ceil((bounds.position.x + bounds.size.x) / float(TILE_W)))
+	for col in range(col0, col1 + 1):
+		horizon_z = mini(horizon_z, world.get_surface_z(col, 0))
+	var surface_y: float = Constants.tile_to_screen(0, horizon_z).y
 	var bottom: float = bounds.position.y + bounds.size.y
 	# Whole canvas is underground: one flat fill is enough.
 	if bounds.position.y >= surface_y:

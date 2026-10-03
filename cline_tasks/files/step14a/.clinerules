@@ -1,0 +1,164 @@
+# Vortex — Project Rules for Cline
+
+## What this is
+2D side-scrolling survival-crafting game built in Godot 4.7 (GDScript only).
+Inspired by Terraria (side-view dig/build, gravity, jumping) + Project Zomboid (mood, survival pressure).
+VIEW: side-scroller. NOT isometric. NOT top-down.
+ART: hybrid — pixel-art foreground (16×16 tiles) + painterly watercolor backgrounds.
+
+## Required reads for every task
+Always read these before writing any code:
+1. `.clinerules` — this file
+2. `VISION.md` — art direction, block manifest, audio, priorities
+3. `PROJECT_BRIEF.md` — gameplay design, lore, systems
+
+## Per-task skill docs (read the relevant one before starting)
+Match the task type, read that doc in full before writing code:
+
+| Task type | Read first |
+|---|---|
+| World generation, seeds, caves, biomes, ores, structures, chunks | `docs/skills/sandbox-worldgen.md` |
+| Tile rendering, lighting, parallax, autotiling, camera, atlases | `docs/skills/tile-rendering-lighting.md` |
+| Tile collision, mining/placing, inventory, crafting, liquids, save/load | `docs/skills/sandbox-gameplay-systems.md` |
+| Designing content: tiers, biomes, bosses, NPCs, events, classes, game feel | `docs/skills/terraria-style-design.md` |
+| Combat, weapons, projectiles, damage, stats, buffs, items, modifiers | `docs/skills/sandbox-combat-items.md` |
+| Progression, world flags, boss AI, NPC housing, shops, events, biome spread | `docs/skills/sandbox-progression-npcs-events.md` |
+| Any UI: HUD, hotbar, inventory, chests, crafting menu, tooltips, menus, settings, input routing, UI scaling | `docs/skills/sandbox-ui-hud-inventory.md` |
+| Pixel-art look: palettes, readability, tile/sprite sheets, layered character animation, enemies, backgrounds, glowmasks | `docs/skills/sandbox-visual-style-animation.md` |
+| Game feel: UI motion, easing, tweens, screen transitions, screen shake, hit flash, damage numbers, particles, weather | `docs/skills/sandbox-juice-vfx-transitions.md` |
+| Character classes (warrior/ranger/mage/summoner): class model, resources, active abilities, passives, minions, cooldowns | `docs/skills/character-classes-abilities.md` |
+| Character creation and appearance: body, skin, hair, eyes, clothes, color tinting, palette swaps, helmets, vanity, dyes | `docs/skills/character-customization.md` |
+| Character development: XP and levels, level caps tied to bosses, class talent trees, ability ranks, respec, power budget | `docs/skills/character-progression-system.md` |
+
+Skill doc > this file > guesses, when they conflict.
+
+### Key invariants (never violate)
+- World gen: pure function of (seed, config). No randf()/randi(). Derive per-pass sub-seeds.
+- World gen is an ordered list of passes (`scripts/world/gen/`, design in `cline_tasks/WORLDGEN_PIPELINE.md`). Every gen number lives in `WorldGenConfig`; tile ids, hardness and pickaxe tiers stay in `Constants`. Don't add literals to passes or `world_data.gd`.
+- World gen randomness: each pass uses its own `rng` / `GenRng.hash3(x, z, seed)` from `GenRng.pass_seed(world_seed, pass_name)`. Pass names are frozen once shipped. A planner never reads `grid.tiles`.
+- Seeds: same seed + same size + `WorldGenConfig.GEN_VERSION` = the same world. Text seeds go through `WorldSeed`/`GenRng`, never `String.hash()`.
+- Rendering: never one node per tile. Batch. Cull to camera + 1-2 tile margin.
+- Rendering: the world is drawn in BLOCK×BLOCK meshes (`WorldRenderer.BLOCK`). Never rebuild every block; edits go through `tile_changed`.
+- Rendering: light is a shader uniform in `WorldRenderer` (`TILE_SHADER_CODE`). Never bake light into meshes, because that forces rebuilds.
+- Gameplay: ONE entry point for tile edits — `WorldData.dig()` / `WorldData.place()` (they emit `tile_changed`; the renderer listens). Never write `edits` directly.
+- Gameplay: resolve X then Y separately in collision. Never rotate AABBs.
+- Combat: ONE damage path, `Combat.hit()` (from task 11A). No `hp -=` anywhere else. Never compute damage inline.
+- Combat: stats recompute from base every tick. Never permanently add/subtract bonuses.
+- Combat: the player gets i-frames after any hit (`Health.invuln_time`, Terraria-style); one swing or one projectile hits a given enemy only once.
+- Progression: ONE condition evaluator (all/any/not). Reused everywhere.
+- Progression: bosses are state machines with phases. Never random every tick.
+- All: build a debug exporter/overlay early, before tuning.
+
+## Directory layout
+- scripts/core/ — constants, types, RNG, save, game_session, input_bindings, renown
+- scripts/world/ — WorldData (procedural), ChunkManager, WorldRenderer, TileGenerator, TreeLayer, DecorLayer, HoverOverlay, SkyLayer, Lighting
+- scripts/entities/ — Player, PlayerSprite, PlayerAnimation, PlayerInventory, PlayerStats, PlayerSkills, enemies, NPCs, DroppedItem, TreasureChest, Torch
+- scripts/items/ — item registry, item defs
+- scripts/crafting/ — recipes, stations
+- scripts/combat/ — damage, projectiles, status effects
+- scripts/fx/ — particles, screen shake, damage numbers
+- scripts/ui/ — menus, HUD, inventory, crafting UI
+- docs/skills/ — Opus-authored skill docs (see per-task table above)
+- data/ — JSON content (items, recipes, enemies, bosses, pets, mounts, renown)
+- assets/tiles/custom/ — 16×16 PNG tiles (loaded when USE_IMAGE_TILES = true)
+- assets/reference/ — Nano Banana art bible (not loaded by game)
+- tests/ — regression suites
+
+## Core architecture
+- `WorldData.get_tile(x, y, z)` — pure function, ANY integer (x, y). Z is 0..1023 (0 = bedrock, ~916 = surface).
+- **The 2D view reads the `y = 0` slice.** X = horizontal infinite, Z = vertical. Y locked to 0.
+- Player edits stored as `edits: Dictionary` keyed `Vector3i(x, y, z)`.
+- ChunkManager tracks XY chunks around player. Keys `Vector2i`. Chunk = 64×64 tiles.
+- WorldRenderer draws tiles as FLAT squares at 16×16 pixels. No isometric math. No diamonds.
+- Camera follows player in a side-scroller rectangle. Surface above, caves below.
+
+## Constants (scripts/core/constants.gd)
+- TILE_W = 16, TILE_H = 16 (SQUARE)
+- WORLD_DEPTH = 1024, MIN_SURFACE_Z = 890, MAX_SURFACE_Z = 940
+- CHUNK_X = 64, CHUNK_Y = 64, LOAD_RADIUS_X = 3, LOAD_RADIUS_Y = 2
+- Coordinates: `tile_to_screen(x, z) = (x * TILE_W, -z * TILE_H)`. Screen Y negative = up.
+- LIGHT_RADIUS, LIGHT_MIN, CULL_BELOW: see world_renderer.gd. Ask before changing.
+
+## View rules (CRITICAL)
+- Player is side-view. Faces left or right. Sprite 1-directional + horizontal flip.
+- Camera orthographic-ish. Horizontal always follows; vertical when underground. No rotation. Zoom 0.7×–2.5×.
+- Surface culled from render band at depth > 5.
+- Background: biome painterly (surface) or void #050508 (underground).
+- Caves are empty tile columns. Renderer skips them.
+- Do NOT add isometric math, diamonds, side walls, or 3D rendering.
+
+## ART DIRECTION (VISION.md has full manifest)
+- Foreground = pixel art, 16×16, crisp, nearest-neighbor filter
+- Backgrounds = painterly watercolor/Ghibli, per-biome images, 3-layer parallax
+- Player = 32×48 px (2 tiles wide, 3 tall)
+- Palette = rich saturated surface, cool dim underground, biome-specific tints
+- Outlines = 1px #1a1a2e on sprites only, NOT between same-type tiles
+- Depth darkening = per-tile brightness = `depth_darken(z)` × player light radius
+
+## GDScript 4.7 strictness
+1. Every `var x := value` needs a resolvable type. Dict lookups = Variant → annotate.
+2. `abs()` returns Variant → use `absf()` / `absi()`.
+3. `const X := Vector2(...).normalized()` fails → pre-compute literal.
+4. Prefer multi-line `if` blocks for readability. Single-line `if x: return y` is allowed.
+5. Empty `.tscn` crashes the project — never `touch` a scene file.
+6. Never use `class_name` colliding with a Godot native (Tree, Sky, Node, Viewport, CanvasItem, Resource, RefCounted, MeshInstance3D, etc.).
+7. TABS for indentation, NOT spaces.
+8. Type everything: `var x: float = 0.0`.
+
+## Code style
+- Type everything.
+- Prefer Dictionary when keys are non-sequential.
+- No comments unless "why" is non-obvious.
+- **Keep existing class names** — `TileGenerator`, `WorldRenderer`, `Player`, `TreeLayer`, `DecorLayer`, `HoverOverlay`, `DroppedItem`, `TreasureChest`, `PlayerSprite`, `PlayerAnimation`. Do not rename to `*2D`.
+
+## What NOT to do
+- Do NOT invent Godot API. Verify against Godot 4.7 docs.
+- Do NOT rewrite files that work — surgical edits.
+- Do NOT touch `.godot/` or `saves/`.
+- Do NOT add features not asked for.
+- Do NOT refactor "while you're at it".
+- Do NOT use isometric math, diamond shapes, or side walls.
+- Do NOT use 3D rendering.
+- Do NOT read the old isometric project for inspiration.
+
+## Test workflow
+```
+- Import:      godot --headless --import
+- World gen:   godot --headless -s res://tests/worldgen_probe.gd  → PASS>=11 FAIL=0 (rises with tasks 14b-14h)
+- World API:   godot --headless -s res://tests/cave_probe.gd      → PASS=124 FAIL=0
+- Gameplay:    godot --headless -s res://tests/gameplay_probe.gd  → PASS=28 FAIL=0 (number grows as tasks add checks)
+- UI/art:      godot --headless -s res://tests/ui_probe.gd        → PASS=26 FAIL=0
+- Performance: godot --headless -s res://tests/perf_walk.gd       → PERF PASS
+- Everything:  GODOT=godot bash cline_tasks/tools/run_tests.sh  → ALL GREEN (one table for all tests)
+- Boot:        godot --headless --path . res://scenes/main.tscn --quit-after 400 → no SCRIPT ERROR
+- Test scripts run with -s cannot see autoloads at compile time: never type a variable as
+  VortexPlayer / DroppedItem / TreasureChest / PauseMenu in tests/*.gd; use Node2D + get()/call().
+```
+- Manual: F5 in editor
+
+## Response protocol (IMPORTANT)
+When the user asks about a feature, bug, or "how does X work":
+1. FIRST: list which files are involved, one-line descriptions.
+2. SECOND: paste relevant code sections.
+3. THIRD: explain in plain language.
+4. STOP. Do not write code.
+5. Wait for "fix it" / "go".
+
+Never write or edit files in response to a question.
+
+## UI
+Every UI uses `UITheme` (`scripts/ui/ui_theme.gd`): `theme = UITheme.theme()` on the root, `UITheme.box(...)` for frames, `UITheme.make_icon(id)` for items. No `StyleBoxFlat`, no hard-coded colors. New item art comes from `cline_tasks/art_tools/`, never hand-edited.
+
+## Progress notes
+- Done: tasks 01-04 (renderer + light grid, trees, tool tiers, placing, 415 icons + Deep Well UI, 121 blocks, building blocks, torch).
+- Tile ids are saved in saves later: never renumber. 0-28 terrain, 29 torch, 30 planks, 31 stone brick. Next new tile id: 32.
+- Next: the combat steps in cline_tasks/START_HERE.md (10A, 11A, 11B, 11C, 12), one Cline chat each, prompts in cline_tasks/PROMPTS.md.
+- Tests: GODOT=<godot> bash cline_tasks/tools/run_tests.sh must end with ALL GREEN.
+
+## Priorities (VISION.md §7)
+1. **Stability** — bugs first. Movement, mining, physics.
+2. **Visual upgrade** — hybrid art, biome layers, weather.
+3. **Systems** — inventory, crafting, save/load, HUD.
+4. **Content** — blocks, biomes, enemies, bosses.
+
+Polish order: surface → player → HUD → caves → bosses → endgame.

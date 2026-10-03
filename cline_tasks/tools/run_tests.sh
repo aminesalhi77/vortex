@@ -31,8 +31,9 @@ echo "Importing..."
 "$GODOT" --headless --path . --import >"$LOGS/import.log" 2>&1
 
 # name | min PASS expected (0 = just FAIL=0) | task that added it
-TESTS="cave_probe:161:01/02
-gameplay_probe:27:02/04
+TESTS="cave_probe:124:01/14a
+worldgen_probe:11:14a
+gameplay_probe:28:02/14a
 ui_probe:26:02b
 tiles_probe:7:02c
 weapons_probe:13:10A

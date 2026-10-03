@@ -25,6 +25,18 @@ const EMISSION: Dictionary = {
 	Constants.T_LAVA: {"color": Color(1.0, 0.45, 0.15), "radius": 6.0, "strength": 0.9},
 	Constants.T_GLOW_MUSHROOM: {"color": Color(0.9, 0.55, 0.2), "radius": 5.0, "strength": 0.8},
 	Constants.T_CRYSTAL_FORMATION: {"color": Color(0.4, 0.75, 0.9), "radius": 5.0, "strength": 0.7},
+	# World layer blocks (task 14a). Only sparse tiles glow: the host rocks
+	# ash_stone and voidstone fill whole layers, so their art carries the glow
+	# instead of turning every on-screen tile into a light source.
+	Constants.T_MAGMA_ROCK: {"color": Color(1.0, 0.54, 0.16), "radius": 4.0, "strength": 0.8},
+	Constants.T_EMBERITE: {"color": Color(1.0, 0.54, 0.16), "radius": 3.0, "strength": 0.7},
+	Constants.T_VORTEXIUM: {"color": Color(0.55, 0.36, 0.96), "radius": 3.0, "strength": 0.7},
+	Constants.T_SPORE_SOIL: {"color": Color(1.0, 0.82, 0.25), "radius": 2.0, "strength": 0.4},
+	Constants.T_SPORE_BLOCK: {"color": Color(1.0, 0.82, 0.25), "radius": 2.0, "strength": 0.4},
+	Constants.T_GLOWING_QUARTZ: {"color": Color(0.95, 0.95, 1.0), "radius": 4.0, "strength": 0.6},
+	Constants.T_AMETHYST: {"color": Color(0.77, 0.6, 1.0), "radius": 3.0, "strength": 0.6},
+	Constants.T_VOID_CRYSTAL: {"color": Color(0.63, 0.4, 0.94), "radius": 4.0, "strength": 0.6},
+	Constants.T_WELL_STONE: {"color": Color(0.55, 0.36, 0.96), "radius": 5.0, "strength": 0.7},
 }
 
 
@@ -189,12 +201,23 @@ const TYPES := [
 	# Player-built blocks. World gen never places these; they exist so a crafted
 	# planks / stone_brick item has a tile to turn into.
 	Constants.T_PLANKS, Constants.T_STONE_BRICK,
+	# World layer blocks (task 14a): ids 32-69.
+	Constants.T_GRANITE, Constants.T_SLATE, Constants.T_LIMESTONE, Constants.T_CRYSTAL_ROCK,
+	Constants.T_FUNGAL_ROCK, Constants.T_ASH_STONE, Constants.T_BASALT, Constants.T_MAGMA_ROCK,
+	Constants.T_VOIDSTONE, Constants.T_COAL, Constants.T_SILVER, Constants.T_DIAMOND,
+	Constants.T_SPORESTEEL, Constants.T_EMBERITE, Constants.T_VORTEXIUM, Constants.T_HONEY,
+	Constants.T_CLAY, Constants.T_MUD, Constants.T_SWAMP_GRASS, Constants.T_DUNE_SAND,
+	Constants.T_HARDENED_SAND, Constants.T_SANDSTONE, Constants.T_ICE, Constants.T_ICE_STONE,
+	Constants.T_MYCELIUM, Constants.T_SPORE_SOIL, Constants.T_FUNGAL_STEM, Constants.T_FUNGAL_CAP,
+	Constants.T_MARBLE, Constants.T_GLOWING_QUARTZ, Constants.T_AMETHYST, Constants.T_GEODE,
+	Constants.T_ASH, Constants.T_OBSIDIAN_BLOCK, Constants.T_VOID_CRYSTAL, Constants.T_IMPOSSIBLE,
+	Constants.T_WELL_STONE, Constants.T_SPORE_BLOCK,
 ]
 
 # Tiles that fill their whole square with one material, so they get no lit
 # cap — banding them would read as a floor line through open water or leaves.
 const UNCAPPED := [
-	Constants.T_LEAVES, Constants.T_WATER, Constants.T_LAVA,
+	Constants.T_LEAVES, Constants.T_WATER, Constants.T_LAVA, Constants.T_HONEY,
 	Constants.T_GLOW_MUSHROOM, Constants.T_CRYSTAL_FORMATION,
 	# Built blocks are uncapped on purpose: a lit band on every tile would rule a
 	# bright line across a plank wall or a brick wall every 16 px. They carry their
@@ -249,6 +272,46 @@ const IMAGE_TILES := {
 	# Built blocks from the Vortex block set (planks / stone_brick, each with _v1/_v2).
 	Constants.T_PLANKS: "planks_16x16.png",
 	Constants.T_STONE_BRICK: "stone_brick_16x16.png",
+	# World layer blocks (task 14a). honey_16x16.png was made for this task with
+	# cline_tasks/art_tools; everything else was already in the 121-block set.
+	Constants.T_GRANITE: "granite_16x16.png",
+	Constants.T_SLATE: "slate_16x16.png",
+	Constants.T_LIMESTONE: "limestone_16x16.png",
+	Constants.T_CRYSTAL_ROCK: "crystal_rock_16x16.png",
+	Constants.T_FUNGAL_ROCK: "fungal_rock_16x16.png",
+	Constants.T_ASH_STONE: "ash_stone_16x16.png",
+	Constants.T_BASALT: "basalt_16x16.png",
+	Constants.T_MAGMA_ROCK: "magma_rock_16x16.png",
+	Constants.T_VOIDSTONE: "voidstone_16x16.png",
+	Constants.T_COAL: "coal_ore_16x16.png",
+	Constants.T_SILVER: "silver_ore_16x16.png",
+	Constants.T_DIAMOND: "diamond_ore_16x16.png",
+	Constants.T_SPORESTEEL: "sporesteel_ore_16x16.png",
+	Constants.T_EMBERITE: "emberite_ore_16x16.png",
+	Constants.T_VORTEXIUM: "vortexium_ore_16x16.png",
+	Constants.T_HONEY: "honey_16x16.png",
+	Constants.T_CLAY: "clay_16x16.png",
+	Constants.T_MUD: "mud_16x16.png",
+	Constants.T_SWAMP_GRASS: "swamp_grass_16x16.png",
+	Constants.T_DUNE_SAND: "dune_sand_16x16.png",
+	Constants.T_HARDENED_SAND: "hardened_sand_16x16.png",
+	Constants.T_SANDSTONE: "sandstone_16x16.png",
+	Constants.T_ICE: "ice_16x16.png",
+	Constants.T_ICE_STONE: "ice_stone_16x16.png",
+	Constants.T_MYCELIUM: "mycelium_16x16.png",
+	Constants.T_SPORE_SOIL: "spore_soil_16x16.png",
+	Constants.T_FUNGAL_STEM: "fungal_stem_16x16.png",
+	Constants.T_FUNGAL_CAP: "fungal_cap_16x16.png",
+	Constants.T_MARBLE: "marble_16x16.png",
+	Constants.T_GLOWING_QUARTZ: "glowing_quartz_16x16.png",
+	Constants.T_AMETHYST: "amethyst_cluster_16x16.png",
+	Constants.T_GEODE: "geode_16x16.png",
+	Constants.T_ASH: "ash_16x16.png",
+	Constants.T_OBSIDIAN_BLOCK: "obsidian_16x16.png",
+	Constants.T_VOID_CRYSTAL: "void_crystal_16x16.png",
+	Constants.T_IMPOSSIBLE: "impossible_geometry_16x16.png",
+	Constants.T_WELL_STONE: "well_stone_16x16.png",
+	Constants.T_SPORE_BLOCK: "spore_block_16x16.png",
 }
 
 # filename -> texture, loaded once. Absent files are simply missing from this.

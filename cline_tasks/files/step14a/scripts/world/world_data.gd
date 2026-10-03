@@ -1,0 +1,285 @@
+class_name WorldData
+extends RefCounted
+
+# ============================================================
+#	World data — a generated, finite world plus the player's edits
+# ============================================================
+#	Since task 14a the world is built once by WorldGenerator (an ordered list
+#	of Terraria-style passes, see cline_tasks/WORLDGEN_PIPELINE.md) into a
+#	WorldGrid, and this class reads it. The public API is unchanged, so the
+#	renderer, player, mining and layers did not have to change.
+#
+#	  - x runs -W/2 .. W/2-1 (W from the world size); beyond that is bedrock
+#	  - Z is bounded [0, DEPTH); DEPTH = 4,000 for every size
+#	  - y is accepted everywhere for compatibility but the world is one 2D
+#	    slice: every y reads the same generated tiles (edits still key on y)
+#	  - Same seed + same size + same GEN_VERSION -> the same world, always
+# ============================================================
+
+const DEPTH := Constants.WORLD_DEPTH
+var depth: int = DEPTH
+
+var seed_value: int
+var size_name: String = WorldGenConfig.DEFAULT_SIZE
+var grid: WorldGrid
+
+# Copies of the grid fields get_tile() touches, so the hot path is a couple of
+# comparisons and one array read.
+var _tiles: PackedByteArray
+var _half_width: int = 0
+var min_x: int = 0
+var max_x: int = 0
+var width: int = 0
+
+# Per-column caches. Each entry is 8-12 bytes.
+var top_z_cache: Dictionary = {}		# Vector2i → int
+var max_edit_z_cache: Dictionary = {}	# Vector2i → int (highest z ever edited in this column)
+var min_edit_z_cache: Dictionary = {}	# Vector2i → int (lowest z ever edited in this column)
+var edit_bounds_cache: Dictionary = {}	# Vector2i → bool (column has any edit at all)
+
+# Sparse overlay of everything the player has changed.
+# Key = Vector3i(x, y, z), Value = tile id.
+var edits: Dictionary = {}
+
+# Object state (a chest's opened flag, and later any other placed object) lives
+# beside the tile overlay rather than inside it: get_tile() hands an `edits`
+# value straight back as a tile id, so a non-tile sentinel stored there would
+# render as an unknown block.
+var object_state: Dictionary = {}
+
+# Emitted after dig() or place() changes a tile, so the renderer can rebuild
+# only the block that changed instead of the whole screen.
+signal tile_changed(x: int, y: int, z: int)
+
+
+# A pre-generated grid can be passed in (the loading screen generates on a
+# thread; probes share one grid between checks). Otherwise the world is
+# generated here, synchronously.
+func _init(seed_val: int, size: String = WorldGenConfig.DEFAULT_SIZE, pre_generated: WorldGrid = null) -> void:
+	seed_value = seed_val
+	size_name = size if WorldGenConfig.is_valid_size(size) else WorldGenConfig.DEFAULT_SIZE
+	if pre_generated != null:
+		grid = pre_generated
+	else:
+		grid = WorldGenerator.new().generate(seed_value, size_name)
+	_tiles = grid.tiles
+	_half_width = grid.half_width
+	min_x = grid.min_x
+	max_x = grid.max_x
+	width = grid.width
+
+
+# ============================================================
+#	Surface, layers, biomes
+# ============================================================
+
+func get_surface_z(x: int, _y: int) -> int:
+	if x < min_x or x > max_x:
+		return DEPTH - 1		# the bedrock wall runs to the top of the world
+	return grid.surface[x + _half_width]
+
+
+# WorldGenConfig.LAYER_* for a cell (sky, topsoil, stonebeds, crystal, fungal,
+# ash, mouth). Layer art, music and enemy spawns key off this.
+func layer_at(x: int, z: int) -> int:
+	return grid.layer_at(x, z)
+
+
+func layer_name_at(x: int, z: int) -> String:
+	return WorldGenConfig.LAYER_NAMES[grid.layer_at(x, z)]
+
+
+# Surface biome id of a column. Until task 14c every column is 0 (verdant).
+func surface_biome_at(x: int) -> int:
+	return int(grid.biome[clampi(x, min_x, max_x) + _half_width])
+
+
+# Kept for SkyLayer, which reads it for the surface background.
+func _pick_biome(x: int, _y: int) -> int:
+	return surface_biome_at(x)
+
+
+# ============================================================
+#	Tile access — the heart of the world
+# ============================================================
+
+func get_tile(x: int, y: int, z: int) -> int:
+	# Edits first — player changes override generated tiles
+	var ekey := Vector3i(x, y, z)
+	if edits.has(ekey):
+		return edits[ekey]
+	if z < 0 or z >= DEPTH:
+		return Constants.T_AIR
+	if x < min_x or x > max_x:
+		return Constants.T_BEDROCK
+	return _tiles[(x + _half_width) * DEPTH + z] - 1
+
+
+# Which cave system carved a cell (Constants.CAVE_*). Enemies read this to pick
+# spawns. Generated caves arrive in task 14e; until then this is CAVE_NONE.
+func cave_size_at(x: int, _y: int, z: int) -> int:
+	if z < 0 or z >= DEPTH or x < min_x or x > max_x:
+		return Constants.CAVE_NONE
+	return grid.cave_category(x, z)
+
+
+# Deterministic per-tile hash — always same answer for same input. Tree and
+# decor layers use it for render-side scatter; world generation itself uses
+# GenRng with per-pass seeds instead.
+func _hash(x: int, y: int, z: int, salt: int) -> float:
+	var h: int = (x * 374761393) ^ (y * 668265263) ^ (z * 1274126177) ^ salt
+	h = (h ^ (h >> 13)) * 1103515245
+	h = h ^ (h >> 16)
+	return float(h & 0xffff) / 65535.0
+
+
+# ============================================================
+#	Top tile of a column (used by renderer)
+# ============================================================
+
+func get_top_solid_z(x: int, y: int) -> int:
+	var key := Vector2i(x, y)
+	if top_z_cache.has(key):
+		return top_z_cache[key]
+
+	var surf := get_surface_z(x, y)
+
+	# The scan has to run DOWN from above the surface, not up from it: a dug
+	# shaft, a cave roof, or a removed overhang all leave the topmost solid tile
+	# below the procedural surface. Only an edit above the surface can raise it.
+	var top := surf
+	if edit_bounds_cache.has(key):
+		var max_e: int = max_edit_z_cache.get(key, -1)
+		if max_e > top:
+			top = max_e
+
+	var result := 3	# top bedrock tile; a column dug to bedrock stands here
+	for z in range(top, 3, -1):
+		if get_tile(x, y, z) != Constants.T_AIR:
+			result = z
+			break
+
+	top_z_cache[key] = result
+	return result
+
+
+# ============================================================
+#	Dig / place
+# ============================================================
+
+func dig(x: int, y: int, z: int) -> bool:
+	if z < 0 or z >= DEPTH:
+		return false
+	var t := get_tile(x, y, z)
+	if t == Constants.T_AIR:
+		return false
+	if not Constants.is_breakable(t):
+		return false
+	edits[Vector3i(x, y, z)] = Constants.T_AIR
+	_invalidate_column(x, y, z)
+	return true
+
+
+func place(x: int, y: int, z: int, tile_id: int) -> bool:
+	if z < 0 or z >= DEPTH:
+		return false
+	if get_tile(x, y, z) != Constants.T_AIR:
+		return false
+	edits[Vector3i(x, y, z)] = tile_id
+	_invalidate_column(x, y, z)
+	return true
+
+
+func _invalidate_column(x: int, y: int, z: int) -> void:
+	var key := Vector2i(x, y)
+	top_z_cache.erase(key)
+	edit_bounds_cache[key] = true
+	var cur_max: int = max_edit_z_cache.get(key, -1)
+	if z > cur_max:
+		max_edit_z_cache[key] = z
+	var cur_min: int = min_edit_z_cache.get(key, DEPTH)
+	if z < cur_min:
+		min_edit_z_cache[key] = z
+
+
+# Read-only view of a column's edit bounds, for diagnostics.
+func get_edit_bounds(x: int, y: int) -> Vector2i:
+	var key := Vector2i(x, y)
+	return Vector2i(
+		int(min_edit_z_cache.get(key, DEPTH)),
+		int(max_edit_z_cache.get(key, -1))
+	)
+
+
+func has_edits(x: int, y: int) -> bool:
+	return edit_bounds_cache.has(Vector2i(x, y))
+
+
+# ===========================================================
+#	Treasure chests
+# ===========================================================
+# Chests are placed by the generator (task 14h) into grid.chests as
+# Vector3i(x, 0, z). Until then the list is empty and these return nothing.
+
+func is_treasure_chest(x: int, _y: int, z: int) -> bool:
+	return grid.chests.has(Vector3i(x, 0, z))
+
+
+# Every chest whose column falls inside the given box. The box is inclusive and
+# a chest is returned at most once however wide the box is.
+func treasure_chests_in_region(x0: int, y0: int, x1: int, y1: int) -> Array[Vector3i]:
+	var found: Array[Vector3i] = []
+	if mini(y0, y1) > 0 or maxi(y0, y1) < 0:
+		return found
+	var lo_x := mini(x0, x1)
+	var hi_x := maxi(x0, x1)
+	for c: Vector3i in grid.chests:
+		if c.x >= lo_x and c.x <= hi_x:
+			found.append(c)
+	return found
+
+
+func set_chest_opened(cell: Vector3i) -> void:
+	object_state[cell] = Constants.CAVE_CHEST_OPENED
+
+
+func is_chest_opened(cell: Vector3i) -> bool:
+	return int(object_state.get(cell, 0)) == Constants.CAVE_CHEST_OPENED
+
+
+# Trees are placed by a hash of their column, so a chopped tree would grow back
+# the next time its chunk loads. Felled columns are remembered here (and belong
+# in the save file once save/load exists).
+var felled_trees: Dictionary = {}	# Vector2i(x, y) -> true
+
+
+func set_tree_felled(x: int, y: int) -> void:
+	felled_trees[Vector2i(x, y)] = true
+
+
+func is_tree_felled(x: int, y: int) -> bool:
+	return felled_trees.has(Vector2i(x, y))
+
+
+# True for a column inside the generated world (beyond it is the bedrock wall).
+func in_xy(x: int, _y: int) -> bool:
+	return x >= min_x and x <= max_x
+
+
+# ============================================================
+#	Spawn — near x = 0 on dry ground
+# ============================================================
+
+func find_spawn() -> Vector3i:
+	# The generator's spawn pass (task 14h) records a checked spot. Before it
+	# exists, walk outward from x = 0 to the first dry surface tile.
+	if grid.spawn != Vector3i.ZERO:
+		return grid.spawn
+	for r in range(0, 64):
+		for x: int in [r, -r]:
+			var tz := get_top_solid_z(x, 0)
+			var top_tile := get_tile(x, 0, tz)
+			if top_tile == Constants.T_AIR or top_tile == Constants.T_WATER or top_tile == Constants.T_HONEY:
+				continue
+			return Vector3i(x, 0, tz + 1)
+	return Vector3i(0, 0, Constants.SEA_LEVEL_Z + 1)

@@ -1,0 +1,1167 @@
+class_name WorldRenderer
+extends Node2D
+
+# ============================================================
+#	World renderer — flat 2D side-view, block meshes
+# ============================================================
+# Every tile is one flat TILE_W x TILE_H square; there is no diamond, no
+# elevation offset and no side wall. The tiles are grouped into BLOCK x BLOCK
+# blocks, and each block is one ArrayMesh that is built once and kept until a
+# tile inside it changes. Walking rebuilds nothing:
+#
+#   - the light around the player is a shader uniform, not vertex colour;
+#   - the tile light grid (torch, lava, glow mushroom, crystal) is a texture
+#     the shader samples, one texel per tile;
+#   - the underground view band is a shader uniform that discards per pixel;
+#   - a block's tiles are read once into a reusable buffer, so the noise world
+#     generator runs once per block instead of once per rebuild;
+#   - blocks scrolling into view are warmed a few rows per frame inside a time
+#     budget, and blocks scrolling away are freed.
+#
+# A tile edit drops only the block it landed in and the eight neighbours whose
+# autotile masks read across the border; they rebuild on the next frame.
+
+const TILE_W := Constants.TILE_W
+const TILE_H := Constants.TILE_H
+
+# --- Block meshes ---
+# Tiles per block edge. A block is the unit of geometry and of tile caching:
+# 16 tiles of 16px is a 256px square, so a screen holds a handful of blocks.
+const BLOCK := 16
+# One tile of ring kept around every block, because a tile's autotile mask
+# reads its four neighbours and at a block border those live next door.
+const RING := 1
+const TILE_STRIDE := BLOCK + 2 * RING
+const BLOCK_TILE_COUNT := TILE_STRIDE * TILE_STRIDE
+# Blocks around the screen that are pre-built so scrolling never shows a gap.
+const PREBUILD_MARGIN := 1
+# Time per frame spent preparing off-screen blocks. Filling a block's tile
+# buffer the first time costs ~3 ms (noise), so it is spread over frames one row
+# at a time; a block whose tiles are already buffered costs well under 1 ms.
+const PREBUILD_BUDGET_MS := 3.0
+# Blocks further than this (in blocks) outside the screen are freed.
+const EVICT_MARGIN := 4
+# Tiles of light map kept outside the screen, so a torch just off camera lights
+# the visible edge instead of popping in the moment it is stepped on.
+const LIGHT_MARGIN := 2
+
+# Atlas layout: one atlas slot per tile type x 16 merge masks x 3 jitters, each a
+# single 16x16 cell. The type count is read from TileGenerator rather than
+# repeated here, so adding a tile type needs no edit to this file.
+const ATLAS_COLS := 32
+const VARIANT_COUNT := 3
+const MASK_COUNT := TileGenerator.MASK_COUNT
+const CELLS_PER_TILE := MASK_COUNT * VARIANT_COUNT
+# Derived from TileGenerator so adding a tile type needs no edit here. This is a
+# static var rather than a const because Array.size() is a call, and GDScript
+# only folds literal arithmetic into a const expression.
+static var TILE_COUNT: int = TileGenerator.TYPES.size()
+
+# --- Underground visibility cull ---
+# How much of the column is drawn around the player. Near the surface the whole
+# column is visible so the sky reads; a few tiles down the surface is culled
+# away; deep down only a tight ceiling is kept overhead.
+const CULL_NEAR_DEPTH := 6
+const CULL_DEEP_DEPTH := 20
+const CULL_SURFACE_HEADROOM := 8
+const CULL_MID_HEADROOM := 8
+const CULL_DEEP_HEADROOM := 5
+const CULL_BELOW := 30
+
+# The column the cull is measured against, set from the player's position.
+var player_x: int = 0
+var _surface_z: int = 0
+
+var world: WorldData
+var chunk_manager: ChunkManager
+
+var view_x_min: int = 0
+var view_x_max: int = 64
+var view_z_min: int = 0
+var view_z_max: int = 64
+
+var last_drawn_version: int = -1
+var needs_redraw: bool = false
+
+var _atlas: ImageTexture
+var _cell_uv: Dictionary = {}
+var _atlas_size: Vector2i = Vector2i.ZERO
+
+# Autotile cache stats, filled in by _build_atlas and read by the debug overlay.
+var autotile_build_ms: float = 0.0
+var autotile_atlas_mb: float = 0.0
+var autotile_cells: int = 0
+
+# ============================================================
+#	Light map
+# ============================================================
+# One RGB value per tile of the visible region, reused between rebuilds: the
+# buffer is allocated once and refilled in place, never reallocated, because a
+# fresh array every rebuild is exactly the per-frame allocation the skill doc
+# warns about. Three floats per tile, row-major over the region.
+var _light_buf: PackedFloat32Array = PackedFloat32Array()
+var _light_region: Rect2i = Rect2i()
+var _light_valid: bool = false
+var light_rebuild_ms: float = 0.0
+var light_sources: int = 0
+
+# The same grid staged for the GPU: RGB8, one texel per tile, nearest filtered.
+# A byte buffer rather than per-pixel set_pixel calls, because this is uploaded
+# again every time the map moves with the screen. Black until the first upload,
+# so a frame drawn before the map exists is lit by the player light alone.
+var _light_px: PackedByteArray = PackedByteArray()
+var _light_tex: ImageTexture = null
+# Set when a tile changed: the map has to be recomputed, not just re-uploaded.
+var _light_dirty: bool = true
+
+# Size of the region the light map was last built for. The tiles themselves are
+# no longer copied here: a block's tile buffer already holds them, and
+# _scan_region() reads those buffers straight into the source list.
+var _region_size: Vector2i = Vector2i.ZERO
+# Light sources as flat x, tile, z triples. A packed int array rather than an
+# Array of Vector3i because every element of the latter is a boxed Variant, and
+# this is read once per source on every rebuild.
+var _sources: PackedInt32Array = PackedInt32Array()
+
+# Extra atlas cells beyond TYPES: props drawn on their own, not terrain. The
+# torch is here because cave_probe asserts an exact TYPES.size().
+const EXTRA_TILES: Array = [Constants.T_TORCH]
+
+var _material: ShaderMaterial = null
+var _background: Node2D = null
+
+# Vector2i(block_x, block_z) -> ArrayMesh, or null for a block with no tiles.
+# A null entry still counts as built: the block has nothing to draw until one of
+# its tiles changes, and _on_edit() drops it then.
+var _blocks: Dictionary = {}
+# The tiles a block covers plus its one-tile ring, so a tile and its four
+# autotile neighbours are always answered from the same buffer. This is where
+# the world generator runs: once per block, instead of once per mesh rebuild.
+var _tile_blocks: Dictionary = {}
+# Blocks part way through filling their tile buffer, spread over frames:
+# Vector2i -> next row to fill, and Vector2i -> the buffer so far.
+var _warming: Dictionary = {}
+var _warming_buf: Dictionary = {}
+# How much of WorldData's edit overlay has already been turned into block
+# invalidations. WorldData only ever adds keys, so a count is enough.
+var _edits_seen: int = 0
+# Block streaming stats for the debug overlay.
+var blocks_built_total: int = 0
+var last_build_ms: float = 0.0
+
+# Position of the light source in tile space; tiles far from it are dimmed on
+# top of the depth shade.
+var light_tile: Vector2 = Vector2.ZERO
+const LIGHT_RADIUS := 24.0
+# Floor for tiles outside the radius. At 0.34 the far field flattened to ~0.18
+# luminance against a #050508 void and read as "the world ends" rather than as
+# dim terrain. 0.50 keeps it clearly visible while staying far darker than the
+# lit tiles, and a torch (radius 8) still stands out against it.
+const LIGHT_MIN := 0.50
+
+# Per-pixel lighting. The two light terms the CPU used to bake into vertex
+# colours (the player's falloff and the tile light grid) are done here instead,
+# which is what lets a block's mesh stay valid while the player walks past it.
+# The math is deliberately the same as the CPU path it replaces — see
+# _shade_for() — so nothing about the look changes, only when the work happens.
+#
+# %d is filled in with TILE_W and TILE_H, so the tile size is never a literal.
+const TILE_SHADER_CODE := """
+shader_type canvas_item;
+
+uniform vec2 light_pos;
+uniform float light_radius;
+uniform float light_min;
+uniform float band_top;
+uniform float band_bottom;
+uniform sampler2D light_tex : filter_nearest, repeat_disable;
+uniform vec2 light_origin;
+uniform vec2 light_size;
+
+varying vec2 world_pos;
+
+void vertex() {
+	world_pos = VERTEX;
+}
+
+void fragment() {
+	if (world_pos.y < band_top || world_pos.y > band_bottom) {
+		discard;
+	}
+	// Same tile lookup as Constants.screen_to_tile(), so the seam between two
+	// tiles belongs to the lower one and the light grid lines up exactly.
+	vec2 tile = vec2(floor(world_pos.x / %d.0), ceil(-world_pos.y / %d.0));
+	float t = clamp(1.0 - distance(tile, light_pos) / light_radius, 0.0, 1.0);
+	float mul = light_min + (1.0 - light_min) * t * t;
+	// In Godot 4, COLOR already holds texture x vertex colour (depth shade).
+	vec4 c = COLOR;
+	vec3 player_lit = c.rgb * mul;
+	vec2 uv = (tile - light_origin + vec2(0.5)) / light_size;
+	vec3 lamp = texture(light_tex, uv).rgb;
+	COLOR = vec4(max(player_lit, lamp), c.a);
+}
+"""
+
+
+func setup(world_ref: WorldData, manager_ref: ChunkManager) -> void:
+	world = world_ref
+	chunk_manager = manager_ref
+	TileGenerator.build()
+	_build_atlas()
+
+	var shader := Shader.new()
+	shader.code = TILE_SHADER_CODE % [TILE_W, TILE_H]
+	_material = ShaderMaterial.new()
+	_material.shader = shader
+	material = _material
+	_update_uniforms()
+
+	# The cave void is painted by a child BEHIND this node, without the tile
+	# shader, so the band's per-pixel discard can never let the sky-blue clear
+	# colour show through an underground hole.
+	if _background == null:
+		_background = Node2D.new()
+		_background.name = "CaveBackground"
+		_background.show_behind_parent = true
+		_background.draw.connect(_draw_background)
+		add_child(_background)
+
+
+# Kept for callers from before block meshes: there is no full rebuild to ask
+# for any more, so this only marks the light map stale and repaints.
+func request_redraw() -> void:
+	needs_redraw = true
+	_light_dirty = true
+	queue_redraw()
+
+
+# Throws every block away. Only needed if the tile art or the atlas changes.
+func redraw_all() -> void:
+	_blocks.clear()
+	_tile_blocks.clear()
+	_warming.clear()
+	_warming_buf.clear()
+	_light_dirty = true
+	queue_redraw()
+
+
+func set_view_z(player_z: int, _underground: bool = false) -> void:
+	# The band is a property of the player's own depth, not of the world: the
+	# camera lags, and a band derived from it would leave the screen empty. The
+	# top of the band is culled against the local surface so the sky and the
+	# landscape above stop being drawn once the player is properly underground.
+	_surface_z = world.get_surface_z(player_x, 0)
+	var new_max: int = cull_top_for(_surface_z, player_z)
+	var new_min: int = cull_bottom_for(player_z)
+	new_max = mini(new_max, world.depth - 1)
+	new_min = maxi(new_min, 0)
+	if new_min > new_max:
+		new_min = new_max
+	if new_min != view_z_min or new_max != view_z_max:
+		view_z_min = new_min
+		view_z_max = new_max
+		# The band is only two shader uniforms now, so moving it costs nothing:
+		# no block is invalidated and nothing is rebuilt.
+
+
+# Topmost level drawn for a player standing at player_z.
+#
+# Near the surface the whole column is visible, sky included. Once the player is
+# a few tiles down the surface is no longer drawn at all, and past the deep
+# threshold only a tight ceiling remains — so digging down does not leave a
+# window of daylight hanging overhead.
+func cull_top_for(surface_z: int, player_z: int) -> int:
+	var depth: int = surface_z - player_z
+	if depth < CULL_NEAR_DEPTH:
+		return surface_z + CULL_SURFACE_HEADROOM
+	var headroom: int = CULL_MID_HEADROOM if depth < CULL_DEEP_DEPTH else CULL_DEEP_HEADROOM
+	return player_z + headroom
+
+
+# Bottommost level drawn.
+func cull_bottom_for(player_z: int) -> int:
+	return player_z - CULL_BELOW
+
+
+func _process(_delta: float) -> void:
+	if chunk_manager == null or world == null:
+		return
+	last_drawn_version = chunk_manager.get_version()
+	_poll_edits()
+	_stream_blocks()
+	_update_light()
+	_update_uniforms()
+	# Repainting is cheap now — one draw call per visible block — so it happens
+	# every frame, which keeps the background in step with the camera too.
+	queue_redraw()
+	if _background != null:
+		_background.queue_redraw()
+
+
+# The player's light and the view band are uniforms, so following the player
+# costs two set_shader_parameter() calls and no geometry work at all. This is
+# the whole point of the block renderer: walking used to dirty every visible
+# tile's vertex colour, which meant rebuilding the entire visible mesh.
+func _update_uniforms() -> void:
+	if _material == null:
+		return
+	_material.set_shader_parameter("light_pos", light_tile)
+	_material.set_shader_parameter("light_radius", LIGHT_RADIUS)
+	_material.set_shader_parameter("light_min", LIGHT_MIN)
+	# Tile z covers screen y from -z*TILE_H down to -(z-1)*TILE_H.
+	_material.set_shader_parameter("band_top", -float(view_z_max) * float(TILE_H))
+	_material.set_shader_parameter("band_bottom", -float(view_z_min - 1) * float(TILE_H))
+
+
+
+# ============================================================
+#	Atlas
+# ============================================================
+
+func _build_atlas() -> void:
+	if _atlas != null:
+		return
+	var started: int = Time.get_ticks_usec()
+	var cell := TILE_W
+	var slots: int = TILE_COUNT + EXTRA_TILES.size()
+	var total: int = slots * CELLS_PER_TILE
+	var rows: int = int(ceil(float(total) / float(ATLAS_COLS)))
+	var img := Image.create(cell * ATLAS_COLS, cell * rows, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	_atlas_size = img.get_size()
+	for t in TileGenerator.TYPES:
+		var tile: int = t
+		for v in VARIANT_COUNT:
+			# Fit the source art to a full cell once, then derive all 16 merge
+			# variants from that one fitted image. Fitting first matters: the
+			# merge copies interior pixels out to the border, so running it on
+			# the raw file would extrude transparent margin instead of material.
+			var fitted: Image = _fit_to_cell(TileGenerator.base_image(tile, v))
+			for m in MASK_COUNT:
+				var mask: int = m
+				var variant_img: Image = fitted.duplicate() as Image
+				if not TileGenerator.is_image_tile(tile):
+					TileGenerator.merge_edges(variant_img, mask)
+				img.blit_rect(variant_img, Rect2i(0, 0, cell, cell), _cell_origin(tile, mask, v))
+	# Props: already full-cell and transparent where empty, so they are blitted
+	# as drawn rather than cropped, scaled and border-bled like terrain.
+	for e in EXTRA_TILES:
+		var prop: int = e
+		var art: Image = TileGenerator.torch_image()
+		img.blit_rect(art, Rect2i(0, 0, cell, cell), _cell_origin(prop, 0, 0))
+	for t2 in TileGenerator.TYPES:
+		var tile2: int = t2
+		for v2 in VARIANT_COUNT:
+			for m2 in MASK_COUNT:
+				_cell_uv[_cell_key(tile2, m2, v2)] = _uv_of(tile2, m2, v2)
+	for e2 in EXTRA_TILES:
+		var prop2: int = e2
+		_cell_uv[_cell_key(prop2, 0, 0)] = _uv_of(prop2, 0, 0)
+	_atlas = ImageTexture.create_from_image(img)
+	var ms: float = float(Time.get_ticks_usec() - started) / 1000.0
+	# The atlas is the whole autotile cache, so its byte size is the number worth
+	# reporting: width * height * 4 for RGBA8.
+	var mb: float = float(_atlas_size.x * _atlas_size.y * 4) / (1024.0 * 1024.0)
+	autotile_build_ms = ms
+	autotile_atlas_mb = mb
+	autotile_cells = total
+	print("[Vortex] autotile atlas: %d cells (%dx%d) %.1f MB in %.1f ms" % [
+		total, _atlas_size.x, _atlas_size.y, mb, ms,
+	])
+
+
+# Pads a source tile out to a full TILE_W x TILE_H cell.
+#
+# The hand-made PNGs are 16x16 canvases whose art does not always reach the
+# edges: dirt draws a 10x10 square inside its 16x16 file, so 157 of the 256
+# pixels are transparent. Blitting that canvas verbatim drops the art into the
+# cell at 1:1 and leaves the padding showing as a gap, which reads as a tile
+# floating in the middle of its own square. Cropping to the used rect and
+# blitting that into a fresh cell scales the art up to fill the tile instead.
+#
+# Nearest sampling keeps the pixel art crisp — bilinear would soften it, which
+# defeats the point of drawing at 16px. A source that already fills its canvas
+# is returned untouched, so an unpadded tile costs nothing.
+func _fit_to_cell(src: Image) -> Image:
+	var cell: Image = _crop_and_scale(src)
+	return _bleed_border_alpha(cell)
+
+
+# Trims a source tile to the art it actually contains and scales that art to
+# fill a full TILE_W x TILE_H cell.
+#
+# The hand-made PNGs are 16x16 canvases whose art does not always reach the
+# edges: dirt draws a 10x10 square inside its 16x16 file, so 157 of the 256
+# pixels are transparent. Blitting that canvas verbatim drops the art into the
+# cell at 1:1 and leaves the padding showing as a gap, which reads as a tile
+# floating in the middle of its own square. Cropping to the used rect and
+# blitting that into a fresh cell scales the art up to fill the tile instead.
+#
+# Nearest sampling keeps the pixel art crisp — bilinear would soften it, which
+# defeats the point of drawing at 16px. A source that already fills its canvas
+# is returned untouched, so an unpadded tile costs nothing.
+func _crop_and_scale(src: Image) -> Image:
+	if src.get_width() != TILE_W or src.get_height() != TILE_H:
+		var scaled := Image.create(TILE_W, TILE_H, false, Image.FORMAT_RGBA8)
+		scaled.fill(Color(0, 0, 0, 0))
+		var fit := Rect2i(0, 0, mini(src.get_width(), TILE_W), mini(src.get_height(), TILE_H))
+		scaled.blit_rect(src, fit, Vector2i.ZERO)
+		return scaled
+	var used: Rect2i = src.get_used_rect()
+	if used.size.x >= TILE_W and used.size.y >= TILE_H:
+		return src
+	var crop := src.get_region(used)
+	if crop.get_width() == TILE_W and crop.get_height() == TILE_H:
+		return crop
+	crop.resize(TILE_W, TILE_H, Image.INTERPOLATE_NEAREST)
+	return crop
+
+
+# Closes the transparent margin left around a tile's art so neighbours butt
+# together instead of showing the background through the gap.
+#
+# The hand-made tiles are rounded blobs on a clear canvas, and cropping scales
+# the rounding along with the art — dirt's corners come back still rounded and
+# still transparent. Those clear corners read on screen as a dark seam around
+# every tile, which is the grid VISION.md section 1 rules out.
+#
+# The fill starts from clear pixels touching the border and spreads only
+# through connected clear regions, so it squares off the outer margin and stops
+# there. Anything clear but enclosed by art stays clear: the gaps between the
+# blades of a grass tile are interior, not margin, and filling them would turn
+# the blades into a solid block.
+func _bleed_border_alpha(img: Image) -> Image:
+	var w: int = img.get_width()
+	var h: int = img.get_height()
+	if w <= 0 or h <= 0:
+		return img
+	var out := img.duplicate() as Image
+	if out.get_format() != Image.FORMAT_RGBA8:
+		out.convert(Image.FORMAT_RGBA8)
+	# visited marks a pixel already queued or filled, so the spread cannot loop.
+	var visited := PackedByteArray()
+	visited.resize(w * h)
+	visited.fill(0)
+	var queue: Array[Vector2i] = []
+	for x in w:
+		_seed_border(out, visited, queue, x, 0)
+		_seed_border(out, visited, queue, x, h - 1)
+	for y in h:
+		_seed_border(out, visited, queue, 0, y)
+		_seed_border(out, visited, queue, w - 1, y)
+	# Neighbour order is fixed so a fill is deterministic across sessions.
+	const STEPS: Array[Vector2i] = [
+		Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
+	]
+	while not queue.is_empty():
+		var at: Vector2i = queue.pop_front()
+		var donor: Color = _nearest_opaque(out, at)
+		out.set_pixel(at.x, at.y, Color(donor.r, donor.g, donor.b, 1.0))
+		for step in STEPS:
+			var nx: int = at.x + step.x
+			var ny: int = at.y + step.y
+			if nx < 0 or ny < 0 or nx >= w or ny >= h:
+				continue
+			var idx: int = ny * w + nx
+			if visited[idx] == 1:
+				continue
+			if out.get_pixel(nx, ny).a >= 1.0:
+				continue
+			visited[idx] = 1
+			queue.append(Vector2i(nx, ny))
+	return out
+
+
+# Queues a clear border pixel for filling, unless something already claimed it.
+func _seed_border(img: Image, visited: PackedByteArray, queue: Array[Vector2i], x: int, y: int) -> void:
+	if x < 0 or y < 0 or x >= img.get_width() or y >= img.get_height():
+		return
+	var idx: int = y * img.get_width() + x
+	if visited[idx] == 1:
+		return
+	if img.get_pixel(x, y).a >= 1.0:
+		return
+	visited[idx] = 1
+	queue.append(Vector2i(x, y))
+
+
+# Closest fully opaque pixel to a position, found by expanding rings. Used as
+# the colour donor for a filled pixel so the margin keeps the tile's own hue
+# rather than turning into a neutral smear.
+func _nearest_opaque(img: Image, at: Vector2i) -> Color:
+	var w: int = img.get_width()
+	var h: int = img.get_height()
+	for r in range(1, maxi(w, h) + 1):
+		for dy in range(-r, r + 1):
+			for dx in range(-r, r + 1):
+				# Only the ring at this radius, not the filled square.
+				if absi(dx) != r and absi(dy) != r:
+					continue
+				var nx: int = at.x + dx
+				var ny: int = at.y + dy
+				if nx < 0 or ny < 0 or nx >= w or ny >= h:
+					continue
+				var c: Color = img.get_pixel(nx, ny)
+				if c.a >= 1.0:
+					return c
+	return img.get_pixel(at.x, at.y)
+
+
+
+
+func _cell_key(tile: int, mask: int, variant: int) -> Vector2i:
+	# Mask and variant share one int: 16 masks x 3 jitters fits in 6 bits, and
+	# packing them keeps the per-tile lookup a single dict hit in the draw loop.
+	return Vector2i(tile, mask * VARIANT_COUNT + variant)
+
+
+func _cell_index(tile: int, mask: int, variant: int) -> int:
+	var ti: int = _atlas_tile_index(tile)
+	if ti < 0:
+		return -1
+	return ti * CELLS_PER_TILE + mask * VARIANT_COUNT + variant
+
+
+# Position of a tile id in the atlas, counting TYPES first then the extras.
+func _atlas_tile_index(tile: int) -> int:
+	var ti: int = TileGenerator.TYPES.find(tile)
+	if ti >= 0:
+		return ti
+	var ei: int = EXTRA_TILES.find(tile)
+	if ei >= 0:
+		return TILE_COUNT + ei
+	return -1
+
+
+func _cell_origin(tile: int, mask: int, variant: int) -> Vector2i:
+	var idx: int = _cell_index(tile, mask, variant)
+	if idx < 0:
+		return Vector2i.ZERO
+	return Vector2i((idx % ATLAS_COLS) * TILE_W, (idx / ATLAS_COLS) * TILE_H)
+
+
+func _uv_of(tile: int, mask: int, variant: int) -> Rect2:
+	var origin: Vector2i = _cell_origin(tile, mask, variant)
+	return Rect2(
+		float(origin.x) / float(_atlas_size.x),
+		float(origin.y) / float(_atlas_size.y),
+		float(TILE_W) / float(_atlas_size.x),
+		float(TILE_H) / float(_atlas_size.y),
+	)
+
+
+# ============================================================
+#	Block streaming
+# ============================================================
+
+func _camera() -> Camera2D:
+	var vp := get_viewport()
+	if vp == null:
+		return null
+	return vp.get_camera_2d()
+
+
+# Tile-space rectangle on screen, intersected with the view band. x/y of the
+# Rect2i are column/Z; size is inclusive-exclusive like any Rect2i.
+#
+# The vertical range is the band from set_view_z(), not the camera: the camera
+# is smoothed and can lag far behind mid-fall, so intersecting the two would
+# collapse the rect to a single row and leave the screen empty.
+func _screen_tiles() -> Rect2i:
+	var x0: int = -32
+	var x1: int = 32
+	var cam := _camera()
+	if cam != null:
+		var half: Vector2 = get_viewport_rect().size * 0.5 / cam.zoom
+		var center: Vector2 = cam.get_screen_center_position()
+		var a: Vector2i = Constants.screen_to_tile(center - half)
+		var b: Vector2i = Constants.screen_to_tile(center + half)
+		x0 = mini(a.x, b.x)
+		x1 = maxi(a.x, b.x)
+	view_x_min = x0
+	view_x_max = x1
+	return Rect2i(x0, view_z_min, x1 - x0 + 1, maxi(view_z_max - view_z_min + 1, 1))
+
+
+func _block_of(x: int, z: int) -> Vector2i:
+	return Vector2i(floori(float(x) / float(BLOCK)), floori(float(z) / float(BLOCK)))
+
+
+# Inclusive block-index range covering a tile rect, grown by `margin` blocks.
+# The size is hi - lo + 1 so the returned Rect2i follows the usual convention:
+# `end` is one past the last block and every loop over it is half-open. Getting
+# this wrong by one drops the edge blocks, which shows up as a missing strip of
+# ground under the player's feet.
+func _block_range(tiles: Rect2i, margin: int) -> Rect2i:
+	var lo: Vector2i = _block_of(tiles.position.x, tiles.position.y)
+	var hi: Vector2i = _block_of(tiles.end.x - 1, tiles.end.y - 1)
+	lo -= Vector2i(margin, margin)
+	hi += Vector2i(margin, margin)
+	var max_bz: int = floori(float(world.depth - 1) / float(BLOCK))
+	lo.y = maxi(lo.y, 0)
+	hi.y = mini(hi.y, max_bz)
+	if hi.x < lo.x or hi.y < lo.y:
+		return Rect2i()
+	return Rect2i(lo, hi - lo + Vector2i.ONE)
+
+
+func _stream_blocks() -> void:
+	var t0: int = Time.get_ticks_usec()
+	var built: int = 0
+	var screen: Rect2i = _block_range(_screen_tiles(), 0)
+	# On screen: build now, whatever it costs, so the player never sees a hole.
+	for bz in range(screen.position.y, screen.end.y):
+		for bx in range(screen.position.x, screen.end.x):
+			var key := Vector2i(bx, bz)
+			if not _blocks.has(key):
+				_fill_block_tiles(key)
+				_blocks[key] = _build_block(key)
+				built += 1
+	# Just off screen: fill the tile buffers a row at a time within a time
+	# budget, then build, so a block is ready before it scrolls into view.
+	var deadline: int = t0 + int(PREBUILD_BUDGET_MS * 1000.0)
+	var around: Rect2i = screen.grow(PREBUILD_MARGIN)
+	for bz2 in range(around.position.y, around.end.y):
+		for bx2 in range(around.position.x, around.end.x):
+			if Time.get_ticks_usec() >= deadline:
+				break
+			var key2 := Vector2i(bx2, bz2)
+			if _blocks.has(key2):
+				continue
+			if _warm_block(key2, deadline):
+				_blocks[key2] = _build_block(key2)
+				built += 1
+	if built > 0:
+		blocks_built_total += built
+		last_build_ms = float(Time.get_ticks_usec() - t0) / 1000.0
+	_evict_far_blocks(screen)
+
+
+# Fills a block's tile buffer in one go. This is the only place a block pays for
+# the world generator, and it happens once per block rather than once per
+# rebuild — which is where nearly all of the frame time used to go.
+func _fill_block_tiles(key: Vector2i) -> void:
+	var buf := PackedInt32Array()
+	buf.resize(BLOCK_TILE_COUNT)
+	buf.fill(0)
+	var x0: int = key.x * BLOCK - RING
+	var z0: int = key.y * BLOCK - RING
+	for dz in TILE_STRIDE:
+		var wz: int = z0 + dz
+		if wz < 0 or wz >= world.depth:
+			continue
+		for dx in TILE_STRIDE:
+			buf[dz * TILE_STRIDE + dx] = world.get_tile(x0 + dx, 0, wz)
+	_tile_blocks[key] = buf
+
+
+# Same work as _fill_block_tiles(), spread over frames until `deadline`.
+# Returns true once every row is filled, in which case the buffer is cached and
+# the block can be built.
+func _warm_block(key: Vector2i, deadline: int) -> bool:
+	var row: int = int(_warming.get(key, 0))
+	var held: Variant = _warming_buf.get(key)
+	var buf: PackedInt32Array
+	if held == null:
+		buf = PackedInt32Array()
+		buf.resize(BLOCK_TILE_COUNT)
+		buf.fill(0)
+	else:
+		buf = held
+	var x0: int = key.x * BLOCK - RING
+	var z0: int = key.y * BLOCK - RING
+	while row < TILE_STRIDE:
+		if Time.get_ticks_usec() >= deadline:
+			_warming[key] = row
+			_warming_buf[key] = buf
+			return false
+		var wz: int = z0 + row
+		if wz >= 0 and wz < world.depth:
+			for dx in TILE_STRIDE:
+				buf[row * TILE_STRIDE + dx] = world.get_tile(x0 + dx, 0, wz)
+		row += 1
+	_warming.erase(key)
+	_warming_buf.erase(key)
+	_tile_blocks[key] = buf
+	return true
+
+
+
+# ============================================================
+#	Mesh
+# ============================================================
+
+func _evict_far_blocks(screen: Rect2i) -> void:
+	var keep: Rect2i = screen.grow(EVICT_MARGIN)
+	# Keys are copied first: erasing from a Dictionary while iterating its own
+	# keys is what turns a cleanup pass into a crash.
+	for key_v: Variant in _blocks.keys():
+		var key: Vector2i = key_v
+		if not keep.has_point(key):
+			_blocks.erase(key)
+	for key_v2: Variant in _tile_blocks.keys():
+		var key2: Vector2i = key_v2
+		if not keep.has_point(key2):
+			_tile_blocks.erase(key2)
+	for key_v3: Variant in _warming.keys():
+		var key3: Vector2i = key_v3
+		if not keep.has_point(key3):
+			_warming.erase(key3)
+			_warming_buf.erase(key3)
+
+
+# A tile changed at a known cell: drop the blocks that show it. main.gd calls
+# this from its dig and place handlers, because a cell that is edited twice —
+# dig a hole, drop a block back in it, dig again — overwrites the same key in
+# WorldData's edit overlay, so watching that overlay for new keys cannot see the
+# second and third edit. This is the exact path; the poll below is the net for
+# edits made without it.
+func notify_tile_edited(cell: Vector3i) -> void:
+	if cell.y != 0:
+		return
+	_invalidate_around(cell.x, cell.z)
+	_light_dirty = true
+
+
+# WorldData keeps every player edit in one dictionary and only ever adds to it,
+# so this poll only has to catch edits made without notify_tile_edited() — a
+# script reaching into the world directly, or the overlay being replaced whole.
+# It reads the world's public state rather than adding a signal to it, which
+# keeps invalidation out of the world's half of the system.
+func _poll_edits() -> void:
+	var n: int = world.edits.size()
+	if n == _edits_seen:
+		return
+	# An overlay that shrank was replaced wholesale (a save load), so nothing
+	# cached about it can be trusted any more.
+	if n < _edits_seen:
+		_blocks.clear()
+		_tile_blocks.clear()
+		_warming.clear()
+		_warming_buf.clear()
+	var keys: Array = world.edits.keys()
+	var i: int = mini(_edits_seen, keys.size())
+	while i < n:
+		var key: Vector3i = keys[i]
+		_invalidate_around(key.x, key.z)
+		i += 1
+	_edits_seen = n
+	_light_dirty = true
+
+
+# A tile changed: drop the block holding it plus the eight around it, whose
+# autotile masks read across the border. They rebuild on the next frame.
+func _invalidate_around(x: int, z: int) -> void:
+	var b: Vector2i = _block_of(x, z)
+	for dz in range(-1, 2):
+		for dx in range(-1, 2):
+			var key := Vector2i(b.x + dx, b.y + dz)
+			_blocks.erase(key)
+			_tile_blocks.erase(key)
+			_warming.erase(key)
+			_warming_buf.erase(key)
+
+
+# ============================================================
+#	Light map placement
+# ============================================================
+
+# Tile rect the light map covers: the screen plus a small margin, so a torch
+# just off camera still lights the visible edge. X is unbounded in both
+# directions (the world is infinite sideways); only Z is clamped.
+func _light_rect() -> Rect2i:
+	var screen: Rect2i = _screen_tiles().grow(LIGHT_MARGIN)
+	var z0: int = maxi(screen.position.y, 0)
+	var z1: int = mini(screen.end.y, world.depth)
+	if z1 <= z0:
+		z1 = z0 + 1
+	return Rect2i(screen.position.x, z0, maxi(screen.size.x, 1), z1 - z0)
+
+
+# Recomputes the light map only when the rect it covers moved or a tile changed.
+# A recompute is a scan of buffered tiles plus one splat per source; the
+# expensive part, asking the world generator, is already answered by the block
+# tile buffers.
+func _update_light() -> void:
+	var rect: Rect2i = _light_rect()
+	if not _light_dirty and rect == _light_region:
+		return
+	_light_dirty = false
+	rebuild_light(rect)
+	_upload_light()
+
+
+func _build_block(key: Vector2i) -> ArrayMesh:
+	var verts := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	var colors := PackedColorArray()
+	var indices := PackedInt32Array()
+	var x0: int = key.x * BLOCK
+	var z0: int = key.y * BLOCK
+	for z in range(z0, z0 + BLOCK):
+		if z < 0 or z >= world.depth:
+			continue
+		for x in range(x0, x0 + BLOCK):
+			_push_tile(x, z, verts, uvs, colors, indices)
+	if indices.is_empty():
+		return null
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_COLOR] = colors
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
+
+
+func _push_tile(
+	x: int, z: int,
+	verts: PackedVector2Array, uvs: PackedVector2Array,
+	colors: PackedColorArray, indices: PackedInt32Array
+) -> void:
+	# Only the y = 0 slice is drawn: the 2D side-view has no second grid axis,
+	# so the world is read as a single vertical sheet. The tile id comes from
+	# this block's own tile buffer, so the pass costs no world queries.
+	var tile: int = _tile_cached(x, z)
+	if tile == Constants.T_AIR:
+		return
+	var variant: int = _variant_for(tile, x, z)
+	var uv: Variant = _cell_uv.get(_cell_key(tile, _mask_for(x, z, tile), variant))
+	if uv == null:
+		return
+	var uv_rect: Rect2 = uv
+	_push_quad(Constants.tile_rect(x, z), uv_rect, _tile_color(x, z), verts, uvs, colors, indices)
+
+
+# A prop is drawn exactly as authored, with no jitter: its atlas cell only
+# exists at variant 0, so asking for a jitter finds nothing and the tile is
+# silently left out of the mesh.
+func _variant_for(tile: int, x: int, z: int) -> int:
+	if EXTRA_TILES.has(tile):
+		return 0
+	return TileGenerator.variant_for(x, z)
+
+
+# Vertex colour is the depth shade alone; the light grid and the player's falloff
+# are the shader's job. Without a shader — headless, or a driver that refused to
+# compile it — the CPU path below is used instead, so the world is still lit.
+func _tile_color(x: int, z: int) -> Color:
+	if _material != null:
+		var shade: Color = Constants.tile_shade(z)
+		shade.a = 1.0
+		return shade
+	return _shade_for(x, z)
+
+
+# The 4-bit cardinal merge mask for a tile, read straight from its four
+# neighbours. Z increases upward here, so z+1 is north and z-1 is south, which
+# matches the edges the generator fills for those two bits.
+#
+# Recomputed for every tile when its block is built rather than cached per tile:
+# the block tile buffer holds a one-tile ring, so the four neighbours are always
+# in the same buffer, and _invalidate_around() drops every block whose ring read
+# an edited tile — which is what keeps this always current.
+func _mask_for(x: int, z: int, tile: int) -> int:
+	# A torch is a prop: it must never fuse with the wall it stands against, or
+	# with another torch, so it always draws its bare art.
+	if tile == Constants.T_TORCH:
+		return 0
+	var m: int = 0
+	if TileGenerator.connects(tile, _tile_cached(x, z + 1)):
+		m |= TileGenerator.MASK_N
+	if TileGenerator.connects(tile, _tile_cached(x + 1, z)):
+		m |= TileGenerator.MASK_E
+	if TileGenerator.connects(tile, _tile_cached(x, z - 1)):
+		m |= TileGenerator.MASK_S
+	if TileGenerator.connects(tile, _tile_cached(x - 1, z)):
+		m |= TileGenerator.MASK_W
+	return m
+
+# Depth shade, then a falloff around the light source so a lit pocket reads
+# against the dark around it without a second pass, then any torch or emissive
+# tile from the light map, taken as a max so a torch in a dark cave lifts the
+# whole pocket toward full brightness instead of only tinting it.
+func _shade_for(x: int, z: int) -> Color:
+	var base: Color = Constants.tile_shade(z)
+	var d: float = Vector2(float(x), float(z)).distance_to(light_tile)
+	if d >= LIGHT_RADIUS:
+		var far := Color(base.r * LIGHT_MIN, base.g * LIGHT_MIN, base.b * LIGHT_MIN, 1.0)
+		return _max_with_light(far, x, z)
+	var t: float = 1.0 - d / LIGHT_RADIUS
+	var mul: float = LIGHT_MIN + (1.0 - LIGHT_MIN) * t * t
+	return _max_with_light(Color(base.r * mul, base.g * mul, base.b * mul, 1.0), x, z)
+
+
+func _max_with_light(shaded: Color, x: int, z: int) -> Color:
+	var l: Color = light_at(x, z)
+	if l.r == 0.0 and l.g == 0.0 and l.b == 0.0:
+		return shaded
+	return Color(maxf(shaded.r, l.r), maxf(shaded.g, l.g), maxf(shaded.b, l.b), 1.0)
+
+
+# Light contribution for one tile, or black outside the computed region.
+func light_at(x: int, z: int) -> Color:
+	if not _light_valid:
+		return Color(0, 0, 0, 1)
+	var lx: int = x - _light_region.position.x
+	var lz: int = z - _light_region.position.y
+	if lx < 0 or lz < 0 or lx >= _light_region.size.x or lz >= _light_region.size.y:
+		return Color(0, 0, 0, 1)
+	var i: int = (lz * _light_region.size.x + lx) * 3
+	return Color(_light_buf[i], _light_buf[i + 1], _light_buf[i + 2], 1.0)
+
+
+# Reads every tile in the region once and notes which of them are light sources.
+#
+# It walks the region block by block rather than tile by tile: a block's tiles
+# live in one contiguous buffer, so resolving that buffer once per block span
+# replaces a dictionary lookup and a Vector2i key per tile. Only tiles no block
+# has answered for yet reach the world generator.
+func _scan_region(region: Rect2i) -> void:
+	var w: int = maxi(region.size.x, 1)
+	var h: int = maxi(region.size.y, 1)
+	_region_size = Vector2i(w, h)
+	_sources.clear()
+	for z in h:
+		var wz: int = region.position.y + z
+		var x: int = 0
+		while x < w:
+			var wx: int = region.position.x + x
+			var key: Vector2i = _block_of(wx, wz)
+			# How far this block still reaches into the region from wx.
+			var span: int = mini((key.x + 1) * BLOCK - wx, w - x)
+			if _tile_blocks.has(key):
+				var buf: PackedInt32Array = _tile_blocks[key]
+				var at: int = (wz - (key.y * BLOCK - RING)) * TILE_STRIDE \
+					+ (wx - (key.x * BLOCK - RING))
+				for i in span:
+					var t: int = buf[at + i]
+					if TileGenerator.emits(t):
+						_sources.append(wx + i)
+						_sources.append(t)
+						_sources.append(wz)
+			else:
+				for i in span:
+					var t2: int = world.get_tile(wx + i, 0, wz)
+					if TileGenerator.emits(t2):
+						_sources.append(wx + i)
+						_sources.append(t2)
+						_sources.append(wz)
+			x += span
+
+
+# A tile's id, from the block tile buffer that owns it — every block keeps a
+# one-tile ring, so a tile's four autotile neighbours are answered by the same
+# buffer — and from the world only for tiles no block has covered yet.
+func _tile_cached(x: int, z: int) -> int:
+	var key: Vector2i = _block_of(x, z)
+	if _tile_blocks.has(key):
+		var buf: PackedInt32Array = _tile_blocks[key]
+		var dx: int = x - (key.x * BLOCK - RING)
+		var dz: int = z - (key.y * BLOCK - RING)
+		return buf[dz * TILE_STRIDE + dx]
+	return world.get_tile(x, 0, z)
+
+
+# Uploads the light map for the shader: one RGB8 texel per tile, nearest
+# filtered, so the fragment shader gets the same values _light_buf holds and
+# blends them exactly as _max_with_light() did on the CPU.
+func _upload_light() -> void:
+	var w: int = _light_region.size.x
+	var h: int = _light_region.size.y
+	if w <= 0 or h <= 0:
+		return
+	var n: int = w * h
+	if _light_px.size() != n * 3:
+		_light_px.resize(n * 3)
+		_light_px.fill(0)
+		# A differently sized texture has to be replaced, not updated.
+		_light_tex = null
+	for i in n:
+		var b: int = i * 3
+		_light_px[b] = int(clampf(_light_buf[b], 0.0, 1.0) * 255.0)
+		_light_px[b + 1] = int(clampf(_light_buf[b + 1], 0.0, 1.0) * 255.0)
+		_light_px[b + 2] = int(clampf(_light_buf[b + 2], 0.0, 1.0) * 255.0)
+	var img := Image.create_from_data(w, h, false, Image.FORMAT_RGB8, _light_px)
+	if _light_tex == null:
+		_light_tex = ImageTexture.create_from_image(img)
+	else:
+		_light_tex.update(img)
+	if _material == null:
+		return
+	_material.set_shader_parameter("light_tex", _light_tex)
+	_material.set_shader_parameter("light_origin", Vector2(_light_region.position))
+	_material.set_shader_parameter("light_size", Vector2(w, h))
+
+
+# Refills the light map for a region. Called from _update_light() whenever the
+# region moves or a tile changes, never per frame: the player light is a shader
+# uniform and needs no map at all.
+func rebuild_light(region: Rect2i) -> void:
+	var started: int = Time.get_ticks_usec()
+	_scan_region(region)
+	var w: int = _region_size.x
+	var h: int = _region_size.y
+	var need: int = w * h * 3
+	if _light_buf.size() != need:
+		_light_buf.resize(need)
+	_light_region = region
+	_light_buf.fill(0.0)
+	var i: int = 0
+	while i < _sources.size():
+		_splat(_sources[i], _sources[i + 2], _sources[i + 1])
+		i += 3
+	_light_valid = true
+	light_sources = _sources.size() / 3
+	light_rebuild_ms = float(Time.get_ticks_usec() - started) / 1000.0
+
+
+# One source's contribution, linear falloff to its radius, clamped to the map.
+func _splat(sx: int, sz: int, tile: int) -> void:
+	var color: Color = TileGenerator.emission_color(tile)
+	var radius: float = TileGenerator.emission_radius(tile)
+	var strength: float = TileGenerator.emission_strength(tile)
+	if radius <= 0.0:
+		return
+	var lo: int = maxi(sx - int(radius), _light_region.position.x)
+	var hi: int = mini(sx + int(radius), _light_region.position.x + _light_region.size.x - 1)
+	var lo_z: int = maxi(sz - int(radius), _light_region.position.y)
+	var hi_z: int = mini(sz + int(radius), _light_region.position.y + _light_region.size.y - 1)
+	var r2: float = radius * radius
+	for z in range(lo_z, hi_z + 1):
+		for x in range(lo, hi + 1):
+			var dx: float = float(x - sx)
+			var dz: float = float(z - sz)
+			var d2: float = dx * dx + dz * dz
+			if d2 > r2:
+				continue
+			var fall: float = (1.0 - sqrt(d2) / radius) * strength
+			var lx: int = x - _light_region.position.x
+			var lz: int = z - _light_region.position.y
+			var i: int = (lz * _light_region.size.x + lx) * 3
+			_light_buf[i] = maxf(_light_buf[i], color.r * fall)
+			_light_buf[i + 1] = maxf(_light_buf[i + 1], color.g * fall)
+			_light_buf[i + 2] = maxf(_light_buf[i + 2], color.b * fall)
+
+
+func _push_quad(
+	rect: Rect2, uv_rect: Rect2, color: Color,
+	verts: PackedVector2Array, uvs: PackedVector2Array,
+	colors: PackedColorArray, indices: PackedInt32Array
+) -> void:
+	var base: int = verts.size()
+	verts.append(rect.position)
+	verts.append(rect.position + Vector2(rect.size.x, 0.0))
+	verts.append(rect.position + rect.size)
+	verts.append(rect.position + Vector2(0.0, rect.size.y))
+	uvs.append(uv_rect.position)
+	uvs.append(uv_rect.position + Vector2(uv_rect.size.x, 0.0))
+	uvs.append(uv_rect.position + uv_rect.size)
+	uvs.append(uv_rect.position + Vector2(0.0, uv_rect.size.y))
+	for i in 4:
+		colors.append(color)
+	indices.append(base)
+	indices.append(base + 2)
+	indices.append(base + 1)
+	indices.append(base)
+	indices.append(base + 3)
+	indices.append(base + 2)
+
+
+
+# ============================================================
+#	Draw
+# ============================================================
+
+func _draw() -> void:
+	if _atlas == null:
+		return
+	var screen: Rect2i = _block_range(_screen_tiles(), 0)
+	for bz in range(screen.position.y, screen.end.y):
+		for bx in range(screen.position.x, screen.end.x):
+			var mesh: Variant = _blocks.get(Vector2i(bx, bz))
+			if mesh != null:
+				draw_mesh(mesh as ArrayMesh, _atlas)
+
+
+# The clear color is sky-blue, so open cave would otherwise show daylight. Fill
+# the visible canvas with a void colour chosen from the view Z before the mesh
+# goes down; tiles are opaque and simply cover it.
+#
+# Drawn on the _background child, behind the tiles and without the tile shader:
+# the band's per-pixel discard has to be able to throw away a tile without
+# letting the sky-blue clear colour through the hole it leaves.
+#
+# The fade is keyed to the LOCAL surface rather than an absolute Z. The surface
+# height ranges 890..940, so a fixed cutoff either leaves cave air near a high
+# surface showing sky-blue, or turns the sky black over a low one. Everything
+# above the local surface is left unpainted so SkyLayer and the clear colour
+# show through, and everything below is void — which is what a cave should look
+# like from the inside.
+func _draw_background() -> void:
+	if _background == null or world == null:
+		return
+	var bounds: Rect2 = _canvas_bounds()
+	# The void starts under the LOWEST surface on screen, not the player's own
+	# column: since task 14a mountains rise up to 170 tiles, and keying the
+	# horizon to a peak painted the open sky beside it as cave void.
+	var horizon_z: int = _surface_z
+	var col0: int = int(floor(bounds.position.x / float(TILE_W)))
+	var col1: int = int(ceil((bounds.position.x + bounds.size.x) / float(TILE_W)))
+	for col in range(col0, col1 + 1):
+		horizon_z = mini(horizon_z, world.get_surface_z(col, 0))
+	var surface_y: float = Constants.tile_to_screen(0, horizon_z).y
+	var bottom: float = bounds.position.y + bounds.size.y
+	# Whole canvas is underground: one flat fill is enough.
+	if bounds.position.y >= surface_y:
+		_background.draw_rect(bounds, Constants.CAVE_BG_DEEP, true)
+		return
+	# Fade the void in over a couple of tiles so the horizon is not a hard line
+	# where the terrain happens to be thin, then hold solid to the bottom.
+	var fade: float = float(TILE_H) * 2.0
+	var steps: int = 8
+	for i in steps:
+		var t0: float = float(i) / float(steps)
+		var t1: float = float(i + 1) / float(steps)
+		var y0: float = surface_y + fade * t0
+		var y1: float = surface_y + fade * t1
+		if y1 <= bounds.position.y or y0 >= bottom:
+			continue
+		var c: Color = Constants.CAVE_BG_DEEP
+		c.a = t1
+		_background.draw_rect(Rect2(bounds.position.x, y0, bounds.size.x, y1 - y0), c, true)
+	_background.draw_rect(Rect2(bounds.position.x, surface_y + fade, bounds.size.x, bottom - surface_y - fade), Constants.CAVE_BG_DEEP, true)
+
+
+# World-space rectangle covering the visible canvas, so the fill still lines up
+# once the camera scrolls.
+func _canvas_bounds() -> Rect2:
+	var vp_rect: Rect2 = get_viewport_rect()
+	var xform: Transform2D = get_canvas_transform()
+	var corners: Array = [
+		xform.affine_inverse() * Vector2(0.0, 0.0),
+		xform.affine_inverse() * Vector2(vp_rect.size.x, 0.0),
+		xform.affine_inverse() * Vector2(0.0, vp_rect.size.y),
+		xform.affine_inverse() * Vector2(vp_rect.size.x, vp_rect.size.y),
+	]
+	var bounds := Rect2(corners[0] as Vector2, Vector2.ZERO)
+	for i in range(1, 4):
+		bounds = bounds.expand(corners[i] as Vector2)
+	return bounds.grow(4.0)
+
+
+# ============================================================
+#	Picking
+# ============================================================
+
+# Tile under a screen point. The 2D grid maps straight through, so this is a
+# single cell lookup with no search over neighbours.
+func pick_cell(screen_pos: Vector2) -> Vector3i:
+	if world == null:
+		return Vector3i(-1, 0, -1)
+	var t: Vector2i = Constants.screen_to_tile(screen_pos)
+	if t.y < 0 or t.y >= world.depth:
+		return Vector3i(-1, 0, -1)
+	return Vector3i(t.x, 0, t.y)

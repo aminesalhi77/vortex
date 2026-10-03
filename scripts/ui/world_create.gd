@@ -1,8 +1,11 @@
 extends Control
 
-# World creation: name, seed, difficulty.
-# Seeds are text here because gameplay seeds are ints — a numeric seed is used
-# as-is, anything else is hashed, so the same text always yields the same world.
+# World creation: name, seed, size, difficulty.
+# Seeds are text here because gameplay seeds are ints — a whole number is used
+# as-is, anything else goes through GenRng.seed_from_text(), a hash fixed in our
+# own code, so the same text gives the same world on every PC and Godot version.
+# A blank seed draws a random number and writes it into the seed text, so every
+# world has a seed the player can see and share.
 
 const FONT_TITLE := 44
 const FONT_LABEL := 18
@@ -20,6 +23,8 @@ var _seed_edit: LineEdit
 var _seed_value_label: Label
 var _difficulty: String = GameSession.DEFAULT_DIFFICULTY
 var _difficulty_group: ButtonGroup = ButtonGroup.new()
+var _size: String = WorldGenConfig.DEFAULT_SIZE
+var _size_group: ButtonGroup = ButtonGroup.new()
 
 
 func _ready() -> void:
@@ -80,6 +85,16 @@ func _build() -> void:
 	column.add_child(_seed_value_label)
 	column.add_child(_make_spacer(10))
 
+	column.add_child(_make_label("World size", FONT_LABEL, _muted, false))
+	var size_row := HBoxContainer.new()
+	size_row.add_theme_constant_override("separation", 10)
+	column.add_child(size_row)
+	_size = GameSession.world_size()
+	for value in WorldGenConfig.SIZE_ORDER:
+		size_row.add_child(_make_size_button(value))
+	column.add_child(_make_label("Every size is 4,000 tiles deep. Same seed + same size = same world.", FONT_LABEL, _muted, false))
+	column.add_child(_make_spacer(10))
+
 	column.add_child(_make_label("Difficulty", FONT_LABEL, _muted, false))
 	var difficulty_row := HBoxContainer.new()
 	difficulty_row.add_theme_constant_override("separation", 10)
@@ -134,6 +149,23 @@ func _make_difficulty_button(value: String) -> Button:
 	return b
 
 
+func _make_size_button(value: String) -> Button:
+	var b := _make_button("%s\n%s wide" % [value.capitalize(), _thousands(WorldGenConfig.width_for(value))])
+	b.toggle_mode = true
+	b.button_group = _size_group
+	b.button_pressed = value == _size
+	b.custom_minimum_size = Vector2(120.0, 58.0)
+	b.pressed.connect(_on_size_pressed.bind(value))
+	return b
+
+
+static func _thousands(n: int) -> String:
+	var s := str(n)
+	if s.length() <= 3:
+		return s
+	return s.substr(0, s.length() - 3) + "," + s.substr(s.length() - 3)
+
+
 func _make_field(text: String) -> LineEdit:
 	var e := LineEdit.new()
 	e.text = text
@@ -179,23 +211,20 @@ func _make_spacer(height: int) -> Control:
 #	Seed
 # ============================================================
 
-func seed_to_int(text: String) -> int:
-	var trimmed := text.strip_edges()
-	if trimmed.is_empty():
-		return randi()
-	if trimmed.is_valid_int():
-		return int(trimmed)
-	return trimmed.hash()
+# Seed rules live in WorldSeed (scripts/core/world_seed.gd) so the pause menu
+# and the tests use exactly the same ones.
+static func seed_to_int(text: String) -> int:
+	return WorldSeed.to_int(text)
 
 
 func _refresh_seed_label(text: String) -> void:
 	var trimmed := text.strip_edges()
 	if trimmed.is_empty():
-		_seed_value_label.text = "No seed given — a random one will be drawn."
+		_seed_value_label.text = "No seed given — a random one will be drawn and shown in the pause menu."
 	elif trimmed.is_valid_int():
 		_seed_value_label.text = "Seed value: %s" % trimmed
 	else:
-		_seed_value_label.text = "Seed value: %d (hashed from \"%s\")" % [trimmed.hash(), trimmed]
+		_seed_value_label.text = "Seed value: %d (from the text \"%s\")" % [seed_to_int(trimmed), trimmed]
 
 
 # ============================================================
@@ -203,8 +232,12 @@ func _refresh_seed_label(text: String) -> void:
 # ============================================================
 
 func _on_randomize_pressed() -> void:
-	_seed_edit.text = str(randi())
+	_seed_edit.text = WorldSeed.random_text()
 	_refresh_seed_label(_seed_edit.text)
+
+
+func _on_size_pressed(value: String) -> void:
+	_size = value
 
 
 func _on_difficulty_pressed(value: String) -> void:
@@ -219,11 +252,12 @@ func _on_create_pressed() -> void:
 	var world_name := _name_edit.text.strip_edges()
 	if world_name.is_empty():
 		world_name = GameSession.DEFAULT_WORLD_NAME
-	var seed_string := _seed_edit.text.strip_edges()
+	var seed_string := WorldSeed.resolve_text(_seed_edit.text)
 	GameSession.world_draft = {
 		"name": world_name,
 		"seed_text": seed_string,
 		"seed_value": seed_to_int(seed_string),
+		"size": _size,
 		"difficulty": _difficulty,
 	}
 	GameSession.go_to(GameSession.CHARACTER_SELECT_SCENE)

@@ -293,6 +293,22 @@ BLOCKS = [
     ('crystal_formation', 'Crystal Formation', partial(L.gem, 'crystal', 3)),
     ('ladder', 'Ladder', L.ladder_item),
     ('glass_pane', 'Glass Pane', partial(L.cube, 'glass', None, None, 'frame')),
+    # World layer blocks (task 14a)
+    ('granite', 'Granite', partial(L.cube, 'granite')),
+    ('slate', 'Slate', partial(L.cube, 'slate', None, None, 'tiles')),
+    ('limestone', 'Limestone', partial(L.cube, 'limestone')),
+    ('crystal_rock', 'Crystal Rock', partial(L.cube, 'crystal_rock', None, None, None, None, 'crystal')),
+    ('fungal_rock', 'Fungal Rock', partial(L.cube, 'fungal_rock', None, None, None, None, 'spore_soil')),
+    ('ash_stone', 'Ash Stone', partial(L.cube, 'ash_stone', None, None, None, None, 'emberite')),
+    ('magma_rock', 'Magma Rock', partial(L.cube, 'magma_rock', None, None, None, None, 'lava_l')),
+    ('voidstone', 'Voidstone', partial(L.cube, 'voidstone', None, None, None, None, 'voidpearl')),
+    ('dune_sand', 'Dune Sand', partial(L.cube, 'dune_sand')),
+    ('hardened_sand', 'Hardened Sand', partial(L.cube, 'hardened_sand', None, None, 'tiles')),
+    ('ice_stone', 'Ice Stone', partial(L.cube, 'ice_stone', None, None, None, 'ice')),
+    ('glowing_quartz', 'Glowing Quartz', partial(L.gem, 'glowing_quartz', 3)),
+    ('void_crystal', 'Void Crystal', partial(L.gem, 'void_crystal', 3)),
+    ('impossible_geometry', 'Impossible Geometry', partial(L.cube, 'impossible', None, None, 'frame')),
+    ('spore_block', 'Spore Block', partial(L.cube, 'spore_soil', None, None, None, None, 'fungus_cap')),
 ]
 for id_, name, draw in BLOCKS:
     item(id_, name, 'block', draw, 'A placeable block.', stack_size=999)

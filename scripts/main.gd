@@ -73,13 +73,22 @@ const TILE_PALETTE := [
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(Constants.SKY_COLOR)
 
+	var world_size: String = WorldGenConfig.DEFAULT_SIZE
+	var seed_text: String = str(world_seed)
 	if not GameSession.world_draft.is_empty():
 		world_seed = GameSession.seed_value()
-	print("[Vortex] initializing infinite world (seed %d)..." % world_seed)
+		world_size = GameSession.world_size()
+		seed_text = GameSession.seed_text()
+		if seed_text.is_empty():
+			seed_text = str(world_seed)
+	GameSession.active_world = {"seed_text": seed_text, "seed_value": world_seed, "size": world_size}
+	print("[Vortex] generating %s world, seed \"%s\" (%d)..." % [world_size, seed_text, world_seed])
 	var t0 := Time.get_ticks_msec()
-	world = WorldData.new(world_seed)
+	world = WorldData.new(world_seed, world_size)
 	var t1 := Time.get_ticks_msec()
-	print("[Vortex] world ready in %d ms" % (t1 - t0))
+	print("[Vortex] world ready in %d ms (%d x %d, hash %s)" % [
+		t1 - t0, world.width, world.depth, world.grid.world_hash.substr(0, 16),
+	])
 
 	chunk_manager = ChunkManager.new(world)
 
@@ -350,7 +359,7 @@ func _update_hud() -> void:
 	else:
 		var held: ItemDef = _hotbar_item()
 		var held_name: String = held.item_name if held != null else "Hand"
-		selector_label.text = "Holding: %s | [Space] jump | [Esc] inventory | [C] craft | [%s] drop | [1-0] hotbar | [wheel]/[+][-] zoom | [LMB] dig/chop | [RMB] place" % [
+		selector_label.text = "Holding: %s | [Space] jump | [Esc] inventory | [C] craft | [%s] drop | [1-0] hotbar | [wheel] zoom | [LMB] dig/chop | [RMB] place" % [
 			held_name, OS.get_keycode_string(InputBindings.get_binding("drop")),
 		]
 

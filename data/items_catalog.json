@@ -4352,6 +4352,141 @@
    "stack_size": 999,
    "icon": "res://assets/items/silk.png",
    "icon_color": "#7030b5"
+  },
+  {
+   "id": "granite",
+   "name": "Granite",
+   "category": "block",
+   "desc": "A placeable block.",
+   "stack_size": 999,
+   "icon": "res://assets/items/granite.png",
+   "icon_color": "#967d7f"
+  },
+  {
+   "id": "slate",
+   "name": "Slate",
+   "category": "block",
+   "desc": "A placeable block.",
+   "stack_size": 999,
+   "icon": "res://assets/items/slate.png",
+   "icon_color": "#535b68"
+  },
+  {
+   "id": "limestone",
+   "name": "Limestone",
+   "category": "block",
+   "desc": "A placeable block.",
+   "stack_size": 999,
+   "icon": "res://assets/items/limestone.png",
+   "icon_color": "#a4957d"
+  },
+  {
+   "id": "crystal_rock",
+   "name": "Crystal Rock",
+   "category": "block",
+   "desc": "A placeable block.",
+   "stack_size": 999,
+   "icon": "res://assets/items/crystal_rock.png",
+   "icon_color": "#3f499f"
+  },
+  {
+   "id": "fungal_rock",
+   "name": "Fungal Rock",
+   "category": "block",
+   "desc": "A placeable block.",
+   "stack_size": 999,
+   "icon": "res://assets/items/fungal_rock.png",
+   "icon_color": "#5f745f"
+  },
+  {
+   "id": "ash_stone",
+   "name": "Ash Stone",
+   "category": "block",
+   "desc": "A placeable block.",
+   "stack_size": 999,
+   "icon": "res://assets/items/ash_stone.png",
+   "icon_color": "#a74639"
+  },
+  {
+   "id": "magma_rock",
+   "name": "Magma Rock",
+   "category": "block",
+   "desc": "A placeable block.",
+   "stack_size": 999,
+   "icon": "res://assets/items/magma_rock.png",
+   "icon_color": "#b76945"
+  },
+  {
+   "id": "voidstone",
+   "name": "Voidstone",
+   "category": "block",
+   "desc": "A placeable block.",
+   "stack_size": 999,
+   "icon": "res://assets/items/voidstone.png",
+   "icon_color": "#5f2cae"
+  },
+  {
+   "id": "dune_sand",
+   "name": "Dune Sand",
+   "category": "block",
+   "desc": "A placeable block.",
+   "stack_size": 999,
+   "icon": "res://assets/items/dune_sand.png",
+   "icon_color": "#db8943"
+  },
+  {
+   "id": "hardened_sand",
+   "name": "Hardened Sand",
+   "category": "block",
+   "desc": "A placeable block.",
+   "stack_size": 999,
+   "icon": "res://assets/items/hardened_sand.png",
+   "icon_color": "#ca973e"
+  },
+  {
+   "id": "ice_stone",
+   "name": "Ice Stone",
+   "category": "block",
+   "desc": "A placeable block.",
+   "stack_size": 999,
+   "icon": "res://assets/items/ice_stone.png",
+   "icon_color": "#707187"
+  },
+  {
+   "id": "glowing_quartz",
+   "name": "Glowing Quartz",
+   "category": "block",
+   "desc": "A placeable block.",
+   "stack_size": 999,
+   "icon": "res://assets/items/glowing_quartz.png",
+   "icon_color": "#a0a8e9"
+  },
+  {
+   "id": "void_crystal",
+   "name": "Void Crystal",
+   "category": "block",
+   "desc": "A placeable block.",
+   "stack_size": 999,
+   "icon": "res://assets/items/void_crystal.png",
+   "icon_color": "#8954ec"
+  },
+  {
+   "id": "impossible_geometry",
+   "name": "Impossible Geometry",
+   "category": "block",
+   "desc": "A placeable block.",
+   "stack_size": 999,
+   "icon": "res://assets/items/impossible_geometry.png",
+   "icon_color": "#6134aa"
+  },
+  {
+   "id": "spore_block",
+   "name": "Spore Block",
+   "category": "block",
+   "desc": "A placeable block.",
+   "stack_size": 999,
+   "icon": "res://assets/items/spore_block.png",
+   "icon_color": "#9347a9"
   }
  ]
 }

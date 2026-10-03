@@ -1,0 +1,2831 @@
+diff --git a/.clinerules b/.clinerules
+index 3f5a492..c208dbc 100644
+--- a/.clinerules
++++ b/.clinerules
+@@ -34,7 +34,9 @@ Skill doc > this file > guesses, when they conflict.
+ 
+ ### Key invariants (never violate)
+ - World gen: pure function of (seed, config). No randf()/randi(). Derive per-pass sub-seeds.
+-- World-gen numbers live in `Constants` (`ORE_BANDS`, `CAVE_*`, `MIN/MAX_SURFACE_Z`). Don't add new literals in `world_data.gd`.
++- World gen is an ordered list of passes (`scripts/world/gen/`, design in `cline_tasks/WORLDGEN_PIPELINE.md`). Every gen number lives in `WorldGenConfig`; tile ids, hardness and pickaxe tiers stay in `Constants`. Don't add literals to passes or `world_data.gd`.
++- World gen randomness: each pass uses its own `rng` / `GenRng.hash3(x, z, seed)` from `GenRng.pass_seed(world_seed, pass_name)`. Pass names are frozen once shipped. A planner never reads `grid.tiles`.
++- Seeds: same seed + same size + `WorldGenConfig.GEN_VERSION` = the same world. Text seeds go through `WorldSeed`/`GenRng`, never `String.hash()`.
+ - Rendering: never one node per tile. Batch. Cull to camera + 1-2 tile margin.
+ - Rendering: the world is drawn in BLOCK×BLOCK meshes (`WorldRenderer.BLOCK`). Never rebuild every block; edits go through `tile_changed`.
+ - Rendering: light is a shader uniform in `WorldRenderer` (`TILE_SHADER_CODE`). Never bake light into meshes, because that forces rebuilds.
+@@ -122,14 +124,15 @@ Skill doc > this file > guesses, when they conflict.
+ ## Test workflow
+ ```
+ - Import:      godot --headless --import
+-- World gen:   godot --headless -s res://tests/cave_probe.gd      → PASS=161 FAIL=0
+-- Gameplay:    godot --headless -s res://tests/gameplay_probe.gd  → PASS=27 FAIL=0 (number grows as tasks add checks)
++- World gen:   godot --headless -s res://tests/worldgen_probe.gd  → PASS>=11 FAIL=0 (rises with tasks 14b-14h)
++- World API:   godot --headless -s res://tests/cave_probe.gd      → PASS=124 FAIL=0
++- Gameplay:    godot --headless -s res://tests/gameplay_probe.gd  → PASS=28 FAIL=0 (number grows as tasks add checks)
+ - UI/art:      godot --headless -s res://tests/ui_probe.gd        → PASS=26 FAIL=0
+ - Performance: godot --headless -s res://tests/perf_walk.gd       → PERF PASS
+ - Everything:  GODOT=godot bash cline_tasks/tools/run_tests.sh  → ALL GREEN (one table for all tests)
+ - Boot:        godot --headless --path . res://scenes/main.tscn --quit-after 400 → no SCRIPT ERROR
+ - Test scripts run with -s cannot see autoloads at compile time: never type a variable as
+-  VortexPlayer / DroppedItem / TreasureChest in tests/*.gd; use Node2D + get()/call().
++  VortexPlayer / DroppedItem / TreasureChest / PauseMenu in tests/*.gd; use Node2D + get()/call().
+ ```
+ - Manual: F5 in editor
+ 
+diff --git a/data/items_catalog.json b/data/items_catalog.json
+index 2d8416b..58164df 100644
+--- a/data/items_catalog.json
++++ b/data/items_catalog.json
+@@ -4352,6 +4352,141 @@
+    "stack_size": 999,
+    "icon": "res://assets/items/silk.png",
+    "icon_color": "#7030b5"
++  },
++  {
++   "id": "granite",
++   "name": "Granite",
++   "category": "block",
++   "desc": "A placeable block.",
++   "stack_size": 999,
++   "icon": "res://assets/items/granite.png",
++   "icon_color": "#967d7f"
++  },
++  {
++   "id": "slate",
++   "name": "Slate",
++   "category": "block",
++   "desc": "A placeable block.",
++   "stack_size": 999,
++   "icon": "res://assets/items/slate.png",
++   "icon_color": "#535b68"
++  },
++  {
++   "id": "limestone",
++   "name": "Limestone",
++   "category": "block",
++   "desc": "A placeable block.",
++   "stack_size": 999,
++   "icon": "res://assets/items/limestone.png",
++   "icon_color": "#a4957d"
++  },
++  {
++   "id": "crystal_rock",
++   "name": "Crystal Rock",
++   "category": "block",
++   "desc": "A placeable block.",
++   "stack_size": 999,
++   "icon": "res://assets/items/crystal_rock.png",
++   "icon_color": "#3f499f"
++  },
++  {
++   "id": "fungal_rock",
++   "name": "Fungal Rock",
++   "category": "block",
++   "desc": "A placeable block.",
++   "stack_size": 999,
++   "icon": "res://assets/items/fungal_rock.png",
++   "icon_color": "#5f745f"
++  },
++  {
++   "id": "ash_stone",
++   "name": "Ash Stone",
++   "category": "block",
++   "desc": "A placeable block.",
++   "stack_size": 999,
++   "icon": "res://assets/items/ash_stone.png",
++   "icon_color": "#a74639"
++  },
++  {
++   "id": "magma_rock",
++   "name": "Magma Rock",
++   "category": "block",
++   "desc": "A placeable block.",
++   "stack_size": 999,
++   "icon": "res://assets/items/magma_rock.png",
++   "icon_color": "#b76945"
++  },
++  {
++   "id": "voidstone",
++   "name": "Voidstone",
++   "category": "block",
++   "desc": "A placeable block.",
++   "stack_size": 999,
++   "icon": "res://assets/items/voidstone.png",
++   "icon_color": "#5f2cae"
++  },
++  {
++   "id": "dune_sand",
++   "name": "Dune Sand",
++   "category": "block",
++   "desc": "A placeable block.",
++   "stack_size": 999,
++   "icon": "res://assets/items/dune_sand.png",
++   "icon_color": "#db8943"
++  },
++  {
++   "id": "hardened_sand",
++   "name": "Hardened Sand",
++   "category": "block",
++   "desc": "A placeable block.",
++   "stack_size": 999,
++   "icon": "res://assets/items/hardened_sand.png",
++   "icon_color": "#ca973e"
++  },
++  {
++   "id": "ice_stone",
++   "name": "Ice Stone",
++   "category": "block",
++   "desc": "A placeable block.",
++   "stack_size": 999,
++   "icon": "res://assets/items/ice_stone.png",
++   "icon_color": "#707187"
++  },
++  {
++   "id": "glowing_quartz",
++   "name": "Glowing Quartz",
++   "category": "block",
++   "desc": "A placeable block.",
++   "stack_size": 999,
++   "icon": "res://assets/items/glowing_quartz.png",
++   "icon_color": "#a0a8e9"
++  },
++  {
++   "id": "void_crystal",
++   "name": "Void Crystal",
++   "category": "block",
++   "desc": "A placeable block.",
++   "stack_size": 999,
++   "icon": "res://assets/items/void_crystal.png",
++   "icon_color": "#8954ec"
++  },
++  {
++   "id": "impossible_geometry",
++   "name": "Impossible Geometry",
++   "category": "block",
++   "desc": "A placeable block.",
++   "stack_size": 999,
++   "icon": "res://assets/items/impossible_geometry.png",
++   "icon_color": "#6134aa"
++  },
++  {
++   "id": "spore_block",
++   "name": "Spore Block",
++   "category": "block",
++   "desc": "A placeable block.",
++   "stack_size": 999,
++   "icon": "res://assets/items/spore_block.png",
++   "icon_color": "#9347a9"
+   }
+  ]
+ }
+\ No newline at end of file
+diff --git a/data/smooth_rules.json b/data/smooth_rules.json
+index b527f90..a0cd038 100644
+--- a/data/smooth_rules.json
++++ b/data/smooth_rules.json
+@@ -1,11 +1,13 @@
+ {
+  "open": [
+   "air",
++  "honey",
+   "lava",
+   "water"
+  ],
+  "no_shape": [
+   "cactus",
++  "honey",
+   "lava",
+   "water"
+  ],
+@@ -383,7 +385,45 @@
+   "28": "obsidian_ore_exposed",
+   "29": "air",
+   "30": "planks",
+-  "31": "stone_brick"
++  "31": "stone_brick",
++  "32": "granite",
++  "33": "slate",
++  "34": "limestone",
++  "35": "crystal_rock",
++  "36": "fungal_rock",
++  "37": "ash_stone",
++  "38": "basalt",
++  "39": "magma_rock",
++  "40": "voidstone",
++  "41": "coal_ore",
++  "42": "silver_ore",
++  "43": "diamond_ore",
++  "44": "sporesteel_ore",
++  "45": "emberite_ore",
++  "46": "vortexium_ore",
++  "47": "honey",
++  "48": "clay",
++  "49": "mud",
++  "50": "swamp_grass",
++  "51": "dune_sand",
++  "52": "hardened_sand",
++  "53": "sandstone",
++  "54": "ice",
++  "55": "ice_stone",
++  "56": "mycelium",
++  "57": "spore_soil",
++  "58": "fungal_stem",
++  "59": "fungal_cap",
++  "60": "marble",
++  "61": "glowing_quartz",
++  "62": "amethyst_cluster",
++  "63": "geode",
++  "64": "ash",
++  "65": "obsidian",
++  "66": "void_crystal",
++  "67": "impossible_geometry",
++  "68": "well_stone",
++  "69": "spore_block"
+  },
+  "profile_hash": "h32(edge_x, edge_z, 1 for a vertical edge between left/right cells, 2 for a horizontal one) % 4"
+ }
+\ No newline at end of file
+diff --git a/scripts/core/constants.gd b/scripts/core/constants.gd
+index 74a2689..4c2bd54 100644
+--- a/scripts/core/constants.gd
++++ b/scripts/core/constants.gd
+@@ -8,15 +8,17 @@ extends RefCounted
+ # --- World size ---
+ const MAP_W := 48
+ const MAP_H := 48
+-# Total Z extent. Sized so the sky above the surface is generous rather than
+-# cramped: the surface sits near Z 916, so this leaves ~620 open-air tiles
+-# above it. Raising this must go through here only — WorldData.DEPTH derives
+-# from it.
+-const WORLD_DEPTH := 1536
++# Total Z extent: 4,000 for every world size (task 14a). The average surface
++# (SEA_LEVEL_Z) leaves 400 tiles of sky above it and 3,600 of underground below.
++# WorldData.DEPTH derives from this; the generator's copy is
++# WorldGenConfig.HEIGHT and the two must match.
++const WORLD_DEPTH := 4000
++const SEA_LEVEL_Z := 3600
+ 
+ # --- Surface height range (Z levels near the top of the world) ---
+-const MIN_SURFACE_Z := 890
+-const MAX_SURFACE_Z := 940
++# Hills +-25, rare mountains to +170, rare valleys to -45 around SEA_LEVEL_Z.
++const MIN_SURFACE_Z := 3555
++const MAX_SURFACE_Z := 3770
+ const BEDROCK_Z := 0
+ 
+ # --- Tile dimensions (flat 2D side-view: squares, no isometric math) ---
+@@ -84,6 +86,57 @@ const T_TORCH := 29
+ const T_PLANKS := 30
+ const T_STONE_BRICK := 31
+ 
++# --- World layer blocks (task 14a; WORLDGEN_PIPELINE.md section 7) ---
++# Appended, never renumbered. Art: assets/tiles/vortex/<catalog id>_16x16.png.
++const T_GRANITE := 32
++const T_SLATE := 33
++const T_LIMESTONE := 34
++const T_CRYSTAL_ROCK := 35
++const T_FUNGAL_ROCK := 36
++const T_ASH_STONE := 37
++const T_BASALT := 38
++const T_MAGMA_ROCK := 39
++const T_VOIDSTONE := 40
++const T_COAL := 41
++const T_SILVER := 42
++const T_DIAMOND := 43
++const T_SPORESTEEL := 44
++const T_EMBERITE := 45
++const T_VORTEXIUM := 46
++const T_HONEY := 47
++const T_CLAY := 48
++const T_MUD := 49
++const T_SWAMP_GRASS := 50
++const T_DUNE_SAND := 51
++const T_HARDENED_SAND := 52
++const T_SANDSTONE := 53
++const T_ICE := 54
++const T_ICE_STONE := 55
++const T_MYCELIUM := 56
++const T_SPORE_SOIL := 57
++const T_FUNGAL_STEM := 58
++const T_FUNGAL_CAP := 59
++const T_MARBLE := 60
++const T_GLOWING_QUARTZ := 61
++const T_AMETHYST := 62
++const T_GEODE := 63
++const T_ASH := 64
++const T_OBSIDIAN_BLOCK := 65
++const T_VOID_CRYSTAL := 66
++const T_IMPOSSIBLE := 67
++const T_WELL_STONE := 68
++const T_SPORE_BLOCK := 69
++
++# Every id world generation can place that is not one of the original 31.
++const WORLD_LAYER_TILES: Array[int] = [
++	T_GRANITE, T_SLATE, T_LIMESTONE, T_CRYSTAL_ROCK, T_FUNGAL_ROCK, T_ASH_STONE,
++	T_BASALT, T_MAGMA_ROCK, T_VOIDSTONE, T_COAL, T_SILVER, T_DIAMOND, T_SPORESTEEL,
++	T_EMBERITE, T_VORTEXIUM, T_HONEY, T_CLAY, T_MUD, T_SWAMP_GRASS, T_DUNE_SAND,
++	T_HARDENED_SAND, T_SANDSTONE, T_ICE, T_ICE_STONE, T_MYCELIUM, T_SPORE_SOIL,
++	T_FUNGAL_STEM, T_FUNGAL_CAP, T_MARBLE, T_GLOWING_QUARTZ, T_AMETHYST, T_GEODE,
++	T_ASH, T_OBSIDIAN_BLOCK, T_VOID_CRYSTAL, T_IMPOSSIBLE, T_WELL_STONE, T_SPORE_BLOCK,
++]
++
+ # --- Sun / lighting ---
+ const SUN_DIR := Vector2(-0.5524, -0.8336)
+ const SUN_COLOR := Color(1.0, 0.96, 0.88)
+@@ -94,75 +147,32 @@ const CAVE_DARKEN := 0.55	# multiply factor for tiles deep underground
+ 
+ # Underground backdrop. Blended by view Z between BG_FADE_TOP_Z and
+ # BG_FADE_BOTTOM_Z so a cave shows a void instead of sky-blue clear color.
+-const BG_FADE_TOP_Z := 890
+-const BG_FADE_BOTTOM_Z := 700
++# Top = the lowest surface; the fade takes the same 190 tiles it always did.
++const BG_FADE_TOP_Z := MIN_SURFACE_Z
++const BG_FADE_BOTTOM_Z := MIN_SURFACE_Z - 190
+ const CAVE_BG_MID := Color(0.043, 0.071, 0.149)
+ const CAVE_BG_DEEP := Color(0.020, 0.020, 0.063)
+ 
+-# Depth-darkening curve. Fits surface 1.00, z=700 ~0.35, z=400 ~0.21, floor 0.15.
+-const DARKNESS_SPAN := 740.0
++# Depth-darkening curve, measured down from LIGHT_FULL_Z. The span covers most
++# of the 3,600-tile underground (it was 740 of ~916 before task 14a), so the
++# upper layers stay readable and only The Mouth sits on the floor.
++# Fits: at LIGHT_FULL_Z 1.00, 600 below it ~0.41, 1,500 below ~0.27, bedrock 0.15.
++const LIGHT_FULL_Z := SEA_LEVEL_Z + 25
++const DARKNESS_SPAN := 2900.0
+ const DARKNESS_FLOOR := 0.15
+ const DARKNESS_CURVE := 0.238
+ 
+-# --- Cave carving ---
+-const CAVE_TUNNEL_THRESHOLD := 0.048		# |noise| below this becomes air
+-const CAVE_WARP_AMPLITUDE := 8.0
+-const CAVE_VERTICAL_COMPRESS := 0.8	# <1 flattens chambers into wide rooms
+-const CAVE_SURFACE_CAP := 3			# never carve the top N tiles of a column
+-const CAVE_ENTRANCE_CHANCE := 0.10
+-const CAVE_ENTRANCE_ORIGIN_GUARD := 8	# no entrance this close to spawn
+-const CAVE_ENTRANCE_DEPTH := 3		# entrance shaft depth
+-const CAVE_CEILING_MOSS := true
+-const CAVE_CEILING_MOSS_CHANCE := 0.35
+-
+-# --- Cave systems (Phase 7.8) ---
+-# Four overlapping fields replace the single carve noise. Frequency sets the
+-# feature size and the threshold sets how much of the field opens up, so one
+-# coarse high-threshold field gives caverns and a fine low one gives tunnels.
+-# cave_size_at() reports which system owns a cell, so consumers never have to
+-# guess the system from a tile id.
++# --- Cave categories ---
++# cave_size_at() reports which cave system owns a carved cell. Since task 14a
++# the generator stores this in WorldGrid.meta; the numbers carving the caves
++# live in WorldGenConfig.
+ const CAVE_NONE := 0
+ const CAVE_POCKET := 1
+ const CAVE_TUNNEL := 2
+ const CAVE_CHAMBER := 3
+ const CAVE_CAVERN := 4
+-
+-const CAVE_POCKET_FREQ := 0.12
+-const CAVE_POCKET_THRESHOLD := 0.007
+-const CAVE_TUNNEL_FREQ := 0.06
+-const CAVE_CHAMBER_FREQ := 0.03
+-const CAVE_CHAMBER_THRESHOLD := 0.020
+-const CAVE_CHAMBER_MIN_DEPTH := 50
+-const CAVE_CAVERN_FREQ := 0.012
+-const CAVE_CAVERN_THRESHOLD := 0.007
+-const CAVE_CAVERN_MIN_DEPTH := 200
+-
+-# Chamber features key off a coarse cell, so one room gets one cluster, one lake
+-# and one chest roll however many tiles it spans.
+-const CAVE_CELL := 32
+-const CAVE_CLUSTER_CHANCE := 0.15
+-const CAVE_CLUSTER_ORE_RATIO := 0.70
+-const CAVE_CLUSTER_PLATE_SHARE := 0.6
+-const CAVE_LAKE_CHANCE := 0.10
+-const CAVE_LAKE_DEPTH_MIN := 300
+-const CAVE_LAKE_DEPTH_MAX := 500
+-const CAVE_LAKE_DEEP_CHANCE := 0.5
+-const CAVE_CHEST_CHANCE := 0.005
+ const CAVE_CHEST_OPENED := 1
+ 
+-# --- Cave biome bands (depth below the local surface, not absolute Z) ---
+-const CAVE_STONE_START_DEPTH := 20
+-const CAVE_CRYSTAL_DEPTH_MIN := 250
+-const CAVE_CRYSTAL_DEPTH_MAX := 500
+-const CAVE_CRYSTAL_CHANCE := 0.05
+-const CAVE_MUSHROOM_DEPTH_MIN := 500
+-const CAVE_MUSHROOM_DEPTH_MAX := 700
+-const CAVE_MUSHROOM_CHANCE := 0.03
+-const CAVE_DEEP_DEPTH := 500
+-const CAVE_LAVA_DEPTH_MIN := 700
+-const CAVE_LAVA_DEPTH_MAX := 900
+-const CAVE_LAVA_CHANCE := 0.04
+-
+ # --- Tile palettes ---
+ const PALETTES := {
+ 	T_GRASS:	{ "top": Color(0.34, 0.60, 0.26), "side": Color(0.22, 0.38, 0.17) },
+@@ -201,32 +211,45 @@ const PALETTES := {
+ 	# the rock they are cut from so a built wall reads against a cave wall.
+ 	T_PLANKS:		{ "top": Color(0.663, 0.459, 0.184), "side": Color(0.451, 0.298, 0.122) },
+ 	T_STONE_BRICK:	{ "top": Color(0.604, 0.604, 0.643), "side": Color(0.396, 0.396, 0.435) },
+-}
+-
+-# --- Layer depth ranges (relative to surface Z of a column) ---
+-# These are OFFSETS from the column's surface Z (which is ~890-940)
+-const LAYER_DIRT_THICKNESS := 6		 # dirt extends Z-0 to Z-6 below surface
+-const LAYER_GRAVEL_THICKNESS := 10	 # gravel transition Z-6 to Z-16
+-# Below that is stone until Z 0
+-
+-# --- Ore veins (depth-relative: offset below the column's surface Z) ---
+-# The surface varies MIN_SURFACE_Z..MAX_SURFACE_Z, so absolute Z bands would
+-# bias every ore toward one part of the world.
+-const ORE_REGION_SIZE := 32	# every ore seeds its veins inside a region this wide
+-const ORE_VEIN_MIN_SIZE := 1	# tiles in the smallest vein of any band
+-const ORE_VEIN_MAX_SIZE := 9	# tiles in the largest vein of any band
+-const ORE_VEIN_REACH := 2	# max offset from a vein anchor, in tiles
+-const ORE_BANDS := {
+-	# veins = veins per ORE_REGION_SIZE x ORE_REGION_SIZE column region. Deeper
+-	# bands get fewer and smaller veins, so rare ore stays a hunt while common
+-	# ore clusters thickly near the surface where the player can find it.
+-	# Veins are flat (one per x slot on a 2D slice). At most ORE_REGION_SIZE /
+-	# (2 * ORE_VEIN_REACH + 1) = 6 veins fit in a region.
+-	Constants.T_COPPER:	{ "depth_min": 5,	"depth_max": 50,	"veins": 3, "size_min": 5, "size_max": 9, "salt": 100 },
+-	Constants.T_IRON:	{ "depth_min": 30,	"depth_max": 120,	"veins": 3, "size_min": 4, "size_max": 8, "salt": 200 },
+-	Constants.T_GOLD:	{ "depth_min": 100,	"depth_max": 280,	"veins": 2, "size_min": 3, "size_max": 6, "salt": 300 },
+-	Constants.T_CRYSTAL:	{ "depth_min": 250,	"depth_max": 550,	"veins": 2, "size_min": 3, "size_max": 5, "salt": 400 },
+-	Constants.T_OBSIDIAN:	{ "depth_min": 500,	"depth_max": 950,	"veins": 1, "size_min": 2, "size_max": 4, "salt": 500 },
++	# World layer blocks (task 14a): the average colour of each tile's art.
++	T_GRANITE:	{ "top": Color(0.551, 0.453, 0.462), "side": Color(0.342, 0.281, 0.286) },
++	T_SLATE:	{ "top": Color(0.262, 0.283, 0.328), "side": Color(0.163, 0.175, 0.204) },
++	T_LIMESTONE:	{ "top": Color(0.631, 0.585, 0.500), "side": Color(0.391, 0.363, 0.310) },
++	T_CRYSTAL_ROCK:	{ "top": Color(0.168, 0.196, 0.375), "side": Color(0.104, 0.121, 0.232) },
++	T_FUNGAL_ROCK:	{ "top": Color(0.204, 0.242, 0.204), "side": Color(0.127, 0.150, 0.126) },
++	T_ASH_STONE:	{ "top": Color(0.406, 0.198, 0.169), "side": Color(0.252, 0.123, 0.105) },
++	T_BASALT:	{ "top": Color(0.258, 0.258, 0.303), "side": Color(0.160, 0.160, 0.188) },
++	T_MAGMA_ROCK:	{ "top": Color(0.566, 0.353, 0.245), "side": Color(0.351, 0.219, 0.152) },
++	T_VOIDSTONE:	{ "top": Color(0.218, 0.124, 0.389), "side": Color(0.135, 0.077, 0.241) },
++	T_COAL:	{ "top": Color(0.323, 0.323, 0.378), "side": Color(0.200, 0.200, 0.234) },
++	T_SILVER:	{ "top": Color(0.380, 0.382, 0.438), "side": Color(0.235, 0.237, 0.272) },
++	T_DIAMOND:	{ "top": Color(0.250, 0.286, 0.441), "side": Color(0.155, 0.177, 0.273) },
++	T_SPORESTEEL:	{ "top": Color(0.248, 0.304, 0.224), "side": Color(0.154, 0.188, 0.139) },
++	T_EMBERITE:	{ "top": Color(0.276, 0.240, 0.257), "side": Color(0.171, 0.149, 0.159) },
++	T_VORTEXIUM:	{ "top": Color(0.170, 0.125, 0.274), "side": Color(0.105, 0.078, 0.170) },
++	T_HONEY:	{ "top": Color(0.930, 0.660, 0.160), "side": Color(0.660, 0.420, 0.080) },
++	T_CLAY:	{ "top": Color(0.662, 0.470, 0.387), "side": Color(0.411, 0.292, 0.240) },
++	T_MUD:	{ "top": Color(0.301, 0.224, 0.155), "side": Color(0.187, 0.139, 0.096) },
++	T_SWAMP_GRASS:	{ "top": Color(0.266, 0.295, 0.159), "side": Color(0.165, 0.183, 0.099) },
++	T_DUNE_SAND:	{ "top": Color(0.822, 0.549, 0.289), "side": Color(0.510, 0.340, 0.179) },
++	T_HARDENED_SAND:	{ "top": Color(0.821, 0.668, 0.430), "side": Color(0.509, 0.414, 0.267) },
++	T_SANDSTONE:	{ "top": Color(0.688, 0.540, 0.346), "side": Color(0.427, 0.335, 0.215) },
++	T_ICE:	{ "top": Color(0.705, 0.868, 0.946), "side": Color(0.437, 0.538, 0.586) },
++	T_ICE_STONE:	{ "top": Color(0.352, 0.359, 0.418), "side": Color(0.218, 0.223, 0.259) },
++	T_MYCELIUM:	{ "top": Color(0.382, 0.184, 0.467), "side": Color(0.237, 0.114, 0.290) },
++	T_SPORE_SOIL:	{ "top": Color(0.307, 0.169, 0.377), "side": Color(0.190, 0.105, 0.234) },
++	T_FUNGAL_STEM:	{ "top": Color(0.719, 0.673, 0.582), "side": Color(0.446, 0.417, 0.361) },
++	T_FUNGAL_CAP:	{ "top": Color(0.559, 0.227, 0.560), "side": Color(0.347, 0.141, 0.347) },
++	T_MARBLE:	{ "top": Color(0.786, 0.786, 0.836), "side": Color(0.488, 0.488, 0.519) },
++	T_GLOWING_QUARTZ:	{ "top": Color(0.313, 0.339, 0.476), "side": Color(0.194, 0.210, 0.295) },
++	T_AMETHYST:	{ "top": Color(0.196, 0.198, 0.390), "side": Color(0.121, 0.123, 0.242) },
++	T_GEODE:	{ "top": Color(0.221, 0.222, 0.373), "side": Color(0.137, 0.137, 0.231) },
++	T_ASH:	{ "top": Color(0.337, 0.300, 0.308), "side": Color(0.209, 0.186, 0.191) },
++	T_OBSIDIAN_BLOCK:	{ "top": Color(0.167, 0.129, 0.300), "side": Color(0.104, 0.080, 0.186) },
++	T_VOID_CRYSTAL:	{ "top": Color(0.153, 0.104, 0.254), "side": Color(0.095, 0.064, 0.158) },
++	T_IMPOSSIBLE:	{ "top": Color(0.236, 0.146, 0.399), "side": Color(0.146, 0.091, 0.248) },
++	T_WELL_STONE:	{ "top": Color(0.352, 0.273, 0.514), "side": Color(0.218, 0.169, 0.319) },
++	T_SPORE_BLOCK:	{ "top": Color(0.408, 0.192, 0.443), "side": Color(0.253, 0.119, 0.275) },
+ }
+ 
+ # --- Naming ---
+@@ -294,20 +317,77 @@ const HARDNESS := {
+ 	T_BEDROCK: INF,
+ 	T_LAVA: INF,
+ 	T_WATER: INF,
++	T_HONEY: INF,
++	T_WELL_STONE: INF,
++	# World layer blocks (task 14a), from data/blocks_catalog.json.
++	T_GRANITE: 1.10,
++	T_SLATE: 1.00,
++	T_LIMESTONE: 0.80,
++	T_CRYSTAL_ROCK: 1.10,
++	T_FUNGAL_ROCK: 1.10,
++	T_ASH_STONE: 1.40,
++	T_BASALT: 1.40,
++	T_MAGMA_ROCK: 1.60,
++	T_VOIDSTONE: 2.20,
++	T_COAL: 1.20,
++	T_SILVER: 1.50,
++	T_DIAMOND: 1.65,
++	T_SPORESTEEL: 1.80,
++	T_EMBERITE: 2.10,
++	T_VORTEXIUM: 2.40,
++	T_CLAY: 0.45,
++	T_MUD: 0.35,
++	T_SWAMP_GRASS: 0.35,
++	T_DUNE_SAND: 0.30,
++	T_HARDENED_SAND: 0.80,
++	T_SANDSTONE: 1.00,
++	T_ICE: 0.50,
++	T_ICE_STONE: 1.00,
++	T_MYCELIUM: 0.45,
++	T_SPORE_SOIL: 0.45,
++	T_FUNGAL_STEM: 0.60,
++	T_FUNGAL_CAP: 0.50,
++	T_MARBLE: 1.10,
++	T_GLOWING_QUARTZ: 1.20,
++	T_AMETHYST: 1.50,
++	T_GEODE: 1.60,
++	T_ASH: 0.40,
++	T_OBSIDIAN_BLOCK: 2.00,
++	T_VOID_CRYSTAL: 2.00,
++	T_IMPOSSIBLE: 2.50,
++	T_SPORE_BLOCK: 0.40,
+ }
+ 
+ 
+ # Lowest pickaxe tier that can mine a tile. Anything not listed is tier 0, so
+ # the bare hand can still dig dirt, stone and wood (slowly) and the game can
+-# always be started. Tiers: 0 hand, 1 wood, 2 copper, 3 iron, 4 gold.
++# always be started.
++# The chain (decision D3): an ore needs the pickaxe one tier below the pickaxe
++# it makes, and each layer's host rock needs the best pickaxe of the layer
++# above. Tiers match the pickaxes in data/items_catalog.json.
+ const MIN_TIER := {
+-	T_COPPER: 1, T_COPPER_EXPOSED: 1,
+-	T_IRON: 1, T_IRON_EXPOSED: 1,
+-	T_GOLD: 2, T_GOLD_EXPOSED: 2,
+-	T_CRYSTAL: 3, T_CRYSTAL_EXPOSED: 3, T_CRYSTAL_FORMATION: 3,
+-	T_OBSIDIAN: 4, T_OBSIDIAN_EXPOSED: 4,
++	# 1 Wooden
++	T_COPPER: 1, T_COPPER_EXPOSED: 1, T_GRANITE: 1, T_SLATE: 1, T_ICE_STONE: 1,
++	# 2 Copper
++	T_IRON: 2, T_IRON_EXPOSED: 2, T_SILVER: 2,
++	# 3 Iron
++	T_GOLD: 3, T_GOLD_EXPOSED: 3, T_CRYSTAL_ROCK: 3, T_MARBLE: 3, T_GLOWING_QUARTZ: 3,
++	# 4 Gold
++	T_CRYSTAL: 4, T_CRYSTAL_EXPOSED: 4, T_CRYSTAL_FORMATION: 4, T_DIAMOND: 4,
++	T_AMETHYST: 4, T_GEODE: 4,
++	# 5 Crystal
++	T_FUNGAL_ROCK: 5, T_SPORESTEEL: 5,
++	# 6 Sporesteel
++	T_ASH_STONE: 6, T_BASALT: 6, T_OBSIDIAN: 6, T_OBSIDIAN_EXPOSED: 6, T_OBSIDIAN_BLOCK: 6,
++	# 7 Obsidian
++	T_EMBERITE: 7, T_MAGMA_ROCK: 7,
++	# 8 Emberite
++	T_VOIDSTONE: 8, T_VORTEXIUM: 8, T_VOID_CRYSTAL: 8, T_IMPOSSIBLE: 8,
+ }
+-const TIER_NAMES := ["Hand", "Wooden", "Copper", "Iron", "Gold"]
++const TIER_NAMES := [
++	"Hand", "Wooden", "Copper", "Iron", "Gold",
++	"Crystal", "Sporesteel", "Obsidian", "Emberite", "Vortexium",
++]
+ 
+ 
+ static func min_tier(tile: int) -> int:
+@@ -348,7 +428,7 @@ static func side_color(tile: int) -> Color:
+ 
+ 
+ static func is_solid(tile: int) -> bool:
+-	if tile == T_AIR or tile == T_LEAVES or tile == T_WATER:
++	if tile == T_AIR or tile == T_LEAVES or tile == T_WATER or tile == T_HONEY:
+ 		return false
+ 	# A torch is a prop standing in the world, not a block: the player walks
+ 	# through it and it never becomes load-bearing terrain.
+@@ -362,6 +442,8 @@ static func is_breakable(tile: int) -> bool:
+ 	if tile == T_WATER: return false
+ 	if tile == T_BEDROCK: return false
+ 	if tile == T_LAVA: return false
++	if tile == T_HONEY: return false
++	if tile == T_WELL_STONE: return false
+ 	return true
+ 
+ 
+@@ -400,6 +482,44 @@ static func tile_name(tile: int) -> String:
+ 		T_OBSIDIAN_EXPOSED: return "Obsidian in Stone"
+ 		T_PLANKS: return "Planks"
+ 		T_STONE_BRICK: return "Stone Brick"
++		T_GRANITE: return "Granite"
++		T_SLATE: return "Slate"
++		T_LIMESTONE: return "Limestone"
++		T_CRYSTAL_ROCK: return "Crystal Rock"
++		T_FUNGAL_ROCK: return "Fungal Rock"
++		T_ASH_STONE: return "Ash Stone"
++		T_BASALT: return "Basalt"
++		T_MAGMA_ROCK: return "Magma Rock"
++		T_VOIDSTONE: return "Voidstone"
++		T_COAL: return "Coal Ore"
++		T_SILVER: return "Silver Ore"
++		T_DIAMOND: return "Diamond Ore"
++		T_SPORESTEEL: return "Sporesteel Ore"
++		T_EMBERITE: return "Emberite Ore"
++		T_VORTEXIUM: return "Vortexium Ore"
++		T_HONEY: return "Honey"
++		T_CLAY: return "Clay"
++		T_MUD: return "Mud"
++		T_SWAMP_GRASS: return "Swamp Grass"
++		T_DUNE_SAND: return "Dune Sand"
++		T_HARDENED_SAND: return "Hardened Sand"
++		T_SANDSTONE: return "Sandstone"
++		T_ICE: return "Ice"
++		T_ICE_STONE: return "Ice Stone"
++		T_MYCELIUM: return "Mycelium"
++		T_SPORE_SOIL: return "Spore Soil"
++		T_FUNGAL_STEM: return "Fungal Stem"
++		T_FUNGAL_CAP: return "Fungal Cap"
++		T_MARBLE: return "Marble"
++		T_GLOWING_QUARTZ: return "Glowing Quartz"
++		T_AMETHYST: return "Amethyst Cluster"
++		T_GEODE: return "Geode"
++		T_ASH: return "Ash"
++		T_OBSIDIAN_BLOCK: return "Obsidian Block"
++		T_VOID_CRYSTAL: return "Void Crystal"
++		T_IMPOSSIBLE: return "Impossible Geometry"
++		T_WELL_STONE: return "Well Stone"
++		T_SPORE_BLOCK: return "Spore Block"
+ 	return "Unknown"
+ 
+ 
+@@ -447,7 +567,7 @@ static func screen_to_iso(_screen: Vector2) -> Vector2:
+ # instead of fading forever.
+ static func depth_darken(z: int) -> float:
+ 	var d: float = clampf(
+-		(float(MAX_SURFACE_Z) - float(z)) / DARKNESS_SPAN, 0.0, 1.0
++		(float(LIGHT_FULL_Z) - float(z)) / DARKNESS_SPAN, 0.0, 1.0
+ 	)
+ 	var factor: float = 1.0 - (1.0 - DARKNESS_FLOOR) * pow(d, DARKNESS_CURVE)
+ 	return clampf(factor, DARKNESS_FLOOR, 1.0)
+diff --git a/scripts/core/game_session.gd b/scripts/core/game_session.gd
+index 9cab3e0..c33b812 100644
+--- a/scripts/core/game_session.gd
++++ b/scripts/core/game_session.gd
+@@ -40,6 +40,27 @@ func seed_value() -> int:
+ 	return int(world_draft.get("seed_value", 0))
+ 
+ 
++# Small / Medium / Large / Massive (WorldGenConfig.SIZES). Same seed + same size
++# = same world.
++func world_size() -> String:
++	var size := str(world_draft.get("size", WorldGenConfig.DEFAULT_SIZE))
++	return size if WorldGenConfig.is_valid_size(size) else WorldGenConfig.DEFAULT_SIZE
++
++
++# The world being played, as the player should see it: the seed text to share
++# (never empty: a blank seed was replaced by the number drawn for it) and the
++# size. main.gd fills this at boot; the pause menu shows it.
++var active_world: Dictionary = {}
++
++
++func active_seed_text() -> String:
++	return str(active_world.get("seed_text", ""))
++
++
++func active_size_label() -> String:
++	return str(active_world.get("size", WorldGenConfig.DEFAULT_SIZE)).capitalize()
++
++
+ func difficulty() -> String:
+ 	return str(world_draft.get("difficulty", DEFAULT_DIFFICULTY))
+ 
+diff --git a/scripts/items/item_registry.gd b/scripts/items/item_registry.gd
+index 9eddddd..f041e6f 100644
+--- a/scripts/items/item_registry.gd
++++ b/scripts/items/item_registry.gd
+@@ -47,6 +47,46 @@ const TILE_ITEMS := {
+ 	# back instead of nothing.
+ 	Constants.T_PLANKS: "planks",
+ 	Constants.T_STONE_BRICK: "stone_brick",
++	# World layer blocks (task 14a). Swamp grass and mycelium drop the soil under
++	# them, as grass drops nothing special; the fungal stem and cap reuse the
++	# existing fungal_log / fungus_block items. T_HONEY and T_WELL_STONE are
++	# absent on purpose: both are unbreakable, like lava.
++	Constants.T_GRANITE: "granite",
++	Constants.T_SLATE: "slate",
++	Constants.T_LIMESTONE: "limestone",
++	Constants.T_CRYSTAL_ROCK: "crystal_rock",
++	Constants.T_FUNGAL_ROCK: "fungal_rock",
++	Constants.T_ASH_STONE: "ash_stone",
++	Constants.T_BASALT: "basalt",
++	Constants.T_MAGMA_ROCK: "magma_rock",
++	Constants.T_VOIDSTONE: "voidstone",
++	Constants.T_COAL: "coal",
++	Constants.T_SILVER: "silver_ore",
++	Constants.T_DIAMOND: "diamond",
++	Constants.T_SPORESTEEL: "sporesteel_ore",
++	Constants.T_EMBERITE: "emberite_ore",
++	Constants.T_VORTEXIUM: "vortexium_ore",
++	Constants.T_CLAY: "clay",
++	Constants.T_MUD: "mud",
++	Constants.T_SWAMP_GRASS: "mud",
++	Constants.T_DUNE_SAND: "dune_sand",
++	Constants.T_HARDENED_SAND: "hardened_sand",
++	Constants.T_SANDSTONE: "sandstone",
++	Constants.T_ICE: "ice",
++	Constants.T_ICE_STONE: "ice_stone",
++	Constants.T_SPORE_SOIL: "spore_soil",
++	Constants.T_MYCELIUM: "spore_soil",
++	Constants.T_FUNGAL_STEM: "fungal_log",
++	Constants.T_FUNGAL_CAP: "fungus_block",
++	Constants.T_MARBLE: "marble",
++	Constants.T_GLOWING_QUARTZ: "glowing_quartz",
++	Constants.T_AMETHYST: "amethyst",
++	Constants.T_GEODE: "amethyst",
++	Constants.T_ASH: "ash_block",
++	Constants.T_OBSIDIAN_BLOCK: "obsidian",
++	Constants.T_VOID_CRYSTAL: "void_crystal",
++	Constants.T_IMPOSSIBLE: "impossible_geometry",
++	Constants.T_SPORE_BLOCK: "spore_block",
+ 	# T_LAVA is deliberately absent: it is unbreakable, so digging never
+ 	# succeeds and no drop is ever requested. The item def exists for later use.
+ }
+diff --git a/scripts/main.gd b/scripts/main.gd
+index 8af4679..492d04f 100644
+--- a/scripts/main.gd
++++ b/scripts/main.gd
+@@ -73,13 +73,22 @@ const TILE_PALETTE := [
+ func _ready() -> void:
+ 	RenderingServer.set_default_clear_color(Constants.SKY_COLOR)
+ 
++	var world_size: String = WorldGenConfig.DEFAULT_SIZE
++	var seed_text: String = str(world_seed)
+ 	if not GameSession.world_draft.is_empty():
+ 		world_seed = GameSession.seed_value()
+-	print("[Vortex] initializing infinite world (seed %d)..." % world_seed)
++		world_size = GameSession.world_size()
++		seed_text = GameSession.seed_text()
++		if seed_text.is_empty():
++			seed_text = str(world_seed)
++	GameSession.active_world = {"seed_text": seed_text, "seed_value": world_seed, "size": world_size}
++	print("[Vortex] generating %s world, seed \"%s\" (%d)..." % [world_size, seed_text, world_seed])
+ 	var t0 := Time.get_ticks_msec()
+-	world = WorldData.new(world_seed)
++	world = WorldData.new(world_seed, world_size)
+ 	var t1 := Time.get_ticks_msec()
+-	print("[Vortex] world ready in %d ms" % (t1 - t0))
++	print("[Vortex] world ready in %d ms (%d x %d, hash %s)" % [
++		t1 - t0, world.width, world.depth, world.grid.world_hash.substr(0, 16),
++	])
+ 
+ 	chunk_manager = ChunkManager.new(world)
+ 
+diff --git a/scripts/ui/pause_menu.gd b/scripts/ui/pause_menu.gd
+index ff63df4..267c9b6 100644
+--- a/scripts/ui/pause_menu.gd
++++ b/scripts/ui/pause_menu.gd
+@@ -57,6 +57,14 @@ func _build() -> void:
+ 
+ 	column.add_child(UITheme.make_title("Paused", 22))
+ 
++	# The seed is how a world is shared: same seed + same size = same world.
++	var seed_text := GameSession.active_seed_text()
++	if not seed_text.is_empty():
++		var info := UITheme.make_label("Seed: %s  ·  %s world" % [seed_text, GameSession.active_size_label()], 14)
++		info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
++		info.name = "SeedLabel"
++		column.add_child(info)
++
+ 	column.add_child(_make_button("Resume Game", _on_resume))
+ 	column.add_child(_make_button("Settings", _on_settings))
+ 
+@@ -64,6 +72,9 @@ func _build() -> void:
+ 	achievements.disabled = true
+ 	achievements.tooltip_text = "Coming soon"
+ 	column.add_child(achievements)
++	# After Resume, so keyboard focus still lands on Resume Game first.
++	if not seed_text.is_empty():
++		column.add_child(_make_button("Copy Seed", _on_copy_seed))
+ 
+ 	column.add_child(HSeparator.new())
+ 	column.add_child(_make_button("Quit to Main Menu", _on_quit_to_menu))
+@@ -132,6 +143,10 @@ func _first_button(node: Node) -> Button:
+ 	return null
+ 
+ 
++func _on_copy_seed() -> void:
++	DisplayServer.clipboard_set(GameSession.active_seed_text())
++
++
+ func _on_resume() -> void:
+ 	resumed.emit()
+ 
+diff --git a/scripts/ui/world_create.gd b/scripts/ui/world_create.gd
+index 5eb08e9..42d1b3a 100644
+--- a/scripts/ui/world_create.gd
++++ b/scripts/ui/world_create.gd
+@@ -1,8 +1,11 @@
+ extends Control
+ 
+-# World creation: name, seed, difficulty.
+-# Seeds are text here because gameplay seeds are ints — a numeric seed is used
+-# as-is, anything else is hashed, so the same text always yields the same world.
++# World creation: name, seed, size, difficulty.
++# Seeds are text here because gameplay seeds are ints — a whole number is used
++# as-is, anything else goes through GenRng.seed_from_text(), a hash fixed in our
++# own code, so the same text gives the same world on every PC and Godot version.
++# A blank seed draws a random number and writes it into the seed text, so every
++# world has a seed the player can see and share.
+ 
+ const FONT_TITLE := 44
+ const FONT_LABEL := 18
+@@ -20,6 +23,8 @@ var _seed_edit: LineEdit
+ var _seed_value_label: Label
+ var _difficulty: String = GameSession.DEFAULT_DIFFICULTY
+ var _difficulty_group: ButtonGroup = ButtonGroup.new()
++var _size: String = WorldGenConfig.DEFAULT_SIZE
++var _size_group: ButtonGroup = ButtonGroup.new()
+ 
+ 
+ func _ready() -> void:
+@@ -80,6 +85,16 @@ func _build() -> void:
+ 	column.add_child(_seed_value_label)
+ 	column.add_child(_make_spacer(10))
+ 
++	column.add_child(_make_label("World size", FONT_LABEL, _muted, false))
++	var size_row := HBoxContainer.new()
++	size_row.add_theme_constant_override("separation", 10)
++	column.add_child(size_row)
++	_size = GameSession.world_size()
++	for value in WorldGenConfig.SIZE_ORDER:
++		size_row.add_child(_make_size_button(value))
++	column.add_child(_make_label("Every size is 4,000 tiles deep. Same seed + same size = same world.", FONT_LABEL, _muted, false))
++	column.add_child(_make_spacer(10))
++
+ 	column.add_child(_make_label("Difficulty", FONT_LABEL, _muted, false))
+ 	var difficulty_row := HBoxContainer.new()
+ 	difficulty_row.add_theme_constant_override("separation", 10)
+@@ -134,6 +149,23 @@ func _make_difficulty_button(value: String) -> Button:
+ 	return b
+ 
+ 
++func _make_size_button(value: String) -> Button:
++	var b := _make_button("%s\n%s wide" % [value.capitalize(), _thousands(WorldGenConfig.width_for(value))])
++	b.toggle_mode = true
++	b.button_group = _size_group
++	b.button_pressed = value == _size
++	b.custom_minimum_size = Vector2(120.0, 58.0)
++	b.pressed.connect(_on_size_pressed.bind(value))
++	return b
++
++
++static func _thousands(n: int) -> String:
++	var s := str(n)
++	if s.length() <= 3:
++		return s
++	return s.substr(0, s.length() - 3) + "," + s.substr(s.length() - 3)
++
++
+ func _make_field(text: String) -> LineEdit:
+ 	var e := LineEdit.new()
+ 	e.text = text
+@@ -179,23 +211,20 @@ func _make_spacer(height: int) -> Control:
+ #	Seed
+ # ============================================================
+ 
+-func seed_to_int(text: String) -> int:
+-	var trimmed := text.strip_edges()
+-	if trimmed.is_empty():
+-		return randi()
+-	if trimmed.is_valid_int():
+-		return int(trimmed)
+-	return trimmed.hash()
++# Seed rules live in WorldSeed (scripts/core/world_seed.gd) so the pause menu
++# and the tests use exactly the same ones.
++static func seed_to_int(text: String) -> int:
++	return WorldSeed.to_int(text)
+ 
+ 
+ func _refresh_seed_label(text: String) -> void:
+ 	var trimmed := text.strip_edges()
+ 	if trimmed.is_empty():
+-		_seed_value_label.text = "No seed given — a random one will be drawn."
++		_seed_value_label.text = "No seed given — a random one will be drawn and shown in the pause menu."
+ 	elif trimmed.is_valid_int():
+ 		_seed_value_label.text = "Seed value: %s" % trimmed
+ 	else:
+-		_seed_value_label.text = "Seed value: %d (hashed from \"%s\")" % [trimmed.hash(), trimmed]
++		_seed_value_label.text = "Seed value: %d (from the text \"%s\")" % [seed_to_int(trimmed), trimmed]
+ 
+ 
+ # ============================================================
+@@ -203,10 +232,14 @@ func _refresh_seed_label(text: String) -> void:
+ # ============================================================
+ 
+ func _on_randomize_pressed() -> void:
+-	_seed_edit.text = str(randi())
++	_seed_edit.text = WorldSeed.random_text()
+ 	_refresh_seed_label(_seed_edit.text)
+ 
+ 
++func _on_size_pressed(value: String) -> void:
++	_size = value
++
++
+ func _on_difficulty_pressed(value: String) -> void:
+ 	_difficulty = value
+ 
+@@ -219,11 +252,12 @@ func _on_create_pressed() -> void:
+ 	var world_name := _name_edit.text.strip_edges()
+ 	if world_name.is_empty():
+ 		world_name = GameSession.DEFAULT_WORLD_NAME
+-	var seed_string := _seed_edit.text.strip_edges()
++	var seed_string := WorldSeed.resolve_text(_seed_edit.text)
+ 	GameSession.world_draft = {
+ 		"name": world_name,
+ 		"seed_text": seed_string,
+ 		"seed_value": seed_to_int(seed_string),
++		"size": _size,
+ 		"difficulty": _difficulty,
+ 	}
+ 	GameSession.go_to(GameSession.CHARACTER_SELECT_SCENE)
+diff --git a/scripts/world/sky_layer.gd b/scripts/world/sky_layer.gd
+index a99ddbf..c576802 100644
+--- a/scripts/world/sky_layer.gd
++++ b/scripts/world/sky_layer.gd
+@@ -68,15 +68,11 @@ const BIOME_FILES := {
+ # _pick_biome() id → name, for the surface band only.
+ const SURFACE_BIOME_NAMES := ["verdant_hills", "forest", "desert", "tundra"]
+ 
+-# Depth below the local surface → biome, walked in order. The first band whose
+-# range contains the depth wins; anything past the last is "mouth".
+-const DEPTH_BANDS := [
+-	[10, 60, "topsoil"],
+-	[60, 200, "stonebeds"],
+-	[200, 500, "crystal"],
+-	[500, 700, "fungal"],
+-	[700, 900, "ash"],
+-]
++# Underground backgrounds follow the generator's layers (task 14a):
++# WorldData.layer_name_at() returns one of WorldGenConfig.LAYER_NAMES, and the
++# underground ones are the keys of the background table above. The first
++# TOPSOIL_ART_DEPTH tiles keep the surface art, as before.
++const TOPSOIL_ART_DEPTH := 10
+ 
+ const BG_CANVAS_LAYER := -50
+ 
+@@ -270,22 +266,22 @@ func _update_background(delta: float) -> void:
+ 
+ 
+ # Which background the player is standing in. The surface band follows the
+-# horizontal biome noise so walking cross-country crossfades; everything deeper
+-# is a pure function of depth below the local surface.
++# horizontal biome so walking cross-country crossfades; everything deeper
++# follows the generated layer the player is standing in.
+ func current_biome(player_x: int, player_z: int) -> String:
+ 	if _world == null:
+ 		return "verdant_hills"
+ 	var surface: int = _world.get_surface_z(player_x, 0)
+ 	var depth: int = surface - player_z
+-	if depth < 10:
++	if depth < TOPSOIL_ART_DEPTH:
+ 		var id: int = int(_world._pick_biome(player_x, 0))
+ 		if id >= 0 and id < SURFACE_BIOME_NAMES.size():
+ 			return String(SURFACE_BIOME_NAMES[id])
+ 		return "verdant_hills"
+-	for band: Array in DEPTH_BANDS:
+-		if depth >= int(band[0]) and depth < int(band[1]):
+-			return String(band[2])
+-	return "mouth"
++	var layer: String = _world.layer_name_at(player_x, player_z)
++	if layer == "sky":
++		return "verdant_hills"
++	return layer
+ 
+ 
+ # How strongly the background should show at this depth: 1 at the surface, 0 in
+diff --git a/scripts/world/tile_generator.gd b/scripts/world/tile_generator.gd
+index a252c8a..0fea3bb 100644
+--- a/scripts/world/tile_generator.gd
++++ b/scripts/world/tile_generator.gd
+@@ -25,6 +25,18 @@ const EMISSION: Dictionary = {
+ 	Constants.T_LAVA: {"color": Color(1.0, 0.45, 0.15), "radius": 6.0, "strength": 0.9},
+ 	Constants.T_GLOW_MUSHROOM: {"color": Color(0.9, 0.55, 0.2), "radius": 5.0, "strength": 0.8},
+ 	Constants.T_CRYSTAL_FORMATION: {"color": Color(0.4, 0.75, 0.9), "radius": 5.0, "strength": 0.7},
++	# World layer blocks (task 14a). Only sparse tiles glow: the host rocks
++	# ash_stone and voidstone fill whole layers, so their art carries the glow
++	# instead of turning every on-screen tile into a light source.
++	Constants.T_MAGMA_ROCK: {"color": Color(1.0, 0.54, 0.16), "radius": 4.0, "strength": 0.8},
++	Constants.T_EMBERITE: {"color": Color(1.0, 0.54, 0.16), "radius": 3.0, "strength": 0.7},
++	Constants.T_VORTEXIUM: {"color": Color(0.55, 0.36, 0.96), "radius": 3.0, "strength": 0.7},
++	Constants.T_SPORE_SOIL: {"color": Color(1.0, 0.82, 0.25), "radius": 2.0, "strength": 0.4},
++	Constants.T_SPORE_BLOCK: {"color": Color(1.0, 0.82, 0.25), "radius": 2.0, "strength": 0.4},
++	Constants.T_GLOWING_QUARTZ: {"color": Color(0.95, 0.95, 1.0), "radius": 4.0, "strength": 0.6},
++	Constants.T_AMETHYST: {"color": Color(0.77, 0.6, 1.0), "radius": 3.0, "strength": 0.6},
++	Constants.T_VOID_CRYSTAL: {"color": Color(0.63, 0.4, 0.94), "radius": 4.0, "strength": 0.6},
++	Constants.T_WELL_STONE: {"color": Color(0.55, 0.36, 0.96), "radius": 5.0, "strength": 0.7},
+ }
+ 
+ 
+@@ -189,12 +201,23 @@ const TYPES := [
+ 	# Player-built blocks. World gen never places these; they exist so a crafted
+ 	# planks / stone_brick item has a tile to turn into.
+ 	Constants.T_PLANKS, Constants.T_STONE_BRICK,
++	# World layer blocks (task 14a): ids 32-69.
++	Constants.T_GRANITE, Constants.T_SLATE, Constants.T_LIMESTONE, Constants.T_CRYSTAL_ROCK,
++	Constants.T_FUNGAL_ROCK, Constants.T_ASH_STONE, Constants.T_BASALT, Constants.T_MAGMA_ROCK,
++	Constants.T_VOIDSTONE, Constants.T_COAL, Constants.T_SILVER, Constants.T_DIAMOND,
++	Constants.T_SPORESTEEL, Constants.T_EMBERITE, Constants.T_VORTEXIUM, Constants.T_HONEY,
++	Constants.T_CLAY, Constants.T_MUD, Constants.T_SWAMP_GRASS, Constants.T_DUNE_SAND,
++	Constants.T_HARDENED_SAND, Constants.T_SANDSTONE, Constants.T_ICE, Constants.T_ICE_STONE,
++	Constants.T_MYCELIUM, Constants.T_SPORE_SOIL, Constants.T_FUNGAL_STEM, Constants.T_FUNGAL_CAP,
++	Constants.T_MARBLE, Constants.T_GLOWING_QUARTZ, Constants.T_AMETHYST, Constants.T_GEODE,
++	Constants.T_ASH, Constants.T_OBSIDIAN_BLOCK, Constants.T_VOID_CRYSTAL, Constants.T_IMPOSSIBLE,
++	Constants.T_WELL_STONE, Constants.T_SPORE_BLOCK,
+ ]
+ 
+ # Tiles that fill their whole square with one material, so they get no lit
+ # cap — banding them would read as a floor line through open water or leaves.
+ const UNCAPPED := [
+-	Constants.T_LEAVES, Constants.T_WATER, Constants.T_LAVA,
++	Constants.T_LEAVES, Constants.T_WATER, Constants.T_LAVA, Constants.T_HONEY,
+ 	Constants.T_GLOW_MUSHROOM, Constants.T_CRYSTAL_FORMATION,
+ 	# Built blocks are uncapped on purpose: a lit band on every tile would rule a
+ 	# bright line across a plank wall or a brick wall every 16 px. They carry their
+@@ -249,6 +272,46 @@ const IMAGE_TILES := {
+ 	# Built blocks from the Vortex block set (planks / stone_brick, each with _v1/_v2).
+ 	Constants.T_PLANKS: "planks_16x16.png",
+ 	Constants.T_STONE_BRICK: "stone_brick_16x16.png",
++	# World layer blocks (task 14a). honey_16x16.png was made for this task with
++	# cline_tasks/art_tools; everything else was already in the 121-block set.
++	Constants.T_GRANITE: "granite_16x16.png",
++	Constants.T_SLATE: "slate_16x16.png",
++	Constants.T_LIMESTONE: "limestone_16x16.png",
++	Constants.T_CRYSTAL_ROCK: "crystal_rock_16x16.png",
++	Constants.T_FUNGAL_ROCK: "fungal_rock_16x16.png",
++	Constants.T_ASH_STONE: "ash_stone_16x16.png",
++	Constants.T_BASALT: "basalt_16x16.png",
++	Constants.T_MAGMA_ROCK: "magma_rock_16x16.png",
++	Constants.T_VOIDSTONE: "voidstone_16x16.png",
++	Constants.T_COAL: "coal_ore_16x16.png",
++	Constants.T_SILVER: "silver_ore_16x16.png",
++	Constants.T_DIAMOND: "diamond_ore_16x16.png",
++	Constants.T_SPORESTEEL: "sporesteel_ore_16x16.png",
++	Constants.T_EMBERITE: "emberite_ore_16x16.png",
++	Constants.T_VORTEXIUM: "vortexium_ore_16x16.png",
++	Constants.T_HONEY: "honey_16x16.png",
++	Constants.T_CLAY: "clay_16x16.png",
++	Constants.T_MUD: "mud_16x16.png",
++	Constants.T_SWAMP_GRASS: "swamp_grass_16x16.png",
++	Constants.T_DUNE_SAND: "dune_sand_16x16.png",
++	Constants.T_HARDENED_SAND: "hardened_sand_16x16.png",
++	Constants.T_SANDSTONE: "sandstone_16x16.png",
++	Constants.T_ICE: "ice_16x16.png",
++	Constants.T_ICE_STONE: "ice_stone_16x16.png",
++	Constants.T_MYCELIUM: "mycelium_16x16.png",
++	Constants.T_SPORE_SOIL: "spore_soil_16x16.png",
++	Constants.T_FUNGAL_STEM: "fungal_stem_16x16.png",
++	Constants.T_FUNGAL_CAP: "fungal_cap_16x16.png",
++	Constants.T_MARBLE: "marble_16x16.png",
++	Constants.T_GLOWING_QUARTZ: "glowing_quartz_16x16.png",
++	Constants.T_AMETHYST: "amethyst_cluster_16x16.png",
++	Constants.T_GEODE: "geode_16x16.png",
++	Constants.T_ASH: "ash_16x16.png",
++	Constants.T_OBSIDIAN_BLOCK: "obsidian_16x16.png",
++	Constants.T_VOID_CRYSTAL: "void_crystal_16x16.png",
++	Constants.T_IMPOSSIBLE: "impossible_geometry_16x16.png",
++	Constants.T_WELL_STONE: "well_stone_16x16.png",
++	Constants.T_SPORE_BLOCK: "spore_block_16x16.png",
+ }
+ 
+ # filename -> texture, loaded once. Absent files are simply missing from this.
+diff --git a/scripts/world/world_data.gd b/scripts/world/world_data.gd
+index 4986433..ed96aff 100644
+--- a/scripts/world/world_data.gd
++++ b/scripts/world/world_data.gd
+@@ -2,36 +2,40 @@ class_name WorldData
+ extends RefCounted
+ 
+ # ============================================================
+-#	World data — infinite procedural world
++#	World data — a generated, finite world plus the player's edits
+ # ============================================================
+-#	The world is a PURE FUNCTION of (x, y, z) and a seed.
+-#	Anything the player has changed is stored in a sparse overlay.
++#	Since task 14a the world is built once by WorldGenerator (an ordered list
++#	of Terraria-style passes, see cline_tasks/WORLDGEN_PIPELINE.md) into a
++#	WorldGrid, and this class reads it. The public API is unchanged, so the
++#	renderer, player, mining and layers did not have to change.
+ #
+-#	Consequences:
+-#	  - Infinite in X and Y (any integer coordinate works)
+-#	  - Z is bounded [0, DEPTH)
+-#	  - Memory usage scales with player edits, not world size
+-#	  - Same seed → same world, always
++#	  - x runs -W/2 .. W/2-1 (W from the world size); beyond that is bedrock
++#	  - Z is bounded [0, DEPTH); DEPTH = 4,000 for every size
++#	  - y is accepted everywhere for compatibility but the world is one 2D
++#	    slice: every y reads the same generated tiles (edits still key on y)
++#	  - Same seed + same size + same GEN_VERSION -> the same world, always
+ # ============================================================
+ 
+-# Derived, not a second literal: this used to hardcode 1024 as well, so the two
+-# constants could silently disagree and the real Z bound (every check below goes
+-# through DEPTH) would stop matching Constants.WORLD_DEPTH.
+ const DEPTH := Constants.WORLD_DEPTH
+ var depth: int = DEPTH
+ 
+ var seed_value: int
+-
+-# Per-column memoized caches. Each entry is 8-12 bytes.
+-var surface_cache: Dictionary = {}		# Vector2i → int
++var size_name: String = WorldGenConfig.DEFAULT_SIZE
++var grid: WorldGrid
++
++# Copies of the grid fields get_tile() touches, so the hot path is a couple of
++# comparisons and one array read.
++var _tiles: PackedByteArray
++var _half_width: int = 0
++var min_x: int = 0
++var max_x: int = 0
++var width: int = 0
++
++# Per-column caches. Each entry is 8-12 bytes.
+ var top_z_cache: Dictionary = {}		# Vector2i → int
+ var max_edit_z_cache: Dictionary = {}	# Vector2i → int (highest z ever edited in this column)
+ var min_edit_z_cache: Dictionary = {}	# Vector2i → int (lowest z ever edited in this column)
+ var edit_bounds_cache: Dictionary = {}	# Vector2i → bool (column has any edit at all)
+-var surface_tile_cache: Dictionary = {}	# Vector2i → int
+-var entrance_cache: Dictionary = {}		# Vector2i → bool
+-var chest_column_cache: Dictionary = {}	# Vector2i → chest floor cell or null
+-var region_vein_cache: Dictionary = {}		# Vector3i(region_x, region_y, ore) → the region's vein definitions
+ 
+ # Sparse overlay of everything the player has changed.
+ # Key = Vector3i(x, y, z), Value = tile id.
+@@ -47,122 +51,52 @@ var object_state: Dictionary = {}
+ # only the block that changed instead of the whole screen.
+ signal tile_changed(x: int, y: int, z: int)
+ 
+-# Cache of generated (procedural) tiles. Generating one tile samples several
+-# noise fields (~10 us), and the renderer asks for every tile 5 times (itself +
+-# 4 neighbours for autotiling), so caching is the biggest single speed-up.
+-# Safe because _compute_procedural() never reads `edits`.
+-const CACHE_COLS := 16
+-const CACHE_MAX_BLOCKS := 2048	# 2048 x 16 KB = 32 MB, then the cache resets
+-var _proc_cache: Dictionary = {}	# Vector2i(x >> 4, y) -> TileColumnCache
+ 
++# A pre-generated grid can be passed in (the loading screen generates on a
++# thread; probes share one grid between checks). Otherwise the world is
++# generated here, synchronously.
++func _init(seed_val: int, size: String = WorldGenConfig.DEFAULT_SIZE, pre_generated: WorldGrid = null) -> void:
++	seed_value = seed_val
++	size_name = size if WorldGenConfig.is_valid_size(size) else WorldGenConfig.DEFAULT_SIZE
++	if pre_generated != null:
++		grid = pre_generated
++	else:
++		grid = WorldGenerator.new().generate(seed_value, size_name)
++	_tiles = grid.tiles
++	_half_width = grid.half_width
++	min_x = grid.min_x
++	max_x = grid.max_x
++	width = grid.width
+ 
+-# One block of CACHE_COLS columns x DEPTH levels. Stored as tile_id + 2 so 0
+-# means "not generated yet". Writes go through this class because a
+-# PackedByteArray copied out of a Dictionary is copy-on-write.
+-class TileColumnCache:
+-	var data: PackedByteArray
+ 
+-	func _init(size: int) -> void:
+-		data.resize(size)
++# ============================================================
++#	Surface, layers, biomes
++# ============================================================
+ 
+-	func at(i: int) -> int:
+-		return data[i]
++func get_surface_z(x: int, _y: int) -> int:
++	if x < min_x or x > max_x:
++		return DEPTH - 1		# the bedrock wall runs to the top of the world
++	return grid.surface[x + _half_width]
+ 
+-	func put(i: int, v: int) -> void:
+-		data[i] = v
+ 
+-# Noise sources — deterministic from seed
+-var surface_noise: FastNoiseLite
+-var biome_temp_noise: FastNoiseLite
+-var biome_humid_noise: FastNoiseLite
+-var cave_pocket_noise: FastNoiseLite
+-var cave_tunnel_noise: FastNoiseLite
+-var cave_chamber_noise: FastNoiseLite
+-var cave_cavern_noise: FastNoiseLite
+-var cave_warp_noise: FastNoiseLite
++# WorldGenConfig.LAYER_* for a cell (sky, topsoil, stonebeds, crystal, fungal,
++# ash, mouth). Layer art, music and enemy spawns key off this.
++func layer_at(x: int, z: int) -> int:
++	return grid.layer_at(x, z)
+ 
+ 
+-func _init(seed_val: int) -> void:
+-	seed_value = seed_val
+-	_setup_noise()
+-
+-
+-func _setup_noise() -> void:
+-	surface_noise = FastNoiseLite.new()
+-	surface_noise.seed = seed_value + 1
+-	surface_noise.frequency = 0.020
+-	surface_noise.fractal_octaves = 4
+-	surface_noise.fractal_gain = 0.5
+-
+-	biome_temp_noise = FastNoiseLite.new()
+-	biome_temp_noise.seed = seed_value + 2
+-	biome_temp_noise.frequency = 0.006
+-	biome_temp_noise.fractal_octaves = 2
+-
+-	biome_humid_noise = FastNoiseLite.new()
+-	biome_humid_noise.seed = seed_value + 3
+-	biome_humid_noise.frequency = 0.008
+-	biome_humid_noise.fractal_octaves = 2
+-
+-	# The main cave field. Domain warping in cave_warp_noise breaks up the
+-	# straight-walled look of a raw simplex isosurface.
+-	cave_tunnel_noise = FastNoiseLite.new()
+-	cave_tunnel_noise.seed = seed_value + 4
+-	cave_tunnel_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+-	cave_tunnel_noise.frequency = Constants.CAVE_TUNNEL_FREQ
+-	cave_tunnel_noise.fractal_octaves = 2
+-	cave_tunnel_noise.fractal_gain = 0.5
+-
+-	cave_pocket_noise = FastNoiseLite.new()
+-	cave_pocket_noise.seed = seed_value + 6
+-	cave_pocket_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+-	cave_pocket_noise.frequency = Constants.CAVE_POCKET_FREQ
+-	cave_pocket_noise.fractal_octaves = 1
+-
+-	# Chambers and caverns are both wide and rare: a low frequency to space them
+-	# out, a high threshold so only the field's core opens into a room.
+-	cave_chamber_noise = FastNoiseLite.new()
+-	cave_chamber_noise.seed = seed_value + 7
+-	cave_chamber_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+-	cave_chamber_noise.frequency = Constants.CAVE_CHAMBER_FREQ
+-	cave_chamber_noise.fractal_octaves = 2
+-	cave_chamber_noise.fractal_gain = 0.5
+-
+-	cave_cavern_noise = FastNoiseLite.new()
+-	cave_cavern_noise.seed = seed_value + 8
+-	cave_cavern_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+-	cave_cavern_noise.frequency = Constants.CAVE_CAVERN_FREQ
+-	cave_cavern_noise.fractal_octaves = 1
+-
+-	cave_warp_noise = FastNoiseLite.new()
+-	cave_warp_noise.seed = seed_value + 5
+-	cave_warp_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+-	cave_warp_noise.frequency = 0.020
+-	cave_warp_noise.fractal_octaves = 1
++func layer_name_at(x: int, z: int) -> String:
++	return WorldGenConfig.LAYER_NAMES[grid.layer_at(x, z)]
+ 
+ 
+-# ============================================================
+-#	Surface height
+-# ============================================================
+-
+-func get_surface_z(x: int, y: int) -> int:
+-	var key := Vector2i(x, y)
+-	if surface_cache.has(key):
+-		return surface_cache[key]
+-	var z := _compute_surface_z(x, y)
+-	surface_cache[key] = z
+-	return z
++# Surface biome id of a column. Until task 14c every column is 0 (verdant).
++func surface_biome_at(x: int) -> int:
++	return int(grid.biome[clampi(x, min_x, max_x) + _half_width])
+ 
+ 
+-func _compute_surface_z(x: int, y: int) -> int:
+-	var raw := surface_noise.get_noise_2d(float(x), float(y))
+-	var t := raw * 0.5 + 0.5
+-	var z := int(lerpf(
+-		float(Constants.MIN_SURFACE_Z),
+-		float(Constants.MAX_SURFACE_Z),
+-		t,
+-	))
+-	return clampi(z, Constants.MIN_SURFACE_Z, Constants.MAX_SURFACE_Z)
++# Kept for SkyLayer, which reads it for the surface background.
++func _pick_biome(x: int, _y: int) -> int:
++	return surface_biome_at(x)
+ 
+ 
+ # ============================================================
+@@ -170,483 +104,28 @@ func _compute_surface_z(x: int, y: int) -> int:
+ # ============================================================
+ 
+ func get_tile(x: int, y: int, z: int) -> int:
+-	# Edits first — player changes override procedural
++	# Edits first — player changes override generated tiles
+ 	var ekey := Vector3i(x, y, z)
+ 	if edits.has(ekey):
+ 		return edits[ekey]
+-	return _cached_procedural(x, y, z)
+-
+-
+-func _cached_procedural(x: int, y: int, z: int) -> int:
+ 	if z < 0 or z >= DEPTH:
+ 		return Constants.T_AIR
+-	var bx: int = x >> 4
+-	var key := Vector2i(bx, y)
+-	var block: TileColumnCache = _proc_cache.get(key)
+-	if block == null:
+-		if _proc_cache.size() >= CACHE_MAX_BLOCKS:
+-			_proc_cache.clear()
+-		block = TileColumnCache.new(CACHE_COLS * DEPTH)
+-		_proc_cache[key] = block
+-	var idx: int = (x - (bx << 4)) * DEPTH + z
+-	var v: int = block.at(idx)
+-	if v != 0:
+-		return v - 2
+-	var t: int = _compute_procedural(x, y, z)
+-	block.put(idx, t + 2)
+-	return t
+-
+-
+-func _compute_procedural(x: int, y: int, z: int) -> int:
+-	if z < 0 or z >= DEPTH:
+-		return Constants.T_AIR
+-	if z < 4:
++	if x < min_x or x > max_x:
+ 		return Constants.T_BEDROCK
+-
+-	var surf := get_surface_z(x, y)
+-	if z > surf:
+-		return Constants.T_AIR
+-
+-	var from_surface := surf - z
+-
+-	# A cave entrance punches a shaft through the surface layer only. The cheap
+-	# depth test comes first: it rejects ~99% of tiles before the entrance test
+-	# (which itself samples noise) ever runs.
+-	if from_surface <= Constants.CAVE_ENTRANCE_DEPTH and _is_entrance_column(x, y, surf):
+-		return Constants.T_AIR
+-
+-	if from_surface == 0:
+-		return _surface_tile(x, y, surf)
+-	if from_surface <= Constants.CAVE_SURFACE_CAP:
+-		return Constants.T_DIRT
+-	if from_surface <= Constants.LAYER_DIRT_THICKNESS:
+-		return Constants.T_DIRT
+-	if from_surface <= Constants.LAYER_DIRT_THICKNESS + Constants.LAYER_GRAVEL_THICKNESS:
+-		return Constants.T_CAVE_GRAVEL if _hash(x, y, z, 17) < 0.5 else Constants.T_STONE
+-
+-	# Below the layers: cave air (or whatever fills it), then ore, then
+-	# depth-tinted stone.
+-	var category := _cave_category(x, y, z, surf)
+-	if category != Constants.CAVE_NONE:
+-		return _cave_fill(x, y, z, surf, category)
+-
+-	var ore := _check_ore(x, y, z, surf)
+-	if ore != Constants.T_AIR:
+-		if _exposed_ore(x, y, z):
+-			return Constants.exposed_variant(ore)
+-		return ore
+-
+-	return _depth_stone(x, y, z, surf)
+-
+-
+-func _surface_tile(x: int, y: int, surf: int) -> int:
+-	# Memoized: the entrance test and the top-solid scan both ask for the same
+-	# column's surface tile, and _pick_biome costs two 2D noise samples.
+-	var key := Vector2i(x, y)
+-	if surface_tile_cache.has(key):
+-		return surface_tile_cache[key]
+-	var tile := _compute_surface_tile(x, y, surf)
+-	surface_tile_cache[key] = tile
+-	return tile
+-
+-
+-func _compute_surface_tile(x: int, y: int, surf: int) -> int:
+-	if surf >= 930:
+-		return Constants.T_SNOW
+-	if surf >= 925:
+-		return Constants.T_ROCK
+-	var biome := _pick_biome(x, y)
+-	match biome:
+-		0: return Constants.T_GRASS
+-		1: return Constants.T_GRASS
+-		2: return Constants.T_SAND
+-		3: return Constants.T_SNOW
+-	return Constants.T_GRASS
+-
+-
+-func _pick_biome(x: int, y: int) -> int:
+-	var temp := biome_temp_noise.get_noise_2d(float(x), float(y))
+-	var humid := biome_humid_noise.get_noise_2d(float(x), float(y))
+-	if temp < -0.35: return 3
+-	if temp > 0.30 and humid < -0.15: return 2
+-	if humid > 0.08: return 1
+-	return 0
+-
+-
+-func _check_ore(x: int, y: int, z: int, surf: int) -> int:
+-	# Only one ore can own a tile, so walk the bands by depth and let the first
+-	# band that contains this depth AND hosts a vein covering the cell win.
+-	var depth := surf - z
+-	for ore_key: Variant in Constants.ORE_BANDS:
+-		var band: Dictionary = Constants.ORE_BANDS[ore_key]
+-		if depth < int(band["depth_min"]) or depth > int(band["depth_max"]):
+-			continue
+-		var ore: int = int(ore_key)
+-		if _vein_hit(x, y, z, ore, int(band["salt"])):
+-			return ore
+-	return Constants.T_AIR
+-
+-
+-# Veins are flat: each vertical slice (one y value) gets its own veins, laid out
+-# in the x/z plane the player actually sees. A region is ORE_REGION_SIZE columns
+-# wide on one slice and hosts an exact number of veins per ore, so a band's
+-# density comes from the constants rather than from a per-tile probability.
+-#
+-# (They used to be 3D blobs spread over x/y regions. The 2D view only shows the
+-# y = 0 slice, so it caught a thin cross-section of a few veins: ~63 copper
+-# tiles per 1000 columns. Flat veins put every vein on screen.)
+-func _vein_hit(x: int, y: int, z: int, ore: int, salt: int) -> bool:
+-	var rs: int = int(Constants.ORE_REGION_SIZE)
+-	var reach: int = int(Constants.ORE_VEIN_REACH)
+-	var rx_lo := int(floor(float(x - reach) / float(rs)))
+-	var rx_hi := int(floor(float(x + reach) / float(rs)))
+-	for rx in range(rx_lo, rx_hi + 1):
+-		for def_v: Variant in _region_veins(rx, y, ore, salt):
+-			var info: Dictionary = def_v
+-			var anchor: Vector3i = info["anchor"]
+-			var dz := z - anchor.z
+-			if absi(dz) > reach:
+-				continue
+-			var shape: Dictionary = info["shape"]
+-			if shape.has(Vector2i(x - anchor.x, dz)):
+-				return true
+-	return false
+-
+-
+-# The whole vein list for one (region, slice, ore), memoized: every tile in the
+-# region asks for the same list.
+-func _region_veins(region_x: int, slice_y: int, ore: int, salt: int) -> Array:
+-	var key := Vector3i(region_x, slice_y, ore)
+-	if region_vein_cache.has(key):
+-		return region_vein_cache[key]
+-
+-	var built: Array = []
+-	var band: Dictionary = Constants.ORE_BANDS[ore]
+-	var rs: int = int(Constants.ORE_REGION_SIZE)
+-	var reach: int = int(Constants.ORE_VEIN_REACH)
+-	var count: int = int(band["veins"])
+-	var depth_min: int = int(band["depth_min"])
+-	var depth_max: int = int(band["depth_max"])
+-	var span: int = depth_max - depth_min
+-	# Anchors sit in x slots wider than two vein reaches, so two veins of the
+-	# same ore never touch, even across a region border. Slots are shuffled per
+-	# region so the pattern reads as scattered, not as a grid.
+-	var lattice := 2 * reach + 1
+-	var steps := maxi(rs / lattice, 1)
+-	var slots: Array[int] = []
+-	for lx in steps:
+-		slots.append(lx)
+-	slots.sort_custom(func(a: int, b: int) -> bool:
+-		return _hash(region_x, slice_y, a, salt + 3) < _hash(region_x, slice_y, b, salt + 3)
+-	)
+-	for v in mini(count, steps):
+-		var hd := _hash(region_x, slice_y, 3 + v * 4, salt)
+-		var ax: int = region_x * rs + slots[v] * lattice + reach
+-		var depth := depth_min + int(hd * float(span + 1))
+-		var anchor := Vector3i(ax, slice_y, get_surface_z(ax, slice_y) - depth)
+-		built.append({
+-			"anchor": anchor,
+-			"shape": _vein_shape(anchor, _vein_size(anchor, band, salt + v * 17), salt + v * 17),
+-		})
+-	region_vein_cache[key] = built
+-	return built
+-
+-
+-# How many tiles this vein occupies, inside the size range its band allows.
+-func _vein_size(anchor: Vector3i, band: Dictionary, salt: int) -> int:
+-	var lo: int = int(band["size_min"])
+-	var hi: int = int(band["size_max"])
+-	var h := _hash(anchor.x, anchor.y, anchor.z, salt + 7)
+-	return lo + int(h * float(hi - lo + 1))
+-
+-
+-# The offsets (dx, dz) that make up this vein: the `size` cells closest to the
+-# anchor, ties broken by hash so the blob is lumpy rather than a perfect disc.
+-func _vein_shape(_anchor: Vector3i, size: int, salt: int) -> Dictionary:
+-	var reach: int = int(Constants.ORE_VEIN_REACH)
+-	var offsets: Array[Vector2i] = []
+-	for dz in range(-reach, reach + 1):
+-		for dx in range(-reach, reach + 1):
+-			offsets.append(Vector2i(dx, dz))
+-	offsets.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+-		var da := a.x * a.x + a.y * a.y
+-		var db := b.x * b.x + b.y * b.y
+-		if da != db:
+-			return da < db
+-		return _hash(a.x, 0, a.y, salt + 11) < _hash(b.x, 0, b.y, salt + 11)
+-	)
+-	var shape: Dictionary = {}
+-	for i in mini(size, offsets.size()):
+-		shape[offsets[i]] = true
+-	return shape
++	return _tiles[(x + _half_width) * DEPTH + z] - 1
+ 
+ 
+-# ===========================================================
+-#	Caves
+-# ===========================================================
+-
+-# Public tag for a cell: solid, or which of the four systems carved it. Phase 8
+-# enemies read this to pick spawns; nothing in rendering needs it. This is the
+-# occupancy answer, not the raw field: it stays in step with get_tile(), which
+-# still hands the layer pass and the entrance shafts cells the cave field has no
+-# say over.
+-func cave_size_at(x: int, y: int, z: int) -> int:
+-	if z <= 4 or z >= DEPTH:
+-		return Constants.CAVE_NONE
+-	var surf := get_surface_z(x, y)
+-	if z > surf:
+-		return Constants.CAVE_NONE
+-	var depth := surf - z
+-	# An entrance is the one carved cell above the layers, and it reads as a
+-	# tunnel because that is what it is — a way in.
+-	if depth <= Constants.CAVE_ENTRANCE_DEPTH and _is_entrance_column(x, y, surf):
+-		return Constants.CAVE_TUNNEL
+-	if depth < Constants.CAVE_SURFACE_CAP:
+-		return Constants.CAVE_NONE
+-	if depth <= Constants.LAYER_DIRT_THICKNESS + Constants.LAYER_GRAVEL_THICKNESS:
++# Which cave system carved a cell (Constants.CAVE_*). Enemies read this to pick
++# spawns. Generated caves arrive in task 14e; until then this is CAVE_NONE.
++func cave_size_at(x: int, _y: int, z: int) -> int:
++	if z < 0 or z >= DEPTH or x < min_x or x > max_x:
+ 		return Constants.CAVE_NONE
+-	return _cave_category(x, y, z, surf)
+-
+-
+-# |noise| under a system's threshold opens that system up. Systems are tested
+-# biggest first with a depth gate on the two deep ones, so a tile inside both a
+-# tunnel and a cavern reports the cavern, and the coarse fields are never even
+-# sampled near the surface. The warp offset makes the fields drift and coil
+-# instead of following the raw noise grid; vertical compression below 1.0
+-# stretches rooms sideways so they read as rooms, not bubbles.
+-func _cave_category(x: int, y: int, z: int, surf: int) -> int:
+-	if z <= 4 or z >= DEPTH:
+-		return Constants.CAVE_NONE
+-	if z > surf:
+-		return Constants.CAVE_NONE
+-	var depth := surf - z
+-	if depth < Constants.CAVE_SURFACE_CAP:
+-		return Constants.CAVE_NONE
+-
+-	var vz := float(z) * float(Constants.CAVE_VERTICAL_COMPRESS)
+-
+-	if depth > Constants.CAVE_CAVERN_MIN_DEPTH:
+-		var cav := cave_cavern_noise.get_noise_3d(float(x), vz, float(y))
+-		if absf(cav) < float(Constants.CAVE_CAVERN_THRESHOLD):
+-			return Constants.CAVE_CAVERN
+-
+-	var warp: float = cave_warp_noise.get_noise_3d(float(x), float(z), float(y)) \
+-		* float(Constants.CAVE_WARP_AMPLITUDE)
+-
+-	if depth > Constants.CAVE_CHAMBER_MIN_DEPTH:
+-		var chamber := cave_chamber_noise.get_noise_3d(float(x), vz, float(y))
+-		if absf(chamber) < float(Constants.CAVE_CHAMBER_THRESHOLD):
+-			return Constants.CAVE_CHAMBER
+-
+-	var tunnel := cave_tunnel_noise.get_noise_3d(float(x) + warp, vz, float(y) + warp)
+-	if absf(tunnel) < float(Constants.CAVE_TUNNEL_THRESHOLD):
+-		return Constants.CAVE_TUNNEL
+-
+-	var pocket := cave_pocket_noise.get_noise_3d(float(x) + warp, vz, float(y))
+-	if absf(pocket) < float(Constants.CAVE_POCKET_THRESHOLD):
+-		return Constants.CAVE_POCKET
+-
+-	return Constants.CAVE_NONE
+-
+-
+-# What actually occupies a carved cell: usually air, but a rich chamber fills
+-# part of itself and a deep chamber or cavern can hold a pool on its floor.
+-func _cave_fill(x: int, y: int, z: int, surf: int, category: int) -> int:
+-	var depth := surf - z
+-	if category == Constants.CAVE_CHAMBER:
+-		var cluster := _cluster_tile(x, y, z, depth)
+-		if cluster != Constants.T_AIR:
+-			return cluster
+-	if category == Constants.CAVE_CHAMBER or category == Constants.CAVE_CAVERN:
+-		if _is_lake_cell(x, y, z, depth):
+-			return Constants.T_WATER
+-	return Constants.T_AIR
+-
+-
+-# A rich chamber grows a patch of crystal or fungus. The patch extents are one
+-# draw for the whole coarse cell, so the room fills with a single coherent blob
+-# instead of a per-tile sprinkle. The ore ratio inside the patch is what makes
+-# the room worth mining: a 4x4 to 6x6 patch lands roughly 15-25 crystal ore.
+-func _cluster_tile(x: int, y: int, z: int, depth: int) -> int:
+-	var band := Constants.T_AIR
+-	if depth >= Constants.CAVE_CRYSTAL_DEPTH_MIN and depth <= Constants.CAVE_CRYSTAL_DEPTH_MAX:
+-		band = Constants.T_CRYSTAL
+-	elif depth >= Constants.CAVE_MUSHROOM_DEPTH_MIN and depth <= Constants.CAVE_MUSHROOM_DEPTH_MAX:
+-		band = Constants.T_GLOW_MUSHROOM
+-	if band == Constants.T_AIR:
+-		return Constants.T_AIR
+-
+-	var cell := _chamber_cell(x, y, z)
+-	if _hash(cell.x, cell.y, cell.z, 87) >= Constants.CAVE_CLUSTER_CHANCE:
+-		return Constants.T_AIR
+-
+-	# The cluster lies on the chamber floor and stays one layer thick: a plate of
+-	# crystal to walk over, not a cube buried in the middle of the room.
+-	var surf := get_surface_z(x, y)
+-	if _cave_category(x, y, z - 1, surf) != Constants.CAVE_NONE:
+-		return Constants.T_AIR
+-
+-	# Plates tile the plane at 4x4-6x6, so a plate is always whole wherever the
+-	# room's floor happens to sit inside the chamber cell instead of being
+-	# clipped to a fragment by the room's edge. Only every other block is
+-	# plated, so the block beside a plate never carries one: two plates can
+-	# meet at a corner but never edge-to-edge, and each stays the single
+-	# deposit its yield is designed around.
+-	var n := 4 + int(_hash(cell.x, cell.y, cell.z, 88) * 3.0)
+-	var bx := int(floor(float(x) / float(n)))
+-	var by := int(floor(float(y) / float(n)))
+-	if posmod(bx + by, 2) != 0:
+-		return Constants.T_AIR
+-	if _hash(bx, by, cell.z, 89) >= Constants.CAVE_CLUSTER_PLATE_SHARE:
+-		return Constants.T_AIR
+-
+-	if band == Constants.T_GLOW_MUSHROOM:
+-		return Constants.T_GLOW_MUSHROOM
+-	if _hash(x, y, z, 90) < Constants.CAVE_CLUSTER_ORE_RATIO:
+-		return Constants.T_CRYSTAL
+-	return Constants.T_CRYSTAL_FORMATION
+-
+-
+-# Water sits on the floor of a deep chamber or cavern, one or two tiles up from
+-# it. "The cell below is not carved" is the floor test — asking _cave_category
+-# rather than get_tile() matters, because get_tile() would recurse down the
+-# whole column underneath looking for a floor of its own.
+-func _is_lake_cell(x: int, y: int, z: int, depth: int) -> bool:
+-	if depth < Constants.CAVE_LAKE_DEPTH_MIN or depth > Constants.CAVE_LAKE_DEPTH_MAX:
+-		return false
+-	var cell := _chamber_cell(x, y, z)
+-	if _hash(cell.x, cell.y, cell.z, 91) >= Constants.CAVE_LAKE_CHANCE:
+-		return false
+-	var surf := get_surface_z(x, y)
+-	if _cave_category(x, y, z - 1, surf) == Constants.CAVE_NONE:
+-		return true
+-	if _hash(cell.x, cell.y, cell.z, 92) >= Constants.CAVE_LAKE_DEEP_CHANCE:
+-		return false
+-	return _cave_category(x, y, z - 2, surf) == Constants.CAVE_NONE
+-
+-
+-func _chamber_cell(x: int, y: int, z: int) -> Vector3i:
+-	var c: int = int(Constants.CAVE_CELL)
+-	return Vector3i(
+-		int(floor(float(x) / float(c))),
+-		int(floor(float(y) / float(c))),
+-		int(floor(float(z) / float(c)))
+-	)
+-
+-
+-# A vein cut open shows itself: if any of the six neighbours is a carved cell
+-# the tile takes the exposed variant. Only ever asked about a tile that already
+-# owns a vein, so those six probes are paid for by ore alone.
+-func _exposed_ore(x: int, y: int, z: int) -> bool:
+-	var dirs: Array[Vector3i] = [
+-		Vector3i(1, 0, 0), Vector3i(-1, 0, 0),
+-		Vector3i(0, 1, 0), Vector3i(0, -1, 0),
+-		Vector3i(0, 0, 1), Vector3i(0, 0, -1),
+-	]
+-	for d: Vector3i in dirs:
+-		var nx := x + d.x
+-		var ny := y + d.y
+-		var nz := z + d.z
+-		if nz <= 4 or nz >= DEPTH:
+-			continue
+-		var nsurf := get_surface_z(nx, ny)
+-		if nz > nsurf:
+-			continue
+-		var depth := nsurf - nz
+-		if depth <= Constants.LAYER_DIRT_THICKNESS + Constants.LAYER_GRAVEL_THICKNESS:
+-			continue
+-		if _cave_category(nx, ny, nz, nsurf) != Constants.CAVE_NONE:
+-			return true
+-	return false
+-
+-
+-# Depth-tinted cave stone plus the decorative bands and ceiling moss. Only
+-# called for solid tiles below the gravel layer, never for cave air.
+-func _depth_stone(x: int, y: int, z: int, surf: int) -> int:
+-	var depth := surf - z
+-	if depth < Constants.CAVE_STONE_START_DEPTH:
+-		return Constants.T_STONE
+-
+-	# Lava pools sit at the very bottom and are unbreakable, so they win first.
+-	if depth >= Constants.CAVE_LAVA_DEPTH_MIN and depth <= Constants.CAVE_LAVA_DEPTH_MAX:
+-		if _cluster_roll(x, y, z, 31) < Constants.CAVE_LAVA_CHANCE:
+-			return Constants.T_LAVA
+-
+-	if depth >= Constants.CAVE_MUSHROOM_DEPTH_MIN and depth <= Constants.CAVE_MUSHROOM_DEPTH_MAX:
+-		if _cluster_roll(x, y, z, 41) < Constants.CAVE_MUSHROOM_CHANCE:
+-			return Constants.T_GLOW_MUSHROOM
+-
+-	if depth >= Constants.CAVE_CRYSTAL_DEPTH_MIN and depth <= Constants.CAVE_CRYSTAL_DEPTH_MAX:
+-		if _cluster_roll(x, y, z, 51) < Constants.CAVE_CRYSTAL_CHANCE:
+-			return Constants.T_CRYSTAL_FORMATION
+-
+-	# Moss hangs off a cave ceiling: a solid tile with open air directly above.
+-	# The hash runs first so only the winning tiles pay for the extra air probes.
+-	if Constants.CAVE_CEILING_MOSS and _hash(x, y, z, 61) < Constants.CAVE_CEILING_MOSS_CHANCE:
+-		if _has_cave_ceiling(x, y, z, surf):
+-			return Constants.T_MOSS_STONE
+-
+-	if depth >= Constants.CAVE_DEEP_DEPTH:
+-		return Constants.T_DEEP_STONE
+-	return Constants.T_DARK_STONE
+-
+-
+-# Chance is constant across a coarse 3D cell, so a low per-tile percentage
+-# lands as small visible clusters instead of single scattered tiles.
+-func _cluster_roll(x: int, y: int, z: int, salt: int) -> float:
+-	var cell := Vector3i(
+-		int(floor(float(x) * 0.34)),
+-		int(floor(float(y) * 0.34)),
+-		int(floor(float(z) * 0.5))
+-	)
+-	return _hash(cell.x, cell.y, cell.z, salt)
+-
+-
+-# Two tiles of moss run down from the lip, so a thick cave floor still reads as
+-# overgrown without a second noise sample for every tile.
+-func _has_cave_ceiling(x: int, y: int, z: int, surf: int) -> bool:
+-	for step in range(1, 3):
+-		var above := z + step
+-		if above > surf:
+-			continue
+-		var depth := surf - above
+-		if depth <= Constants.LAYER_DIRT_THICKNESS + Constants.LAYER_GRAVEL_THICKNESS:
+-			continue
+-		if _cave_category(x, y, above, surf) != Constants.CAVE_NONE:
+-			return true
+-	return false
+-
+-
+-# A cave entrance is a deterministic ~5% of grass columns, kept away from spawn
+-# and only where a cave actually runs close under the surface.
+-func _is_entrance_column(x: int, y: int, surf: int) -> bool:
+-	# Memoized: the shaft spans several tiles, and every one of them asks.
+-	var key := Vector2i(x, y)
+-	if entrance_cache.has(key):
+-		return entrance_cache[key]
+-	var result := _compute_is_entrance(x, y, surf)
+-	entrance_cache[key] = result
+-	return result
+-
+-
+-func _compute_is_entrance(x: int, y: int, surf: int) -> bool:
+-	if _hash(x, y, 0, 71) >= Constants.CAVE_ENTRANCE_CHANCE:
+-		return false
+-	var guard: int = int(Constants.CAVE_ENTRANCE_ORIGIN_GUARD)
+-	if absi(x) < guard and absi(y) < guard:
+-		return false
+-	if _surface_tile(x, y, surf) != Constants.T_GRASS:
+-		return false
+-	var probe := surf - Constants.CAVE_ENTRANCE_DEPTH - 2
+-	if probe <= 4:
+-		return false
+-	# The raw field, not cave_size_at: this probe deliberately looks at a depth
+-	# the layer pass still owns, to ask whether a cave runs close under the
+-	# surface here.
+-	return _cave_category(x, y, probe, surf) != Constants.CAVE_NONE
++	return grid.cave_category(x, z)
+ 
+ 
+-# Deterministic per-tile hash — always same answer for same input
++# Deterministic per-tile hash — always same answer for same input. Tree and
++# decor layers use it for render-side scatter; world generation itself uses
++# GenRng with per-pass seeds instead.
+ func _hash(x: int, y: int, z: int, salt: int) -> float:
+ 	var h: int = (x * 374761393) ^ (y * 668265263) ^ (z * 1274126177) ^ salt
+ 	h = (h ^ (h >> 13)) * 1103515245
+@@ -736,97 +215,27 @@ func has_edits(x: int, y: int) -> bool:
+ 	return edit_bounds_cache.has(Vector2i(x, y))
+ 
+ 
+-# Every vein anchor for one (region, ore) pair. Exposed so generation density can
+-# be measured without re-deriving the region map, and so tooling can show where
+-# veins actually sit.
+-func get_vein_anchors(region_x: int, slice_y: int, ore: int) -> Array[Vector3i]:
+-	var anchors: Array[Vector3i] = []
+-	var band: Dictionary = Constants.ORE_BANDS[ore]
+-	for def_v: Variant in _region_veins(region_x, slice_y, ore, int(band["salt"])):
+-		var info: Dictionary = def_v
+-		var anchor: Vector3i = info["anchor"]
+-		anchors.append(anchor)
+-	return anchors
+-
+-
+-# The region's first vein of this ore, or null when it hosts none.
+-func get_vein_anchor(region_x: int, slice_y: int, ore: int) -> Variant:
+-	var anchors: Array[Vector3i] = get_vein_anchors(region_x, slice_y, ore)
+-	if anchors.is_empty():
+-		return null
+-	return anchors[0]
+-
+-
+-# ============================================================
+-#	Infinite world — always in bounds
+-# ============================================================
+-
+ # ===========================================================
+-#	Treasure chambers
++#	Treasure chests
+ # ===========================================================
++# Chests are placed by the generator (task 14h) into grid.chests as
++# Vector3i(x, 0, z). Until then the list is empty and these return nothing.
+ 
+-# The chest for a column, or null when there is none. Rolled once per chamber
+-# cell and memoized by XY cell, so the spawner can ask every 30 frames and every
+-# ask after the first is a dictionary lookup.
+-func _chest_in_column(cell_x: int, cell_y: int) -> Variant:
+-	var key := Vector2i(cell_x, cell_y)
+-	if chest_column_cache.has(key):
+-		return chest_column_cache[key]
+-
+-	var result: Variant = null
+-	var c: int = int(Constants.CAVE_CELL)
+-	var px := cell_x * c + c / 2
+-	var py := cell_y * c + c / 2
+-	var surf := get_surface_z(px, py)
+-	var z := surf - Constants.CAVE_CHAMBER_MIN_DEPTH - 1
+-	while z > 5:
+-		if _cave_category(px, py, z, surf) == Constants.CAVE_CHAMBER:
+-			break
+-		z -= 1
+-	if z > 5:
+-		# Drop to the chamber floor so the chest stands on it, not mid-air.
+-		while z > 6 and _cave_category(px, py, z - 1, surf) == Constants.CAVE_CHAMBER:
+-			z -= 1
+-		var cell := _chamber_cell(px, py, z)
+-		if _hash(cell.x, cell.y, cell.z, 93) < Constants.CAVE_CHEST_CHANCE:
+-			result = Vector3i(px, py, z)
+-	chest_column_cache[key] = result
+-	return result
+-
+-
+-func is_treasure_chest(x: int, y: int, z: int) -> bool:
+-	var c: int = int(Constants.CAVE_CELL)
+-	var spot: Variant = _chest_in_column(
+-		int(floor(float(x) / float(c))),
+-		int(floor(float(y) / float(c)))
+-	)
+-	if spot == null:
+-		return false
+-	var cell: Vector3i = spot
+-	return cell.x == x and cell.y == y and cell.z == z
++func is_treasure_chest(x: int, _y: int, z: int) -> bool:
++	return grid.chests.has(Vector3i(x, 0, z))
+ 
+ 
+-# Every chest whose chamber center falls inside the given column box. The box is
+-# inclusive, and a chest is returned at most once however wide the box is.
++# Every chest whose column falls inside the given box. The box is inclusive and
++# a chest is returned at most once however wide the box is.
+ func treasure_chests_in_region(x0: int, y0: int, x1: int, y1: int) -> Array[Vector3i]:
+ 	var found: Array[Vector3i] = []
++	if mini(y0, y1) > 0 or maxi(y0, y1) < 0:
++		return found
+ 	var lo_x := mini(x0, x1)
+ 	var hi_x := maxi(x0, x1)
+-	var lo_y := mini(y0, y1)
+-	var hi_y := maxi(y0, y1)
+-	var c: int = int(Constants.CAVE_CELL)
+-	var cx0 := int(floor(float(lo_x) / float(c)))
+-	var cx1 := int(floor(float(hi_x) / float(c)))
+-	var cy0 := int(floor(float(lo_y) / float(c)))
+-	var cy1 := int(floor(float(hi_y) / float(c)))
+-	for cy in range(cy0, cy1 + 1):
+-		for cx in range(cx0, cx1 + 1):
+-			var spot: Variant = _chest_in_column(cx, cy)
+-			if spot == null:
+-				continue
+-			var cell: Vector3i = spot
+-			if cell.x >= lo_x and cell.x <= hi_x and cell.y >= lo_y and cell.y <= hi_y:
+-				found.append(cell)
++	for c: Vector3i in grid.chests:
++		if c.x >= lo_x and c.x <= hi_x:
++			found.append(c)
+ 	return found
+ 
+ 
+@@ -852,26 +261,25 @@ func is_tree_felled(x: int, y: int) -> bool:
+ 	return felled_trees.has(Vector2i(x, y))
+ 
+ 
+-func in_xy(_x: int, _y: int) -> bool:
+-	return true
++# True for a column inside the generated world (beyond it is the bedrock wall).
++func in_xy(x: int, _y: int) -> bool:
++	return x >= min_x and x <= max_x
+ 
+ 
+ # ============================================================
+-#	Spawn — always at a reasonable surface near origin
++#	Spawn — near x = 0 on dry ground
+ # ============================================================
+ 
+ func find_spawn() -> Vector3i:
+-	# Search outward from (0, 0) for a good surface tile
+-	for radius in range(0, 20):
+-		for dy in range(-radius, radius + 1):
+-			for dx in range(-radius, radius + 1):
+-				if absi(dx) != radius and absi(dy) != radius:
+-					continue
+-				var tz := get_top_solid_z(dx, dy)
+-				var top_tile := get_tile(dx, dy, tz)
+-				if top_tile == Constants.T_AIR:
+-					continue
+-				if top_tile == Constants.T_WATER:
+-					continue
+-				return Vector3i(dx, dy, tz + 1)
+-	return Vector3i(0, 0, Constants.MIN_SURFACE_Z + 1)
+\ No newline at end of file
++	# The generator's spawn pass (task 14h) records a checked spot. Before it
++	# exists, walk outward from x = 0 to the first dry surface tile.
++	if grid.spawn != Vector3i.ZERO:
++		return grid.spawn
++	for r in range(0, 64):
++		for x: int in [r, -r]:
++			var tz := get_top_solid_z(x, 0)
++			var top_tile := get_tile(x, 0, tz)
++			if top_tile == Constants.T_AIR or top_tile == Constants.T_WATER or top_tile == Constants.T_HONEY:
++				continue
++			return Vector3i(x, 0, tz + 1)
++	return Vector3i(0, 0, Constants.SEA_LEVEL_Z + 1)
+diff --git a/scripts/world/world_renderer.gd b/scripts/world/world_renderer.gd
+index 52a726a..37e969b 100644
+--- a/scripts/world/world_renderer.gd
++++ b/scripts/world/world_renderer.gd
+@@ -1104,7 +1104,15 @@ func _draw_background() -> void:
+ 	if _background == null or world == null:
+ 		return
+ 	var bounds: Rect2 = _canvas_bounds()
+-	var surface_y: float = Constants.tile_to_screen(0, _surface_z).y
++	# The void starts under the LOWEST surface on screen, not the player's own
++	# column: since task 14a mountains rise up to 170 tiles, and keying the
++	# horizon to a peak painted the open sky beside it as cave void.
++	var horizon_z: int = _surface_z
++	var col0: int = int(floor(bounds.position.x / float(TILE_W)))
++	var col1: int = int(ceil((bounds.position.x + bounds.size.x) / float(TILE_W)))
++	for col in range(col0, col1 + 1):
++		horizon_z = mini(horizon_z, world.get_surface_z(col, 0))
++	var surface_y: float = Constants.tile_to_screen(0, horizon_z).y
+ 	var bottom: float = bounds.position.y + bounds.size.y
+ 	# Whole canvas is underground: one flat fill is enough.
+ 	if bounds.position.y >= surface_y:
+diff --git a/tests/cave_probe.gd b/tests/cave_probe.gd
+index 789eae4..2c7eb31 100644
+--- a/tests/cave_probe.gd
++++ b/tests/cave_probe.gd
+@@ -1,46 +1,36 @@
+ extends SceneTree
+ 
+-# Permanent regression suite for the Phase 7 cave system.
++# Permanent regression suite for the world API: bedrock, top-Z, dig/place, edit
++# bounds, spawn, depth lighting, and every tile type's palette/art/item.
+ # Run headless: godot --headless -s res://tests/cave_probe.gd
+-# Exits non-zero if any assertion fails. Takes ~90 s.
++# Exits non-zero if any assertion fails.
++#
++# Task 14a rewrite: the world is now a generated 2D slice (WorldGenerator), so
++# the old 64 x 64 x/y volume became an x strip at y = 0 on a "test"-size world.
++# Generation STATISTICS (cave volume, ore bands, vein sizes, lakes, chests,
++# crystal plates) moved to tests/worldgen_probe.gd, where each check switches
++# on when the pass that makes it exists (tasks 14b-14h).
+ 
+ const SEED := 20260227
+-const SAMPLE_W := 64
+-const SAMPLE_H := 64
+-const X0 := -100
+-const Y0 := -100
++const SIZE := "test"
++const SWEEP_X0 := -256
++const SWEEP_X1 := 256
+ 
+ var _pass := 0
+ var _fail := 0
+-var _tile_counts: Dictionary = {}
+-var _ore_counts: Dictionary = {}
+-var _ore_keys: Array[Vector3i] = []
+-var _cave_tiles := 0
+-var _underground_solid := 0
+-var _cave_found := false
+ var _start_usec := 0
+-var _cave_by_category: Dictionary = {}
+-var _cat_bad := 0
+-var _entrance_cat_bad := 0
+-var _exposed_tiles := 0
+-var _cluster_tiles := 0
+-var _water_tiles := 0
+-var _exposed_keys: Array[Vector3i] = []
+-var _cluster_keys: Array[Vector3i] = []
++var _tile_counts: Dictionary = {}
+ 
+ 
+ func _initialize() -> void:
+ 	_start_usec = Time.get_ticks_usec()
+-	var world := WorldData.new(SEED)
+-	# One pass over the whole volume does the counting AND the invariant checks;
+-	# separate passes would triple the cost of the slowest test in the suite.
++	var world := WorldData.new(SEED, SIZE)
++	print("[Probe] %s world %d x %d generated in %d ms" % [SIZE, world.width, world.depth, world.grid.gen_ms])
+ 	_sweep(world)
++	_measure_walls(world)
+ 	_measure_top_z(world)
+ 	_measure_spawn(world)
+ 	_measure_edits(world)
+-	_measure_ore_sizes(world)
+-	_measure_cave_features(world)
+-	_measure_chests_and_lakes(world)
+ 	_measure_background()
+ 	_measure_palette()
+ 	_report()
+@@ -48,128 +38,43 @@ func _initialize() -> void:
+ 
+ 
+ # ===========================================================
+-#	Single volume sweep: cave %, tile mix, and every invariant
++#	Strip sweep: every tile is a known type, bedrock floor
+ # ===========================================================
+ 
+ func _sweep(world: WorldData) -> void:
+ 	var t0 := Time.get_ticks_msec()
+-	var ore_keys: Array[Vector3i] = []
+ 	var bedrock_breaches := 0
+-	var ore_depth_bad := 0
+-	var entrance_near_spawn := 0
+-	var surface_airs := 0
+-	var surface_total := 0
+-	var guard: int = int(Constants.CAVE_ENTRANCE_ORIGIN_GUARD)
+-
+-	for y in range(Y0, Y0 + SAMPLE_H):
+-		for x in range(X0, X0 + SAMPLE_W):
+-			var surf := world.get_surface_z(x, y)
+-			surface_total += 1
+-			if world.get_tile(x, y, surf) == Constants.T_AIR:
+-				surface_airs += 1
+-				if world.cave_size_at(x, y, surf) == Constants.CAVE_NONE:
+-					_entrance_cat_bad += 1
+-				if absi(x) < guard and absi(y) < guard:
+-					entrance_near_spawn += 1
+-
+-			for z in range(5, surf - Constants.CAVE_SURFACE_CAP):
+-				var t := world.get_tile(x, y, z)
+-				_tile_counts[t] = int(_tile_counts.get(t, 0)) + 1
+-				if t == Constants.T_AIR:
+-					_cave_tiles += 1
+-					var cat := world.cave_size_at(x, y, z)
+-					if cat == Constants.CAVE_NONE:
+-						_cat_bad += 1
+-					else:
+-						_cave_by_category[cat] = int(_cave_by_category.get(cat, 0)) + 1
+-					continue
+-				_underground_solid += 1
+-				if _is_exposed(t):
+-					_exposed_tiles += 1
+-					_exposed_keys.append(Vector3i(x, y, z))
+-				if t == Constants.T_WATER:
+-					_water_tiles += 1
+-				if _is_cluster(t):
+-					_cluster_tiles += 1
+-					# Only a chamber cluster sits inside a carved cell; the Phase 7
+-					# scatter is buried in stone, so this filters it out.
+-					if world.cave_size_at(x, y, z) != Constants.CAVE_NONE:
+-						_cluster_keys.append(Vector3i(x, y, z))
+-				if _is_ore(t):
+-					ore_keys.append(Vector3i(x, y, z))
+-					if not _ore_in_band(t, surf - z):
+-						ore_depth_bad += 1
+-
+-			# Bedrock is a hard floor, independent of the carve pass above.
+-			for z in 4:
+-				if world.get_tile(x, y, z) != Constants.T_BEDROCK:
+-					bedrock_breaches += 1
+-
+-	_ore_keys = ore_keys
+-	print("[Probe] %d columns x full depth in %d ms" % [SAMPLE_W * SAMPLE_H, Time.get_ticks_msec() - t0])
+-	print("[Probe] cave=%d solid=%d" % [_cave_tiles, _underground_solid])
+-	print("[Probe] open surface columns (entrances): %d / %d = %.2f%%" % [
+-		surface_airs, surface_total, 100.0 * float(surface_airs) / float(surface_total),
+-	])
+-	_cave_found = _has_cave_chamber(world)
+-
++	var unknown := 0
++	for x in range(SWEEP_X0, SWEEP_X1):
++		for z in world.depth:
++			var t := world.get_tile(x, 0, z)
++			_tile_counts[t] = int(_tile_counts.get(t, 0)) + 1
++			if t != Constants.T_AIR and not Constants.has_palette(t):
++				unknown += 1
++		# Bedrock is a hard floor, independent of every pass above it.
++		for z in 4:
++			if world.get_tile(x, 0, z) != Constants.T_BEDROCK:
++				bedrock_breaches += 1
++	print("[Probe] %d columns x full depth in %d ms" % [SWEEP_X1 - SWEEP_X0, Time.get_ticks_msec() - t0])
+ 	_assert(bedrock_breaches == 0, "z<4 is always bedrock (%d breaches)" % bedrock_breaches)
+-	_assert(ore_depth_bad == 0, "every ore tile sits inside its depth band (%d bad)" % ore_depth_bad)
+-	_assert(entrance_near_spawn == 0, "no cave entrance opens next to spawn")
+-	_assert(surface_airs > 0, "cave entrances exist")
+-	_assert(_cave_found, "at least one cave chamber exists with a solid roof")
+-
+-	# New in Phase 7.8: the carve pass and cave_size_at() must agree, or Phase 8
+-	# enemies would spawn in stone and never in a tunnel.
+-	_assert(_cat_bad == 0, "every cave air tile reports a cave category (%d bad)" % _cat_bad)
+-	_assert(_entrance_cat_bad == 0,
+-		"every entrance shaft column reports a cave category (%d bad)" % _entrance_cat_bad)
+-	var cats: Array[int] = [
+-		Constants.CAVE_POCKET, Constants.CAVE_TUNNEL,
+-		Constants.CAVE_CHAMBER, Constants.CAVE_CAVERN,
+-	]
+-	for cat: int in cats:
+-		_assert(int(_cave_by_category.get(cat, 0)) > 0,
+-			"%s caves exist (%d tiles)" % [_category_name(cat), int(_cave_by_category.get(cat, 0))])
+-	_assert(_cave_by_category.size() <= 4, "only the four cave categories are reported")
+-	_assert(_exposed_tiles > 0, "cave walls expose ore veins (%d tiles)" % _exposed_tiles)
+-
+-
+-func _is_exposed(t: int) -> bool:
+-	return t >= Constants.T_COPPER_EXPOSED and t <= Constants.T_OBSIDIAN_EXPOSED
+-
++	_assert(unknown == 0, "every generated tile is a known type with a palette (%d unknown)" % unknown)
++	# The y axis is accepted for compatibility but the world is one slice.
++	_assert(world.get_tile(10, 0, 3500) == world.get_tile(10, 77, 3500),
++		"every y reads the same generated slice")
+ 
+-func _is_cluster(t: int) -> bool:
+-	return t == Constants.T_CRYSTAL_FORMATION or t == Constants.T_GLOW_MUSHROOM
+-
+-
+-func _category_name(cat: int) -> String:
+-	match cat:
+-		Constants.CAVE_POCKET: return "pocket"
+-		Constants.CAVE_TUNNEL: return "tunnel"
+-		Constants.CAVE_CHAMBER: return "chamber"
+-		Constants.CAVE_CAVERN: return "cavern"
+-	return "solid"
+-
+-
+-func _has_cave_chamber(world: WorldData) -> bool:
+-	for y in range(Y0, Y0 + SAMPLE_H):
+-		for x in range(X0, X0 + SAMPLE_W):
+-			var surf := world.get_surface_z(x, y)
+-			for z in range(5, surf - 4):
+-				if world.get_tile(x, y, z) == Constants.T_AIR \
+-						and world.get_tile(x, y, z - 1) != Constants.T_AIR:
+-					return true
+-	return false
+ 
++# ===========================================================
++#	World walls
++# ===========================================================
+ 
+-func _ore_in_band(tile: int, depth: int) -> bool:
+-	for ore_key: Variant in Constants.ORE_BANDS:
+-		if int(ore_key) != tile:
+-			continue
+-		var band: Dictionary = Constants.ORE_BANDS[ore_key]
+-		return depth >= int(band["depth_min"]) and depth <= int(band["depth_max"])
+-	return false
++func _measure_walls(world: WorldData) -> void:
++	var left := world.min_x - 1
++	var right := world.max_x + 1
++	_assert(world.get_tile(left, 0, 3700) == Constants.T_BEDROCK and world.get_tile(right, 0, 100) == Constants.T_BEDROCK,
++		"beyond both world edges is bedrock (x %d and %d)" % [left, right])
++	_assert(not world.dig(right, 0, 3600), "the world wall cannot be dug")
++	_assert(world.get_tile(world.max_x, 0, 3) == Constants.T_BEDROCK and world.get_tile(world.max_x, 0, 3000) != Constants.T_BEDROCK,
++		"the last column inside the world is normal ground")
+ 
+ 
+ # ===========================================================
+@@ -177,72 +82,60 @@ func _ore_in_band(tile: int, depth: int) -> bool:
+ # ===========================================================
+ 
+ func _measure_top_z(world: WorldData) -> void:
+-	# Untouched columns report their surface, except cave entrances, whose
+-	# surface tile is deliberately open.
++	# Untouched columns report their surface (no caves open the surface yet;
++	# from task 14e entrance columns are skipped).
+ 	var mismatch := 0
+ 	var entrances_skipped := 0
+ 	for i in 400:
+-		var x := 500 + i
+-		var y := 500
+-		var surf := world.get_surface_z(x, y)
+-		if world.get_tile(x, y, surf) == Constants.T_AIR:
++		var x := 300 + i
++		var surf := world.get_surface_z(x, 0)
++		if world.get_tile(x, 0, surf) == Constants.T_AIR:
+ 			entrances_skipped += 1
+ 			continue
+-		if world.get_top_solid_z(x, y) != surf:
++		if world.get_top_solid_z(x, 0) != surf:
+ 			mismatch += 1
+ 	_assert(mismatch == 0, "untouched columns report surface as top (%d bad, %d entrances skipped)" % [
+ 		mismatch, entrances_skipped,
+ 	])
+ 
+ 	var dx := 900
+-	var dy := 900
+-	var dsurf := world.get_surface_z(dx, dy)
+-	var dug := world.dig(dx, dy, dsurf)
+-	var after := world.get_top_solid_z(dx, dy)
++	var dsurf := world.get_surface_z(dx, 0)
++	var dug := world.dig(dx, 0, dsurf)
++	var after := world.get_top_solid_z(dx, 0)
+ 	_assert(dug, "dig of surface tile succeeds")
+ 	_assert(after < dsurf, "dug surface lowers top-Z (%d -> %d)" % [dsurf, after])
+-	_assert(world.get_tile(dx, dy, after) != Constants.T_AIR, "tile below the hole is solid")
+-
+-	var cave_found := _cave_found
+-	_assert(cave_found, "at least one cave chamber exists with a solid roof")
+-	_assert(after == dsurf - 1 or world.get_tile(dx, dy, dsurf - 1) == Constants.T_AIR,
++	_assert(world.get_tile(dx, 0, after) != Constants.T_AIR, "tile below the hole is solid")
++	_assert(after == dsurf - 1 or world.get_tile(dx, 0, dsurf - 1) == Constants.T_AIR,
+ 		"a dug shaft is a real hole, not a phantom surface tile")
+ 
+ 	# A column dug all the way down reports the top bedrock tile (z=3). Lava is
+-	# unbreakable and can legitimately stop the dig early, so keep scanning
+-	# until BOTH are observed — breaking at the first bedrock column made the
+-	# lava check depend on whether column 0 alone happened to carry a pool.
++	# unbreakable and can stop a dig early; it exists from task 14f.
+ 	var reached_bedrock := false
+ 	var stopped_by_lava := false
+-	for i in 60:
+-		if reached_bedrock and stopped_by_lava:
+-			break
+-		var bx := 4000 + i
+-		var by := 4000
+-		var bsurf := world.get_surface_z(bx, by)
++	for i in 8:
++		var bx := -1000 + i
++		var bsurf := world.get_surface_z(bx, 0)
+ 		for z in range(bsurf, 3, -1):
+-			world.dig(bx, by, z)
+-		var top := world.get_top_solid_z(bx, by)
+-		if world.get_tile(bx, by, top) == Constants.T_LAVA:
++			world.dig(bx, 0, z)
++		var top := world.get_top_solid_z(bx, 0)
++		if world.get_tile(bx, 0, top) == Constants.T_LAVA:
+ 			stopped_by_lava = true
+ 			continue
+-		if world.get_tile(bx, by, top) == Constants.T_BEDROCK:
++		if world.get_tile(bx, 0, top) == Constants.T_BEDROCK:
+ 			reached_bedrock = true
+ 			_assert(top == 3, "column dug to bedrock reports top-Z 3, got %d" % top)
+-			continue
++			break
+ 	_assert(reached_bedrock, "at least one column can be dug through to bedrock")
+-	print("[Probe] lava stopped a dig early: %s" % ("yes" if stopped_by_lava else "no"))
++	print("[Probe] lava stopped a dig early: %s (lava arrives with task 14f)" % ("yes" if stopped_by_lava else "no"))
+ 
+-	var px := 5000
+-	var py := 5000
+-	var psurf := world.get_surface_z(px, py)
+-	var placed := world.place(px, py, psurf + 3, Constants.T_STONE)
++	var px := 1100
++	var psurf := world.get_surface_z(px, 0)
++	var placed := world.place(px, 0, psurf + 3, Constants.T_STONE)
+ 	_assert(placed, "place above surface succeeds")
+-	_assert(world.get_top_solid_z(px, py) == psurf + 3, "block above surface raises top-Z")
++	_assert(world.get_top_solid_z(px, 0) == psurf + 3, "block above surface raises top-Z")
+ 
+-	_assert(not world.dig(4000, 4000, 3), "bedrock at z=3 is not breakable")
+-	_assert(not world.dig(4000, 4000, 0), "bedrock at z=0 is not breakable")
+-	_assert(stopped_by_lava, "lava forms a floor that stops a dig (unbreakable, like bedrock)")
++	_assert(not world.dig(-1000, 0, 3), "bedrock at z=3 is not breakable")
++	_assert(not world.dig(-1000, 0, 0), "bedrock at z=0 is not breakable")
+ 
+ 
+ # ===========================================================
+@@ -250,7 +143,8 @@ func _measure_top_z(world: WorldData) -> void:
+ # ===========================================================
+ 
+ func _measure_edits(world: WorldData) -> void:
+-	var w2 := WorldData.new(SEED)
++	# A second WorldData over the same grid: fresh edits, no second generation.
++	var w2 := WorldData.new(SEED, SIZE, world.grid)
+ 	var ex := 77
+ 	var ey := -123
+ 	_assert(not w2.has_edits(ex, ey), "fresh column reports no edits")
+@@ -263,314 +157,6 @@ func _measure_edits(world: WorldData) -> void:
+ 	_assert(w2.has_edits(ex, ey), "edited column reports edits")
+ 
+ 
+-
+-# ===========================================================
+-#	Ore veins
+-# ===========================================================
+-
+-func _measure_ore_sizes(world: WorldData) -> void:
+-	# Flood-fill each ore blob using the keys the sweep already collected.
+-	var seen: Dictionary = {}
+-	var sizes: Array[int] = []
+-	for key in _ore_keys:
+-		var t: int = world.get_tile(key.x, key.y, key.z)
+-		_ore_counts[t] = int(_ore_counts.get(t, 0)) + 1
+-		# A chamber cluster crystal reuses the ore tile, but it sits in a carved
+-		# cell and a vein never does — the carve pass answers first. It has its
+-		# own yield assertion, so it stays out of the vein size stats.
+-		if world.cave_size_at(key.x, key.y, key.z) != Constants.CAVE_NONE:
+-			continue
+-		if seen.has(key):
+-			continue
+-		sizes.append(_flood_ore(world, key, t, seen))
+-
+-	var min_s := 999999
+-	var max_s := 0
+-	var in_range := 0
+-	var total := 0
+-	var histogram: Dictionary = {}
+-	for s: int in sizes:
+-		min_s = mini(min_s, s)
+-		max_s = maxi(max_s, s)
+-		total += s
+-		histogram[s] = int(histogram.get(s, 0)) + 1
+-		if s >= Constants.ORE_VEIN_MIN_SIZE and s <= Constants.ORE_VEIN_MAX_SIZE:
+-			in_range += 1
+-	print("[Probe] ore blobs=%d  total tiles=%d  min=%d max=%d  mean=%.1f  in range: %.0f%%" % [
+-		sizes.size(), total, min_s, max_s, float(total) / float(maxi(sizes.size(), 1)),
+-		100.0 * float(in_range) / float(maxi(sizes.size(), 1)),
+-	])
+-	print("[Probe] blob size histogram: %s" % str(histogram))
+-	_assert(sizes.size() > 20, "enough ore blobs sampled (%d)" % sizes.size())
+-	# The regression guard: a per-tile probability or an oversized sphere made
+-	# blobs of 823 tiles. Every blob must stay within the designed vein size.
+-	_assert(max_s <= Constants.ORE_VEIN_MAX_SIZE,
+-		"no ore blob exceeds ORE_VEIN_MAX_SIZE (%d > %d)" % [max_s, Constants.ORE_VEIN_MAX_SIZE])
+-	_assert(float(total) / float(maxi(sizes.size(), 1)) >= 2.0,
+-		"ore comes in clusters, not single specks")
+-	print("[Probe] veins per 100 columns (y=0 slice): %s" % _veins_per_100(world))
+-
+-	for entry: Variant in Constants.ORE_BANDS:
+-		var ore: int = int(entry)
+-		_assert(int(_ore_counts.get(ore, 0)) > 0, "%s ore exists" % Constants.tile_name(ore))
+-
+-func _is_ore(t: int) -> bool:
+-	return t == Constants.T_COPPER or t == Constants.T_IRON or t == Constants.T_GOLD \
+-		or t == Constants.T_CRYSTAL or t == Constants.T_OBSIDIAN
+-
+-
+-# Vein anchors per 100 columns of the y = 0 slice (the one the game shows),
+-# averaged over four spread-out windows.
+-const _WINDOWS := [0, 240, -480, 400]
+-const _WIN_SIZE := 100
+-
+-
+-func _veins_per_100(world: WorldData) -> String:
+-	var rs: int = int(Constants.ORE_REGION_SIZE)
+-	var parts: Array[String] = []
+-	for ore_key: Variant in Constants.ORE_BANDS:
+-		var ore: int = int(ore_key)
+-		var total := 0
+-		for wx: int in _WINDOWS:
+-			var rx_lo := int(floor(float(wx) / float(rs)))
+-			var rx_hi := int(floor(float(wx + _WIN_SIZE - 1) / float(rs)))
+-			for rx in range(rx_lo, rx_hi + 1):
+-				for anchor: Vector3i in world.get_vein_anchors(rx, 0, ore):
+-					if anchor.x >= wx and anchor.x < wx + _WIN_SIZE:
+-						total += 1
+-		parts.append("%s=%.1f" % [Constants.tile_name(ore), float(total) / float(_WINDOWS.size())])
+-	return ", ".join(parts)
+-
+-
+-func _flood_ore(world: WorldData, start: Vector3i, ore: int, seen: Dictionary) -> int:
+-	# Veins are flat on their own y slice, so a blob is flooded in x/z only.
+-	var steps: Array[Vector3i] = [
+-		Vector3i(1, 0, 0), Vector3i(-1, 0, 0),
+-		Vector3i(0, 0, 1), Vector3i(0, 0, -1),
+-	]
+-	var stack: Array[Vector3i] = [start]
+-	seen[start] = true
+-	var count := 0
+-	while not stack.is_empty() and count < 4000:
+-		var c: Vector3i = stack.pop_back()
+-		count += 1
+-		for d: Vector3i in steps:
+-			var n: Vector3i = c + d
+-			if seen.has(n):
+-				continue
+-			if n.z < 5 or n.z >= world.get_surface_z(n.x, n.y) - Constants.CAVE_SURFACE_CAP:
+-				continue
+-			# Veins live in solid stone only, so a flood that stays out of carved
+-			# cells never joins a vein to a cluster plate that reuses the tile.
+-			if world.cave_size_at(n.x, n.y, n.z) != Constants.CAVE_NONE:
+-				continue
+-			if world.get_tile(n.x, n.y, n.z) != ore:
+-				continue
+-			seen[n] = true
+-			stack.append(n)
+-	return count
+-
+-
+-# ===========================================================
+-#	Phase 7.8 features: exposed veins, clusters, lakes, chests
+-# ===========================================================
+-
+-func _measure_cave_features(world: WorldData) -> void:
+-	var checked := 0
+-	var bad_neighbour := 0
+-	var bad_drop := 0
+-	for cell: Vector3i in _exposed_keys:
+-		checked += 1
+-		if checked > 300:
+-			break
+-		var t: int = world.get_tile(cell.x, cell.y, cell.z)
+-		if not _has_cave_neighbour(world, cell):
+-			bad_neighbour += 1
+-		var buried := _buried_ore_of(t)
+-		if buried == Constants.T_AIR \
+-				or ItemRegistry.item_for_tile(t) != ItemRegistry.item_for_tile(buried):
+-			bad_drop += 1
+-	_assert(bad_neighbour == 0,
+-		"every exposed vein touches a carved cell (%d of %d bad)" % [bad_neighbour, checked])
+-	_assert(bad_drop == 0,
+-		"exposed veins drop the buried ore's item (%d of %d bad)" % [bad_drop, checked])
+-
+-	# A cluster patch is one floor plate per chamber cell, so the longest run of
+-	# cluster tiles in a single Z slice is the patch's own width. Two rich cells
+-	# that happen to touch can join into a longer run, hence the upper bound.
+-	var widest := _widest_cluster_run()
+-	_assert(widest >= 4 and widest <= 12, "cluster plates span 4-6 tiles (got %d)" % widest)
+-
+-	# Deep cluster rooms are the ones worth the trip: the ore embedded in one
+-	# patch has to land in the designed 15-25 band.
+-	var rich := _rich_cluster_ore(world)
+-	_assert(rich >= 10 and rich <= 26,
+-		"a crystal cluster yields 10-26 ore (got %d in the widest patch)" % rich)
+-	print("[Probe] widest cluster patch=%d tiles  richest patch ore=%d  cluster tiles=%d  water tiles=%d" % [
+-		widest, rich, _cluster_tiles, _water_tiles,
+-	])
+-
+-
+-func _has_cave_neighbour(world: WorldData, cell: Vector3i) -> bool:
+-	var dirs: Array[Vector3i] = [
+-		Vector3i(1, 0, 0), Vector3i(-1, 0, 0),
+-		Vector3i(0, 1, 0), Vector3i(0, -1, 0),
+-		Vector3i(0, 0, 1), Vector3i(0, 0, -1),
+-	]
+-	for d: Vector3i in dirs:
+-		if world.cave_size_at(cell.x + d.x, cell.y + d.y, cell.z + d.z) != Constants.CAVE_NONE:
+-			return true
+-	return false
+-
+-
+-func _buried_ore_of(t: int) -> int:
+-	match t:
+-		Constants.T_COPPER_EXPOSED: return Constants.T_COPPER
+-		Constants.T_IRON_EXPOSED: return Constants.T_IRON
+-		Constants.T_GOLD_EXPOSED: return Constants.T_GOLD
+-		Constants.T_CRYSTAL_EXPOSED: return Constants.T_CRYSTAL
+-		Constants.T_OBSIDIAN_EXPOSED: return Constants.T_OBSIDIAN
+-	return Constants.T_AIR
+-
+-
+-# Longest run of cluster tiles along X inside a single (y, z) slice: that is the
+-# patch's own width, since a patch is one layer thick.
+-func _widest_cluster_run() -> int:
+-	var rows: Dictionary = {}
+-	for cell: Vector3i in _cluster_keys:
+-		var key := Vector2i(cell.y, cell.z)
+-		if not rows.has(key):
+-			rows[key] = []
+-		var xs: Array = rows[key]
+-		xs.append(cell.x)
+-	var widest := 0
+-	for key: Variant in rows.keys():
+-		var xs: Array = rows[key]
+-		xs.sort()
+-		var run := 1
+-		for i in range(1, xs.size()):
+-			if int(xs[i]) == int(xs[i - 1]) + 1:
+-				run += 1
+-				widest = maxi(widest, run)
+-			else:
+-				run = 1
+-	return widest
+-
+-
+-# Ore inside the richest crystal cluster the sample found. A flood counts one
+-# plate's whole deposit rather than a fixed window: the window could straddle
+-# the gap between two plates and add up deposits that are never mined as one.
+-func _rich_cluster_ore(world: WorldData) -> int:
+-	var best := 0
+-	var seen: Dictionary = {}
+-	for cell: Vector3i in _cluster_keys:
+-		if seen.has(cell):
+-			continue
+-		var t: int = world.get_tile(cell.x, cell.y, cell.z)
+-		if t != Constants.T_CRYSTAL and t != Constants.T_CRYSTAL_FORMATION:
+-			continue
+-		best = maxi(best, _flood_cluster_ore(world, cell, seen))
+-	return best
+-
+-
+-func _flood_cluster_ore(world: WorldData, start: Vector3i, seen: Dictionary) -> int:
+-	var steps: Array[Vector3i] = [
+-		Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 1, 0),
+-		Vector3i(0, -1, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1),
+-	]
+-	var home := _cell_of(start)
+-	var stack: Array[Vector3i] = [start]
+-	seen[start] = true
+-	var ore := 0
+-	while not stack.is_empty():
+-		var c: Vector3i = stack.pop_back()
+-		if world.get_tile(c.x, c.y, c.z) == Constants.T_CRYSTAL:
+-			ore += 1
+-		for d: Vector3i in steps:
+-			var n: Vector3i = c + d
+-			if seen.has(n) or _cell_of(n) != home:
+-				continue
+-			var nt: int = world.get_tile(n.x, n.y, n.z)
+-			if nt != Constants.T_CRYSTAL and nt != Constants.T_CRYSTAL_FORMATION:
+-				continue
+-			seen[n] = true
+-			stack.append(n)
+-	return ore
+-
+-
+-func _cell_of(p: Vector3i) -> Vector3i:
+-	var c := int(Constants.CAVE_CELL)
+-	return Vector3i(
+-		int(floor(float(p.x) / float(c))),
+-		int(floor(float(p.y) / float(c))),
+-		int(floor(float(p.z) / float(c)))
+-	)
+-
+-
+-func _measure_chests_and_lakes(world: WorldData) -> void:
+-	var side := 1000
+-	var sub := 500
+-	var x0 := 3000
+-	var y0 := -3000
+-	var cell := int(Constants.CAVE_CELL)
+-
+-	var all_chests: Array[Vector3i] = world.treasure_chests_in_region(
+-		x0, y0, x0 + side - 1, y0 + side - 1
+-	)
+-	var sub_chests := 0
+-	for chest: Vector3i in all_chests:
+-		if chest.x < x0 + sub and chest.y < y0 + sub:
+-			sub_chests += 1
+-		# A chest must stand in a carved cell and be the lowest one in its column,
+-		# which is what puts it on the chamber floor rather than mid-air.
+-		_assert(world.cave_size_at(chest.x, chest.y, chest.z) == Constants.CAVE_CHAMBER,
+-			"chest at %s stands in a chamber" % str(chest))
+-		_assert(world.cave_size_at(chest.x, chest.y, chest.z - 1) != Constants.CAVE_CHAMBER,
+-			"chest at %s sits on the chamber floor" % str(chest))
+-		_assert(world.is_treasure_chest(chest.x, chest.y, chest.z),
+-			"is_treasure_chest agrees with the region query at %s" % str(chest))
+-	_assert(all_chests.size() >= 1,
+-		"treasure chests generate (%d in %dx%d)" % [all_chests.size(), side, side])
+-	_assert(all_chests.size() <= side * side / 100000,
+-		"treasure chests stay rare (%d in %dx%d)" % [all_chests.size(), side, side])
+-
+-	var empty := WorldData.new(SEED)
+-	var nowhere := empty.treasure_chests_in_region(50000, 50000, 50000, 50000)
+-	_assert(nowhere.size() <= 1, "a one-column query returns at most one chest")
+-
+-	var lake_cells := 0
+-	var lake_tiles := 0
+-	var sub_lakes := 0
+-	var cx0 := int(floor(float(x0) / float(cell)))
+-	var cx1 := int(floor(float(x0 + side - 1) / float(cell)))
+-	var cy0 := int(floor(float(y0) / float(cell)))
+-	var cy1 := int(floor(float(y0 + side - 1) / float(cell)))
+-	for cy in range(cy0, cy1 + 1):
+-		for cx in range(cx0, cx1 + 1):
+-			var px := cx * cell + cell / 2
+-			var py := cy * cell + cell / 2
+-			var surf := world.get_surface_z(px, py)
+-			var z := surf - Constants.CAVE_LAKE_DEPTH_MIN
+-			while z > surf - Constants.CAVE_LAKE_DEPTH_MAX:
+-				if world.cave_size_at(px, py, z) != Constants.CAVE_NONE:
+-					var water := 0
+-					for k in cell:
+-						if world.get_tile(px, py, z - k) == Constants.T_WATER:
+-							water += 1
+-					if water > 0:
+-						lake_cells += 1
+-						lake_tiles += water
+-						if px < x0 + sub and py < y0 + sub:
+-							sub_lakes += 1
+-				z -= cell
+-	_assert(lake_cells > 0, "underground lakes exist (%d cells in %dx%d)" % [lake_cells, side, side])
+-	_assert(lake_tiles >= lake_cells, "every lake cell holds water")
+-
+-	print("[Probe] %dx%d sample: chests=%d (%dx%d sample: %d)  lakes=%d cells / %d tiles (%dx%d: %d)" % [
+-		side, side, all_chests.size(), sub, sub, sub_chests, lake_cells, lake_tiles, sub, sub, sub_lakes,
+-	])
+-
+-
+ # ===========================================================
+ #	Spawn safety
+ # ===========================================================
+@@ -583,28 +169,27 @@ func _measure_spawn(world: WorldData) -> void:
+ 		"top-Z agrees with the spawn stand level")
+ 
+ 
+-
+ # ===========================================================
+-#	Rendering helpers
++#	Rendering helpers (rescaled to the 4,000-tall world)
+ # ===========================================================
+ 
+ func _measure_background() -> void:
+-	var surface := Constants.background_color_for_z(940)
+-	var mid := Constants.background_color_for_z(800)
+-	var deep := Constants.background_color_for_z(200)
++	var surface := Constants.background_color_for_z(Constants.MAX_SURFACE_Z)
++	var mid_z := Constants.BG_FADE_TOP_Z - 100
++	var mid := Constants.background_color_for_z(mid_z)
++	var deep := Constants.background_color_for_z(3000)
+ 	_assert(surface == Constants.SKY_COLOR, "surface background is sky")
+-	_assert(mid.get_luminance() < surface.get_luminance(), "z=800 background is darker than sky")
+-	_assert(deep.get_luminance() < mid.get_luminance(), "z=200 background is darker than z=800")
+-	_assert(deep == Constants.CAVE_BG_DEEP, "z<=700 is the void color")
+-	print("[Probe] bg 940=%.3f 800=%.3f 700=%.3f 200=%.3f  dark 940=%.2f 700=%.2f 400=%.2f 3=%.2f" % [
+-		surface.get_luminance(), mid.get_luminance(),
+-		Constants.background_color_for_z(700).get_luminance(), deep.get_luminance(),
+-		Constants.depth_darken(940), Constants.depth_darken(700),
+-		Constants.depth_darken(400), Constants.depth_darken(3),
++	_assert(mid.get_luminance() < surface.get_luminance(), "z=%d background is darker than sky" % mid_z)
++	_assert(deep.get_luminance() < mid.get_luminance(), "z=3000 background is darker than z=%d" % mid_z)
++	_assert(deep == Constants.CAVE_BG_DEEP, "z<=%d is the void color" % Constants.BG_FADE_BOTTOM_Z)
++	var full := Constants.LIGHT_FULL_Z
++	print("[Probe] dark %d=%.2f  -600=%.2f  -1500=%.2f  3=%.2f" % [
++		full, Constants.depth_darken(full), Constants.depth_darken(full - 600),
++		Constants.depth_darken(full - 1500), Constants.depth_darken(3),
+ 	])
+-	_assert(Constants.depth_darken(940) > 0.99, "surface tiles are fully lit")
+-	_assert(absf(Constants.depth_darken(700) - 0.35) < 0.04, "z=700 darkens to ~0.35")
+-	_assert(absf(Constants.depth_darken(400) - 0.20) < 0.04, "z=400 darkens to ~0.20")
++	_assert(Constants.depth_darken(full) > 0.99, "surface tiles are fully lit")
++	_assert(absf(Constants.depth_darken(full - 600) - 0.41) < 0.04, "600 below the surface darkens to ~0.41")
++	_assert(absf(Constants.depth_darken(full - 1500) - 0.27) < 0.04, "1,500 below the surface darkens to ~0.27")
+ 	_assert(Constants.depth_darken(3) > 0.149 and Constants.depth_darken(3) < 0.16, "bedrock floors at 0.15")
+ 
+ 
+@@ -647,8 +232,48 @@ func _measure_palette() -> void:
+ 			"%s drops the buried ore's item, got '%s'" % [label, ItemRegistry.item_for_tile(t)])
+ 
+ 	_assert(ItemRegistry.has_item("chamber_token"), "chamber_token has an item def")
+-	_assert(TileGenerator.TYPES.size() == 31,
+-		"31 tile types generated, got %d" % TileGenerator.TYPES.size())
++
++	# Task 14a: the 38 world layer blocks (ids 32-69).
++	var unbreakable: Array[int] = [Constants.T_HONEY, Constants.T_WELL_STONE]
++	var no_palette := 0
++	var no_art := 0
++	var no_name := 0
++	var no_drop: Array[String] = []
++	for t: int in Constants.WORLD_LAYER_TILES:
++		if not Constants.has_palette(t) or Constants.top_color(t) == Constants.side_color(t):
++			no_palette += 1
++		if not TileGenerator.TYPES.has(t) or not TileGenerator.IMAGE_TILES.has(t):
++			no_art += 1
++		if Constants.tile_name(t) == "Unknown":
++			no_name += 1
++		if unbreakable.has(t):
++			continue
++		var item := ItemRegistry.item_for_tile(t)
++		if item.is_empty() or not ItemRegistry.has_item(item):
++			no_drop.append(Constants.tile_name(t))
++	_assert(Constants.WORLD_LAYER_TILES.size() == 38, "38 world layer tiles registered, got %d" % Constants.WORLD_LAYER_TILES.size())
++	_assert(Constants.WORLD_LAYER_TILES[0] == 32 and Constants.WORLD_LAYER_TILES[37] == 69, "world layer tiles use ids 32-69")
++	_assert(no_palette == 0, "every world layer tile has a palette with distinct top and side (%d missing)" % no_palette)
++	_assert(no_art == 0, "every world layer tile has PNG art (%d missing)" % no_art)
++	_assert(no_name == 0, "every world layer tile has a name (%d missing)" % no_name)
++	_assert(no_drop.is_empty(), "every breakable world layer tile drops a real item (missing: %s)" % str(no_drop))
++	for t: int in unbreakable:
++		_assert(not Constants.is_breakable(t) and ItemRegistry.item_for_tile(t).is_empty(),
++			"%s is unbreakable and drops nothing" % Constants.tile_name(t))
++	_assert(not Constants.is_solid(Constants.T_HONEY), "honey is a liquid, not a solid")
++	_assert(Constants.min_tier(Constants.T_GOLD) == 3 and Constants.min_tier(Constants.T_VOIDSTONE) == 8,
++		"pickaxe chain: gold needs iron (3), voidstone needs emberite (8)")
++	_assert(Constants.TIER_NAMES.size() == 10, "ten pickaxe tiers are named, Hand to Vortexium")
++
++	_assert(TileGenerator.TYPES.size() == 69,
++		"69 tile types generated, got %d" % TileGenerator.TYPES.size())
++
++
++func _buried_ore_of(exposed: int) -> int:
++	for ore_key: Variant in Constants.EXPOSED_FOR_ORE:
++		if int(Constants.EXPOSED_FOR_ORE[ore_key]) == exposed:
++			return int(ore_key)
++	return Constants.T_AIR
+ 
+ 
+ func _item_id_for(t: int) -> String:
+@@ -668,55 +293,16 @@ func _item_id_for(t: int) -> String:
+ # ===========================================================
+ 
+ func _report() -> void:
+-	var total := _cave_tiles + _underground_solid
+-	var pct := 100.0 * float(_cave_tiles) / float(maxi(total, 1))
+-	print("\n===== Phase 7.8 cave probe =====")
+-	print("total underground tiles : %d" % total)
+-	print("cave air tiles          : %d" % _cave_tiles)
+-	print("CAVE VOLUME             : %.2f%%  (target 15-20%%)" % pct)
+-	_assert(pct >= 15.0 and pct <= 20.0, "cave volume in the 15-20%% band, got %.2f%%" % pct)
+-
+-	print("\n-- cave mix by system --")
+-	var systems: Array[int] = [
+-		Constants.CAVE_CAVERN, Constants.CAVE_CHAMBER,
+-		Constants.CAVE_TUNNEL, Constants.CAVE_POCKET,
+-	]
+-	var largest := 0
+-	var largest_cat := Constants.CAVE_NONE
+-	for cat: int in systems:
+-		var n := int(_cave_by_category.get(cat, 0))
+-		print("  %-8s %8d  %5.2f%% of cave volume" % [
+-			_category_name(cat), n, 100.0 * float(n) / float(maxi(_cave_tiles, 1)),
+-		])
+-		if n > largest:
+-			largest = n
+-			largest_cat = cat
+-	# Tunnels are the connective tissue of the underground: if any single system
+-	# owns most of the volume it should be them, not a wall of giant caverns.
+-	_assert(largest_cat == Constants.CAVE_TUNNEL,
+-		"tunnels are the largest cave system (largest is %s)" % _category_name(largest_cat))
+-
+-	print("\n-- Phase 7.8 features in the sample --")
+-	print("  exposed ore tiles     %8d" % _exposed_tiles)
+-	print("  cluster tiles         %8d" % _cluster_tiles)
+-	print("  water tiles           %8d" % _water_tiles)
+-
+-	print("\n-- tile mix (underground) --")
++	print("\n===== world API probe (cave_probe) =====")
++	print("-- tile mix in the sweep strip --")
+ 	var keys: Array = _tile_counts.keys()
+ 	keys.sort()
++	var total := 0
++	for k: Variant in keys:
++		total += int(_tile_counts[k])
+ 	for k: Variant in keys:
+-		var tile: int = int(k)
+ 		var n := int(_tile_counts[k])
+-		print("  %-20s %8d  %5.2f%%" % [Constants.tile_name(tile), n, 100.0 * float(n) / float(maxi(total, 1))])
+-
+-	print("\n-- ore --")
+-	for ore_key: Variant in Constants.ORE_BANDS:
+-		var band: Dictionary = Constants.ORE_BANDS[ore_key]
+-		print("  %-12s depth %3d-%3d  tiles %d" % [
+-			Constants.tile_name(int(ore_key)), int(band["depth_min"]), int(band["depth_max"]),
+-			int(_ore_counts.get(int(ore_key), 0)),
+-		])
+-
++		print("  %-20s %9d  %5.2f%%" % [Constants.tile_name(int(k)), n, 100.0 * float(n) / float(maxi(total, 1))])
+ 	print("\nelapsed: %d ms" % ((Time.get_ticks_usec() - _start_usec) / 1000))
+ 	print("PASS=%d FAIL=%d" % [_pass, _fail])
+ 	print("================================\n")
+diff --git a/tests/gameplay_probe.gd b/tests/gameplay_probe.gd
+index f311070..5f3da03 100644
+--- a/tests/gameplay_probe.gd
++++ b/tests/gameplay_probe.gd
+@@ -91,8 +91,15 @@ func _run() -> void:
+ 		_check(t_axe < t_hand, "an axe chops faster than the hand (%.1fs vs %.1fs)" % [t_axe, t_hand])
+ 
+ 	# --- Tool tiers ---
+-	var ore_cell: Variant = _find_tile(world, Constants.T_GOLD)
+-	_check(ore_cell != null, "found gold ore on the 2D slice")
++	# The tier rules are a mining question, not a generation one, so the probe
++	# puts its own gold block in solid ground. Where gold generates (520-1,040
++	# deep since task 14a) is checked by worldgen_probe W18-W19.
++	var gx := 40
++	var gz: int = world.get_surface_z(gx, 0) - 6
++	world.dig(gx, 0, gz)
++	world.place(gx, 0, gz, Constants.T_GOLD)
++	var ore_cell: Variant = Vector3i(gx, 0, gz) if world.get_tile(gx, 0, gz) == Constants.T_GOLD else null
++	_check(ore_cell != null, "a gold ore block sits in the ground")
+ 	if ore_cell != null:
+ 		var oc: Vector3i = ore_cell
+ 		player.call("set_tile_pos", Vector2(float(oc.x) + 0.5, float(oc.z + 1)))
+@@ -103,9 +110,14 @@ func _run() -> void:
+ 		mining.set_tool(ItemRegistry.get_item("wooden_pickaxe"))
+ 		mining.update(0.0, oc, true)
+ 		_check(not mining.blocked_reason.is_empty(), "wooden pickaxe cannot mine gold either")
++		# Pickaxe chain (task 14a, decision D3): an ore needs the pickaxe one tier
++		# below the one it makes, so gold (-> gold pickaxe, tier 4) needs iron (3).
+ 		mining.set_tool(ItemRegistry.get_item("copper_pickaxe"))
+ 		mining.update(0.0, oc, true)
+-		_check(mining.blocked_reason.is_empty(), "copper pickaxe can mine gold")
++		_check(not mining.blocked_reason.is_empty(), "copper pickaxe cannot mine gold")
++		mining.set_tool(ItemRegistry.get_item("iron_pickaxe"))
++		mining.update(0.0, oc, true)
++		_check(mining.blocked_reason.is_empty(), "iron pickaxe can mine gold")
+ 		var fast: float = mining.break_time(oc)
+ 		mining.set_tool(ItemRegistry.get_item("gold_pickaxe"))
+ 		_check(mining.break_time(oc) < fast, "a better pickaxe mines faster")
+@@ -196,12 +208,3 @@ func _select(inv: PlayerInventory, item_id: String) -> void:
+ 	inv.remove_item(item_id, count)
+ 	inv.set_slot(PlayerInventory.AREA_HOTBAR, 0, {"item_id": item_id, "count": count})
+ 	inv.select_hotbar(0)
+-
+-
+-func _find_tile(world: WorldData, tile: int) -> Variant:
+-	for x in range(0, 2000):
+-		var surf: int = world.get_surface_z(x, 0)
+-		for z in range(surf - 280, surf - 90):
+-			if world.get_tile(x, 0, z) == tile:
+-				return Vector3i(x, 0, z)
+-	return null

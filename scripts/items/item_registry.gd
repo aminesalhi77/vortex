@@ -47,6 +47,46 @@ const TILE_ITEMS := {
 	# back instead of nothing.
 	Constants.T_PLANKS: "planks",
 	Constants.T_STONE_BRICK: "stone_brick",
+	# World layer blocks (task 14a). Swamp grass and mycelium drop the soil under
+	# them, as grass drops nothing special; the fungal stem and cap reuse the
+	# existing fungal_log / fungus_block items. T_HONEY and T_WELL_STONE are
+	# absent on purpose: both are unbreakable, like lava.
+	Constants.T_GRANITE: "granite",
+	Constants.T_SLATE: "slate",
+	Constants.T_LIMESTONE: "limestone",
+	Constants.T_CRYSTAL_ROCK: "crystal_rock",
+	Constants.T_FUNGAL_ROCK: "fungal_rock",
+	Constants.T_ASH_STONE: "ash_stone",
+	Constants.T_BASALT: "basalt",
+	Constants.T_MAGMA_ROCK: "magma_rock",
+	Constants.T_VOIDSTONE: "voidstone",
+	Constants.T_COAL: "coal",
+	Constants.T_SILVER: "silver_ore",
+	Constants.T_DIAMOND: "diamond",
+	Constants.T_SPORESTEEL: "sporesteel_ore",
+	Constants.T_EMBERITE: "emberite_ore",
+	Constants.T_VORTEXIUM: "vortexium_ore",
+	Constants.T_CLAY: "clay",
+	Constants.T_MUD: "mud",
+	Constants.T_SWAMP_GRASS: "mud",
+	Constants.T_DUNE_SAND: "dune_sand",
+	Constants.T_HARDENED_SAND: "hardened_sand",
+	Constants.T_SANDSTONE: "sandstone",
+	Constants.T_ICE: "ice",
+	Constants.T_ICE_STONE: "ice_stone",
+	Constants.T_SPORE_SOIL: "spore_soil",
+	Constants.T_MYCELIUM: "spore_soil",
+	Constants.T_FUNGAL_STEM: "fungal_log",
+	Constants.T_FUNGAL_CAP: "fungus_block",
+	Constants.T_MARBLE: "marble",
+	Constants.T_GLOWING_QUARTZ: "glowing_quartz",
+	Constants.T_AMETHYST: "amethyst",
+	Constants.T_GEODE: "amethyst",
+	Constants.T_ASH: "ash_block",
+	Constants.T_OBSIDIAN_BLOCK: "obsidian",
+	Constants.T_VOID_CRYSTAL: "void_crystal",
+	Constants.T_IMPOSSIBLE: "impossible_geometry",
+	Constants.T_SPORE_BLOCK: "spore_block",
 	# T_LAVA is deliberately absent: it is unbreakable, so digging never
 	# succeeds and no drop is ever requested. The item def exists for later use.
 }
