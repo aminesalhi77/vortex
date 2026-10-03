@@ -32,7 +32,7 @@ echo "Importing..."
 
 # name | min PASS expected (0 = just FAIL=0) | task that added it
 TESTS="cave_probe:124:01/14a
-worldgen_probe:11:14a
+worldgen_probe:15:14a/14i
 gameplay_probe:28:02/14a
 ui_probe:26:02b
 tiles_probe:7:02c

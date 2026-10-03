@@ -39,6 +39,7 @@ func _initialize() -> void:
 	_surface_checks(small)
 	_layer_checks(small)
 	_seed_checks(test_a, test_b)
+	_map_checks(test_a, test_b)
 
 	print("\nelapsed: %d ms" % (Time.get_ticks_msec() - t0))
 	print("SKIP=%d (checks for passes not built yet)" % _skip)
@@ -224,6 +225,45 @@ func _seed_checks(a: WorldGrid, b: WorldGrid) -> void:
 	var other := WorldGenerator.new().generate(OTHER_SEED, "test")
 	_check("S3", "fill_columns", a.world_hash == b.world_hash and a.world_hash != other.world_hash and a.world_hash.length() == 64,
 		"same seed + size twice -> identical hash %s...; another seed differs" % a.world_hash.substr(0, 12))
+
+
+# ===========================================================
+#	W9-W12: plans, maps, preview (task 14i)
+# ===========================================================
+
+func _map_checks(a: WorldGrid, b: WorldGrid) -> void:
+	var same := a.plan_hashes.size() > 0 and a.plan_hashes == b.plan_hashes
+	_check("W9", "finalize", same,
+		"every planner's plan hash is identical across two runs (%d plans: %s)" % [a.plan_hashes.size(), ", ".join(a.plan_hashes.keys())])
+
+	# Planners read only config + frame, never tiles: switching off the
+	# stampers that fill and floor the world must not change any plan.
+	print("  (an 'ERROR: finalize' line next is expected: bedrock is switched off on purpose)")
+	var gen := WorldGenerator.new()
+	gen.disabled = {"fill_columns": true, "bedrock": true}
+	var c := gen.generate(SEED, "test")
+	var changed: Array[String] = []
+	for k: String in a.plan_hashes.keys():
+		if c.plan_hashes.get(k, "") != a.plan_hashes[k]:
+			changed.append(k)
+	_check("W10", "finalize", changed.is_empty() and c.plan_hashes.size() == a.plan_hashes.size(),
+		"plans are unchanged with fill_columns and bedrock switched off (changed: %s)" % str(changed))
+
+	var img := WorldgenDebug.render(a, 4)
+	var colors := {}
+	for y in range(0, img.get_height(), 7):
+		for x in range(0, img.get_width(), 7):
+			colors[img.get_pixel(x, y).to_rgba32()] = true
+	_check("W11", "finalize", img.get_width() == 600 and img.get_height() == 1000 and colors.size() >= 8,
+		"map at 1/4 is 600 x 1,000 px with %d colours (>= 8)" % colors.size())
+
+	var t0 := Time.get_ticks_msec()
+	var prev := WorldgenDebug.preview(a, WorldPregen.PREVIEW_WIDTH)
+	var ms := Time.get_ticks_msec() - t0
+	var sky := prev.get_pixel(prev.get_width() / 2, 2).is_equal_approx(WorldgenDebug.SKY)
+	var deep := not prev.get_pixel(prev.get_width() / 2, prev.get_height() - 3).is_equal_approx(WorldgenDebug.SKY)
+	_check("W12", "finalize", prev.get_width() <= WorldPregen.PREVIEW_WIDTH and prev.get_width() * 2 >= WorldPregen.PREVIEW_WIDTH and sky and deep and a.bad_cells == 0,
+		"preview map is %d x %d px (sky on top, rock below) in %d ms; finalize found %d bad cells" % [prev.get_width(), prev.get_height(), ms, a.bad_cells])
 
 
 # ===========================================================

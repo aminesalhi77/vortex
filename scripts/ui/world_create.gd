@@ -26,11 +26,39 @@ var _difficulty_group: ButtonGroup = ButtonGroup.new()
 var _size: String = WorldGenConfig.DEFAULT_SIZE
 var _size_group: ButtonGroup = ButtonGroup.new()
 
+# Map preview (task 14i). The world for the current seed + size is generated in
+# the background by GameSession.pregen; Create reuses it, so starting is
+# instant. A blank seed field previews (and later creates) _random_text.
+const PREVIEW_SIZE := Vector2(560.0, 250.0)
+const PREVIEW_DELAY := 0.45		# seconds of no typing before a new preview starts
+var _random_text: String = ""
+var _preview_rect: TextureRect
+var _preview_status: Label
+var _preview_bar: ProgressBar
+var _preview_timer: Timer
+
 
 func _ready() -> void:
+	_random_text = WorldSeed.random_text()
 	_build()
 	_refresh_seed_label(_seed_edit.text)
 	_name_edit.grab_focus()
+	GameSession.pregen.preview_ready.connect(_on_preview_ready)
+	_request_preview()
+
+
+func _exit_tree() -> void:
+	if GameSession.pregen.preview_ready.is_connected(_on_preview_ready):
+		GameSession.pregen.preview_ready.disconnect(_on_preview_ready)
+
+
+func _process(_delta: float) -> void:
+	if _preview_bar == null:
+		return
+	var busy := GameSession.pregen.is_busy()
+	_preview_bar.visible = busy
+	if busy:
+		_preview_bar.value = GameSession.pregen.progress()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -54,12 +82,20 @@ func _build() -> void:
 	panel.add_theme_stylebox_override("panel", _stylebox(Constants.SKY_COLOR.darkened(0.30), _accent))
 	center.add_child(panel)
 
+	var outer := VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 8)
+	panel.add_child(outer)
+	outer.add_child(_make_label("World Creation", FONT_TITLE, Color(1, 1, 1)))
+	outer.add_child(_make_spacer(14))
+
+	var columns := HBoxContainer.new()
+	columns.add_theme_constant_override("separation", 28)
+	outer.add_child(columns)
+
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 8)
-	panel.add_child(column)
-
-	column.add_child(_make_label("World Creation", FONT_TITLE, Color(1, 1, 1)))
-	column.add_child(_make_spacer(14))
+	columns.add_child(column)
+	columns.add_child(_build_preview_column())
 
 	column.add_child(_make_label("World name", FONT_LABEL, _muted, false))
 	_name_edit = _make_field(GameSession.world_name())
@@ -218,13 +254,82 @@ static func seed_to_int(text: String) -> int:
 
 
 func _refresh_seed_label(text: String) -> void:
+	_schedule_preview()
 	var trimmed := text.strip_edges()
 	if trimmed.is_empty():
-		_seed_value_label.text = "No seed given — a random one will be drawn and shown in the pause menu."
+		_seed_value_label.text = "No seed typed — using random seed %s (shown in the pause menu)." % _random_text
 	elif trimmed.is_valid_int():
 		_seed_value_label.text = "Seed value: %s" % trimmed
 	else:
 		_seed_value_label.text = "Seed value: %d (from the text \"%s\")" % [seed_to_int(trimmed), trimmed]
+
+
+# ============================================================
+#	Map preview
+# ============================================================
+
+func _build_preview_column() -> VBoxContainer:
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 8)
+	col.add_child(_make_label("World map  (yellow mark = where you start)", FONT_LABEL, _muted, false))
+
+	var frame := PanelContainer.new()
+	frame.add_theme_stylebox_override("panel", _stylebox(Color(0.03, 0.03, 0.06), _accent.darkened(0.35)))
+	col.add_child(frame)
+	_preview_rect = TextureRect.new()
+	_preview_rect.custom_minimum_size = PREVIEW_SIZE
+	_preview_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_preview_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_preview_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	frame.add_child(_preview_rect)
+
+	_preview_bar = ProgressBar.new()
+	_preview_bar.min_value = 0.0
+	_preview_bar.max_value = 1.0
+	_preview_bar.show_percentage = false
+	_preview_bar.custom_minimum_size = Vector2(PREVIEW_SIZE.x, 8.0)
+	col.add_child(_preview_bar)
+
+	_preview_status = _make_label("", FONT_LABEL, _muted, false)
+	_preview_status.custom_minimum_size = Vector2(PREVIEW_SIZE.x, 0.0)
+	_preview_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(_preview_status)
+	col.add_child(_make_label("The whole world, sky to bedrock. Create uses this exact world.", FONT_LABEL, _muted, false))
+
+	_preview_timer = Timer.new()
+	_preview_timer.one_shot = true
+	_preview_timer.wait_time = PREVIEW_DELAY
+	_preview_timer.timeout.connect(_request_preview)
+	add_child(_preview_timer)
+	return col
+
+
+# The seed text the world will actually use: what was typed, or the random
+# seed drawn for a blank field.
+func _effective_seed_text() -> String:
+	var t := _seed_edit.text.strip_edges()
+	return t if not t.is_empty() else _random_text
+
+
+func _schedule_preview() -> void:
+	if _preview_timer != null:
+		_preview_timer.start()
+
+
+func _request_preview() -> void:
+	var seed_text := _effective_seed_text()
+	_preview_status.text = "Generating the %s world for seed \"%s\"…" % [_size, seed_text]
+	GameSession.request_world_preview(seed_to_int(seed_text), _size)
+
+
+func _on_preview_ready(image: Image, seed_value: int, size_name: String) -> void:
+	if seed_value != seed_to_int(_effective_seed_text()) or size_name != _size:
+		return		# an older request finished; the newer one is on its way
+	_preview_rect.texture = ImageTexture.create_from_image(image)
+	var grid: WorldGrid = GameSession.pregen.result_grid
+	_preview_status.text = "Seed \"%s\" · %s · %s x 4,000 · made in %.1f s" % [
+		_effective_seed_text(), size_name.capitalize(), _thousands(grid.width), float(grid.gen_ms) / 1000.0,
+	]
 
 
 # ============================================================
@@ -238,6 +343,7 @@ func _on_randomize_pressed() -> void:
 
 func _on_size_pressed(value: String) -> void:
 	_size = value
+	_schedule_preview()
 
 
 func _on_difficulty_pressed(value: String) -> void:
@@ -252,7 +358,8 @@ func _on_create_pressed() -> void:
 	var world_name := _name_edit.text.strip_edges()
 	if world_name.is_empty():
 		world_name = GameSession.DEFAULT_WORLD_NAME
-	var seed_string := WorldSeed.resolve_text(_seed_edit.text)
+	# A blank field creates the random seed the map is already showing.
+	var seed_string := _effective_seed_text()
 	GameSession.world_draft = {
 		"name": world_name,
 		"seed_text": seed_string,

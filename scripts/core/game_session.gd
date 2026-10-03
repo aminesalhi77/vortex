@@ -61,6 +61,33 @@ func active_size_label() -> String:
 	return str(active_world.get("size", WorldGenConfig.DEFAULT_SIZE)).capitalize()
 
 
+# ============================================================
+#	Background world generation (task 14i)
+# ============================================================
+# The creation screen asks for the world as soon as the seed or size changes,
+# shows its map, and main.gd takes the finished grid instead of generating the
+# same world again.
+var pregen: WorldPregen = WorldPregen.new()
+
+
+func _process(_delta: float) -> void:
+	pregen.poll()
+
+
+func request_world_preview(seed_value: int, size_name: String) -> void:
+	pregen.request(seed_value, size_name)
+
+
+# The pre-generated grid for this seed and size, waiting for it if it is still
+# being made, or null when there is none.
+func take_pregenerated(seed_value: int, size_name: String) -> WorldGrid:
+	return pregen.take(seed_value, size_name)
+
+
+func _exit_tree() -> void:
+	pregen.shutdown()
+
+
 func difficulty() -> String:
 	return str(world_draft.get("difficulty", DEFAULT_DIFFICULTY))
 

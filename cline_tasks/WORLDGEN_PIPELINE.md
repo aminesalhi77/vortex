@@ -1,6 +1,6 @@
 # Vortex — World Generation Pipeline (task pack 14)
 
-Written 2026-10-02 from the Oct 2 snapshot. **Status: 14a built and green** (`cline_tasks/tasks/14a_terrain_layers_seeds.md`); 14b–14i are design.
+Written 2026-10-02 from the Oct 2 snapshot. **Status: 14a, 14i and 14e built and green** (task files `14a_terrain_layers_seeds.md`, `14i_world_maps_preview.md`, `14e_caves.md`); 14b, 14c, 14d, 14f, 14g, 14h, 14j, 14k are design.
 Sources: `WORLD_LAYERS_SPEC.md` (v2, with every depth × 0.4), Terraria's pass list (structure only), `VISION.md`, `PROJECT_BRIEF.md`, `data/blocks_catalog.json`, `data/items_catalog.json`, `docs/skills/sandbox-worldgen.md`.
 
 ---
@@ -15,6 +15,7 @@ Sources: `WORLD_LAYERS_SPEC.md` (v2, with every depth × 0.4), Terraria's pass l
 | D4 | The Wells of Vael accepted (7.3) |
 | D5 | Thicker dirt: solid dirt down to a noisy rock line 55–85 tiles under the surface (was 10–30), then stone with dirt pockets (0.2) |
 | D6 | Biomes are solid, not a one-tile skin: a desert is sand all the way down, then sandstone; a tundra is snow, then ice; a swamp is mud and clay (0.2, passes 21–24) |
+| D7 | Caves come next (14i map tools, then 14e), and every addition in section 1.1 is in: canals, underground and lava rivers, ravines, map preview, waterfalls and lakes, expedition camps, story stones, spider-web caves, hazards, sky islands, secret seeds. Goal: "like Terraria, but better" |
 
 ---
 
@@ -153,6 +154,37 @@ Config conflict: `.clinerules` says gen numbers live in `Constants`; the worldge
 | 40 | 11 Final | `finalize` | W | Top-solid per column, determinism hash (tiles + meta + plans), validation asserts | frame, hash | 14i |
 | 41 | 11 | `debug_png` | — | 1 px = 1 tile PNG (scaled for big sizes); also per-pass snapshots when enabled | file | 14i |
 
+### 1.1 Additions (D7)
+
+Inserted with letter suffixes so no existing number moves. Pass names are seeds, so the order labels are cosmetic.
+
+| # | Phase | Pass | Kind | Purpose | Task |
+|---|---|---|---|---|---|
+| 16a | 4 Caves | `canals` | S | Long, mostly flat tunnels 300–1,500 wide and 4–8 tall that wander gently. Some are tagged *river* (Stonebeds/Crystal) or *lava river* (Ash Halls) for 14f to fill | 14e |
+| 16b | 4 | `ravines` | S | Rare deep cracks from the surface down 300–900, 3–12 wide, narrowing with depth. Several layers in view at once | 14e |
+| 26a | 8 Liquids | `rivers` | X | Fill river canals with water (bottom half) and lava-river canals with lava; stone bridges every 80–160 tiles over lava | 14f |
+| 26b | 8 | `lakes_and_ponds` | X | Surface ponds in hollows, underground lakes on big room floors | 14f |
+| 26c | 8 | `waterfalls` | X | Water springs in cave walls above open drops; 14f places sources, gameplay shows the flow | 14f |
+| 27a | 8 | `lava_crust` | X | Thin 1–2 tile floors over lava pockets in the Ash Halls (a hazard you can dig into) | 14f |
+| 36a | 9 Structures | `expedition_camps` | P+S | Abandoned camps of the lost expeditions: planks floor, broken lantern, minecart, a chest, a journal page. Deeper = more desperate journal | 14j |
+| 36b | 9 | `story_stones` | P+S | Carved stones in Topsoil/Stonebeds with the half-readable language (story beat "depth 0–60") | 14j |
+| 36c | 9 | `spider_caves` | P+S | Small web-filled caves (prop anchors) in Stonebeds/Crystal | 14j |
+| 36d | 9 | `sky_islands` | P+S | Floating islands of aether grass/soil and skystone, 3–6 per Medium world, some with a lake or a chest | 14j |
+| — | UI | map preview | — | The creation screen generates the world in the background and shows its map; Create reuses that world, so starting is instant | 14i |
+| — | Seeds | secret seeds | — | Special seed words give a world variant (e.g. "silence": no surface light; "the wells are open": wider wells). Listed in `WorldGenConfig.SECRET_SEEDS` | 14k |
+| — | Gameplay | hazards | — | Sand and dune sand fall when dug under; spore gas pockets in the Fungal Deeps hurt over time; lava crust | 14k (gen part in 14f) |
+
+### 1.2 How 14e was built (differences from the table above)
+
+| Item | Spec | Built | Why |
+|---|---|---|---|
+| Worm density | 1 per 7,000 tiles² | 1 per 14,000, but 140–460 long (was 60–220) with branches (1.2 % per step) | Same open volume, longer connected tunnels instead of hatching |
+| Worm spread | uniform | thinned by a slow 2D "cave density" field (700 × 320) | Caves bunch into busy regions and quiet ones, like Terraria |
+| Carving | per tile | 8-byte column spans; worms and small holes carved in 32 strips on worker threads | Medium 8.7 s → 4.3 s on a 2-core VM; W29f proves threaded == single-threaded |
+| Boss arenas | carved rooms | carved rooms on 3 rows of host-rock floor | Tunnels under an arena left holes in its floor |
+| Pass order | 09 surface_tunnels in phase 2 | runs right after the cave passes | It reads the cave plan |
+| Cave volume | — | `WorldGenConfig.CAVE_VOLUME` bands per layer; vael/small: topsoil 11 %, stonebeds 20 %, crystal 28 %, fungal 30 %, ash 30 %, mouth 22 % | Checked by W23 |
+
 Notes:
 - Phase 5 "corruption/ash" has no Vortex equivalent (VISION has no evil biome), so it is dropped. Sky islands are optional in the spec and left out. They can be added later as one pass after 21.
 - Replace rules keep phase order safe: roots convert materials through a map (dirt → X, stone → Y) and never touch ore, air or liquid. Pocket rocks replace only the layer's host rock, so ores from phase 3 survive.
@@ -203,14 +235,16 @@ The current generator is **one per-tile function** (`WorldData._compute_procedur
 | Task | Passes | Also builds | Probe checks added | Done when |
 |---|---|---|---|---|
 | **14a** Terrain shape + layers + bedrock + seeds | 01–05 | grid, config, rng, pass runner, WorldData switch-over, constants rescale, size option, seed fixes (5.1), 38 tile registrations + honey art, pickaxe chain, `.clinerules` update; trims cave_probe; gameplay_probe places its own gold | W1–W8 + S1–S3 | world walks, digs, renders at Z 3,600; ALL GREEN |
-| **14i** Debug PNG + `worldgen_probe.gd` | 40–41 | PNG exporter (palette from `Constants.PALETTES`), per-pass snapshot toggle, probe framework (checks tied to pass names; a missing pass = SKIP) | W9–W12 | PNG of seed 20260227 matches the layer picture |
+| **14i** Map tools + preview | 40–41 | PNG exporter (palette from `Constants.PALETTES`), per-pass snapshots, `tests/worldgen_map.gd` tool, plan hashes, **map preview on the creation screen** (generated on a worker thread; Create reuses the grid) | W9–W12 | PNG of seed 20260227 matches the layer picture; preview appears within the generation time |
 | **14c** Surface biomes | 06, 07, 08, 21 | `surface_biome_at()`, SkyLayer biome names | W13–W17 | biomes 500–1,500 wide, oceans at both edges, deserts are deep sand |
 | **14b** Ores + gems + pocket rocks | 10, 11, 12, 25 | `TileRunner` blob brush (shared with 14e) | W18–W22 | 11 ores in band, counts in range |
-| **14e** Caves | 09, 13–20 | worm carving by column spans; room shapes | W23–W29 | cave % per layer in band, 11 boss rooms carved |
+| **14e** Caves | 09, 13–20, 16a, 16b | worm carving by column spans; room shapes; canals; ravines | W23–W29 | cave % per layer in band, 11 boss rooms carved, canals and ravines present |
 | **14d** Biome roots | 22–24 | material conversion maps | W30–W31 | roots at 400 / 280 / 160 with wiggled edges |
-| **14f** Liquids | 26–30 | settle loop (sparse queue, iterative) | W32–W35 | nothing liquid hangs over air; honey only in hives |
+| **14f** Liquids | 26–30, 26a–26c, 27a | settle loop (sparse queue, iterative) | W32–W35 | nothing liquid hangs over air; honey only in hives; rivers in river canals |
 | **14g** Cave decoration | 31–36 | `grid.props` anchors drawn in the debug PNG | W36–W38 | moss/crystals/mushrooms only where they belong |
 | **14h** Spawn + cleanup | 37–39 | world file cache (zstd) + threaded generation with pass names on the loading screen | W39–W42 | spawn flat and safe; second launch loads from cache |
+| **14j** Structures | 36a–36d | camps, story stones, spider caves, sky islands; `CaveDecorLayer` (DecorLayer pattern) draws webs, stalactites, lanterns | W43–W46 | each structure on solid ground, inside its layer, outside the safe zone |
+| **14k** Secret seeds + hazards | — | `WorldGenConfig.SECRET_SEEDS`, falling sand on dig, spore gas damage | W47–W48 + gameplay checks | a secret seed changes the world and shows a hint on the creation screen |
 
 Every task ends with `GODOT=godot bash cline_tasks/tools/run_tests.sh` → **ALL GREEN**, and raises the `worldgen_probe` minimum in `run_tests.sh` to the number of checks active so far.
 
@@ -218,17 +252,21 @@ Every task ends with `GODOT=godot bash cline_tasks/tools/run_tests.sh` → **ALL
 
 ## 4. Build order and dependencies
 
+Revised after D7: caves move up, because 14a already writes a grass skin for entrances to start from.
+
 | Order | Task | Needs | Why here |
 |---|---|---|---|
-| 1 | 14a | — | Everything reads the grid and frame |
-| 2 | 14i | 14a | Skill rule: exporter + determinism test before any tuning |
-| 3 | 14c | 14a, 14i | Biome layout feeds dunes, roots, entrances (which start on grass) |
-| 4 | 14b | 14a, 14i | Independent of biomes (host-rock-only replacement); can run in parallel with 14c |
-| 5 | 14e | 14b, 14c | Entrances need biome skins; worms reveal ores for later exposure |
-| 6 | 14d | 14c, 14e | Roots convert around existing caves without filling them |
-| 7 | 14f | 14e, 14d | Pools need cave floors; sand falls inside roots |
-| 8 | 14g | 14b, 14e, 14f | Exposed ore needs caves; decoration skips liquid cells |
-| 9 | 14h | all | Spawn cleanup and the cache come last |
+| 1 | 14a ✓ | — | Everything reads the grid and frame |
+| 2 | 14i | 14a | Skill rule: exporter + determinism test before any tuning. The preview also needs it |
+| 3 | 14e | 14a, 14i | Caves are the biggest visual change; tuned by looking at maps |
+| 4 | 14c | 14a | Biome layout and fill. Fill converts dirt/stone but never fills cave air, so it can follow caves |
+| 5 | 14b | 14a | Ores and pocket rocks replace host rock only, so caves stay open |
+| 6 | 14d | 14c | Roots follow the biome spans |
+| 7 | 14f | 14e, 14d | Pools, rivers and lakes need cave floors; sand falls inside roots |
+| 8 | 14g | 14b, 14e, 14f | Exposed ore needs caves and ores; decoration skips liquid cells |
+| 9 | 14j | 14e, 14g | Structures sit in finished caves and on finished ground |
+| 10 | 14h | all gen tasks | Spawn cleanup and the world cache come last |
+| 11 | 14k | 14h | Secret seeds change config before generation; hazards are gameplay |
 
 Gameplay stays playable after every step: 14a writes a grass skin everywhere, so trees still grow before 14c exists.
 
@@ -309,10 +347,10 @@ Runs a **Test** world (2,400 × 4,000) twice and a **Small** world once (for bio
 | W6 | Each layer line stays within ±12 of nominal and has ≥ 8 distinct values per 1,000 columns | 14a |
 | W7 | Mid-band of each layer: ≥ 70 % of solid tiles are that layer's host family | 14a |
 | W8 | Rock line sits 55–85 under the surface in ≥ 95 % of land columns, with ≥ 8 distinct values per 1,000 columns | 14a |
-| W9 | Same seed twice → identical hash | 14i |
-| W10 | Different seed → different hash | 14i |
-| W11 | Disabling `topsoil_pockets`, `ore_bands` and `gems` leaves the `cave_plan`, `pocket_rocks` and `boss_rooms` plan hashes unchanged | 14i (activates with 14e) |
-| W12 | PNG written; size = W × H / scale²; colours ≥ tile types present | 14i |
+| W9 | Every planner's plan hash is identical across two runs | 14i |
+| W10 | Plans unchanged with `fill_columns` and `bedrock` switched off (planners never read tiles) | 14i |
+| W11 | Map at 1/4 is W/4 × 1,000 px with ≥ 8 colours | 14i |
+| W12 | Preview map ≤ 560 px wide, sky on top, rock below; `finalize` found no bad cells | 14i |
 | W13 | Small has verdant, desert, tundra, swamp, and an ocean at each edge | 14c |
 | W14 | Major biome spans 500–1,500 wide; small patches 150–400 | 14c |
 | W15 | Spawn column is verdant | 14c |
@@ -329,7 +367,13 @@ Runs a **Test** world (2,400 × 4,000) twice and a **Small** world once (for bio
 | W26 | A chamber with a solid roof exists; cave walls expose ore | 14e |
 | W27 | Ash halls 600–1,400 wide; fungal caverns 300–700 | 14e |
 | W28 | All 11 underground boss rooms carved within ±40 of target depth, solid floor | 14e |
-| W29 | Mouth chamber at depth ≥ 3,500 with well_stone ring; Forgotten King room has no opening (secret) | 14e |
+| W29 | Mouth chamber at depth ≥ 3,500 on well_stone; Forgotten King room has no opening (secret) | 14e |
+| W29a | Canals 300–1,500 long, open end to end; rivers and lava rivers tagged | 14e |
+| W29b | Ravines ≥ 300 deep, open halfway down, ≥ 300 from spawn | 14e |
+| W29c | 9 wells open from surface to the Stonebeds floor, with well_stone posts, ≥ 300 from spawn | 14e |
+| W29d | No cave opens within 60 columns of spawn down to 40 deep | 14e |
+| W29e | Cave plan identical with `small_holes` and `rock_caves` switched off | 14e |
+| W29f | Threaded and single-threaded carving give the same world hash | 14e |
 | W30 | Desert root bottom 400 ± 40 and narrower with depth; tundra 360 ± 40; swamp 160 ± 20; no dirt or plain stone left inside any root | 14d |
 | W31 | Root side edges move ≥ 6 columns over their depth (not straight) | 14d |
 | W32 | After settling, no water/lava/honey has air directly below | 14f |

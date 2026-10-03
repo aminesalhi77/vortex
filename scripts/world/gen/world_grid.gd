@@ -34,6 +34,7 @@ var meta: PackedByteArray = PackedByteArray()
 var surface: PackedInt32Array = PackedInt32Array()
 var biome: PackedByteArray = PackedByteArray()
 var rock_line: PackedInt32Array = PackedInt32Array()		# Z of the topsoil rock line
+var top_solid: PackedInt32Array = PackedInt32Array()		# highest non-air tile (pass finalize)
 var layer_lines: Array[PackedInt32Array] = []				# 5 arrays of boundary Z
 
 # Plans and records (filled by later tasks).
@@ -50,6 +51,7 @@ var pass_times_ms: Dictionary = {}
 var pass_order: Array[String] = []
 var gen_ms: int = 0
 var world_hash: String = ""
+var bad_cells: int = 0			# sampled validation result (pass finalize)
 
 
 func setup(seed_val: int, size: String) -> void:

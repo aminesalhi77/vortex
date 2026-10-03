@@ -84,7 +84,12 @@ func _ready() -> void:
 	GameSession.active_world = {"seed_text": seed_text, "seed_value": world_seed, "size": world_size}
 	print("[Vortex] generating %s world, seed \"%s\" (%d)..." % [world_size, seed_text, world_seed])
 	var t0 := Time.get_ticks_msec()
-	world = WorldData.new(world_seed, world_size)
+	# The creation screen usually generated this world already, for its map
+	# preview; take that grid instead of making the same world twice.
+	var pre: WorldGrid = GameSession.take_pregenerated(world_seed, world_size)
+	world = WorldData.new(world_seed, world_size, pre)
+	if pre != null:
+		print("[Vortex] using the world generated for the preview")
 	var t1 := Time.get_ticks_msec()
 	print("[Vortex] world ready in %d ms (%d x %d, hash %s)" % [
 		t1 - t0, world.width, world.depth, world.grid.world_hash.substr(0, 16),
