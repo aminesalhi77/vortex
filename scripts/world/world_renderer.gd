@@ -87,6 +87,44 @@ var _atlas: ImageTexture
 var _cell_uv: Dictionary = {}
 var _atlas_size: Vector2i = Vector2i.ZERO
 
+# --- Smooth blocks (task 13) ---
+# Blocks are drawn from baked pieces so touching blocks read as one shape:
+# rounded outside corners, filled steps, ragged borders between materials.
+# Drawing only — collision and mining still see full squares. See
+# cline_tasks/smooth_blocks/ and SmoothRules.
+const SMOOTH_BLOCKS := true
+const PIECE_DIR := "res://assets/tiles/smooth/"
+const PIECE_SHEET := Vector2i(256, 240)
+const PIECE_SHEETS_PER_ROW := 8
+# block id -> top-left of its piece sheet inside the atlas
+var _piece_origin: Dictionary = {}
+# SmoothRules.decide() result per 3x3 tile pattern. A decision depends only on
+# the nine tiles (plus the strip profiles, which are rehashed per position), and
+# the same patterns repeat everywhere, so this turns most decisions into one
+# dictionary hit. Keyed by the nine tile ids packed into a single int.
+var _smooth_memo: Dictionary = {}
+# The 3x3 read scratch, held here instead of being a local: a fresh
+# PackedInt32Array per cell was one heap allocation per tile on every block
+# build, and a build covers thousands of cells. Nothing re-enters
+# _push_smooth(), so a single shared buffer is safe.
+var _smooth_ids: PackedInt32Array = PackedInt32Array([0, 0, 0, 0, 0, 0, 0, 0, 0])
+# Per-cell interior flag for the block being built right now, 1 = the cell and
+# all 8 neighbours are the same tile, 0 = something differs. Rebuilt for every
+# _build_block() call, so it can never go stale against an edit.
+var _interior: PackedByteArray = PackedByteArray()
+# The neighbourhood offsets, as constants so the loops below do not allocate a
+# fresh array literal on every call either.
+const SMOOTH_DZ: Array[int] = [1, 0, -1]
+const SMOOTH_DX: Array[int] = [-1, 0, 1]
+# Tile ids in use are 0..31 (29 torch, 30 planks, 31 stone brick) and the block
+# catalog tops out at 121 blocks, so seven bits per id covers every id the game
+# can produce. Nine of them is 63 bits: the whole neighbourhood packs into one
+# signed 64-bit int, which keeps the memo lookup a single unboxed hash instead
+# of a Vector3i Variant built on the hottest path in the block build.
+const SMOOTH_KEY_BITS: int = 7
+const SMOOTH_KEY_MASK: int = 0x7F
+const SMOOTH_IDS: int = 9
+
 # Autotile cache stats, filled in by _build_atlas and read by the debug overlay.
 var autotile_build_ms: float = 0.0
 var autotile_atlas_mb: float = 0.0
@@ -326,9 +364,20 @@ func _build_atlas() -> void:
 	var slots: int = TILE_COUNT + EXTRA_TILES.size()
 	var total: int = slots * CELLS_PER_TILE
 	var rows: int = int(ceil(float(total) / float(ATLAS_COLS)))
-	var img := Image.create(cell * ATLAS_COLS, cell * rows, false, Image.FORMAT_RGBA8)
+	var sheets: Dictionary = _load_piece_sheets() if SMOOTH_BLOCKS else {}
+	var sheet_rows: int = int(ceil(float(sheets.size()) / float(PIECE_SHEETS_PER_ROW)))
+	var atlas_w: int = maxi(cell * ATLAS_COLS, PIECE_SHEET.x * mini(sheets.size(), PIECE_SHEETS_PER_ROW))
+	var img := Image.create(atlas_w, cell * rows + PIECE_SHEET.y * sheet_rows, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0, 0, 0, 0))
 	_atlas_size = img.get_size()
+	_piece_origin.clear()
+	var si: int = 0
+	for bid: Variant in sheets.keys():
+		var at := Vector2i((si % PIECE_SHEETS_PER_ROW) * PIECE_SHEET.x, cell * rows + (si / PIECE_SHEETS_PER_ROW) * PIECE_SHEET.y)
+		var sheet: Image = sheets[bid]
+		img.blit_rect(sheet, Rect2i(Vector2i.ZERO, PIECE_SHEET), at)
+		_piece_origin[str(bid)] = at
+		si += 1
 	for t in TileGenerator.TYPES:
 		var tile: int = t
 		for v in VARIANT_COUNT:
@@ -507,6 +556,37 @@ func _nearest_opaque(img: Image, at: Vector2i) -> Color:
 	return img.get_pixel(at.x, at.y)
 
 
+
+
+# Piece sheets for every block the game can draw, keyed by block id.
+func _load_piece_sheets() -> Dictionary:
+	var out: Dictionary = {}
+	if not SmoothRules.load_rules():
+		return out
+	for t in TileGenerator.TYPES:
+		var bid: String = SmoothRules.block_id_for_tile(t)
+		var path: String = PIECE_DIR + bid + "_pieces.png"
+		if out.has(bid) or not ResourceLoader.exists(path):
+			continue
+		var img: Image = (load(path) as Texture2D).get_image()
+		if img.get_format() != Image.FORMAT_RGBA8:
+			img.convert(Image.FORMAT_RGBA8)
+		if img.get_size() == PIECE_SHEET:
+			out[bid] = img
+	return out
+
+
+# UV of a rect inside a block's piece sheet, pulled in by a hair so nearest
+# sampling at a fractional zoom never picks up the neighbouring piece.
+func _piece_uv(bid: String, r: Rect2i) -> Rect2:
+	var o: Vector2i = _piece_origin[bid]
+	var inset := 0.02
+	return Rect2(
+		(float(o.x + r.position.x) + inset) / float(_atlas_size.x),
+		(float(o.y + r.position.y) + inset) / float(_atlas_size.y),
+		(float(r.size.x) - 2.0 * inset) / float(_atlas_size.x),
+		(float(r.size.y) - 2.0 * inset) / float(_atlas_size.y),
+	)
 
 
 func _cell_key(tile: int, mask: int, variant: int) -> Vector2i:
@@ -792,6 +872,7 @@ func _update_light() -> void:
 
 
 func _build_block(key: Vector2i) -> ArrayMesh:
+	_mark_interior(key)
 	var verts := PackedVector2Array()
 	var uvs := PackedVector2Array()
 	var colors := PackedColorArray()
@@ -801,8 +882,9 @@ func _build_block(key: Vector2i) -> ArrayMesh:
 	for z in range(z0, z0 + BLOCK):
 		if z < 0 or z >= world.depth:
 			continue
+		var row: int = (z - z0) * BLOCK
 		for x in range(x0, x0 + BLOCK):
-			_push_tile(x, z, verts, uvs, colors, indices)
+			_push_tile(x, z, _interior[row + (x - x0)] != 0, verts, uvs, colors, indices)
 	if indices.is_empty():
 		return null
 	var arrays: Array = []
@@ -816,8 +898,43 @@ func _build_block(key: Vector2i) -> ArrayMesh:
 	return mesh
 
 
+# Marks which of a block's 256 cells are INTERIOR: the cell and all 8 neighbours
+# carry the same tile id, so nothing about its look can change and the smooth
+# path has nothing to decide. Most of a block is interior, and this one pass
+# replaces the 8 neighbour reads plus the memo lookup that _push_smooth() would
+# otherwise do per cell. The ring is already in the buffer, so no world query
+# and no dictionary lookup happens here either — just array reads.
+func _mark_interior(key: Vector2i) -> void:
+	_interior.resize(BLOCK * BLOCK)
+	var held: Variant = _tile_blocks.get(key)
+	var buf: PackedInt32Array = held if held != null else PackedInt32Array()
+	if buf.size() < BLOCK_TILE_COUNT:
+		# No buffer yet: treat every cell as an edge, which is what the smooth
+		# path decided for itself before this flag existed.
+		_interior.fill(0)
+		return
+	for dz in BLOCK:
+		var br: int = dz + RING
+		var row: int = dz * BLOCK
+		for dx in BLOCK:
+			var bc: int = dx + RING
+			var here: int = buf[br * TILE_STRIDE + bc]
+			var edge: bool = false
+			for oz in range(-1, 2):
+				if edge:
+					break
+				var br2: int = br + oz
+				for ox in range(-1, 2):
+					if ox == 0 and oz == 0:
+						continue
+					if buf[br2 * TILE_STRIDE + (bc + ox)] != here:
+						edge = true
+						break
+			_interior[row + dx] = 0 if edge else 1
+
+
 func _push_tile(
-	x: int, z: int,
+	x: int, z: int, interior: bool,
 	verts: PackedVector2Array, uvs: PackedVector2Array,
 	colors: PackedColorArray, indices: PackedInt32Array
 ) -> void:
@@ -825,14 +942,129 @@ func _push_tile(
 	# so the world is read as a single vertical sheet. The tile id comes from
 	# this block's own tile buffer, so the pass costs no world queries.
 	var tile: int = _tile_cached(x, z)
+	# An interior cell is drawn exactly as it always was: one plain quad, and
+	# nothing at all for air. That is the identical outcome _push_smooth()
+	# produced through its uniform early-out, so skipping it here changes no
+	# pixel — it just skips the decision that could not have gone either way.
+	if interior:
+		if tile == Constants.T_AIR:
+			return
+		_push_plain(x, z, tile, verts, uvs, colors, indices)
+		return
+	if SMOOTH_BLOCKS and not _piece_origin.is_empty():
+		if _push_smooth(x, z, tile, verts, uvs, colors, indices):
+			return
 	if tile == Constants.T_AIR:
 		return
+	_push_plain(x, z, tile, verts, uvs, colors, indices)
+
+
+func _push_plain(
+	x: int, z: int, tile: int,
+	verts: PackedVector2Array, uvs: PackedVector2Array,
+	colors: PackedColorArray, indices: PackedInt32Array
+) -> void:
 	var variant: int = _variant_for(tile, x, z)
-	var uv: Variant = _cell_uv.get(_cell_key(tile, _mask_for(x, z, tile), variant))
+	var mask: int = _mask_for(x, z, tile)
+	# A block with a piece sheet brings its own edges, so it never takes the
+	# framed (task 09 Part B) cell: mask 15 is the unframed art.
+	if SMOOTH_BLOCKS and _piece_origin.has(SmoothRules.block_id_for_tile(tile)):
+		mask = MASK_COUNT - 1
+	var uv: Variant = _cell_uv.get(_cell_key(tile, mask, variant))
 	if uv == null:
 		return
 	var uv_rect: Rect2 = uv
 	_push_quad(Constants.tile_rect(x, z), uv_rect, _tile_color(x, z), verts, uvs, colors, indices)
+
+
+# Draws the cell from smooth pieces. Returns true when the cell is fully drawn,
+# false when the plain path should draw it (a plain block, or a block without
+# a piece sheet). Open cells (air, water, lava, a torch) draw their own content
+# through the plain path first, then any fillets on top.
+func _push_smooth(
+	x: int, z: int, tile: int,
+	verts: PackedVector2Array, uvs: PackedVector2Array,
+	colors: PackedColorArray, indices: PackedInt32Array
+) -> bool:
+	# Fast exit for the common case: the cell and all 8 neighbours are the same
+	# tile. Nothing can change its look (no open side, no other material), so
+	# skip the decision entirely. Most of the world is like this.
+	var uniform: bool = true
+	var k: int = 0
+	for dz: int in SMOOTH_DZ:
+		for dx: int in SMOOTH_DX:
+			var n: int = tile if (dx == 0 and dz == 0) else _tile_cached(x + dx, z + dz)
+			_smooth_ids[k] = n
+			if n != tile:
+				uniform = false
+			k += 1
+	if uniform:
+		return tile == Constants.T_AIR
+	var key: int = 0
+	for i in SMOOTH_IDS:
+		key = (key << SMOOTH_KEY_BITS) | (_smooth_ids[i] & SMOOTH_KEY_MASK)
+	var d: Dictionary
+	if _smooth_memo.has(key):
+		d = _smooth_memo[key]
+	else:
+		var nb: Array = []
+		for n2: int in _smooth_ids:
+			nb.append(SmoothRules.block_id_for_tile(n2))
+		d = SmoothRules.decide(nb, 0, 0)
+		d["block"] = nb[4]
+		_smooth_memo[key] = d
+	var bid: String = d["block"]
+	var rect: Rect2 = Constants.tile_rect(x, z)
+	var color: Color = _tile_color(x, z)
+	if d.has("fillets"):
+		if tile != Constants.T_AIR:
+			_push_plain(x, z, tile, verts, uvs, colors, indices)
+		for f_v: Variant in d["fillets"]:
+			var f: Dictionary = f_v
+			var fb: String = f["block"]
+			var q: int = f["quarter"]
+			if not _piece_origin.has(fb):
+				continue
+			var vz: int = z + SmoothRules.QDZ[q]
+			var r: Rect2i = SmoothRules.fill_rect(TileGenerator.variant_for(x, vz), q, true)
+			_push_quad(_quarter_rect(rect, q), _piece_uv(fb, r), color, verts, uvs, colors, indices)
+		return true
+	if d.has("plain") or not _piece_origin.has(bid) or SmoothRules.is_plain_block(d):
+		return false
+	var v: int = _variant_for(tile, x, z)
+	var st: PackedInt32Array = d["quarters"]
+	for q in 4:
+		var r: Rect2i = SmoothRules.quarter_rect(v, q, st[q])
+		_push_quad(_quarter_rect(rect, q), _piece_uv(bid, r), color, verts, uvs, colors, indices)
+	var cut: Dictionary = d["cut_fills"]
+	for q_v: Variant in cut.keys():
+		var q: int = q_v
+		var wb: String = cut[q_v]
+		if not _piece_origin.has(wb):
+			continue
+		var vz: int = z + SmoothRules.QDZ[q]
+		var r: Rect2i = SmoothRules.fill_rect(TileGenerator.variant_for(x, vz), q, false)
+		_push_quad(_quarter_rect(rect, q), _piece_uv(wb, r), color, verts, uvs, colors, indices)
+	var side_dx: Array[int] = [0, 1, 0, -1]
+	var side_dz: Array[int] = [1, 0, -1, 0]
+	for s_v: Variant in d["strips"]:
+		var s: Dictionary = s_v
+		var wb2: String = s["block"]
+		if not _piece_origin.has(wb2):
+			continue
+		var si: int = s["side"]
+		var wv: int = TileGenerator.variant_for(x + side_dx[si], z + side_dz[si])
+		var prof: int = SmoothRules.strip_profile(si, x, z)
+		var r2: Rect2i = SmoothRules.strip_rect(wv, si, prof, int(s["clip"]))
+		_push_quad(rect, _piece_uv(wb2, r2), color, verts, uvs, colors, indices)
+	return true
+
+
+# One 8x8 quarter of a cell's screen rect (quarter 0..3 = NW, NE, SW, SE).
+func _quarter_rect(cell: Rect2, q: int) -> Rect2:
+	var off: Vector2i = SmoothRules.quarter_offset(q)
+	var half := cell.size * 0.5
+	return Rect2(cell.position + Vector2(float(off.x) / 16.0 * cell.size.x, float(off.y) / 16.0 * cell.size.y), half)
 
 
 # A prop is drawn exactly as authored, with no jitter: its atlas cell only
