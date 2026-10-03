@@ -36,6 +36,7 @@ var decor_layer: DecorLayer
 var entities_root: Node2D
 var player: VortexPlayer
 var player_combat: PlayerCombat
+var player_attack: PlayerAttack
 var hover_overlay: HoverOverlay
 var mining: MiningController
 var particles: ParticleBurst
@@ -201,6 +202,10 @@ func _build_player() -> void:
 	player_combat.name = "PlayerCombat"
 	player_combat.respawn_point = player.position
 	player.add_child(player_combat)
+	player_attack = PlayerAttack.new()
+	player_attack.name = "PlayerAttack"
+	player.add_child(player_attack)
+	player_attack.player_class = GameSession.character_class().to_lower()
 
 
 func _build_hover_overlay() -> void:
@@ -343,12 +348,21 @@ func _update_mining(delta: float) -> void:
 	# the controller decides whether the hovered tile is a valid target.
 	mining.player_position = player.position if player != null else Vector2.ZERO
 	mining.set_tool(_hotbar_item())
+	# A weapon in the hand attacks (PlayerAttack) instead of mining.
+	var held: ItemDef = _hotbar_item()
+	var held_id: String = held.id if held != null else ""
+	var fighting: bool = WeaponCatalog.is_weapon(held_id)
+	var dead: bool = player_combat != null and player_combat.dead
+	if player_attack != null:
+		player_attack.held_id = held_id
+		player_attack.ui_blocking = crafting_ui != null and crafting_ui.visible
 	# The controller returns true on the frame a tile gives way; the signal it
 	# emits is what actually clears the tile and spawns the debris.
-	mining.update(delta, hover_cell, Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))
+	mining.update(delta, hover_cell, Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not fighting and not dead)
 	if player != null:
-		var held: ItemDef = _hotbar_item()
-		player.set_held(held.id if held != null else "", mining.holding)
+		# PlayerAttack draws the weapon while it attacks, so the hand sprite hides.
+		var attacking: bool = player_attack != null and player_attack.is_attacking()
+		player.set_held("" if attacking else held_id, mining.holding)
 
 
 # The sky only shows while the camera is anywhere near the surface; underground
