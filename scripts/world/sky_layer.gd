@@ -20,30 +20,27 @@ const CLOUD_MIN_PUFFS := 3
 const CLOUD_MAX_PUFFS := 5
 const CLOUD_WRAP := 1600.0
 
-# Depth below the local surface at which the sky is fully hidden. Matches the
-# 700 cutoff that Constants.background_color_for_z() already uses for the void.
+# Depth below the local surface at which the procedural sky is fully hidden.
 const HIDE_DEPTH := 14
 
-# The depth-based cull and the underground biome reveal pull in opposite
-# directions: the spec asks for the surface background to be gone by ~20 tiles
-# down AND for topsoil to be visible at 100. One black band satisfies both, so
-# surface art fades out over SURFACE_FADE_START..SURFACE_FADE_END and the
-# underground art fades back in over UNDER_REVEAL_START..UNDER_REVEAL_END,
-# leaving pure void in between.
+# Base fill for the background layer, painted UNDER the biome plates. The plates
+# are opaque, so this normally never shows through; it exists so the sky-blue
+# clear colour cannot shine through the screen while two plates crossfade.
+#
+# WorldRenderer deliberately paints no backdrop of its own any more. Its solid
+# void fill lived in the default canvas layer, in FRONT of this one, so it hid
+# every underground plate behind a flat dark blue box.
 const UNDERGROUND_VOID := Color(0.020, 0.020, 0.031)  # #050508
-const SURFACE_FADE_START := 2.0
-const SURFACE_FADE_END := 12.0
-const UNDER_REVEAL_START := 40.0
-const UNDER_REVEAL_END := 100.0
 const FADE_SPEED := 2.5  # per second, ≈0.4s to traverse
 const CROSSFADE_TIME := 0.6
 
-# Horizontal scroll rate as a fraction of camera movement. Kept low so the
-# parallax reads as depth rather than as a sliding backdrop.
+# Horizontal scroll rate as a fraction of CAMERA movement — and camera movement
+# only. It is deliberately not a function of player.facing, player.scale or any
+# movement direction: standing still and turning must never shift the backdrop.
 const PARALLAX := 0.1
 
 # Drawn width as a multiple of the viewport. Higher = more parallax runway before
-# the wrap, at the cost of cropping the plate vertically.
+# the plate runs out and parks at its edge, at the cost of cropping it vertically.
 const BG_OVERSCAN := 1.6
 
 # Reserved for a later time-of-day pass. Declared and left at 1.0 (no tint).
@@ -68,17 +65,25 @@ const BIOME_FILES := {
 # _pick_biome() id → name, for the surface band only.
 const SURFACE_BIOME_NAMES := ["verdant_hills", "forest", "desert", "tundra"]
 
-# Underground backgrounds follow the generator's layers (task 14a):
-# WorldData.layer_name_at() returns one of WorldGenConfig.LAYER_NAMES, and the
-# underground ones are the keys of the background table above. The first
-# TOPSOIL_ART_DEPTH tiles keep the surface art, as before.
-const TOPSOIL_ART_DEPTH := 10
+# The surface band runs down to this depth, measured from the local surface. The
+# first background band starts here.
+const SURFACE_BAND_DEPTH := 6
+
+# Depth bands below the surface, matching the spec:
+#   6-120 topsoil · 120-600 stonebeds · 600-1400 crystal
+#   1400-2400 fungal · 2400-3200 ash · 3200+ mouth
+# Each entry is the depth the band STARTS at. The last one has no upper bound.
+const DEPTH_BANDS: Array[int] = [6, 120, 600, 1400, 2400, 3200]
+const DEPTH_BAND_ART: Array[String] = [
+	"topsoil", "stonebeds", "crystal", "fungal", "ash", "mouth",
+]
 
 const BG_CANVAS_LAYER := -50
 
 var _textures: Dictionary = {}
 var _missing: Array[String] = []
 var _bg_root: CanvasLayer = null
+var _void_fill: ColorRect = null
 var _back: TextureRect = null
 var _front: TextureRect = null
 var _current_biome: String = ""
@@ -135,12 +140,20 @@ func _load_backgrounds() -> void:
 
 
 # Two overlapping rects: _front is the incoming biome, _back the outgoing one.
-# Swapping roles on each change is what turns a hard cut into a crossfade.
+# Swapping roles on each change is what turns a hard cut into a crossfade. The
+# void ColorRect underneath them is opaque backing: without it the sky-blue
+# clear colour shows through whenever a plate is mid-fade.
 func _build_background_layer() -> void:
 	_bg_root = CanvasLayer.new()
 	_bg_root.name = "BackgroundLayer"
 	_bg_root.layer = BG_CANVAS_LAYER
 	add_child(_bg_root)
+	_void_fill = ColorRect.new()
+	_void_fill.name = "VoidFill"
+	_void_fill.color = UNDERGROUND_VOID
+	_void_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_void_fill.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_bg_root.add_child(_void_fill)
 	_back = _make_bg_rect("Back")
 	_front = _make_bg_rect("Front")
 
@@ -249,8 +262,7 @@ func _update_background(delta: float) -> void:
 		_current_biome = biome
 		_begin_crossfade(biome)
 
-	_biome_strength = move_toward(
-		_biome_strength, _target_strength(biome, depth), FADE_SPEED * delta)
+	_biome_strength = move_toward(_biome_strength, _target_strength(biome, depth), FADE_SPEED * delta)
 	if _fade_t < 1.0:
 		_fade_t = minf(_fade_t + (delta / CROSSFADE_TIME), 1.0)
 	_apply_crossfade()
@@ -265,37 +277,52 @@ func _update_background(delta: float) -> void:
 		queue_redraw()
 
 
-# Which background the player is standing in. The surface band follows the
-# horizontal biome so walking cross-country crossfades; everything deeper
-# follows the generated layer the player is standing in.
+# Which background the player is standing in.
+#
+# Depth is measured DOWNWARD from the local surface. This world grows Z upward
+# (bedrock is z=0, the surface is around z=3600, open sky above that), so depth
+# is surface - z. Getting that sign backwards is what used to strand every
+# underground player on the surface plate.
+#
+# The surface band follows the horizontal biome so walking cross-country
+# crossfades; deeper, the depth band decides.
 func current_biome(player_x: int, player_z: int) -> String:
 	if _world == null:
 		return "verdant_hills"
-	var surface: int = _world.get_surface_z(player_x, 0)
-	var depth: int = surface - player_z
-	if depth < TOPSOIL_ART_DEPTH:
+	var depth: int = depth_at(player_x, player_z)
+	if depth < SURFACE_BAND_DEPTH:
 		var id: int = int(_world._pick_biome(player_x, 0))
 		if id >= 0 and id < SURFACE_BIOME_NAMES.size():
 			return String(SURFACE_BIOME_NAMES[id])
 		return "verdant_hills"
-	var layer: String = _world.layer_name_at(player_x, player_z)
-	if layer == "sky":
-		return "verdant_hills"
-	return layer
+	# Topmost band whose start depth this cell has passed. The last band runs to
+	# the bottom of the world.
+	var band: int = DEPTH_BANDS.size() - 1
+	for i in DEPTH_BANDS.size():
+		if depth < DEPTH_BANDS[i]:
+			band = i - 1
+			break
+	if band < 0:
+		band = 0
+	return DEPTH_BAND_ART[band]
 
 
-# How strongly the background should show at this depth: 1 at the surface, 0 in
-# the void band, back to 1 once the underground art takes over.
-func _target_strength(biome: String, depth: int) -> float:
-	if depth < 10:
-		return 1.0
-	if depth < SURFACE_FADE_START:
-		return 1.0
-	if depth <= SURFACE_FADE_END:
-		var t: float = (float(depth) - SURFACE_FADE_START) / (SURFACE_FADE_END - SURFACE_FADE_START)
-		return clampf(1.0 - t, 0.0, 1.0)
-	var u: float = (float(depth) - UNDER_REVEAL_START) / (UNDER_REVEAL_END - UNDER_REVEAL_START)
-	return clampf(u, 0.0, 1.0)
+# Tiles below the local surface. Negative above ground (in the sky).
+func depth_at(player_x: int, player_z: int) -> int:
+	if _world == null:
+		return 0
+	return int(_world.get_surface_z(player_x, 0)) - player_z
+
+
+# How strongly the background should show.
+#
+# There is no void band any more: the old code faded the art out between depth
+# 12 and 40 and only brought it back by depth 100, which left a ~30 tile stretch
+# of flat void under every shaft. Underground art now crossfades straight from
+# the surface plate, so the strength is full everywhere the player can stand and
+# only eases in right at spawn, before the first plate has been applied.
+func _target_strength(_biome: String, _depth: int) -> float:
+	return 1.0
 
 
 # Push the outgoing art to _back and the incoming art to _front, then run the
@@ -355,16 +382,24 @@ func _fit_rect(r: TextureRect, cam_x: float) -> void:
 		return
 	# Plain cover-scaling leaves almost no horizontal runway: these plates are
 	# 1376px wide and the viewport is ~1152, so the overflow is ~9px and the
-	# parallax would wrap every few pixels of walking, reading as a jitter.
-	# Overscan horizontally so there is real distance to travel before the wrap.
+	# parallax would run out after a few pixels of walking. Overscan
+	# horizontally so there is real distance to travel before the edge shows.
 	var min_scale_x: float = (_width * BG_OVERSCAN) / ts.x
 	var scale: float = maxf(maxf(_width / ts.x, _height / ts.y), min_scale_x)
 	var drawn: Vector2 = ts * scale
 	r.size = drawn
-	# Wrap rather than accumulate: cam_x runs to six figures and a raw multiply
-	# would eventually jitter. The overflow beyond the viewport is the runway.
-	var runway: float = maxf(drawn.x - _width, 1.0)
-	var offset: float = fposmod(cam_x * PARALLAX, runway)
+	# CLAMP, never wrap. This offset used to be fposmod(cam_x * PARALLAX, runway),
+	# which jumped the plate by a whole runway the instant cam_x crossed a
+	# multiple of runway / PARALLAX. One of those multiples is cam_x == 0 — the
+	# player's spawn point — so walking LEFT off spawn teleported the background
+	# ~700px and read as the backdrop flipping or reversing.
+	#
+	# Clamping is also what makes the offset a pure, monotonic function of the
+	# camera: same camera x always gives the same x, and it never depends on the
+	# player's facing, scale or direction of travel. The plate parks at its edge
+	# once the runway is spent, which is the honest behaviour for a finite image.
+	var runway: float = maxf(drawn.x - _width, 0.0)
+	var offset: float = clampf(cam_x * PARALLAX, 0.0, runway)
 	r.position = Vector2(-offset, (_height - drawn.y) * 0.5)
 	r.visible = _biome_strength > 0.001 and r.modulate.a > 0.001
 

@@ -166,7 +166,6 @@ var _sources: PackedInt32Array = PackedInt32Array()
 const EXTRA_TILES: Array = [Constants.T_TORCH]
 
 var _material: ShaderMaterial = null
-var _background: Node2D = null
 
 # Vector2i(block_x, block_z) -> ArrayMesh, or null for a block with no tiles.
 # A null entry still counts as built: the block has nothing to draw until one of
@@ -254,16 +253,6 @@ func setup(world_ref: WorldData, manager_ref: ChunkManager) -> void:
 	material = _material
 	_update_uniforms()
 
-	# The cave void is painted by a child BEHIND this node, without the tile
-	# shader, so the band's per-pixel discard can never let the sky-blue clear
-	# colour show through an underground hole.
-	if _background == null:
-		_background = Node2D.new()
-		_background.name = "CaveBackground"
-		_background.show_behind_parent = true
-		_background.draw.connect(_draw_background)
-		add_child(_background)
-
 
 # Kept for callers from before block meshes: there is no full rebuild to ask
 # for any more, so this only marks the light map stale and repaints.
@@ -330,10 +319,8 @@ func _process(_delta: float) -> void:
 	_update_light()
 	_update_uniforms()
 	# Repainting is cheap now — one draw call per visible block — so it happens
-	# every frame, which keeps the background in step with the camera too.
+	# every frame, which keeps the view band in step with the camera too.
 	queue_redraw()
-	if _background != null:
-		_background.queue_redraw()
 
 
 # The player's light and the view band are uniforms, so following the player
@@ -1318,70 +1305,21 @@ func _draw() -> void:
 				draw_mesh(mesh as ArrayMesh, _atlas)
 
 
-# The clear color is sky-blue, so open cave would otherwise show daylight. Fill
-# the visible canvas with a void colour chosen from the view Z before the mesh
-# goes down; tiles are opaque and simply cover it.
+# No backdrop is painted here any more.
 #
-# Drawn on the _background child, behind the tiles and without the tile shader:
-# the band's per-pixel discard has to be able to throw away a tile without
-# letting the sky-blue clear colour through the hole it leaves.
+# This used to fill the whole underground canvas with Constants.CAVE_BG_DEEP so
+# the sky-blue clear colour could never show through a tile the band shader
+# discarded. It did exactly that — and, being in the default canvas layer at
+# z_index -10 while SkyLayer's plates sit on CanvasLayer -50, it also painted
+# OVER every painterly background. Cave air showed a flat dark blue box instead
+# of the biome plate, which is the bug this function used to cause.
 #
-# The fade is keyed to the LOCAL surface rather than an absolute Z. The surface
-# height ranges 890..940, so a fixed cutoff either leaves cave air near a high
-# surface showing sky-blue, or turns the sky black over a low one. Everything
-# above the local surface is left unpainted so SkyLayer and the clear colour
-# show through, and everything below is void — which is what a cave should look
-# like from the inside.
+# SkyLayer now owns the backdrop: its BackgroundLayer (layer -50) carries an
+# opaque UNDERGROUND_VOID ColorRect under the biome plates, so nothing shows
+# through mid-crossfade, and the plates themselves are free to be seen in cave
+# air.
 func _draw_background() -> void:
-	if _background == null or world == null:
-		return
-	var bounds: Rect2 = _canvas_bounds()
-	# The void starts under the LOWEST surface on screen, not the player's own
-	# column: since task 14a mountains rise up to 170 tiles, and keying the
-	# horizon to a peak painted the open sky beside it as cave void.
-	var horizon_z: int = _surface_z
-	var col0: int = int(floor(bounds.position.x / float(TILE_W)))
-	var col1: int = int(ceil((bounds.position.x + bounds.size.x) / float(TILE_W)))
-	for col in range(col0, col1 + 1):
-		horizon_z = mini(horizon_z, world.get_surface_z(col, 0))
-	var surface_y: float = Constants.tile_to_screen(0, horizon_z).y
-	var bottom: float = bounds.position.y + bounds.size.y
-	# Whole canvas is underground: one flat fill is enough.
-	if bounds.position.y >= surface_y:
-		_background.draw_rect(bounds, Constants.CAVE_BG_DEEP, true)
-		return
-	# Fade the void in over a couple of tiles so the horizon is not a hard line
-	# where the terrain happens to be thin, then hold solid to the bottom.
-	var fade: float = float(TILE_H) * 2.0
-	var steps: int = 8
-	for i in steps:
-		var t0: float = float(i) / float(steps)
-		var t1: float = float(i + 1) / float(steps)
-		var y0: float = surface_y + fade * t0
-		var y1: float = surface_y + fade * t1
-		if y1 <= bounds.position.y or y0 >= bottom:
-			continue
-		var c: Color = Constants.CAVE_BG_DEEP
-		c.a = t1
-		_background.draw_rect(Rect2(bounds.position.x, y0, bounds.size.x, y1 - y0), c, true)
-	_background.draw_rect(Rect2(bounds.position.x, surface_y + fade, bounds.size.x, bottom - surface_y - fade), Constants.CAVE_BG_DEEP, true)
-
-
-# World-space rectangle covering the visible canvas, so the fill still lines up
-# once the camera scrolls.
-func _canvas_bounds() -> Rect2:
-	var vp_rect: Rect2 = get_viewport_rect()
-	var xform: Transform2D = get_canvas_transform()
-	var corners: Array = [
-		xform.affine_inverse() * Vector2(0.0, 0.0),
-		xform.affine_inverse() * Vector2(vp_rect.size.x, 0.0),
-		xform.affine_inverse() * Vector2(0.0, vp_rect.size.y),
-		xform.affine_inverse() * Vector2(vp_rect.size.x, vp_rect.size.y),
-	]
-	var bounds := Rect2(corners[0] as Vector2, Vector2.ZERO)
-	for i in range(1, 4):
-		bounds = bounds.expand(corners[i] as Vector2)
-	return bounds.grow(4.0)
+	return
 
 
 # ============================================================
