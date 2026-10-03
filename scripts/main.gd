@@ -155,6 +155,11 @@ func _build_entities() -> void:
 	decor_layer = DecorLayer.new_with(world, chunk_manager, entities_root, world_seed, "DecorLayer")
 	add_child(decor_layer)
 
+	var spawner: Node = preload("res://scripts/combat/enemy_spawner.gd").new()
+	spawner.name = "EnemySpawner"
+	add_child(spawner)
+	Combat.enemy_killed.connect(_on_enemy_killed)
+
 
 func _build_player() -> void:
 	# find_spawn() reports the stand level, one above the top solid tile. The
@@ -421,6 +426,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		_toggle_debug_menu()
 		return
 
+	# F9 drops a slime right next to the player, for testing contact damage.
+	if DEV_WEAPON_KEY and event is InputEventKey and (event as InputEventKey).pressed \
+			and not (event as InputEventKey).echo and (event as InputEventKey).keycode == KEY_F9:
+		var spawner: Node = get_node_or_null("EnemySpawner")
+		if spawner != null and player != null:
+			var dir: float = -1.0 if player.facing.x < 0.0 else 1.0
+			spawner.call("spawn_slime", player.global_position + Vector2(48.0 * dir, -2.0))
+		return
+
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if not mb.pressed:
@@ -637,6 +651,15 @@ func _spawn_drop(item_id: String, cell: Vector3i, count: int = 1) -> Node2D:
 	entities_root.add_child(item)
 	item.call("setup", item_id, count, cell, world, player)
 	return item
+
+
+# A slime (or any enemy) died: drop its loot like a mined block.
+func _on_enemy_killed(enemy: Node2D, drops: Array) -> void:
+	var p: Vector2 = enemy.global_position
+	var cell := Vector3i(floori(p.x / Constants.TILE_W), 0, ceili(-(p.y - 1.0) / Constants.TILE_H))
+	for d: Variant in drops:
+		var drop: Dictionary = d
+		_spawn_drop(String(drop["id"]), cell, int(drop["count"]))
 
 
 # Escape is owned by the sheet itself; this only reacts to the open/close the
