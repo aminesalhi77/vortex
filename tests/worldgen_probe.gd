@@ -487,6 +487,49 @@ func _cave_checks(g: WorldGrid) -> void:
 	_check("W29f", "rock_caves", single.world_hash == multi.world_hash and multi.world_hash == base_gen.world_hash,
 		"threaded and single-threaded cave carving give the same world (%s...)" % multi.world_hash.substr(0, 12))
 
+	# W30: main tunnel routes must be tall enough to stand in (the player is
+	# 3 tiles). Measured on the small world as vertical air runs per column:
+	# a run is walkable when it is >= CAVE_MIN_TUNNEL_HEIGHT tiles tall.
+	# Entrances and breaching surface tunnels are shallower near the grass on
+	# purpose, so only runs at least CAVE_COVER_MIN deep are counted.
+	var walkable := 0
+	var short_runs := 0
+	var short_samples: Array[String] = []
+	var h30 := g.height
+	for cx in range(1, g.width - 1):
+		var base := cx * h30
+		var surf30: int = g.surface[cx]
+		var z30 := WorldGenConfig.CARVE_FLOOR_Z
+		while z30 < surf30 - 2:
+			if g.tiles[base + z30] != 0:
+				z30 += 1
+				continue
+			var z0_30 := z30
+			while z30 < surf30 - 2 and g.tiles[base + z30] == 0:
+				z30 += 1
+			var run30 := z30 - z0_30
+			if surf30 - z0_30 < WorldGenConfig.CAVE_COVER_MIN:
+				continue			# an entrance / breach at the surface
+			var tunnel30 := false
+			for zz in range(z0_30, z30):
+				if (g.meta[base + zz] & WorldGrid.META_CAVE_MASK) == Constants.CAVE_TUNNEL:
+					tunnel30 = true
+					break
+			if not tunnel30:
+				continue
+			if run30 >= WorldGenConfig.CAVE_MIN_TUNNEL_HEIGHT:
+				walkable += 1
+			else:
+				short_runs += 1
+				if short_samples.size() < 5:
+					short_samples.append("x=%d,z=%d,h=%d" % [cx - g.half_width, z0_30, run30])
+	var total30 := walkable + short_runs
+	_check("W30", "rock_caves", total30 > 1000 and short_runs <= int(float(total30) * 0.01),
+		"%d of %d tunnel columns stand up (%.2f%%); main routes >= %d tiles tall%s" % [
+			walkable, total30, 100.0 * float(walkable) / float(maxi(total30, 1)),
+			WorldGenConfig.CAVE_MIN_TUNNEL_HEIGHT,
+			"" if short_samples.is_empty() else "; short: " + ", ".join(short_samples)])
+
 
 # ===========================================================
 #	Helpers

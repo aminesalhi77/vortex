@@ -9,7 +9,7 @@ extends RefCounted
 
 # Bump whenever any pass's output changes on purpose. It is part of a world's
 # identity (seed + size + GEN_VERSION), so cached worlds regenerate.
-const GEN_VERSION := 1
+const GEN_VERSION := 2
 
 # --- Frame ---
 const HEIGHT := 4000
@@ -89,6 +89,10 @@ const STONEBEDS_SPLIT_BLEND := 30
 # Every carve keeps this much rock under the surface, except entrances, surface
 # tunnels that are allowed to break through, ravines and wells.
 const CAVE_COVER_MIN := 8
+# The player is 32x48 px = 3 tiles tall, so the main tunnel routes have to be at
+# least that tall: a route you can only crawl through is not a route. Side
+# passages (branches, small holes) stay narrow on purpose.
+const CAVE_MIN_TUNNEL_HEIGHT := 3
 # Spawn safe zone: no cave opens within SAFE_ZONE_HALF columns of x = 0 down to
 # SAFE_ZONE_DEPTH under the surface (the spawn pass in 14h relies on it).
 const SAFE_ZONE_HALF := 60

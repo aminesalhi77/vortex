@@ -22,6 +22,9 @@ const C := preload("res://scripts/world/gen/worldgen_config.gd")
 
 
 # Air from z0 to z1 (inclusive) in column x. Returns tiles opened.
+# TUNNEL spans are widened to CAVE_MIN_TUNNEL_HEIGHT so a main route is always
+# tall enough to stand in, even where the cover limit shaves the ceiling: the
+# span grows downward (into rock), never up through the cover.
 static func span(grid: WorldGrid, x: int, z0: int, z1: int, category: int, cover: int = C.CAVE_COVER_MIN) -> int:
 	if x <= grid.min_x + 1 or x >= grid.max_x - 1:
 		return 0
@@ -32,6 +35,9 @@ static func span(grid: WorldGrid, x: int, z0: int, z1: int, category: int, cover
 		top = mini(top, surf - C.SAFE_ZONE_DEPTH)
 	z1 = mini(mini(z1, top), grid.height - 1)
 	z0 = maxi(z0, C.CARVE_FLOOR_Z)
+	if category == Constants.CAVE_TUNNEL and z1 - z0 + 1 < C.CAVE_MIN_TUNNEL_HEIGHT:
+		# Grow down, not up: the ceiling must keep its rock cover.
+		z0 = maxi(z0 - (C.CAVE_MIN_TUNNEL_HEIGHT - (z1 - z0 + 1)), C.CARVE_FLOOR_Z)
 	if z1 < z0:
 		return 0
 	var m := category | WorldGrid.META_CARVED
@@ -72,6 +78,7 @@ static func disc(grid: WorldGrid, fx: float, fz: float, r: float, category: int,
 	var h := grid.height
 	var m := category | WorldGrid.META_CARVED
 	var pattern := m * 0x0101010101010101
+	var tall := category == Constants.CAVE_TUNNEL
 	var lo_x := grid.min_x + 2
 	var hi_x := grid.max_x - 2
 	if clip_hi >= clip_lo:
@@ -88,6 +95,8 @@ static func disc(grid: WorldGrid, fx: float, fz: float, r: float, category: int,
 		var col := x + grid.half_width
 		var z0 := maxi(cz - half, C.CARVE_FLOOR_Z)
 		var z1 := mini(cz + half, limits[col])
+		if tall and z1 - z0 + 1 < C.CAVE_MIN_TUNNEL_HEIGHT:
+			z0 = maxi(z0 - (C.CAVE_MIN_TUNNEL_HEIGHT - (z1 - z0 + 1)), C.CARVE_FLOOR_Z)
 		if z1 < z0:
 			continue
 		var i := col * h + z0
@@ -302,6 +311,7 @@ static func _carve_strip(tiles: PackedByteArray, meta: PackedByteArray, lo: int,
 	var h := grid.height
 	var m := category | WorldGrid.META_CARVED
 	var pattern := m * 0x0101010101010101
+	var tall := category == Constants.CAVE_TUNNEL
 	var lo_x := maxi(grid.min_x + 2, lo)
 	var hi_x := mini(grid.max_x - 2, hi)
 	var half_w := grid.half_width
@@ -319,6 +329,8 @@ static func _carve_strip(tiles: PackedByteArray, meta: PackedByteArray, lo: int,
 			var half := int(sqrt(d2))
 			var z0 := maxi(cz - half, C.CARVE_FLOOR_Z)
 			var z1 := mini(cz + half, limits[x + half_w])
+			if tall and z1 - z0 + 1 < C.CAVE_MIN_TUNNEL_HEIGHT:
+				z0 = maxi(z0 - (C.CAVE_MIN_TUNNEL_HEIGHT - (z1 - z0 + 1)), C.CARVE_FLOOR_Z)
 			if z1 < z0:
 				continue
 			var i := (x - lo) * h + z0
