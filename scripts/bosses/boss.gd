@@ -456,8 +456,11 @@ func _physics_process(delta: float) -> void:
 	# Facing is a logic value and must be current on the same frame it is read:
 	# knockback (hurt_player), melee_arc and the tele_* reaches all use it. It is
 	# resolved after _move() because walk_to_x()/fly_to() set facing from the
-	# direction of travel. The body sprite is mirrored separately, in _animate().
-	if flips():
+	# direction of travel. Unconditional for every boss, including the no-flip
+	# ones: flips() gates how the body sprite mirrors, never the logic value.
+	# Guarded on a live player because ppos() collapses to the boss origin when
+	# the player is gone, which would otherwise pin facing to -1.
+	if player_alive():
 		face_player()
 	if contact_on and not hidden_body:
 		_touch()
