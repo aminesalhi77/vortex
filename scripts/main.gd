@@ -101,6 +101,11 @@ func _ready() -> void:
 
 	chunk_manager = ChunkManager.new(world)
 
+	var renown: Node = _renown()
+	if renown != null:
+		var saved: Variant = GameSession.character_draft.get("renown", {})
+		renown.call("start", saved if saved is Dictionary else {})
+
 	_build_renderer()
 	_build_entities()
 	_build_player()
@@ -390,6 +395,9 @@ func _update_hud() -> void:
 		return
 	var fps: int = Engine.get_frames_per_second()
 	var p: Vector2 = player.get_tile_pos()
+	var renown: Node = _renown()
+	if renown != null:
+		renown.call("on_depth", _depth_at(int(floor(p.x)), player.current_z))
 	hud_label.text = "Vortex | FPS: %d | X: %.1f  Z %d | %s" % [
 		fps, p.x, player.current_z, chunk_manager.get_stats()
 	]
@@ -492,6 +500,8 @@ func _toggle_debug_menu() -> void:
 		_debug_menu.add_option("Teleport to spawn", _debug_teleport_to_spawn)
 		_debug_menu.add_option("Full heal", _debug_full_heal)
 		_debug_menu.add_option("Print player state", _debug_print_state)
+	_debug_menu.add_option("Renown +500", _debug_renown_add.bind(500.0))
+	_debug_menu.add_option("Renown: defeat the next gate boss", _debug_renown_gate)
 	# The tree is paused while the menu is open, so main.gd only ever receives
 	# the * key with the menu closed; the toggle branch is kept for symmetry.
 	if _debug_menu.is_open:
@@ -540,6 +550,28 @@ func _debug_teleport_to_spawn() -> void:
 	player.set_tile_pos(Vector2(float(spawn.x), float(body_z)))
 
 
+func _debug_renown_add(amount: float) -> void:
+	var renown: Node = _renown()
+	if renown != null:
+		renown.call("award", "debug", amount, "debug menu")
+
+
+func _debug_renown_gate() -> void:
+	var renown: Node = _renown()
+	if renown == null:
+		return
+	var gate: Dictionary = renown.call("current_gate")
+	if gate.is_empty():
+		var caps: Array = (renown.get("data") as Dictionary).get("caps", [])
+		var bosses: Dictionary = renown.get("bosses")
+		for g: Variant in caps:
+			if not bosses.has(str((g as Dictionary)["boss"])):
+				gate = g
+				break
+	if not gate.is_empty():
+		renown.call("boss_defeated", str(gate["boss"]))
+
+
 func _debug_full_heal() -> void:
 	print("no health system yet")
 
@@ -571,8 +603,12 @@ func _cycle(dir: int) -> void:
 
 # A tile finished mining. Clear it, throw debris, and drop whatever it yields.
 func _on_tile_broken(cell: Vector3i, tile: int) -> void:
+	var was_placed: bool = _is_player_placed(cell)
 	if not world.dig(cell.x, 0, cell.z):
 		return
+	var renown: Node = _renown()
+	if renown != null:
+		renown.call("on_tile_mined", Constants.tile_name(tile), _depth_at(cell.x, cell.z), was_placed)
 	world_renderer.notify_tile_edited(cell)
 	# The terrain changed but the loaded chunk set did not, so TreeLayer and
 	# DecorLayer would keep their cached props floating over the new hole until
@@ -598,6 +634,9 @@ func _on_tree_felled(cell: Vector3i) -> void:
 	if particles != null:
 		particles.burst(Constants.tile_rect(cell.x, cell.z).get_center(), Color(0.45, 0.32, 0.20))
 	_spawn_drop(str(drop["item_id"]), cell, int(drop["count"]))
+	var renown: Node = _renown()
+	if renown != null:
+		renown.call("on_tree_felled")
 
 
 # Right click places the block in the selected hotbar slot and uses one up.
@@ -625,6 +664,9 @@ func _place_at(cell: Vector3i) -> void:
 	if world.place(cell.x, 0, cell.z, tile):
 		if not item_id.is_empty():
 			player.inventory.remove_item(item_id, 1)
+			var renown: Node = _renown()
+			if renown != null:
+				renown.call("on_tile_placed")
 		world_renderer.notify_tile_edited(cell)
 		# A placed block can bury a prop or become the new surface it stands on,
 		# so the cached placement has to be re-checked here too.
@@ -647,6 +689,22 @@ func _hotbar_tile() -> int:
 	if held == null:
 		return Constants.T_AIR
 	return ItemRegistry.tile_for_item(held.id)
+
+
+# Renown (task 16A). Reached by path so main.gd still runs without the autoload.
+func _renown() -> Node:
+	return get_node_or_null("/root/Renown")
+
+
+# Tiles below the local surface (0 at or above it).
+func _depth_at(x: int, z: int) -> int:
+	return maxi(0, world.get_surface_z(x, 0) - z)
+
+
+# True when the tile in this cell was put there by the player, not the world.
+func _is_player_placed(cell: Vector3i) -> bool:
+	var key := Vector3i(cell.x, 0, cell.z)
+	return world.edits.has(key) and int(world.edits[key]) != Constants.T_AIR
 
 
 func _overlaps_player(cell: Vector3i) -> bool:

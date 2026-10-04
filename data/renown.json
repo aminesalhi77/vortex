@@ -1,0 +1,301 @@
+{
+ "version": 1,
+ "levels_per_rank": 3,
+ "max_level": 45,
+ "curve": {
+  "base": 30,
+  "exponent": 1.6,
+  "comment": "RP to go from level L to L+1 = round(base * L^exponent)"
+ },
+ "ranks": [
+  {
+   "id": "wood",
+   "name": "Wanderer",
+   "material": "Wood",
+   "color": "#a0703e",
+   "perks": {},
+   "unlocks": [
+    "npc:guide"
+   ],
+   "lore": "You woke on the surface with nothing. Everyone starts here.",
+   "badge": "res://assets/ui/renown/rank_01_wood_%d.png"
+  },
+  {
+   "id": "bronze",
+   "name": "Delver",
+   "material": "Bronze",
+   "color": "#c07a4a",
+   "perks": {
+    "mining_speed": 0.05
+   },
+   "unlocks": [
+    "npc:merchant"
+   ],
+   "lore": "You have put your hands in the dirt and found it answers.",
+   "badge": "res://assets/ui/renown/rank_02_bronze_%d.png"
+  },
+  {
+   "id": "silver",
+   "name": "Pathfinder",
+   "material": "Silver",
+   "color": "#c8d0dc",
+   "perks": {
+    "max_life": 10
+   },
+   "unlocks": [],
+   "lore": "The first caves know your footsteps.",
+   "badge": "res://assets/ui/renown/rank_03_silver_%d.png"
+  },
+  {
+   "id": "gold",
+   "name": "Prospector",
+   "material": "Gold",
+   "color": "#f2b53a",
+   "perks": {
+    "max_mana": 10
+   },
+   "unlocks": [
+    "npc:blacksmith"
+   ],
+   "lore": "Ore finds you as often as you find it.",
+   "badge": "res://assets/ui/renown/rank_04_gold_%d.png"
+  },
+  {
+   "id": "crystal",
+   "name": "Lightbearer",
+   "material": "Crystal",
+   "color": "#cfe6f2",
+   "perks": {
+    "reach": 1
+   },
+   "unlocks": [],
+   "lore": "You carried light past the Stonebeds.",
+   "badge": "res://assets/ui/renown/rank_05_crystal_%d.png"
+  },
+  {
+   "id": "diamond",
+   "name": "Gemwright",
+   "material": "Diamond",
+   "color": "#5fe6ef",
+   "perks": {
+    "mining_speed": 0.05
+   },
+   "unlocks": [
+    "npc:alchemist"
+   ],
+   "lore": "The Crystal Caverns have stopped singing at you.",
+   "badge": "res://assets/ui/renown/rank_06_diamond_%d.png"
+  },
+  {
+   "id": "emerald",
+   "name": "Deepwarden",
+   "material": "Emerald",
+   "color": "#3fbf6a",
+   "perks": {
+    "max_life": 10
+   },
+   "unlocks": [],
+   "lore": "You walk the deep and come back.",
+   "badge": "res://assets/ui/renown/rank_07_emerald_%d.png"
+  },
+  {
+   "id": "ruby",
+   "name": "Emberborn",
+   "material": "Ruby",
+   "color": "#e0404a",
+   "perks": {
+    "damage": 0.03
+   },
+   "unlocks": [
+    "npc:chronicler"
+   ],
+   "lore": "Fire has touched you and let you go.",
+   "badge": "res://assets/ui/renown/rank_08_ruby_%d.png"
+  },
+  {
+   "id": "sapphire",
+   "name": "Tidecaller",
+   "material": "Sapphire",
+   "color": "#3d74d9",
+   "perks": {
+    "max_mana": 10
+   },
+   "unlocks": [],
+   "lore": "Even the drowned places know your name.",
+   "badge": "res://assets/ui/renown/rank_09_sapphire_%d.png"
+  },
+  {
+   "id": "obsidian",
+   "name": "Obsidian Vanguard",
+   "material": "Obsidian",
+   "color": "#4a3a6a",
+   "perks": {
+    "defense": 2
+   },
+   "unlocks": [],
+   "lore": "Forged where the Ash Halls burn hottest.",
+   "badge": "res://assets/ui/renown/rank_10_obsidian_%d.png"
+  },
+  {
+   "id": "void",
+   "name": "Voidtouched",
+   "material": "Void",
+   "color": "#a35ad8",
+   "perks": {
+    "mining_speed": 0.05
+   },
+   "unlocks": [],
+   "lore": "You have heard the hum up close.",
+   "badge": "res://assets/ui/renown/rank_11_void_%d.png"
+  },
+  {
+   "id": "iron",
+   "name": "Ironclad Sentinel",
+   "material": "Iron",
+   "color": "#9aa2ae",
+   "perks": {
+    "max_life": 10,
+    "defense": 2
+   },
+   "unlocks": [],
+   "lore": "Nothing in the deep moves you anymore.",
+   "badge": "res://assets/ui/renown/rank_12_iron_%d.png"
+  },
+  {
+   "id": "ascendant",
+   "name": "Ascendant",
+   "material": "Gilded Wings",
+   "color": "#f0a85a",
+   "perks": {
+    "move_speed": 0.05
+   },
+   "unlocks": [],
+   "lore": "You climb out of every hole you fall into.",
+   "badge": "res://assets/ui/renown/rank_13_ascendant_%d.png"
+  },
+  {
+   "id": "star",
+   "name": "Starbound",
+   "material": "Star",
+   "color": "#f6d76a",
+   "perks": {
+    "damage": 0.03,
+    "max_mana": 10
+   },
+   "unlocks": [],
+   "lore": "Vael will tell stories about this one.",
+   "badge": "res://assets/ui/renown/rank_14_star_%d.png"
+  },
+  {
+   "id": "crown",
+   "name": "Keeper of the Wells",
+   "material": "Crown",
+   "color": "#f6e7b8",
+   "perks": {
+    "max_life": 10
+   },
+   "unlocks": [
+    "cosmetic:wellkeeper_crown"
+   ],
+   "lore": "You reached the bottom and chose.",
+   "badge": "res://assets/ui/renown/rank_15_crown_%d.png"
+  }
+ ],
+ "caps": [
+  {
+   "level": 12,
+   "boss": "buried_king",
+   "boss_name": "The Buried King"
+  },
+  {
+   "level": 21,
+   "boss": "the_choir",
+   "boss_name": "The Choir"
+  },
+  {
+   "level": 30,
+   "boss": "rotmother",
+   "boss_name": "The Rotmother"
+  },
+  {
+   "level": 36,
+   "boss": "mouths_keeper",
+   "boss_name": "The Mouth's Keeper"
+  },
+  {
+   "level": 42,
+   "boss": "the_mouth",
+   "boss_name": "The Mouth"
+  }
+ ],
+ "sources": {
+  "mine": {
+   "label": "Mining",
+   "per_tile": 1.0,
+   "ore_bonus": {
+    "coal": 2,
+    "copper": 2,
+    "iron": 3,
+    "silver": 4,
+    "gold": 5,
+    "crystal": 7,
+    "diamond": 9,
+    "sporesteel": 10,
+    "obsidian": 10,
+    "emberite": 14,
+    "vortexium": 20
+   }
+  },
+  "chop": {
+   "label": "Woodcutting",
+   "per_tree": 6.0
+  },
+  "build": {
+   "label": "Building",
+   "per_new_block": 0.5
+  },
+  "chest": {
+   "label": "Treasure",
+   "per_chest": 30.0
+  },
+  "craft": {
+   "label": "Crafting",
+   "per_new_recipe": 15.0
+  },
+  "depth": {
+   "label": "Exploration",
+   "every_tiles": 25,
+   "per_record": 10.0
+  },
+  "discover": {
+   "label": "Exploration",
+   "biome": 60.0,
+   "well": 400.0,
+   "sky_island": 120.0,
+   "structure": 40.0
+  },
+  "combat": {
+   "label": "Combat",
+   "per_max_hp": 0.25,
+   "min": 1.0
+  },
+  "boss": {
+   "label": "Bosses",
+   "first_kill": {
+    "buried_king": 1500,
+    "the_choir": 4000,
+    "rotmother": 8000,
+    "mouths_keeper": 15000,
+    "the_mouth": 30000
+   },
+   "optional_first_kill": 3000,
+   "repeat_fraction": 0.1
+  }
+ },
+ "depth_multiplier": {
+  "per_tiles": 600,
+  "max": 4.0,
+  "comment": "most sources x (1 + depth / per_tiles), capped at max"
+ },
+ "talent_points_per_level": 1
+}

@@ -325,6 +325,9 @@ func _on_craft_pressed() -> void:
 		made += 1
 	if made > 0:
 		print("[Vortex] crafted %s x%d" % [_selected_recipe.id, made])
+		var renown: Node = get_node_or_null("/root/Renown")
+		if renown != null:
+			renown.call("on_crafted", _selected_recipe.id)
 	_rebuild_list()
 	_refresh_detail()
 

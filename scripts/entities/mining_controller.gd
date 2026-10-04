@@ -136,9 +136,10 @@ func break_time(cell: Vector3i) -> float:
 	var kind: String = "axe" if _is_tree_target(cell, t) else Constants.tool_kind_for(t)
 	if base <= 0.0:
 		return base
+	var speed: float = 1.0 + _renown_bonus("mining_speed")
 	if tool_kind == kind:
-		return base / maxf(tool_power, 0.01)
-	return base
+		return base / maxf(tool_power, 0.01) / speed
+	return base / speed
 
 
 func set_tool(def: ItemDef) -> void:
@@ -161,7 +162,16 @@ func is_in_reach(cell: Vector3i, from: Vector2) -> bool:
 	var center: Vector2 = Constants.tile_rect(cell.x, cell.z).get_center()
 	var dx: float = absf(center.x - origin.x)
 	var dy: float = absf(center.y - origin.y)
-	return dx <= MAX_MINING_REACH and dy <= MAX_MINING_REACH
+	var reach: float = MAX_MINING_REACH + _renown_bonus("reach") * float(Constants.TILE_W)
+	return dx <= reach and dy <= reach
+
+
+# Renown rank perks (task 16A). Task 15a's stats pipeline takes these over later.
+func _renown_bonus(stat: String) -> float:
+	var renown: Node = get_node_or_null("/root/Renown")
+	if renown == null:
+		return 0.0
+	return float(renown.call("stat_bonus", stat))
 
 
 func _tile_at(cell: Vector3i) -> int:

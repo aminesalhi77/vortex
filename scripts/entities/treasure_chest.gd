@@ -82,6 +82,9 @@ func _open() -> void:
 	opened = true
 	if world != null:
 		world.set_chest_opened(cell)
+		var renown: Node = get_node_or_null("/root/Renown")
+		if renown != null:
+			renown.call("on_chest_opened", maxi(0, world.get_surface_z(cell.x, 0) - cell.z))
 	if _sprite != null:
 		_sprite.texture = _frames[1]
 	_spawn_loot()
