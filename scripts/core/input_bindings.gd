@@ -29,6 +29,7 @@ const DEFAULT_BINDINGS := {
 	"pause": KEY_ESCAPE,
 	"zoom_in": KEY_EQUAL,
 	"zoom_out": KEY_MINUS,
+	"renown": KEY_N,
 }
 
 var bindings: Dictionary = {}

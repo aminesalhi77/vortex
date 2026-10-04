@@ -42,7 +42,8 @@ combat_probe_b:12:11B
 combat_probe_c:25:11C
 weapon_fx_probe:4:12
 renown_probe:59:16A
-renown_hud_probe:15:16B"
+renown_hud_probe:15:16B
+renown_screen_probe:16:16C"
 
 FAILED=0
 printf "\n%-18s %-6s %-22s %s\n" "TEST" "TASK" "RESULT" "EXPECTED"

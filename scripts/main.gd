@@ -284,6 +284,10 @@ func _build_hud() -> void:
 	renown_hud.name = "RenownHUD"
 	canvas.add_child(renown_hud)
 
+	var renown_screen: CanvasLayer = preload("res://scripts/ui/renown_screen.gd").new()
+	renown_screen.name = "RenownScreen"
+	add_child(renown_screen)
+
 	var timer := Timer.new()
 	timer.wait_time = 0.25
 	timer.autostart = true
