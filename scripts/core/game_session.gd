@@ -18,6 +18,12 @@ const DEFAULT_CHARACTER_NAME := "Wanderer"
 var world_draft: Dictionary = {}
 var character_draft: Dictionary = {}
 
+# Set when the player picks a save from the main menu instead of making a new
+# world. Empty means "generate a fresh world from world_draft"; otherwise main.gd
+# regenerates the same world from the save's seed and size and then lays the saved
+# overlay over it.
+var load_folder: String = ""
+
 # Where the keybind menu's Back button goes. The main menu leaves it empty and
 # gets the main menu back; the in-game pause menu sets it to the gameplay scene
 # so Back returns to the world instead of quitting out to the front end.
@@ -25,7 +31,36 @@ var keybind_return_scene: String = ""
 
 
 func has_drafts() -> bool:
+	# A save carries its own seed, size and character, so a loaded world is ready
+	# to play without the player having been through the creation screens.
+	if not load_folder.is_empty():
+		return true
 	return not world_draft.is_empty() and not character_draft.is_empty()
+
+
+# Points the session at a save and fills the drafts from it, so the loading
+# screen and main.gd see the same world the player left. Returns false when the
+# save cannot be read, leaving the session untouched.
+func begin_load(folder: String) -> bool:
+	var fields: Dictionary = SaveManager.read_session_fields(folder)
+	if fields.is_empty():
+		push_error("[Vortex] could not open the save '%s'" % folder)
+		return false
+	load_folder = folder
+	world_draft = {
+		"name": str(fields["name"]),
+		"seed_text": str(fields["seed_text"]),
+		"seed_value": int(fields["seed_value"]),
+		"size": str(fields["size"]),
+		"difficulty": str(fields["difficulty"]),
+	}
+	var saved_character: Variant = fields["character"]
+	if saved_character is Dictionary:
+		character_draft = {
+			"name": str((saved_character as Dictionary).get("character_name", DEFAULT_CHARACTER_NAME)),
+			"class": str((saved_character as Dictionary).get("character_class", "")),
+		}
+	return true
 
 
 func world_name() -> String:

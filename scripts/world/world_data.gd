@@ -202,6 +202,32 @@ func _invalidate_column(x: int, y: int, z: int) -> void:
 		min_edit_z_cache[key] = z
 
 
+# Restores a saved overlay in one go (task 07). This is deliberately NOT dig()/
+# place() in a loop: a load happens before the renderer is built, so firing
+# tile_changed once per tile would wake a renderer that is not listening yet, and
+# re-invalidate the same column thousands of times. Each column is invalidated
+# once instead, and nothing is emitted.
+func load_edits(saved: Dictionary) -> void:
+	edits = saved.duplicate()
+	var columns: Dictionary = {}
+	for key: Variant in edits.keys():
+		var cell: Vector3i = key
+		var column := Vector2i(cell.x, cell.y)
+		if not columns.has(column):
+			columns[column] = [cell.z, cell.z]
+			continue
+		var bounds: Array = columns[column]
+		bounds[0] = mini(int(bounds[0]), cell.z)
+		bounds[1] = maxi(int(bounds[1]), cell.z)
+	for column_key: Variant in columns.keys():
+		var column2: Vector2i = column_key
+		var range_z: Array = columns[column_key]
+		top_z_cache.erase(column2)
+		edit_bounds_cache[column2] = true
+		min_edit_z_cache[column2] = int(range_z[0])
+		max_edit_z_cache[column2] = int(range_z[1])
+
+
 # Read-only view of a column's edit bounds, for diagnostics.
 func get_edit_bounds(x: int, y: int) -> Vector2i:
 	var key := Vector2i(x, y)

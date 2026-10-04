@@ -29,6 +29,13 @@ const ZOOM_REDRAW_DELAY := 0.2
 
 var world_seed: int = DEFAULT_SEED
 var world: WorldData
+
+# Which user://saves/<folder> this run belongs to. Empty until the first save
+# creates it; set at boot when the player loaded an existing world.
+var save_folder: String = ""
+# Seconds of play not yet written to a save. Added to the save's running total on
+# every write, so quitting and loading keeps the world's lifetime play time.
+var play_seconds: float = 0.0
 var chunk_manager: ChunkManager
 var world_renderer: WorldRenderer
 var tree_layer: TreeLayer
@@ -78,6 +85,7 @@ func _ready() -> void:
 
 	var world_size: String = WorldGenConfig.DEFAULT_SIZE
 	var seed_text: String = str(world_seed)
+	save_folder = GameSession.load_folder
 	if not GameSession.world_draft.is_empty():
 		world_seed = GameSession.seed_value()
 		world_size = GameSession.world_size()
@@ -94,6 +102,12 @@ func _ready() -> void:
 	Combat.world = world
 	if pre != null:
 		print("[Vortex] using the world generated for the preview")
+	# The overlay goes on BEFORE anything reads the world: the renderer, the tree
+	# layer and the player all query the tiles as they build.
+	if not save_folder.is_empty():
+		var load_err := SaveManager.load_into(self, save_folder)
+		if load_err != OK:
+			push_error("[Vortex] could not load '%s' (error %d)" % [save_folder, load_err])
 	var t1 := Time.get_ticks_msec()
 	print("[Vortex] world ready in %d ms (%d x %d, hash %s)" % [
 		t1 - t0, world.width, world.depth, world.grid.world_hash.substr(0, 16),
@@ -101,14 +115,20 @@ func _ready() -> void:
 
 	chunk_manager = ChunkManager.new(world)
 
+	# A loaded world already had its Renown restored by load_into() above, and
+	# start() would reset it back to level 1, so only a NEW world starts it here.
 	var renown: Node = _renown()
-	if renown != null:
+	if renown != null and save_folder.is_empty():
 		var saved: Variant = GameSession.character_draft.get("renown", {})
 		renown.call("start", saved if saved is Dictionary else {})
 
 	_build_renderer()
 	_build_entities()
 	_build_player()
+	# The player and its inventory only exist now, so the rest of the save lands
+	# after _build_player() rather than with the tile overlay.
+	if not save_folder.is_empty():
+		SaveManager.apply_player_state(self, SaveManager.read_world(save_folder))
 	_build_hover_overlay()
 	_build_hud()
 
@@ -119,6 +139,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	play_seconds += delta
 	_update_chunks()
 	_sync_view_z()
 	_update_hover()
@@ -265,6 +286,7 @@ func _build_hud() -> void:
 	# the pause and the scene changes that follow.
 	inventory_ui.connect("toggled", _on_inventory_toggled)
 	inventory_ui.connect("settings_scene_requested", _on_settings_scene_requested)
+	inventory_ui.connect("save_requested", _on_save_requested)
 	inventory_ui.connect("quit_to_menu_requested", _on_quit_to_menu_requested)
 	inventory_ui.connect("quit_to_desktop_requested", _on_quit_to_desktop_requested)
 	# A stack released outside the sheet becomes a world drop; main.gd owns the
@@ -297,6 +319,13 @@ func _build_hud() -> void:
 	timer.autostart = true
 	timer.timeout.connect(_update_hud)
 	add_child(timer)
+
+	var autosave := Timer.new()
+	autosave.name = "Autosave"
+	autosave.wait_time = SaveManager.AUTOSAVE_SECONDS
+	autosave.autostart = true
+	autosave.timeout.connect(_on_autosave)
+	add_child(autosave)
 
 
 func _make_label(pos: Vector2, size: int) -> Label:
@@ -797,14 +826,41 @@ func _on_settings_scene_requested() -> void:
 	GameSession.go_to(GameSession.KEYBIND_MENU_SCENE)
 
 
+func _on_save_requested() -> void:
+	save_game()
+
+
 func _on_quit_to_menu_requested() -> void:
 	get_tree().paused = false
+	save_game()
+	GameSession.load_folder = save_folder
 	GameSession.go_to(GameSession.MAIN_MENU_SCENE)
 
 
 func _on_quit_to_desktop_requested() -> void:
 	get_tree().paused = false
+	save_game()
 	get_tree().quit()
+
+
+# Writes the save. The pause menu's Save button turns into the "Saved"
+# confirmation itself, so nothing has to be drawn over the HUD here.
+func save_game() -> Error:
+	var t0 := Time.get_ticks_usec()
+	var err := SaveManager.save(self)
+	if err != OK:
+		push_error("[Vortex] save failed (error %d)" % err)
+		return err
+	print("[Vortex] saved '%s' in %.2f ms (%d edits)" % [
+		save_folder, float(Time.get_ticks_usec() - t0) / 1000.0, world.edits.size(),
+	])
+	return OK
+
+
+func _on_autosave() -> void:
+	if world == null:
+		return
+	SaveManager.save(self)
 
 
 func _on_crafting_toggle_requested() -> void:

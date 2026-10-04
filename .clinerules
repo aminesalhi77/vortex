@@ -40,7 +40,8 @@ Skill doc > this file > guesses, when they conflict.
 - Rendering: never one node per tile. Batch. Cull to camera + 1-2 tile margin.
 - Rendering: the world is drawn in BLOCK×BLOCK meshes (`WorldRenderer.BLOCK`). Never rebuild every block; edits go through `tile_changed`.
 - Rendering: light is a shader uniform in `WorldRenderer` (`TILE_SHADER_CODE`). Never bake light into meshes, because that forces rebuilds.
-- Gameplay: ONE entry point for tile edits — `WorldData.dig()` / `WorldData.place()` (they emit `tile_changed`; the renderer listens). Never write `edits` directly.
+- Gameplay: ONE entry point for tile edits — `WorldData.dig()` / `WorldData.place()` (they emit `tile_changed`; the renderer listens). Never write `edits` directly. Loading a save uses `WorldData.load_edits()`, never a dig/place loop.
+- Save/load: **never renumber a tile id.** Saves store tile ids as plain numbers (`edits.bin` int16) and read them back into the same constants, so a new tile always takes the next free id and an old save keeps meaning the same thing. Renumbering silently turns every player's built world into the wrong blocks.
 - Gameplay: resolve X then Y separately in collision. Never rotate AABBs.
 - Combat: ONE damage path, `Combat.hit()` (from task 11A). No `hp -=` anywhere else. Never compute damage inline.
 - Combat: stats recompute from base every tick. Never permanently add/subtract bonuses.

@@ -17,6 +17,7 @@ extends Control
 
 signal toggled(open: bool)
 signal settings_scene_requested
+signal save_requested
 signal quit_to_menu_requested
 signal quit_to_desktop_requested
 # Emitted when a held stack is released outside the sheet and drops into the
@@ -786,8 +787,13 @@ func _build_pause_menu() -> void:
 	add_child(_pause_menu)
 	_pause_menu.resumed.connect(_on_pause_resumed)
 	_pause_menu.settings_pressed.connect(_on_pause_settings)
+	_pause_menu.save_pressed.connect(_on_pause_save)
 	_pause_menu.quit_to_menu_pressed.connect(_on_pause_quit_menu)
 	_pause_menu.quit_to_desktop_pressed.connect(_on_pause_quit_desktop)
+
+
+func _on_pause_save() -> void:
+	save_requested.emit()
 
 
 func _on_pause_resumed() -> void:

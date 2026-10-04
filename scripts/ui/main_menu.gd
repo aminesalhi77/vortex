@@ -9,11 +9,18 @@ const FONT_SUBTITLE := 20
 const FONT_BUTTON := 22
 const FONT_SMALL := 14
 
+signal save_play_requested(folder: String)
+signal save_delete_requested(folder: String)
+
 var _accent: Color = Constants.top_color(Constants.T_GOLD)
 var _muted: Color = Constants.AMBIENT_TINT
 var _outline: Color = Color(0.06, 0.06, 0.12)
 var _credits_panel: PanelContainer
+var _load_panel: PanelContainer
+var _load_list: VBoxContainer
+var _load_empty: Label
 var _buttons: Array[Button] = []
+var _confirm_folder: String = ""
 
 # Items shown along the bottom of the menu, a taste of the catalog.
 const SHOWCASE := ["copper_pickaxe", "iron_sword", "healing_potion", "crystal_staff", "gold_bar",
@@ -63,6 +70,8 @@ class MenuBackdrop extends Control:
 
 func _ready() -> void:
 	_build()
+	save_play_requested.connect(_on_save_play)
+	save_delete_requested.connect(_on_save_delete)
 	if not _buttons.is_empty():
 		_buttons[0].grab_focus()
 
@@ -92,7 +101,7 @@ func _build() -> void:
 	column.add_child(_make_spacer(24))
 
 	_add_button(column, "New World", _on_new_world_pressed)
-	_add_button(column, "Load", Callable(), true)
+	_add_button(column, "Load", _on_load_pressed)
 	_add_button(column, "Settings", _on_settings_pressed)
 	_add_button(column, "Credits", _on_credits_pressed)
 	_add_button(column, "Quit", _on_quit_pressed)
@@ -111,11 +120,183 @@ func _build() -> void:
 	_credits_panel = _make_credits_panel()
 	add_child(_credits_panel)
 
+	_load_panel = _make_load_panel()
+	add_child(_load_panel)
+
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel") and _credits_panel.visible:
+	if not event.is_action_pressed("ui_cancel"):
+		return
+	if _confirm_folder.is_empty() and _load_panel != null and _load_panel.visible:
+		_close_load_panel()
+	elif _credits_panel.visible:
 		_credits_panel.visible = false
-		get_viewport().set_input_as_handled()
+	get_viewport().set_input_as_handled()
+
+
+# ============================================================
+#	Load a save
+# ============================================================
+
+func _make_load_panel() -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.visible = false
+	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	panel.add_theme_stylebox_override("panel", UITheme.box("panel"))
+
+	var center := CenterContainer.new()
+	panel.add_child(center)
+
+	var body := VBoxContainer.new()
+	body.add_theme_constant_override("separation", 10)
+	center.add_child(body)
+
+	body.add_child(_make_label("Load a world", 34, Color(1, 1, 1)))
+
+	_load_list = VBoxContainer.new()
+	_load_list.add_theme_constant_override("separation", 8)
+	_load_list.custom_minimum_size = Vector2(560.0, 0.0)
+	body.add_child(_load_list)
+
+	_load_empty = _make_label("No saved worlds yet.", 18, _muted, false)
+	body.add_child(_load_empty)
+
+	var close := Button.new()
+	close.text = "Back"
+	close.custom_minimum_size = Vector2(160.0, 40.0)
+	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	UITheme.style_button(close, 18)
+	close.pressed.connect(_close_load_panel)
+	body.add_child(close)
+
+	return panel
+
+
+func _open_load_panel() -> void:
+	_confirm_folder = ""
+	_refresh_load_list()
+	_load_panel.visible = true
+
+
+func _close_load_panel() -> void:
+	_confirm_folder = ""
+	_load_panel.visible = false
+
+
+# One row per save: the world name, when it was last played, Play and Delete.
+# Delete asks once, in place, because a mis-click must not lose a world.
+func _refresh_load_list() -> void:
+	for child in _load_list.get_children():
+		child.queue_free()
+
+	var saves := SaveManager.list_saves()
+	_load_empty.visible = saves.is_empty()
+	for entry: Dictionary in saves:
+		_load_list.add_child(_make_save_row(entry))
+
+
+func _make_save_row(entry: Dictionary) -> Control:
+	var folder := str(entry.get("folder", ""))
+	var row := VBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", 12)
+	row.add_child(line)
+
+	var title := UITheme.make_label(str(entry.get("name", folder)), 20, UITheme.TEXT)
+	title.custom_minimum_size = Vector2(300.0, 0.0)
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	line.add_child(title)
+
+	var when := UITheme.make_label("%s  ·  seed %s" % [
+		_last_played_text(str(entry.get("last_played", ""))), str(entry.get("seed_text", entry.get("seed", 0))),
+	], 15, _muted)
+	when.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	when.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(when)
+
+	var play := Button.new()
+	play.text = "Play"
+	play.custom_minimum_size = Vector2(110.0, 38.0)
+	UITheme.style_button(play, 18)
+	play.pressed.connect(func() -> void: save_play_requested.emit(folder))
+	line.add_child(play)
+
+	var remove := Button.new()
+	remove.text = "Delete"
+	remove.custom_minimum_size = Vector2(110.0, 38.0)
+	UITheme.style_button(remove, 18)
+	remove.pressed.connect(_on_delete_pressed.bind(folder))
+	line.add_child(remove)
+
+	var confirm := HBoxContainer.new()
+	confirm.add_theme_constant_override("separation", 8)
+	confirm.visible = false
+	row.add_child(confirm)
+
+	var question := UITheme.make_label("Delete this world for good?", 16, UITheme.BAD)
+	question.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	question.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	confirm.add_child(question)
+
+	var yes := Button.new()
+	yes.text = "Yes, delete"
+	yes.custom_minimum_size = Vector2(140.0, 34.0)
+	UITheme.style_button(yes, 16)
+	yes.pressed.connect(_on_delete_confirmed.bind(folder))
+	confirm.add_child(yes)
+
+	var no := Button.new()
+	no.text = "Keep"
+	no.custom_minimum_size = Vector2(100.0, 34.0)
+	UITheme.style_button(no, 16)
+	no.pressed.connect(_on_delete_cancelled)
+	confirm.add_child(no)
+
+	# The confirm row hangs off this row, so the delete handlers can find both.
+	row.set_meta("folder", folder)
+	row.set_meta("confirm_row", confirm)
+	row.set_meta("open", false)
+	return row
+
+
+func _on_delete_pressed(folder: String) -> void:
+	# One confirm step, in place: the pressed row opens its own question and every
+	# other row closes, so a mis-click can never reach Delete.
+	for child in _load_list.get_children():
+		if not (child is Control):
+			continue
+		var row := child as Control
+		(row.get_meta("confirm_row") as Control).visible = false
+		row.set_meta("open", false)
+	for child2 in _load_list.get_children():
+		if not (child2 is Control):
+			continue
+		var target := child2 as Control
+		if str(target.get_meta("folder", "")) != folder:
+			continue
+		(target.get_meta("confirm_row") as Control).visible = true
+		target.set_meta("open", true)
+	_confirm_folder = folder
+
+
+func _on_delete_confirmed(folder: String) -> void:
+	SaveManager.delete(folder)
+	_confirm_folder = ""
+	_refresh_load_list()
+
+
+func _on_delete_cancelled() -> void:
+	_confirm_folder = ""
+	_refresh_load_list()
+
+
+# The save stores an ISO timestamp; show only the part a player reads.
+func _last_played_text(stamp: String) -> String:
+	if stamp.length() < 10:
+		return "never played"
+	return stamp.replace("T", "  ").substr(0, 16)
 
 
 # ============================================================
@@ -201,6 +382,26 @@ func _make_credits_panel() -> PanelContainer:
 
 func _on_new_world_pressed() -> void:
 	GameSession.go_to(GameSession.WORLD_CREATE_SCENE)
+
+
+func _on_load_pressed() -> void:
+	_open_load_panel()
+
+
+# Play: point the session at the save and take the same path a new world does.
+# begin_load() reads the seed, size and character out of world.json, so the
+# loading screen sees a world that is ready to generate.
+func _on_save_play(folder: String) -> void:
+	if not GameSession.begin_load(folder):
+		push_error("[Vortex] '%s' could not be opened" % folder)
+		_refresh_load_list()
+		return
+	GameSession.go_to(GameSession.LOADING_SCENE)
+
+
+func _on_save_delete(folder: String) -> void:
+	SaveManager.delete(folder)
+	_refresh_load_list()
 
 
 func _on_settings_pressed() -> void:

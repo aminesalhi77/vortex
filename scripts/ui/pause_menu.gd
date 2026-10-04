@@ -7,6 +7,7 @@ extends Control
 
 signal resumed
 signal settings_pressed
+signal save_pressed
 signal quit_to_menu_pressed
 signal quit_to_desktop_pressed
 
@@ -18,12 +19,25 @@ const BUTTON_BG := Color(0.13, 0.15, 0.26, 0.96)
 const BUTTON_BG_HOVER := Color(0.20, 0.23, 0.40, 0.98)
 const BUTTON_BG_PRESSED := Color(0.28, 0.32, 0.55, 1.0)
 
+# How long the Save button stays on "Saved" before it turns back.
+const SAVED_FEEDBACK := 1.5
+
+var _save_button: Button
+var _saved_timer: Timer
+
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
+	# The menu opens while the tree is paused, so the "Saved" countdown has to
+	# keep running. PROCESS_MODE_ALWAYS on this node covers it: a child timer
+	# follows its parent's process mode, so it keeps ticking through the pause.
+	_saved_timer = Timer.new()
+	_saved_timer.one_shot = true
+	_saved_timer.timeout.connect(_on_saved_timer_timeout)
+	add_child(_saved_timer)
 	_build()
 
 
@@ -66,6 +80,8 @@ func _build() -> void:
 		column.add_child(info)
 
 	column.add_child(_make_button("Resume Game", _on_resume))
+	_save_button = _make_button("Save Game", _on_save)
+	column.add_child(_save_button)
 	column.add_child(_make_button("Settings", _on_settings))
 
 	var achievements := _make_button("Achievements", _on_achievements)
@@ -153,6 +169,20 @@ func _on_resume() -> void:
 
 func _on_settings() -> void:
 	settings_pressed.emit()
+
+
+# The write itself belongs to main.gd; the menu only reports the request and
+# shows the confirmation, so it says "Saved" for SAVED_FEEDBACK seconds.
+func _on_save() -> void:
+	save_pressed.emit()
+	_save_button.text = "Saved"
+	_save_button.disabled = true
+	_saved_timer.start(SAVED_FEEDBACK)
+
+
+func _on_saved_timer_timeout() -> void:
+	_save_button.text = "Save Game"
+	_save_button.disabled = false
 
 
 func _on_achievements() -> void:
