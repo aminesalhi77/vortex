@@ -1,0 +1,1419 @@
+diff --git a/scripts/world/gen/cave_carver.gd b/scripts/world/gen/cave_carver.gd
+new file mode 100644
+index 0000000..26422dc
+--- /dev/null
++++ b/scripts/world/gen/cave_carver.gd
+@@ -0,0 +1,333 @@
++class_name CaveCarver
++extends RefCounted
++
++# ============================================================
++#	Shared carving for every cave pass (task 14e)
++# ============================================================
++#	The world is column-major, so the natural unit is a vertical SPAN of one
++#	column. A disc is a set of spans, a room is one span per column, a worm is
++#	a chain of discs. Spans are written 8 bytes at a time (encode_s64), which
++#	is what makes ~7,000 worms on a Medium world affordable in GDScript.
++#
++#	Every carve:
++#	  - leaves `cover` tiles of rock under the surface (entrances pass -1)
++#	  - never enters the spawn safe zone near the surface
++#	  - never touches the bottom CARVE_FLOOR_Z rows or the outermost columns
++#	  - sets meta to (category | META_CARVED), so cave_size_at() can answer
++#	Carving only ever writes air: it never reads tiles, so a worm's path
++#	depends on its seed alone (determinism rule 5).
++# ============================================================
++
++const C := preload("res://scripts/world/gen/worldgen_config.gd")
++
++
++# Air from z0 to z1 (inclusive) in column x. Returns tiles opened.
++static func span(grid: WorldGrid, x: int, z0: int, z1: int, category: int, cover: int = C.CAVE_COVER_MIN) -> int:
++	if x <= grid.min_x + 1 or x >= grid.max_x - 1:
++		return 0
++	var cx := x + grid.half_width
++	var surf: int = grid.surface[cx]
++	var top := surf - cover
++	if absi(x) <= C.SAFE_ZONE_HALF:
++		top = mini(top, surf - C.SAFE_ZONE_DEPTH)
++	z1 = mini(mini(z1, top), grid.height - 1)
++	z0 = maxi(z0, C.CARVE_FLOOR_Z)
++	if z1 < z0:
++		return 0
++	var m := category | WorldGrid.META_CARVED
++	var pattern := m * 0x0101010101010101
++	var i := cx * grid.height + z0
++	var end := cx * grid.height + z1 + 1
++	while end - i >= 8:
++		grid.tiles.encode_s64(i, 0)
++		grid.meta.encode_s64(i, pattern)
++		i += 8
++	while i < end:
++		grid.tiles[i] = 0
++		grid.meta[i] = m
++		i += 1
++	return z1 - z0 + 1
++
++
++# clip_lo/clip_hi (inclusive x range) let threaded carving keep each worker
++# inside its own strip of columns.
++static func disc(grid: WorldGrid, fx: float, fz: float, r: float, category: int, cover: int = C.CAVE_COVER_MIN,
++		clip_lo: int = 1, clip_hi: int = 0) -> void:
++	var ri := int(ceil(r))
++	var cx := roundi(fx)
++	var cz := roundi(fz)
++	var r2 := r * r
++	if cover != C.CAVE_COVER_MIN:
++		for dx in range(-ri, ri + 1):
++			var d2 := r2 - float(dx * dx)
++			if d2 < 0.0:
++				continue
++			var half := int(sqrt(d2))
++			span(grid, cx + dx, cz - half, cz + half, category, cover)
++		return
++	# Fast path for the common cover: the per-column ceiling is precomputed
++	# once per world (top_limits), and the span writes are inlined, because a
++	# Medium world opens a few million spans and every call costs.
++	var limits := top_limits(grid)
++	var h := grid.height
++	var m := category | WorldGrid.META_CARVED
++	var pattern := m * 0x0101010101010101
++	var lo_x := grid.min_x + 2
++	var hi_x := grid.max_x - 2
++	if clip_hi >= clip_lo:
++		lo_x = maxi(lo_x, clip_lo)
++		hi_x = mini(hi_x, clip_hi)
++	for dx in range(-ri, ri + 1):
++		var x := cx + dx
++		if x < lo_x or x > hi_x:
++			continue
++		var d2 := r2 - float(dx * dx)
++		if d2 < 0.0:
++			continue
++		var half := int(sqrt(d2))
++		var col := x + grid.half_width
++		var z0 := maxi(cz - half, C.CARVE_FLOOR_Z)
++		var z1 := mini(cz + half, limits[col])
++		if z1 < z0:
++			continue
++		var i := col * h + z0
++		var end := col * h + z1 + 1
++		while end - i >= 8:
++			grid.tiles.encode_s64(i, 0)
++			grid.meta.encode_s64(i, pattern)
++			i += 8
++		while i < end:
++			grid.tiles[i] = 0
++			grid.meta[i] = m
++			i += 1
++
++
++# Highest Z a normal carve may open in each column: surface - CAVE_COVER_MIN,
++# lower inside the spawn safe zone. Built once per world and cached on the grid.
++static func top_limits(grid: WorldGrid) -> PackedInt32Array:
++	if grid.carve_limits.size() == grid.width:
++		return grid.carve_limits
++	var lim := PackedInt32Array()
++	lim.resize(grid.width)
++	for col in grid.width:
++		var x := col - grid.half_width
++		var top: int = grid.surface[col] - C.CAVE_COVER_MIN
++		if absi(x) <= C.SAFE_ZONE_HALF:
++			top = mini(top, grid.surface[col] - C.SAFE_ZONE_DEPTH)
++		lim[col] = mini(top, grid.height - 1)
++	grid.carve_limits = lim
++	return lim
++
++
++# A TileRunner worm. `seed` drives the whole path; nothing it carves is read
++# back. The radius follows the layer the worm is in, so a tunnel that dives
++# from Stonebeds into the Crystal Caverns widens on the way.
++# vertical_damp < 1 flattens the path; down_bias pulls it downward (entrances).
++static func worm(grid: WorldGrid, x: float, z: float, length: float, seed: int, category: int,
++		cover: int = C.CAVE_COVER_MIN, vertical_damp: float = C.WORM_VERTICAL_DAMP,
++		down_bias: float = 0.0, radius_override: Vector2 = Vector2.ZERO, branch_chance: float = 0.0,
++		radius_scale: float = 1.0, sink: PackedFloat32Array = PackedFloat32Array(), use_sink: bool = false) -> void:
++	var r := RandomNumberGenerator.new()
++	r.seed = seed
++	var branches := 0
++	var ang := r.randf() * TAU
++	var vx := cos(ang)
++	var vz := sin(ang) * vertical_damp - down_bias
++	var travelled := 0.0
++	var rad := -1.0
++	while travelled < length:
++		var xi := roundi(x)
++		var zi := roundi(z)
++		if xi <= grid.min_x + 2 or xi >= grid.max_x - 2 or zi <= C.CARVE_FLOOR_Z + 2 or zi >= grid.height - 2:
++			return
++		var rr: Vector2 = radius_override
++		if rr == Vector2.ZERO:
++			rr = C.WORM_RADIUS.get(grid.layer_at(xi, zi), Vector2(3.0, 6.0))
++		rr *= radius_scale
++		if rad < 0.0:
++			rad = r.randf_range(rr.x, rr.y)
++		# The radius drifts slowly inside the current layer's range.
++		rad = clampf(rad + r.randf_range(-0.6, 0.6), rr.x, rr.y)
++		if use_sink:
++			sink.append(x)
++			sink.append(z)
++			sink.append(rad)
++		else:
++			disc(grid, x, z, rad, category, cover)
++		# Branches turn single tunnels into networks. A branch is a thinner,
++		# shorter worm with its own sub-seed, so it never shifts this path.
++		if branch_chance > 0.0 and r.randf() < branch_chance:
++			branches += 1
++			worm(grid, x, z, length * r.randf_range(0.2, 0.5), GenRng.sub_seed(seed, branches), category,
++				cover, vertical_damp, down_bias, radius_override, 0.0, radius_scale * 0.75, sink, use_sink)
++		var step := maxf(1.0, rad * C.WORM_STEP_SHARE)
++		x += vx * step
++		z += vz * step
++		travelled += step
++		vx += r.randf_range(-C.WORM_TURN, C.WORM_TURN)
++		vz += r.randf_range(-C.WORM_TURN, C.WORM_TURN) * vertical_damp - down_bias * 0.3
++		var n := sqrt(vx * vx + vz * vz)
++		if n > 1.0:
++			vx /= n
++			vz /= n
++		# Keep a minimum heading so a worm never stalls in place.
++		if n < 0.3:
++			vx += 0.3 if vx >= 0.0 else -0.3
++
++
++# A room: one span per column, roof and floor following an ellipse with a
++# jagged rim. `superness` > 2 flattens the ends into a long hall.
++# Returns the number of tiles opened.
++static func room(grid: WorldGrid, cx: int, cz: int, half_w: int, roof: int, floor: int, category: int,
++		rim: FastNoiseLite, rim_share: float = C.ROOM_RIM_NOISE, superness: float = 2.0) -> int:
++	var opened := 0
++	for x in range(cx - half_w, cx + half_w + 1):
++		var t := absf(float(x - cx)) / float(half_w)
++		var shape := pow(maxf(1.0 - pow(t, superness), 0.0), 1.0 / superness)
++		var jag_top := 1.0 + rim.get_noise_2d(float(x), 0.0) * rim_share
++		var jag_bot := 1.0 + rim.get_noise_2d(float(x), 500.0) * rim_share
++		var up := int(float(roof) * shape * jag_top)
++		var down := int(float(floor) * shape * jag_bot)
++		if up + down <= 0:
++			continue
++		opened += span(grid, x, cz - down, cz + up, category)
++	return opened
++
++
++# Fill a column span back with solid rock (sealed rooms, shells) and clear its
++# cave category. Ignores cover: only used inside reserved rooms.
++static func fill(grid: WorldGrid, x: int, z0: int, z1: int, tile: int) -> void:
++	if not grid.in_x(x):
++		return
++	var cx := x + grid.half_width
++	z0 = maxi(z0, C.CARVE_FLOOR_Z)
++	z1 = mini(z1, grid.height - 1)
++	for z in range(z0, z1 + 1):
++		var i := cx * grid.height + z
++		grid.tiles[i] = tile + 1
++		grid.meta[i] = 0
++
++
++# ------------------------------------------------------------
++#	Threaded worms
++# ------------------------------------------------------------
++# Many worms at once: every path is walked first (one thread, cheap), giving a
++# list of discs; the world is then cut into vertical strips and the strips are
++# carved in parallel. The grid is column-major, so a strip is one contiguous
++# block of memory and no two workers ever write the same byte. Carving only
++# writes "air + this category", so the result does not depend on which strip
++# finishes first: worldgen_probe W29f proves threaded == single-threaded.
++
++const STRIPS := 32
++
++
++# worms: [x, z, length, seed] rows. Same arguments as worm() otherwise.
++# Tests switch this off to prove threaded and single-threaded carving match.
++static var threads_enabled: bool = C.CAVE_THREADS
++
++
++static func worms(grid: WorldGrid, list: Array, category: int, length_scale: float, branch_chance: float) -> void:
++	var threaded := threads_enabled
++	var t0 := Time.get_ticks_usec()
++	var discs := PackedFloat32Array()
++	for w: Array in list:
++		worm(grid, float(w[0]), float(w[1]), float(w[2]) * length_scale, int(w[3]), category,
++			C.CAVE_COVER_MIN, C.WORM_VERTICAL_DAMP, 0.0, Vector2.ZERO, branch_chance, 1.0, discs, true)
++	carve_discs(grid, discs, category, t0)
++
++
++# Carve a flat list of discs (x, z, r triples) with the normal cover, strip by
++# strip on worker threads. Used by worms() and small_holes.
++static func carve_discs(grid: WorldGrid, discs: PackedFloat32Array, category: int, t0: int = 0) -> void:
++	var threaded := threads_enabled
++	top_limits(grid)		# build the shared cache before any worker reads it
++	var strip_w := int(ceil(float(grid.width) / float(STRIPS)))
++	var buckets: Array[PackedInt32Array] = []
++	for i in STRIPS:
++		buckets.append(PackedInt32Array())
++	for d in range(0, discs.size(), 3):
++		var x := discs[d]
++		var r := discs[d + 2]
++		# A disc covers columns round(x) +- ceil(r), i.e. at most x +- (r + 1.5).
++		var s0 := clampi(int(floor((x - r - 2.0 - float(grid.min_x)) / float(strip_w))), 0, STRIPS - 1)
++		var s1 := clampi(int(floor((x + r + 2.0 - float(grid.min_x)) / float(strip_w))), 0, STRIPS - 1)
++		for s in range(s0, s1 + 1):
++			buckets[s].append(d)
++	# Each strip is copied out, carved privately (no shared writes, so no
++	# contention and no races), and the strips are joined back in order.
++	var limits := grid.carve_limits
++	var holders: Array[StripResult] = []
++	for i in STRIPS:
++		holders.append(StripResult.new())
++	var job := func(s: int) -> void:
++		var lo := grid.min_x + s * strip_w
++		var hi := mini(lo + strip_w - 1, grid.max_x)
++		if lo > hi:
++			return
++		var a := (lo + grid.half_width) * grid.height
++		var b := (hi + grid.half_width + 1) * grid.height
++		var tk := grid.tiles.slice(a, b)
++		var mk := grid.meta.slice(a, b)
++		_carve_strip(tk, mk, lo, hi, grid, limits, discs, buckets[s], category)
++		holders[s].tiles = tk
++		holders[s].meta = mk
++	var t1 := Time.get_ticks_usec()
++	if threaded:
++		var id := WorkerThreadPool.add_group_task(job, STRIPS, -1, true, "cave strips")
++		WorkerThreadPool.wait_for_group_task_completion(id)
++	else:
++		for s in STRIPS:
++			job.call(s)
++	var tiles := PackedByteArray()
++	var meta := PackedByteArray()
++	for hld: StripResult in holders:
++		tiles.append_array(hld.tiles)
++		meta.append_array(hld.meta)
++	grid.tiles = tiles
++	grid.meta = meta
++	if OS.has_environment("VORTEX_GEN_TIMING"):
++		print("    %d discs, paths %d ms, carving %d ms (threaded %s)" % [
++			discs.size() / 3, (t1 - t0) / 1000 if t0 > 0 else 0, (Time.get_ticks_usec() - t1) / 1000, threaded])
++
++
++class StripResult:
++	var tiles := PackedByteArray()
++	var meta := PackedByteArray()
++
++
++# Carve every disc of one strip into that strip's private copy. Columns lo..hi;
++# index = (x - lo) * height + z inside the copy.
++static func _carve_strip(tiles: PackedByteArray, meta: PackedByteArray, lo: int, hi: int, grid: WorldGrid,
++		limits: PackedInt32Array, discs: PackedFloat32Array, idx: PackedInt32Array, category: int) -> void:
++	var h := grid.height
++	var m := category | WorldGrid.META_CARVED
++	var pattern := m * 0x0101010101010101
++	var lo_x := maxi(grid.min_x + 2, lo)
++	var hi_x := mini(grid.max_x - 2, hi)
++	var half_w := grid.half_width
++	for d: int in idx:
++		var r := discs[d + 2]
++		var ri := int(ceil(r))
++		var cx := roundi(discs[d])
++		var cz := roundi(discs[d + 1])
++		var r2 := r * r
++		for x in range(maxi(cx - ri, lo_x), mini(cx + ri, hi_x) + 1):
++			var dx := x - cx
++			var d2 := r2 - float(dx * dx)
++			if d2 < 0.0:
++				continue
++			var half := int(sqrt(d2))
++			var z0 := maxi(cz - half, C.CARVE_FLOOR_Z)
++			var z1 := mini(cz + half, limits[x + half_w])
++			if z1 < z0:
++				continue
++			var i := (x - lo) * h + z0
++			var end := (x - lo) * h + z1 + 1
++			while end - i >= 8:
++				tiles.encode_s64(i, 0)
++				meta.encode_s64(i, pattern)
++				i += 8
++			while i < end:
++				tiles[i] = 0
++				meta[i] = m
++				i += 1
+diff --git a/scripts/world/gen/passes/p09_surface_tunnels.gd b/scripts/world/gen/passes/p09_surface_tunnels.gd
+new file mode 100644
+index 0000000..8ba086c
+--- /dev/null
++++ b/scripts/world/gen/passes/p09_surface_tunnels.gd
+@@ -0,0 +1,18 @@
++extends GenPass
++
++# Pass 09 · Phase 2 · surface_tunnels
++# Short shallow tunnels 5-14 under the grass. A quarter may break through,
++# which leaves natural arches and overhangs. Never in the spawn safe zone.
++
++const C := preload("res://scripts/world/gen/worldgen_config.gd")
++
++
++func _init() -> void:
++	super("surface_tunnels", 2)
++
++
++func run(grid: WorldGrid) -> void:
++	for t: Array in grid.plans["cave_plan"]["surface_tunnels"]:
++		var cover := 0 if int(t[3]) == 1 else 2
++		CaveCarver.worm(grid, float(t[0]), float(t[1]), float(t[2]), int(t[4]), Constants.CAVE_TUNNEL,
++			cover, 0.2, 0.0, C.SURFACE_TUNNEL_RADIUS)
+diff --git a/scripts/world/gen/passes/p13_cave_plan.gd b/scripts/world/gen/passes/p13_cave_plan.gd
+new file mode 100644
+index 0000000..e470b99
+--- /dev/null
++++ b/scripts/world/gen/passes/p13_cave_plan.gd
+@@ -0,0 +1,261 @@
++extends GenPass
++
++# Pass 13 · Phase 4 · cave_plan  (PLANNER)
++# Decides every cave feature before any is carved: worms, small holes, canals,
++# ravines, rooms, boss arenas, wells, entrances, surface tunnels.
++# Reads only config + frame (surface, layer lines), never tiles, so the plan
++# is the same whatever ran before it (determinism rule 5).
++# Each feature group has its own sub-seed, and feature i inside a group has its
++# own sub-sub-seed, so changing one count never moves any other feature.
++# The stamper passes 14-20 and 09 carve what is written here.
++
++const C := preload("res://scripts/world/gen/worldgen_config.gd")
++
++
++func _init() -> void:
++	super("cave_plan", 4)
++
++
++func run(grid: WorldGrid) -> void:
++	var plan := {}
++	plan["worms"] = _worms(grid, false)
++	plan["topsoil_worms"] = _worms(grid, true)
++	plan["holes"] = _holes(grid)
++	plan["canals"] = _canals(grid)
++	plan["ravines"] = _ravines(grid)
++	plan["rooms"] = _rooms(grid)
++	plan["boss_rooms"] = _boss_rooms(grid)
++	plan["wells"] = _wells(grid)
++	plan["entrances"] = _entrances(grid, plan["wells"])
++	plan["surface_tunnels"] = _surface_tunnels(grid)
++	grid.plans["cave_plan"] = plan
++
++
++func _rng(group: int, i: int) -> RandomNumberGenerator:
++	var r := RandomNumberGenerator.new()
++	r.seed = GenRng.sub_seed(GenRng.sub_seed(seed, group), i)
++	return r
++
++
++func _feature_seed(group: int, i: int) -> int:
++	return GenRng.sub_seed(GenRng.sub_seed(seed, group), 100000 + i)
++
++
++func _per_1000(grid: WorldGrid, rate: float) -> int:
++	return maxi(roundi(float(grid.width) / 1000.0 * rate), 1)
++
++
++# Layer band (flat Z range) with a margin, for layers below the topsoil.
++func _band(layer: int, margin: int) -> Vector2i:
++	var i := layer - C.LAYER_STONEBEDS
++	var top_depth: int = C.LAYER_DEPTHS[i]
++	var bottom_depth: int = C.LAYER_DEPTHS[i + 1] if i + 1 < C.LAYER_DEPTHS.size() else C.SEA_LEVEL - C.CARVE_FLOOR_Z
++	return Vector2i(C.SEA_LEVEL - bottom_depth + margin, C.SEA_LEVEL - top_depth - margin)
++
++
++# [x, z, length, seed]
++func _worms(grid: WorldGrid, topsoil: bool) -> Array:
++	var out: Array = []
++	var group := 2 if topsoil else 1
++	var depth_span := float(C.TOPSOIL_DEPTH) if topsoil else float(C.SEA_LEVEL - C.TOPSOIL_DEPTH - C.CARVE_FLOOR_Z)
++	var n := int(float(grid.width) * depth_span / C.WORM_AREA * (C.TOPSOIL_WORM_SHARE if topsoil else 1.0))
++	var density := FastNoiseLite.new()
++	density.seed = GenRng.noise_seed(seed, 60 + group)
++	density.frequency = 1.0
++	density.fractal_octaves = 2
++	# Draw extra candidates and keep each with the local density, so the
++	# average count stays n while caves bunch into regions.
++	var candidates := int(float(n) / 0.55)
++	for i in candidates:
++		var r := _rng(group, i)
++		var x := r.randi_range(grid.min_x + 10, grid.max_x - 10)
++		var surf: int = grid.surface[x + grid.half_width]
++		var z: int
++		if topsoil:
++			z = r.randi_range(surf - C.TOPSOIL_DEPTH + 5, surf - C.CAVE_COVER_MIN - 6)
++		else:
++			z = r.randi_range(C.CARVE_FLOOR_Z + 20, grid.layer_lines[0][x + grid.half_width] - 5)
++		var d := density.get_noise_2d(float(x) / C.CAVE_DENSITY_PERIOD.x, float(z) / C.CAVE_DENSITY_PERIOD.y)
++		var keep := maxf(smoothstep(C.CAVE_DENSITY_EDGES.x, C.CAVE_DENSITY_EDGES.y, d), C.CAVE_DENSITY_FLOOR)
++		if r.randf() >= keep:
++			continue
++		out.append([x, z, r.randi_range(C.WORM_LENGTH_MIN, C.WORM_LENGTH_MAX), _feature_seed(group, i)])
++	return out
++
++
++# [x, z, radius*100, steps, seed]
++func _holes(grid: WorldGrid) -> Array:
++	var out: Array = []
++	var n := int(float(grid.width) * float(C.SEA_LEVEL - C.HOLE_MIN_DEPTH - C.CARVE_FLOOR_Z) / C.HOLE_AREA)
++	for i in n:
++		var r := _rng(3, i)
++		var x := r.randi_range(grid.min_x + 5, grid.max_x - 5)
++		var surf: int = grid.surface[x + grid.half_width]
++		var z := r.randi_range(C.CARVE_FLOOR_Z + 6, surf - C.HOLE_MIN_DEPTH)
++		out.append([x, z, int(r.randf_range(C.HOLE_RADIUS.x, C.HOLE_RADIUS.y) * 100.0),
++			r.randi_range(1, C.HOLE_STEPS_MAX), _feature_seed(3, i)])
++	return out
++
++
++# {x0, layer, river, lava, center: PackedInt32Array, half: PackedInt32Array}
++func _canals(grid: WorldGrid) -> Array:
++	var out: Array = []
++	var n := _per_1000(grid, C.CANALS_PER_1000)
++	var layers: Array = C.CANAL_LAYERS.keys()
++	layers.sort()
++	for i in n:
++		var r := _rng(4, i)
++		var pick := r.randf()
++		var layer: int = layers[0]
++		for l: int in layers:
++			pick -= float(C.CANAL_LAYERS[l])
++			if pick <= 0.0:
++				layer = l
++				break
++		var length := mini(r.randi_range(C.CANAL_LENGTH.x, C.CANAL_LENGTH.y), grid.width - 200)
++		var x0 := r.randi_range(grid.min_x + 100, grid.max_x - 100 - length)
++		var band := _band(layer, 30)
++		var zc := r.randi_range(band.x, band.y)
++		var drift := r.randf_range(C.CANAL_DRIFT.x, C.CANAL_DRIFT.y)
++		var path_n := FastNoiseLite.new()
++		path_n.seed = GenRng.noise_seed(_feature_seed(4, i), 1)
++		path_n.frequency = 1.0 / C.CANAL_DRIFT_PERIOD
++		path_n.fractal_octaves = 2
++		var height_n := FastNoiseLite.new()
++		height_n.seed = GenRng.noise_seed(_feature_seed(4, i), 2)
++		height_n.frequency = 1.0 / 40.0
++		var center := PackedInt32Array()
++		var half := PackedInt32Array()
++		center.resize(length)
++		half.resize(length)
++		for k in length:
++			var x := x0 + k
++			center[k] = clampi(zc + roundi(path_n.get_noise_1d(float(x)) * drift), band.x - 20, band.y + 20)
++			var hh := lerpf(C.CANAL_HALF_HEIGHT.x, C.CANAL_HALF_HEIGHT.y, height_n.get_noise_1d(float(x)) * 0.5 + 0.5)
++			var edge := minf(float(k), float(length - 1 - k)) / 25.0
++			half[k] = maxi(roundi(hh * minf(edge, 1.0)), 1)
++		var lava := layer == C.LAYER_ASH
++		var river := not lava and (layer == C.LAYER_STONEBEDS or layer == C.LAYER_CRYSTAL) and r.randf() < C.CANAL_RIVER_SHARE
++		out.append({"x0": x0, "layer": layer, "river": river, "lava": lava, "center": center, "half": half})
++	return out
++
++
++# [x, depth, half_width*100, seed]
++func _ravines(grid: WorldGrid) -> Array:
++	var out: Array = []
++	var n := _per_1000(grid, C.RAVINES_PER_1000)
++	for i in n:
++		var r := _rng(5, i)
++		var x := 0
++		for attempt in 20:
++			x = r.randi_range(grid.min_x + 300, grid.max_x - 300)
++			if absi(x) >= C.RAVINE_SPAWN_GUARD:
++				break
++		out.append([x, r.randi_range(C.RAVINE_DEPTH.x, C.RAVINE_DEPTH.y),
++			int(r.randf_range(C.RAVINE_HALF_WIDTH.x, C.RAVINE_HALF_WIDTH.y) * 100.0), _feature_seed(5, i)])
++	return out
++
++
++# [kind, x, z, half_w, roof, floor, category, seed]
++func _rooms(grid: WorldGrid) -> Array:
++	var out: Array = []
++	var kinds: Array = C.ROOMS.keys()
++	kinds.sort()
++	for kind_i in kinds.size():
++		var kind: String = kinds[kind_i]
++		var def: Dictionary = C.ROOMS[kind]
++		var n := _per_1000(grid, float(def["per_1000"]))
++		var group := 10 + kind_i
++		for i in n:
++			var r := _rng(group, i)
++			var half_w := r.randi_range(def["half_w"].x, def["half_w"].y)
++			half_w = mini(half_w, grid.width / 3)
++			var roof := r.randi_range(def["roof"].x, def["roof"].y)
++			var floor := maxi(int(float(roof) * float(def["floor"])), 3)
++			var band := _band(int(def["layer"]), C.ROOM_LAYER_MARGIN)
++			var z := r.randi_range(band.x + floor, maxi(band.y - roof, band.x + floor))
++			var x := r.randi_range(grid.min_x + half_w + 20, grid.max_x - half_w - 20)
++			out.append([kind, x, z, half_w, roof, floor, int(def["cat"]), _feature_seed(group, i)])
++	return out
++
++
++# [id, x, z_floor, half_w, half_h, kind]
++func _boss_rooms(grid: WorldGrid) -> Array:
++	var out: Array = []
++	for i in C.BOSS_ROOMS.size():
++		var b: Array = C.BOSS_ROOMS[i]
++		var r := _rng(20, i)
++		var depth: int = b[1]
++		var half_w: int = b[2]
++		var half_h: int = b[3]
++		var z_floor := C.SEA_LEVEL - depth - half_h
++		var x := 0
++		if b[4] == "final":
++			x = r.randi_range(-60, 60)	# The Mouth waits right under where you start
++		else:
++			var lo := grid.min_x + C.BOSS_EDGE_MARGIN + half_w
++			var hi := grid.max_x - C.BOSS_EDGE_MARGIN - half_w
++			for attempt in 60:
++				x = r.randi_range(lo, hi)
++				if absi(x) - half_w < C.BOSS_SPAWN_GUARD:
++					continue
++				var clear := true
++				for o: Array in out:
++					var dz := absi((int(o[2]) + int(o[4])) - (z_floor + half_h))
++					if dz < int(o[4]) + half_h + C.BOSS_GAP and absi(int(o[1]) - x) < int(o[3]) + half_w + C.BOSS_GAP:
++						clear = false
++						break
++				if clear:
++					break
++		out.append([b[0], x, z_floor, half_w, half_h, b[4]])
++	return out
++
++
++# [x, bottom_z, seed]
++func _wells(grid: WorldGrid) -> Array:
++	var out: Array = []
++	var span := grid.width - 2 * C.WELL_EDGE_MARGIN
++	var slot := float(span) / float(C.WELL_COUNT)
++	for i in C.WELL_COUNT:
++		var r := _rng(30, i)
++		var x := grid.min_x + C.WELL_EDGE_MARGIN + roundi(slot * (float(i) + 0.5) + r.randf_range(-0.25, 0.25) * slot)
++		if absi(x) < C.WELL_SPAWN_GUARD:
++			x = C.WELL_SPAWN_GUARD if x >= 0 else -C.WELL_SPAWN_GUARD
++		var bottom: int = grid.layer_lines[1][x + grid.half_width] + 12
++		out.append([x, bottom, _feature_seed(30, i)])
++	return out
++
++
++# [x, length, seed]
++func _entrances(grid: WorldGrid, wells: Array) -> Array:
++	var out: Array = []
++	var i := 0
++	var x_slot := grid.min_x + 200
++	while x_slot < grid.max_x - 200:
++		var r := _rng(40, i)
++		var x := x_slot + r.randi_range(-C.ENTRANCE_JITTER, C.ENTRANCE_JITTER)
++		var ok := absi(x) >= C.ENTRANCE_GUARD and x > grid.min_x + 150 and x < grid.max_x - 150
++		for w: Array in wells:
++			if absi(int(w[0]) - x) < 40:
++				ok = false
++		if ok:
++			out.append([x, r.randi_range(C.ENTRANCE_DEPTH.x, C.ENTRANCE_DEPTH.y), _feature_seed(40, i)])
++		x_slot += C.ENTRANCE_SPACING
++		i += 1
++	return out
++
++
++# [x, z, length, breach, seed]
++func _surface_tunnels(grid: WorldGrid) -> Array:
++	var out: Array = []
++	var n := _per_1000(grid, C.SURFACE_TUNNELS_PER_1000)
++	for i in n:
++		var r := _rng(50, i)
++		var x := r.randi_range(grid.min_x + 60, grid.max_x - 60)
++		if absi(x) < C.SAFE_ZONE_HALF + 40:
++			continue
++		var surf: int = grid.surface[x + grid.half_width]
++		out.append([x, surf - r.randi_range(C.SURFACE_TUNNEL_DEPTH.x, C.SURFACE_TUNNEL_DEPTH.y),
++			r.randi_range(C.SURFACE_TUNNEL_LENGTH.x, C.SURFACE_TUNNEL_LENGTH.y),
++			1 if r.randf() < C.SURFACE_TUNNEL_BREACH else 0, _feature_seed(50, i)])
++	return out
+diff --git a/scripts/world/gen/passes/p14_small_holes.gd b/scripts/world/gen/passes/p14_small_holes.gd
+new file mode 100644
+index 0000000..eeb0e8b
+--- /dev/null
++++ b/scripts/world/gen/passes/p14_small_holes.gd
+@@ -0,0 +1,27 @@
++extends GenPass
++
++# Pass 14 · Phase 4 · small_holes
++# Little pockets everywhere below 20 tiles: 1-6 tiny overlapping discs each.
++
++const C := preload("res://scripts/world/gen/worldgen_config.gd")
++
++
++func _init() -> void:
++	super("small_holes", 4)
++
++
++func run(grid: WorldGrid) -> void:
++	var discs := PackedFloat32Array()
++	for h: Array in grid.plans["cave_plan"]["holes"]:
++		var r := RandomNumberGenerator.new()
++		r.seed = int(h[4])
++		var x := float(h[0])
++		var z := float(h[1])
++		var rad := float(h[2]) / 100.0
++		for s in int(h[3]):
++			discs.append(x)
++			discs.append(z)
++			discs.append(rad)
++			x += r.randf_range(-1.5, 1.5)
++			z += r.randf_range(-1.0, 1.0)
++	CaveCarver.carve_discs(grid, discs, Constants.CAVE_POCKET)
+diff --git a/scripts/world/gen/passes/p15_topsoil_caves.gd b/scripts/world/gen/passes/p15_topsoil_caves.gd
+new file mode 100644
+index 0000000..ff87845
+--- /dev/null
++++ b/scripts/world/gen/passes/p15_topsoil_caves.gd
+@@ -0,0 +1,13 @@
++extends GenPass
++
++# Pass 15 · Phase 4 · topsoil_caves
++# Narrow winding worms (radius 2.5-5) in the first 120 tiles. They never come
++# closer than CAVE_COVER_MIN to the grass; entrances (pass 20) open the way in.
++
++func _init() -> void:
++	super("topsoil_caves", 4)
++
++
++func run(grid: WorldGrid) -> void:
++	CaveCarver.worms(grid, grid.plans["cave_plan"]["topsoil_worms"], Constants.CAVE_TUNNEL, 0.5,
++		WorldGenConfig.WORM_BRANCH_CHANCE)
+diff --git a/scripts/world/gen/passes/p16_rock_caves.gd b/scripts/world/gen/passes/p16_rock_caves.gd
+new file mode 100644
+index 0000000..cc28784
+--- /dev/null
++++ b/scripts/world/gen/passes/p16_rock_caves.gd
+@@ -0,0 +1,13 @@
++extends GenPass
++
++# Pass 16 · Phase 4 · rock_caves
++# The main tunnel network: ~1 worm per 7,000 tiles^2 below the topsoil, the
++# radius following the layer (3-7 in Stonebeds up to 5-12 in the Fungal Deeps).
++
++func _init() -> void:
++	super("rock_caves", 4)
++
++
++func run(grid: WorldGrid) -> void:
++	CaveCarver.worms(grid, grid.plans["cave_plan"]["worms"], Constants.CAVE_TUNNEL, 1.0,
++		WorldGenConfig.WORM_BRANCH_CHANCE)
+diff --git a/scripts/world/gen/passes/p16a_canals.gd b/scripts/world/gen/passes/p16a_canals.gd
+new file mode 100644
+index 0000000..4103017
+--- /dev/null
++++ b/scripts/world/gen/passes/p16a_canals.gd
+@@ -0,0 +1,20 @@
++extends GenPass
++
++# Pass 16a · Phase 4 · canals  (decision D7)
++# Long, mostly flat tunnels, 300-1,500 wide and 4-8 tall, for travelling
++# sideways underground. The planner computed each path column by column; this
++# pass opens one span per column. Canals tagged `river` (Stonebeds/Crystal) and
++# `lava` (Ash Halls) are filled by task 14f.
++
++func _init() -> void:
++	super("canals", 4)
++
++
++func run(grid: WorldGrid) -> void:
++	for c: Dictionary in grid.plans["cave_plan"]["canals"]:
++		var x0: int = c["x0"]
++		var center: PackedInt32Array = c["center"]
++		var half: PackedInt32Array = c["half"]
++		for k in center.size():
++			# Flat floor, a little more headroom than floor depth.
++			CaveCarver.span(grid, x0 + k, center[k] - half[k], center[k] + half[k] + 1, Constants.CAVE_TUNNEL)
+diff --git a/scripts/world/gen/passes/p16b_ravines.gd b/scripts/world/gen/passes/p16b_ravines.gd
+new file mode 100644
+index 0000000..7ed4aef
+--- /dev/null
++++ b/scripts/world/gen/passes/p16b_ravines.gd
+@@ -0,0 +1,31 @@
++extends GenPass
++
++# Pass 16b · Phase 4 · ravines  (decision D7)
++# Rare deep cracks from the surface, 300-900 down, 7-13 wide at the top and
++# narrowing to a slot at the bottom, wandering a few tiles side to side. From
++# inside one you see several layers at once.
++
++const C := preload("res://scripts/world/gen/worldgen_config.gd")
++
++
++func _init() -> void:
++	super("ravines", 4)
++
++
++func run(grid: WorldGrid) -> void:
++	for rv: Array in grid.plans["cave_plan"]["ravines"]:
++		var x0: int = rv[0]
++		var depth: int = rv[1]
++		var top_half := float(rv[2]) / 100.0
++		var wob := FastNoiseLite.new()
++		wob.seed = GenRng.noise_seed(int(rv[3]), 1)
++		wob.frequency = 1.0 / 70.0
++		wob.fractal_octaves = 2
++		var surf := grid.surface_at(x0)
++		for d in depth:
++			var z := surf - d
++			var t := float(d) / float(depth)
++			var half := top_half * pow(1.0 - t, 0.6) + 0.6
++			var cx := float(x0) + wob.get_noise_1d(float(z)) * 8.0
++			for x in range(int(floor(cx - half)), int(ceil(cx + half)) + 1):
++				CaveCarver.span(grid, x, z, z, Constants.CAVE_TUNNEL, 0)
+diff --git a/scripts/world/gen/passes/p17_big_rooms.gd b/scripts/world/gen/passes/p17_big_rooms.gd
+new file mode 100644
+index 0000000..fa3fbb0
+--- /dev/null
++++ b/scripts/world/gen/passes/p17_big_rooms.gd
+@@ -0,0 +1,47 @@
++extends GenPass
++
++# Pass 17 · Phase 4 · big_rooms
++# One room type per layer: Stonebeds chambers, Crystal geodes, Fungal caverns,
++# long Ash halls, and the Mouth's voids (clusters of round hollows).
++# Chambers and geodes report CAVE_CHAMBER; caverns, halls and voids
++# CAVE_CAVERN. Every room is recorded in grid.rooms for later passes.
++
++const C := preload("res://scripts/world/gen/worldgen_config.gd")
++
++
++func _init() -> void:
++	super("big_rooms", 4)
++
++
++func run(grid: WorldGrid) -> void:
++	for rm: Array in grid.plans["cave_plan"]["rooms"]:
++		var kind: String = rm[0]
++		var x: int = rm[1]
++		var z: int = rm[2]
++		var half_w: int = rm[3]
++		var roof: int = rm[4]
++		var floor: int = rm[5]
++		var cat: int = rm[6]
++		var rim := FastNoiseLite.new()
++		rim.seed = GenRng.noise_seed(int(rm[7]), 1)
++		# Fungal caverns get a slower, lumpier rim; the others a finer one.
++		rim.frequency = 1.0 / (40.0 if kind == "fungal_cavern" else 24.0)
++		rim.fractal_octaves = 2
++		if kind == "void":
++			_void(grid, x, z, half_w, int(rm[7]), cat)
++		else:
++			var superness := 4.0 if kind == "ash_hall" else 2.0
++			var rim_share := C.ROOM_RIM_NOISE * (1.3 if kind == "fungal_cavern" else 1.0)
++			CaveCarver.room(grid, x, z, half_w, roof, floor, cat, rim, rim_share, superness)
++		grid.rooms.append({"kind": kind, "x": x, "z": z, "half_w": half_w, "roof": roof, "floor": floor})
++
++
++# The Mouth: 3-6 overlapping round hollows of different sizes.
++func _void(grid: WorldGrid, x: int, z: int, size: int, s: int, cat: int) -> void:
++	var r := RandomNumberGenerator.new()
++	r.seed = s
++	var n := r.randi_range(3, 6)
++	for i in n:
++		var rad := float(size) * r.randf_range(0.35, 0.9)
++		CaveCarver.disc(grid, float(x) + r.randf_range(-1.2, 1.2) * float(size),
++			float(z) + r.randf_range(-0.5, 0.5) * float(size), rad, cat)
+diff --git a/scripts/world/gen/passes/p18_boss_rooms.gd b/scripts/world/gen/passes/p18_boss_rooms.gd
+new file mode 100644
+index 0000000..88595bc
+--- /dev/null
++++ b/scripts/world/gen/passes/p18_boss_rooms.gd
+@@ -0,0 +1,70 @@
++extends GenPass
++
++# Pass 18 · Phase 4 · boss_rooms
++# The 11 underground arenas at their spec depths: a flat floor under a dome.
++# Each is marked META_ROOM and recorded in grid.rooms with its kind, so later
++# tasks fill it (flooded, hive, magma...). Special cases:
++#   secret  the Forgotten King's room is sealed in a solid crystal_rock shell
++#           so no tunnel finds it by accident
++#   bridge  the Mouth's Keeper's hall has a pit in the middle of its floor
++#   final   The Mouth: well_stone floor and pillars at both ends
++# Every arena gets FLOOR_ROWS of solid host rock under it first.
++
++const C := preload("res://scripts/world/gen/worldgen_config.gd")
++const FLOOR_ROWS := 3
++
++
++func _init() -> void:
++	super("boss_rooms", 4)
++
++
++func run(grid: WorldGrid) -> void:
++	for b: Array in grid.plans["cave_plan"]["boss_rooms"]:
++		var id: String = b[0]
++		var x: int = b[1]
++		var z_floor: int = b[2]
++		var half_w: int = b[3]
++		var half_h: int = b[4]
++		var kind: String = b[5]
++		if kind == "secret":
++			_shell(grid, x, z_floor, half_w, half_h)
++		# A fight needs a floor: tunnels that ran under the arena are closed
++		# with a few rows of the layer's own rock.
++		var host := WorldGenConfig.host_rock(grid.layer_at(x, z_floor - 2), WorldGenConfig.SEA_LEVEL - z_floor)
++		for cx in range(x - half_w, x + half_w + 1):
++			CaveCarver.fill(grid, cx, z_floor - FLOOR_ROWS, z_floor - 1, host)
++		for cx in range(x - half_w, x + half_w + 1):
++			var t := absf(float(cx - x)) / float(half_w)
++			var height := int(float(2 * half_h) * (0.55 + 0.45 * sqrt(maxf(1.0 - t * t, 0.0))))
++			CaveCarver.span(grid, cx, z_floor, z_floor + height, Constants.CAVE_CHAMBER)
++			_mark_room(grid, cx, z_floor, z_floor + height)
++		if kind == "bridge":
++			var pw: int = C.BRIDGE_PIT.x / 2
++			for cx in range(x - pw, x + pw + 1):
++				CaveCarver.span(grid, cx, z_floor - C.BRIDGE_PIT.y, z_floor - 1, Constants.CAVE_CHAMBER)
++				_mark_room(grid, cx, z_floor - C.BRIDGE_PIT.y, z_floor - 1)
++		if kind == "final":
++			for cx in range(x - half_w - 2, x + half_w + 3):
++				CaveCarver.fill(grid, cx, z_floor - 2, z_floor - 1, Constants.T_WELL_STONE)
++			for side: int in [-1, 1]:
++				for k in 3:
++					CaveCarver.fill(grid, x + side * (half_w - 4 - k), z_floor, z_floor + half_h, Constants.T_WELL_STONE)
++		grid.rooms.append({"kind": "boss", "id": id, "boss_kind": kind, "x": x, "z": z_floor,
++			"half_w": half_w, "half_h": half_h})
++
++
++# Solid rock around a sealed room, laid before the room is carved, so tunnels
++# that ran through this spot are closed off again.
++func _shell(grid: WorldGrid, x: int, z_floor: int, half_w: int, half_h: int) -> void:
++	var s: int = C.SECRET_SHELL
++	for cx in range(x - half_w - s, x + half_w + s + 1):
++		CaveCarver.fill(grid, cx, z_floor - s, z_floor + 2 * half_h + s, Constants.T_CRYSTAL_ROCK)
++
++
++func _mark_room(grid: WorldGrid, x: int, z0: int, z1: int) -> void:
++	if not grid.in_x(x):
++		return
++	var base := (x + grid.half_width) * grid.height
++	for z in range(maxi(z0, 0), mini(z1, grid.height - 1) + 1):
++		if grid.tiles[base + z] == 0:
++			grid.meta[base + z] = grid.meta[base + z] | WorldGrid.META_ROOM
+diff --git a/scripts/world/gen/passes/p19_wells.gd b/scripts/world/gen/passes/p19_wells.gd
+new file mode 100644
+index 0000000..8b114b1
+--- /dev/null
++++ b/scripts/world/gen/passes/p19_wells.gd
+@@ -0,0 +1,41 @@
++extends GenPass
++
++# Pass 19 · Phase 4 · wells  (decision D4)
++# The nine Wells of Vael: "holes in the world that went down". Each is a
++# 5-wide shaft from a ruined well_stone ring on the surface down to the floor
++# of the Stonebeds (~600 deep), where it opens into a small chamber. They stop
++# there on purpose, so they are a way down, not a shortcut to The Mouth.
++
++const C := preload("res://scripts/world/gen/worldgen_config.gd")
++
++
++func _init() -> void:
++	super("wells", 4)
++
++
++func run(grid: WorldGrid) -> void:
++	for w: Array in grid.plans["cave_plan"]["wells"]:
++		var x0: int = w[0]
++		var bottom: int = w[1]
++		var wob := FastNoiseLite.new()
++		wob.seed = GenRng.noise_seed(int(w[2]), 1)
++		wob.frequency = 1.0 / 90.0
++		var surf := grid.surface_at(x0)
++		var hw: int = C.WELL_HALF_WIDTH
++		for z in range(bottom, surf + 1):
++			var off := 0
++			if surf - z > C.WELL_RING_DEPTH + 4:
++				off = roundi(wob.get_noise_1d(float(z)) * C.WELL_WOBBLE)
++			for x in range(x0 + off - hw, x0 + off + hw + 1):
++				CaveCarver.span(grid, x, z, z, Constants.CAVE_TUNNEL, 0)
++		# The old masonry: well_stone walls in the top rows and posts above ground.
++		for side: int in [-1, 1]:
++			var wx := x0 + side * (hw + 1)
++			CaveCarver.fill(grid, wx, surf - C.WELL_RING_DEPTH, surf, Constants.T_WELL_STONE)
++			CaveCarver.fill(grid, wx, surf + 1, surf + C.WELL_PILLAR_HEIGHT, Constants.T_WELL_STONE)
++		# Where the well breaks into the deep.
++		var rim := FastNoiseLite.new()
++		rim.seed = GenRng.noise_seed(int(w[2]), 2)
++		rim.frequency = 1.0 / 16.0
++		CaveCarver.room(grid, x0, bottom, C.WELL_BOTTOM_ROOM.x, C.WELL_BOTTOM_ROOM.y, 4, Constants.CAVE_CHAMBER, rim)
++		grid.rooms.append({"kind": "well", "x": x0, "z": bottom, "top": surf})
+diff --git a/scripts/world/gen/passes/p20_entrances.gd b/scripts/world/gen/passes/p20_entrances.gd
+new file mode 100644
+index 0000000..93ebddd
+--- /dev/null
++++ b/scripts/world/gen/passes/p20_entrances.gd
+@@ -0,0 +1,19 @@
++extends GenPass
++
++# Pass 20 · Phase 4 · entrances
++# About one every 400 columns: a worm that starts on the grass and digs down
++# 60-180 tiles into the cave network. None within ENTRANCE_GUARD of spawn.
++
++const C := preload("res://scripts/world/gen/worldgen_config.gd")
++
++
++func _init() -> void:
++	super("entrances", 4)
++
++
++func run(grid: WorldGrid) -> void:
++	for e: Array in grid.plans["cave_plan"]["entrances"]:
++		var x: int = e[0]
++		var surf := grid.surface_at(x)
++		CaveCarver.worm(grid, float(x), float(surf), float(e[1]), int(e[2]), Constants.CAVE_TUNNEL,
++			-1, 0.6, C.ENTRANCE_DOWN_BIAS, C.ENTRANCE_RADIUS)
+diff --git a/scripts/world/gen/world_generator.gd b/scripts/world/gen/world_generator.gd
+index b0c8943..2529adc 100644
+--- a/scripts/world/gen/world_generator.gd
++++ b/scripts/world/gen/world_generator.gd
+@@ -18,6 +18,19 @@ const PASS_SCRIPTS: Array[Script] = [
+ 	preload("res://scripts/world/gen/passes/p03_layer_lines.gd"),
+ 	preload("res://scripts/world/gen/passes/p04_fill_columns.gd"),
+ 	preload("res://scripts/world/gen/passes/p05_bedrock.gd"),
++	# Phase 4 — caves (task 14e). The planner runs first; surface_tunnels is a
++	# phase-2 pass by design but reads the cave plan, so it runs after it.
++	preload("res://scripts/world/gen/passes/p13_cave_plan.gd"),
++	preload("res://scripts/world/gen/passes/p14_small_holes.gd"),
++	preload("res://scripts/world/gen/passes/p15_topsoil_caves.gd"),
++	preload("res://scripts/world/gen/passes/p16_rock_caves.gd"),
++	preload("res://scripts/world/gen/passes/p16a_canals.gd"),
++	preload("res://scripts/world/gen/passes/p16b_ravines.gd"),
++	preload("res://scripts/world/gen/passes/p17_big_rooms.gd"),
++	preload("res://scripts/world/gen/passes/p18_boss_rooms.gd"),
++	preload("res://scripts/world/gen/passes/p19_wells.gd"),
++	preload("res://scripts/world/gen/passes/p20_entrances.gd"),
++	preload("res://scripts/world/gen/passes/p09_surface_tunnels.gd"),
+ 	# Phase 11 — final (task 14i). Always the last pass.
+ 	preload("res://scripts/world/gen/passes/p40_finalize.gd"),
+ ]
+diff --git a/scripts/world/gen/world_grid.gd b/scripts/world/gen/world_grid.gd
+index 8f7ce44..fc35a64 100644
+--- a/scripts/world/gen/world_grid.gd
++++ b/scripts/world/gen/world_grid.gd
+@@ -35,6 +35,7 @@ var surface: PackedInt32Array = PackedInt32Array()
+ var biome: PackedByteArray = PackedByteArray()
+ var rock_line: PackedInt32Array = PackedInt32Array()		# Z of the topsoil rock line
+ var top_solid: PackedInt32Array = PackedInt32Array()		# highest non-air tile (pass finalize)
++var carve_limits: PackedInt32Array = PackedInt32Array()	# CaveCarver.top_limits() cache
+ var layer_lines: Array[PackedInt32Array] = []				# 5 arrays of boundary Z
+ 
+ # Plans and records (filled by later tasks).
+diff --git a/scripts/world/gen/worldgen_config.gd b/scripts/world/gen/worldgen_config.gd
+index 090de8f..83dcffb 100644
+--- a/scripts/world/gen/worldgen_config.gd
++++ b/scripts/world/gen/worldgen_config.gd
+@@ -85,6 +85,138 @@ const STONEBEDS_SPLIT_DEPTH := 360	# upper stone / lower dark stone
+ const STONEBEDS_SPLIT_BLEND := 30
+ 
+ 
++# --- Caves (task 14e) ---
++# Every carve keeps this much rock under the surface, except entrances, surface
++# tunnels that are allowed to break through, ravines and wells.
++const CAVE_COVER_MIN := 8
++# Spawn safe zone: no cave opens within SAFE_ZONE_HALF columns of x = 0 down to
++# SAFE_ZONE_DEPTH under the surface (the spawn pass in 14h relies on it).
++const SAFE_ZONE_HALF := 60
++const SAFE_ZONE_DEPTH := 40
++const CARVE_FLOOR_Z := 8			# nothing carves into the bottom 8 rows (bedrock + margin)
++
++# Worms (Terraria's TileRunner): ~1 per WORM_AREA tiles^2 of underground.
++const WORM_AREA := 14000.0			# fewer but longer worms than the spec's 7,000 (same open volume, longer tunnels)
++const WORM_LENGTH_MIN := 140		# path length in tiles
++const WORM_LENGTH_MAX := 460
++const WORM_BRANCH_CHANCE := 0.012	# per step: a side tunnel splits off
++const CAVE_THREADS := true			# carve worm strips on WorkerThreadPool (same result either way)
++# Regional density: a slow 2D field thins worm starts, so some regions are
++# riddled with caves and others stay solid (Terraria's underground is uneven).
++const CAVE_DENSITY_PERIOD := Vector2(700.0, 320.0)
++const CAVE_DENSITY_EDGES := Vector2(-0.45, 0.35)	# smoothstep range on the noise
++const CAVE_DENSITY_FLOOR := 0.12	# even the emptiest region keeps some tunnels
++const WORM_TURN := 0.28				# how much the heading changes per step
++const WORM_VERTICAL_DAMP := 0.5		# < 1: tunnels lean horizontal, like Terraria's
++const WORM_STEP_SHARE := 0.75		# step length = radius * this (fewer, overlapping discs)
++# Radius range by layer (tiles). Tunnels widen as they go deeper.
++const WORM_RADIUS := {
++	LAYER_TOPSOIL: Vector2(2.5, 5.0),
++	LAYER_STONEBEDS: Vector2(3.0, 7.0),
++	LAYER_CRYSTAL: Vector2(4.0, 10.0),
++	LAYER_FUNGAL: Vector2(5.0, 12.0),
++	LAYER_ASH: Vector2(4.0, 10.0),
++	LAYER_MOUTH: Vector2(3.0, 8.0),
++}
++const TOPSOIL_WORM_SHARE := 1.0		# topsoil worms per WORM_AREA of topsoil
++
++# Small holes: little pockets everywhere below 20 tiles.
++const HOLE_AREA := 3200.0
++const HOLE_RADIUS := Vector2(1.0, 2.6)
++const HOLE_STEPS_MAX := 6
++const HOLE_MIN_DEPTH := 20
++
++# Canals: long, mostly flat tunnels (D7).
++const CANALS_PER_1000 := 2.0
++const CANAL_LENGTH := Vector2i(300, 1500)
++const CANAL_HALF_HEIGHT := Vector2(2.0, 4.0)	# 4-8 tall
++const CANAL_DRIFT := Vector2(6.0, 20.0)		# how far the path wanders up and down
++const CANAL_DRIFT_PERIOD := 180.0
++const CANAL_RIVER_SHARE := 0.45				# Stonebeds/Crystal canals tagged as rivers (14f fills)
++# Which layer a canal runs in, and how likely each is.
++const CANAL_LAYERS := {
++	LAYER_STONEBEDS: 0.35,
++	LAYER_CRYSTAL: 0.30,
++	LAYER_FUNGAL: 0.15,
++	LAYER_ASH: 0.20,				# Ash canals are lava rivers
++}
++
++# Ravines: rare deep cracks from the surface (D7).
++const RAVINES_PER_1000 := 0.25
++const RAVINE_DEPTH := Vector2i(300, 900)
++const RAVINE_HALF_WIDTH := Vector2(5.0, 9.0)	# 11-19 wide at the top; narrows to a slot at the bottom
++const RAVINE_SPAWN_GUARD := 300
++
++# Big rooms per layer: [count per 1,000 columns, half width min, max,
++# roof height min, max, floor depth share of roof]. Heights are tiles.
++const ROOMS := {
++	"chamber": {"layer": LAYER_STONEBEDS, "per_1000": 3.5, "half_w": Vector2i(40, 90), "roof": Vector2i(10, 22), "floor": 0.5, "cat": 3},
++	"geode": {"layer": LAYER_CRYSTAL, "per_1000": 1.8, "half_w": Vector2i(60, 170), "roof": Vector2i(20, 55), "floor": 0.8, "cat": 3},
++	"fungal_cavern": {"layer": LAYER_FUNGAL, "per_1000": 1.0, "half_w": Vector2i(150, 350), "roof": Vector2i(40, 100), "floor": 0.45, "cat": 4},
++	"ash_hall": {"layer": LAYER_ASH, "per_1000": 0.5, "half_w": Vector2i(300, 700), "roof": Vector2i(32, 62), "floor": 0.4, "cat": 4},
++	"void": {"layer": LAYER_MOUTH, "per_1000": 1.2, "half_w": Vector2i(20, 80), "roof": Vector2i(20, 80), "floor": 1.0, "cat": 4},
++}
++const ROOM_RIM_NOISE := 0.22		# jagged roof/floor, as a share of the height
++const ROOM_LAYER_MARGIN := 25		# rooms keep this far inside their layer
++
++# Cave volume (share of open cells) each layer should land in. worldgen_probe
++# W23 checks these; tune the numbers above, then these, never the other way.
++const CAVE_VOLUME := {
++	LAYER_TOPSOIL: Vector2(0.05, 0.16),
++	LAYER_STONEBEDS: Vector2(0.12, 0.30),
++	LAYER_CRYSTAL: Vector2(0.15, 0.34),
++	LAYER_FUNGAL: Vector2(0.18, 0.40),
++	LAYER_ASH: Vector2(0.15, 0.36),
++	LAYER_MOUTH: Vector2(0.10, 0.30),
++}
++
++# Boss arenas (depth below sea level x 0.4 from the spec): id, depth, half
++# width, half height, kind. Later tasks fill them by kind (flooded, hive...).
++const BOSS_ROOMS := [
++	["iron_congregation", 400, 55, 14, "forge"],
++	["buried_king", 540, 45, 15, "throne"],
++	["drowned_choir_below", 1040, 60, 20, "flooded"],
++	["the_choir", 1200, 70, 25, "choir"],
++	["forgotten_king", 1320, 40, 15, "secret"],
++	["hive_mother", 1760, 60, 30, "hive"],
++	["the_rotmother", 2160, 80, 25, "rot"],
++	["singed_one", 2920, 60, 20, "magma"],
++	["mouths_keeper", 3080, 160, 20, "bridge"],
++	["first_visitor", 3440, 60, 22, "visitor"],
++	["the_mouth", 3560, 100, 22, "final"],
++]
++const BOSS_EDGE_MARGIN := 600
++const BOSS_SPAWN_GUARD := 400		# every arena but The Mouth stays this far from x = 0
++const BOSS_GAP := 150
++const SECRET_SHELL := 4				# solid rock around the Forgotten King's sealed room
++const BRIDGE_PIT := Vector2i(40, 25)	# Mouth's Keeper: pit width x depth in the hall floor
++
++# The Wells of Vael (D4): nine on every world.
++const WELL_COUNT := 9
++const WELL_HALF_WIDTH := 2			# 5 wide
++const WELL_EDGE_MARGIN := 400
++const WELL_SPAWN_GUARD := 300
++const WELL_WOBBLE := 2.0
++const WELL_RING_DEPTH := 6			# well_stone lining under the surface
++const WELL_PILLAR_HEIGHT := 3		# well_stone posts above the surface
++const WELL_BOTTOM_ROOM := Vector2i(20, 8)	# half width, roof
++
++# Entrances: from the grass down, ~1 per ENTRANCE_SPACING columns.
++const ENTRANCE_SPACING := 400
++const ENTRANCE_JITTER := 150
++const ENTRANCE_GUARD := 120			# none this close to spawn
++const ENTRANCE_RADIUS := Vector2(2.0, 3.2)
++const ENTRANCE_DOWN_BIAS := 0.45	# lower = more winding on the way down
++const ENTRANCE_DEPTH := Vector2i(60, 180)
++
++# Surface tunnels: short shallow tunnels and arches.
++const SURFACE_TUNNELS_PER_1000 := 3.0
++const SURFACE_TUNNEL_DEPTH := Vector2i(5, 14)
++const SURFACE_TUNNEL_RADIUS := Vector2(1.5, 2.8)
++const SURFACE_TUNNEL_LENGTH := Vector2i(20, 60)
++const SURFACE_TUNNEL_BREACH := 0.25	# share allowed to break through (arches)
++
++
+ # Host rock of each layer, top to bottom. Pocket rocks (14b) and biome roots
+ # (14d) replace these; nothing else does.
+ static func host_rock(layer: int, depth: int) -> int:
+diff --git a/tests/cave_probe.gd b/tests/cave_probe.gd
+index 2c7eb31..6ae19b8 100644
+--- a/tests/cave_probe.gd
++++ b/tests/cave_probe.gd
+@@ -45,12 +45,19 @@ func _sweep(world: WorldData) -> void:
+ 	var t0 := Time.get_ticks_msec()
+ 	var bedrock_breaches := 0
+ 	var unknown := 0
++	var cave_air := 0
++	var no_category := 0
+ 	for x in range(SWEEP_X0, SWEEP_X1):
++		var surf := world.get_surface_z(x, 0)
+ 		for z in world.depth:
+ 			var t := world.get_tile(x, 0, z)
+ 			_tile_counts[t] = int(_tile_counts.get(t, 0)) + 1
+ 			if t != Constants.T_AIR and not Constants.has_palette(t):
+ 				unknown += 1
++			if t == Constants.T_AIR and z < surf:
++				cave_air += 1
++				if world.cave_size_at(x, 0, z) == Constants.CAVE_NONE:
++					no_category += 1
+ 		# Bedrock is a hard floor, independent of every pass above it.
+ 		for z in 4:
+ 			if world.get_tile(x, 0, z) != Constants.T_BEDROCK:
+@@ -58,6 +65,10 @@ func _sweep(world: WorldData) -> void:
+ 	print("[Probe] %d columns x full depth in %d ms" % [SWEEP_X1 - SWEEP_X0, Time.get_ticks_msec() - t0])
+ 	_assert(bedrock_breaches == 0, "z<4 is always bedrock (%d breaches)" % bedrock_breaches)
+ 	_assert(unknown == 0, "every generated tile is a known type with a palette (%d unknown)" % unknown)
++	# Enemies pick spawns by cave system, so open air underground must always
++	# say which system carved it (task 14e).
++	_assert(cave_air > 0 and no_category == 0,
++		"every cave air tile reports a cave category (%d of %d without)" % [no_category, cave_air])
+ 	# The y axis is accepted for compatibility but the world is one slice.
+ 	_assert(world.get_tile(10, 0, 3500) == world.get_tile(10, 77, 3500),
+ 		"every y reads the same generated slice")
+diff --git a/tests/worldgen_probe.gd b/tests/worldgen_probe.gd
+index 80d0466..cf97e53 100644
+--- a/tests/worldgen_probe.gd
++++ b/tests/worldgen_probe.gd
+@@ -40,6 +40,7 @@ func _initialize() -> void:
+ 	_layer_checks(small)
+ 	_seed_checks(test_a, test_b)
+ 	_map_checks(test_a, test_b)
++	_cave_checks(small)
+ 
+ 	print("\nelapsed: %d ms" % (Time.get_ticks_msec() - t0))
+ 	print("SKIP=%d (checks for passes not built yet)" % _skip)
+@@ -266,6 +267,227 @@ func _map_checks(a: WorldGrid, b: WorldGrid) -> void:
+ 		"preview map is %d x %d px (sky on top, rock below) in %d ms; finalize found %d bad cells" % [prev.get_width(), prev.get_height(), ms, a.bad_cells])
+ 
+ 
++# ===========================================================
++#	W23-W29e: caves (task 14e)
++# ===========================================================
++
++func _cave_checks(g: WorldGrid) -> void:
++	var plan: Dictionary = g.plans.get("cave_plan", {})
++	var h := g.height
++
++	# W23: open volume per layer, and which system owns it near the top.
++	var air := {}
++	var tot := {}
++	var upper_cats := {}
++	var uncategorised := 0
++	for cx in range(0, g.width, 3):
++		var x := cx - g.half_width
++		var base := cx * h
++		var surf: int = g.surface[cx]
++		for z in range(8, surf - 2, 2):
++			var layer := g.layer_at(x, z)
++			tot[layer] = int(tot.get(layer, 0)) + 1
++			if g.tiles[base + z] != 0:
++				continue
++			air[layer] = int(air.get(layer, 0)) + 1
++			var cat: int = g.meta[base + z] & WorldGrid.META_CAVE_MASK
++			if cat == Constants.CAVE_NONE:
++				uncategorised += 1
++			if layer <= WorldGenConfig.LAYER_STONEBEDS:
++				upper_cats[cat] = int(upper_cats.get(cat, 0)) + 1
++	var out_of_band: Array[String] = []
++	var report: Array[String] = []
++	for layer in range(WorldGenConfig.LAYER_TOPSOIL, WorldGenConfig.LAYER_MOUTH + 1):
++		var share := float(air.get(layer, 0)) / float(maxi(int(tot.get(layer, 1)), 1))
++		var band: Vector2 = WorldGenConfig.CAVE_VOLUME[layer]
++		report.append("%s %.0f%%" % [WorldGenConfig.LAYER_NAMES[layer], share * 100.0])
++		if share < band.x or share > band.y:
++			out_of_band.append(WorldGenConfig.LAYER_NAMES[layer])
++	var tunnels := int(upper_cats.get(Constants.CAVE_TUNNEL, 0))
++	var tunnels_lead := true
++	for k: Variant in upper_cats.keys():
++		if int(upper_cats[k]) > tunnels:
++			tunnels_lead = false
++	_check("W23", "rock_caves", out_of_band.is_empty() and tunnels_lead,
++		"cave volume per layer in band (%s; out: %s); tunnels lead in Topsoil + Stonebeds" % [", ".join(report), str(out_of_band)])
++
++	# W24: entrances.
++	var entrances: Array = plan.get("entrances", [])
++	var expected := float(g.width) / float(WorldGenConfig.ENTRANCE_SPACING)
++	var open := 0
++	var near_spawn := 0
++	for e: Array in entrances:
++		var ex: int = e[0]
++		if absi(ex) < WorldGenConfig.ENTRANCE_GUARD:
++			near_spawn += 1
++		for dx in range(-3, 4):
++			if g.get_tile(ex + dx, g.surface_at(ex + dx)) == Constants.T_AIR:
++				open += 1
++				break
++	_check("W24", "entrances", entrances.size() >= int(expected * 0.6) and entrances.size() <= int(expected * 1.3) + 1
++		and open >= int(float(entrances.size()) * 0.9) and near_spawn == 0,
++		"%d entrances (~%d expected), %d open the surface, %d near spawn" % [entrances.size(), int(expected), open, near_spawn])
++
++	# W25: every open cell under the surface knows which cave system made it.
++	_check("W25", "rock_caves", uncategorised == 0,
++		"every cave air cell reports a cave category (%d without)" % uncategorised)
++
++	# W26: a real chamber, with rock above and below.
++	var chamber_ok := false
++	for rm: Dictionary in g.rooms:
++		if rm.get("kind", "") == "chamber":
++			var x: int = rm["x"]
++			var z: int = rm["z"]
++			var roof: int = rm["roof"]
++			if g.get_tile(x, z) == Constants.T_AIR and g.get_tile(x, z + roof + 6) != Constants.T_AIR:
++				chamber_ok = true
++				break
++	_check("W26", "big_rooms", chamber_ok, "a Stonebeds chamber exists with a solid roof")
++
++	# W27: room sizes by layer.
++	var bad_rooms: Array[String] = []
++	var counts := {}
++	for rm: Dictionary in g.rooms:
++		var kind: String = rm.get("kind", "")
++		if not WorldGenConfig.ROOMS.has(kind):
++			continue
++		counts[kind] = int(counts.get(kind, 0)) + 1
++		var hw: int = rm["half_w"]
++		var def: Dictionary = WorldGenConfig.ROOMS[kind]
++		if hw < def["half_w"].x or hw > def["half_w"].y:
++			bad_rooms.append(kind)
++	var ash_ok := int(counts.get("ash_hall", 0)) >= 1 and int(counts.get("fungal_cavern", 0)) >= 1
++	_check("W27", "big_rooms", bad_rooms.is_empty() and ash_ok and counts.size() == WorldGenConfig.ROOMS.size(),
++		"every room type present %s; Ash halls 600-1,400 wide, fungal caverns 300-700 (bad: %s)" % [str(counts), str(bad_rooms)])
++
++	# W28: boss arenas.
++	var arenas_bad: Array[String] = []
++	var arenas := 0
++	for b: Array in plan.get("boss_rooms", []):
++		arenas += 1
++		var bx: int = b[1]
++		var floor_z: int = b[2]
++		var mid := floor_z + 3
++		var target := WorldGenConfig.SEA_LEVEL - floor_z - int(b[4])
++		var spec_depth := 0
++		for d: Array in WorldGenConfig.BOSS_ROOMS:
++			if d[0] == b[0]:
++				spec_depth = d[1]
++		var floor_solid := g.get_tile(bx + int(b[3]) / 2, floor_z - 1) != Constants.T_AIR
++		var room_bit := (g.get_meta_bits(bx, mid) & WorldGrid.META_ROOM) != 0
++		if g.get_tile(bx, mid) != Constants.T_AIR or not floor_solid or not room_bit or absi(target - spec_depth) > 40:
++			arenas_bad.append(str(b[0]))
++	_check("W28", "boss_rooms", arenas == 11 and arenas_bad.is_empty(),
++		"11 boss arenas carved at their depth with solid floors (%d planned, bad: %s)" % [arenas, str(arenas_bad)])
++
++	# W29: The Mouth sits at the bottom on well_stone; the Forgotten King is sealed.
++	var mouth_ok := false
++	var sealed := true
++	for b: Array in plan.get("boss_rooms", []):
++		var bx: int = b[1]
++		var fz: int = b[2]
++		var hw: int = b[3]
++		var hh: int = b[4]
++		if b[5] == "final":
++			mouth_ok = WorldGenConfig.SEA_LEVEL - fz >= 3500 and g.get_tile(bx, fz - 1) == Constants.T_WELL_STONE
++		if b[5] == "secret":
++			var s: int = WorldGenConfig.SECRET_SHELL
++			for x in range(bx - hw - s, bx + hw + s + 1):
++				for z: int in [fz - s, fz + 2 * hh + s]:
++					if g.get_tile(x, z) == Constants.T_AIR:
++						sealed = false
++			for z in range(fz - s, fz + 2 * hh + s + 1):
++				for x: int in [bx - hw - s, bx + hw + s]:
++					if g.get_tile(x, z) == Constants.T_AIR:
++						sealed = false
++	_check("W29", "boss_rooms", mouth_ok and sealed,
++		"The Mouth's chamber is >= 3,500 deep on well_stone; the Forgotten King's room is sealed (%s)" % ("yes" if sealed else "NO"))
++
++	# W29a: canals and rivers.
++	var canals: Array = plan.get("canals", [])
++	var long_ok := 0
++	var rivers := 0
++	var lava := 0
++	for c: Dictionary in canals:
++		var center: PackedInt32Array = c["center"]
++		var x0: int = c["x0"]
++		var open_cols := 0
++		for k in range(0, center.size(), 5):
++			if g.get_tile(x0 + k, center[k]) == Constants.T_AIR:
++				open_cols += 1
++		if center.size() >= 300 and float(open_cols) >= float(center.size() / 5) * 0.95:
++			long_ok += 1
++		if c["river"]:
++			rivers += 1
++		if c["lava"]:
++			lava += 1
++	var want := int(float(g.width) / 1000.0 * WorldGenConfig.CANALS_PER_1000 * 0.5)
++	_check("W29a", "canals", long_ok >= want and long_ok == canals.size() and rivers + lava > 0,
++		"%d canals 300-1,500 long and open end to end (%d rivers, %d lava rivers)" % [long_ok, rivers, lava])
++
++	# W29b: ravines reach deep and stay away from spawn.
++	var ravines: Array = plan.get("ravines", [])
++	var deep_ok := 0
++	for rv: Array in ravines:
++		var rx: int = rv[0]
++		var half_z := g.surface_at(rx) - int(rv[1]) / 2
++		var found := false
++		for dx in range(-12, 13):
++			if g.get_tile(rx + dx, half_z) == Constants.T_AIR:
++				found = true
++		if found and absi(rx) >= WorldGenConfig.RAVINE_SPAWN_GUARD and int(rv[1]) >= WorldGenConfig.RAVINE_DEPTH.x:
++			deep_ok += 1
++	_check("W29b", "ravines", ravines.size() >= 1 and deep_ok == ravines.size(),
++		"%d ravines, all 300+ deep, open halfway down, away from spawn" % ravines.size())
++
++	# W29c: the nine Wells of Vael.
++	var wells: Array = plan.get("wells", [])
++	var wells_ok := 0
++	for w: Array in wells:
++		var wx: int = w[0]
++		var surf := g.surface_at(wx)
++		var open_rows := 0
++		var rows := 0
++		for z in range(int(w[1]) + 5, surf - 12, 7):
++			rows += 1
++			for dx in range(-4, 5):
++				if g.get_tile(wx + dx, z) == Constants.T_AIR:
++					open_rows += 1
++					break
++		var posts := g.get_tile(wx - WorldGenConfig.WELL_HALF_WIDTH - 1, surf + 1) == Constants.T_WELL_STONE
++		if absi(wx) >= WorldGenConfig.WELL_SPAWN_GUARD and posts and open_rows >= int(float(rows) * 0.95):
++			wells_ok += 1
++	_check("W29c", "wells", wells.size() == WorldGenConfig.WELL_COUNT and wells_ok == wells.size(),
++		"%d of %d wells open from the surface to the Stonebeds floor, with well_stone posts" % [wells_ok, wells.size()])
++
++	# W29d: the spawn safe zone stays solid near the surface.
++	var breaches := 0
++	for x in range(-WorldGenConfig.SAFE_ZONE_HALF, WorldGenConfig.SAFE_ZONE_HALF + 1):
++		var surf := g.surface_at(x)
++		for z in range(surf - WorldGenConfig.SAFE_ZONE_DEPTH + 1, surf + 1):
++			if g.get_tile(x, z) == Constants.T_AIR:
++				breaches += 1
++	_check("W29d", "entrances", breaches == 0,
++		"no cave opens within %d columns of spawn down to %d deep (%d open cells)" % [
++			WorldGenConfig.SAFE_ZONE_HALF, WorldGenConfig.SAFE_ZONE_DEPTH, breaches])
++
++	# W29e: the cave plan does not depend on tiles (caves are carved from it).
++	var gen := WorldGenerator.new()
++	gen.disabled = {"small_holes": true, "rock_caves": true}
++	var other := gen.generate(SEED, "test")
++	var base_gen := WorldGenerator.new().generate(SEED, "test")
++	_check("W29e", "cave_plan", other.plan_hashes.get("cave_plan", "x") == base_gen.plan_hashes.get("cave_plan", "y"),
++		"the cave plan is identical with small_holes and rock_caves switched off")
++
++	# W29f: worm carving runs on worker threads; the world must not depend on it.
++	CaveCarver.threads_enabled = false
++	var single := WorldGenerator.new().generate(SEED, "test")
++	CaveCarver.threads_enabled = true
++	var multi := WorldGenerator.new().generate(SEED, "test")
++	_check("W29f", "rock_caves", single.world_hash == multi.world_hash and multi.world_hash == base_gen.world_hash,
++		"threaded and single-threaded cave carving give the same world (%s...)" % multi.world_hash.substr(0, 12))
++
++
+ # ===========================================================
+ #	Helpers
+ # ===========================================================

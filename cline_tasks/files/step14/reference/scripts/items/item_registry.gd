@@ -1,0 +1,202 @@
+class_name ItemRegistry
+extends RefCounted
+
+# Static registry over data/items.json. Also owns the tile -> item mapping used
+# when digging spawns a dropped item. Tiles absent from the map (rock, water,
+# air) drop nothing.
+
+const ITEMS_PATH := "res://data/items.json"
+# 400+ item catalog: icons, names, stats and lore for items the game will grow
+# into. Loaded after ITEMS_PATH; items.json wins for any id defined in both.
+const CATALOG_PATH := "res://data/items_catalog.json"
+# 208 special weapons (4 classes x 52): icon, stats, sprite sheets and attack rig.
+const WEAPONS_PATH := "res://data/weapons_catalog.json"
+# Task 14: boss summon items, keys, boss weapons/armor/accessories/pets/mounts, materials.
+const BOSS_ITEMS_PATH := "res://data/boss_items.json"
+const ICON_DIR := "res://assets/items/"
+const ICON_SIZE := 32
+
+const TILE_ITEMS := {
+	Constants.T_GRASS: "grass",
+	Constants.T_DIRT: "dirt",
+	Constants.T_STONE: "stone",
+	Constants.T_SAND: "sand",
+	Constants.T_WOOD: "wood",
+	Constants.T_LEAVES: "leaves",
+	Constants.T_SNOW: "snow",
+	Constants.T_GRAVEL: "gravel",
+	Constants.T_ROAD: "road",
+	Constants.T_COPPER: "copper_ore",
+	Constants.T_IRON: "iron_ore",
+	Constants.T_GOLD: "gold_ore",
+	Constants.T_CRYSTAL: "crystal_ore",
+	Constants.T_OBSIDIAN: "obsidian",
+	Constants.T_BEDROCK: "bedrock",
+	Constants.T_MOSS_STONE: "moss_stone",
+	Constants.T_DARK_STONE: "dark_stone",
+	Constants.T_DEEP_STONE: "deep_stone",
+	Constants.T_CAVE_GRAVEL: "cave_gravel",
+	Constants.T_GLOW_MUSHROOM: "glow_mushroom",
+	Constants.T_CRYSTAL_FORMATION: "crystal_formation",
+	# An exposed vein drops the ore, not the stone it is embedded in, so the
+	# mapping points at the same item the buried vein yields.
+	Constants.T_COPPER_EXPOSED: "copper_ore",
+	Constants.T_IRON_EXPOSED: "iron_ore",
+	Constants.T_GOLD_EXPOSED: "gold_ore",
+	Constants.T_CRYSTAL_EXPOSED: "crystal_ore",
+	Constants.T_OBSIDIAN_EXPOSED: "obsidian",
+	# Built blocks drop themselves, so mining a placed plank wall gives planks
+	# back instead of nothing.
+	Constants.T_PLANKS: "planks",
+	Constants.T_STONE_BRICK: "stone_brick",
+	# T_LAVA is deliberately absent: it is unbreakable, so digging never
+	# succeeds and no drop is ever requested. The item def exists for later use.
+}
+
+# Items that place a tile rather than dropping one. The value is the tile id.
+const PLACEABLE := {
+	"torch": Constants.T_TORCH,
+}
+
+static var _items: Dictionary = {}
+static var _icons: Dictionary = {}
+
+
+static func get_item(id: String) -> ItemDef:
+	_ensure_loaded()
+	var found: Variant = _items.get(id, null)
+	if found == null:
+		return null
+	var def: ItemDef = found
+	return def
+
+
+static func has_item(id: String) -> bool:
+	return get_item(id) != null
+
+
+static func item_for_tile(tile: int) -> String:
+	var found: Variant = TILE_ITEMS.get(tile, "")
+	return str(found)
+
+
+# The tile an item places, or T_AIR when it is not a placeable block. Built from
+# TILE_ITEMS in order, so an ore item places the buried ore, not the exposed one,
+# then overlaid with PLACEABLE: TILE_ITEMS has no torch entry (digging one drops
+# nothing), so without that overlay a torch in the hotbar would stop placing.
+static var _item_tiles: Dictionary = {}
+
+static func tile_for_item(item_id: String) -> int:
+	if _item_tiles.is_empty():
+		for tile_v: Variant in TILE_ITEMS.keys():
+			var id: String = str(TILE_ITEMS[tile_v])
+			if not _item_tiles.has(id):
+				_item_tiles[id] = int(tile_v)
+		_item_tiles.erase("bedrock")
+		for key: Variant in PLACEABLE.keys():
+			_item_tiles[str(key)] = int(PLACEABLE[key])
+	return int(_item_tiles.get(item_id, Constants.T_AIR))
+
+
+static func _ensure_loaded() -> void:
+	if not _items.is_empty():
+		return
+	for record: Dictionary in _read_items(ITEMS_PATH, true):
+		var def: ItemDef = ItemDef.from_json(record)
+		_items[def.id] = def
+	for path: String in [CATALOG_PATH, WEAPONS_PATH, BOSS_ITEMS_PATH]:
+		_merge_records(_read_items(path, false))
+
+
+static func _merge_records(records: Array[Dictionary]) -> void:
+	for record: Dictionary in records:
+		var id: String = str(record.get("id", ""))
+		if id.is_empty():
+			continue
+		if _items.has(id):
+			(_items[id] as ItemDef).merge_catalog(record)
+		else:
+			var def: ItemDef = ItemDef.from_json(record)
+			_items[def.id] = def
+
+
+static func _read_items(path: String, required: bool) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if not FileAccess.file_exists(path):
+		if required:
+			push_error("[Vortex] item file missing: %s" % path)
+		return out
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not (parsed is Dictionary):
+		push_error("[Vortex] item file is not a JSON object: %s" % path)
+		return out
+	var list: Variant = (parsed as Dictionary).get("items", null)
+	if not (list is Array):
+		push_error("[Vortex] item file has no 'items' array: %s" % path)
+		return out
+	for entry: Variant in (list as Array):
+		if entry is Dictionary:
+			out.append(entry as Dictionary)
+	return out
+
+
+# True for the 208 special weapons from data/weapons_catalog.json (they carry an
+# attack "rig") and the 64 boss weapons. The basic tier weapons are not included.
+# special_weapon_ids() lists only the 208 (boss weapons carry a "boss" field).
+static func is_special_weapon(item_id: String) -> bool:
+	var def: ItemDef = get_item(item_id)
+	return def != null and def.raw.has("rig")
+
+
+# A special weapon's full catalog record: weapon_class, element, rig, sprites, ...
+static func weapon_data(item_id: String) -> Dictionary:
+	var def: ItemDef = get_item(item_id)
+	if def == null or not def.raw.has("rig"):
+		return {}
+	return def.raw
+
+
+# All special weapon ids, optionally one class ("warrior", "ranger", "mage", "summoner").
+static func special_weapon_ids(weapon_class: String = "") -> Array[String]:
+	_ensure_loaded()
+	var out: Array[String] = []
+	for id: Variant in _items.keys():
+		var def: ItemDef = _items[id]
+		if def.raw.has("rig") and not def.raw.has("boss") and (weapon_class.is_empty() or str(def.raw.get("weapon_class", "")) == weapon_class):
+			out.append(str(id))
+	out.sort()
+	return out
+
+
+static func all_ids() -> Array:
+	_ensure_loaded()
+	return _items.keys()
+
+
+# The item's 32x32 pixel-art icon. Missing art falls back to a framed square in
+# the item's icon_color, so a new item never shows up blank or crashes the UI.
+static func icon(item_id: String) -> Texture2D:
+	if _icons.has(item_id):
+		return _icons[item_id]
+	var tex: Texture2D = null
+	var def: ItemDef = get_item(item_id)
+	var path: String = ICON_DIR + item_id + ".png"
+	if def != null and not def.icon_path.is_empty():
+		path = def.icon_path
+	if ResourceLoader.exists(path):
+		tex = load(path) as Texture2D
+	if tex == null:
+		tex = _fallback_icon(def.icon_color if def != null else Color.MAGENTA)
+	_icons[item_id] = tex
+	return tex
+
+
+static func _fallback_icon(fill: Color) -> Texture2D:
+	var img := Image.create(ICON_SIZE, ICON_SIZE, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var outline := Color(0.10, 0.10, 0.18)
+	for y in range(6, 26):
+		for x in range(6, 26):
+			var edge: bool = x == 6 or y == 6 or x == 25 or y == 25
+			img.set_pixel(x, y, outline if edge else fill)
+	return ImageTexture.create_from_image(img)

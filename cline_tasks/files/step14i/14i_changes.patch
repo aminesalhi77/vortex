@@ -1,0 +1,780 @@
+diff --git a/scripts/core/game_session.gd b/scripts/core/game_session.gd
+index c33b812..2167efe 100644
+--- a/scripts/core/game_session.gd
++++ b/scripts/core/game_session.gd
+@@ -61,6 +61,33 @@ func active_size_label() -> String:
+ 	return str(active_world.get("size", WorldGenConfig.DEFAULT_SIZE)).capitalize()
+ 
+ 
++# ============================================================
++#	Background world generation (task 14i)
++# ============================================================
++# The creation screen asks for the world as soon as the seed or size changes,
++# shows its map, and main.gd takes the finished grid instead of generating the
++# same world again.
++var pregen: WorldPregen = WorldPregen.new()
++
++
++func _process(_delta: float) -> void:
++	pregen.poll()
++
++
++func request_world_preview(seed_value: int, size_name: String) -> void:
++	pregen.request(seed_value, size_name)
++
++
++# The pre-generated grid for this seed and size, waiting for it if it is still
++# being made, or null when there is none.
++func take_pregenerated(seed_value: int, size_name: String) -> WorldGrid:
++	return pregen.take(seed_value, size_name)
++
++
++func _exit_tree() -> void:
++	pregen.shutdown()
++
++
+ func difficulty() -> String:
+ 	return str(world_draft.get("difficulty", DEFAULT_DIFFICULTY))
+ 
+diff --git a/scripts/main.gd b/scripts/main.gd
+index 492d04f..6d6564f 100644
+--- a/scripts/main.gd
++++ b/scripts/main.gd
+@@ -84,7 +84,12 @@ func _ready() -> void:
+ 	GameSession.active_world = {"seed_text": seed_text, "seed_value": world_seed, "size": world_size}
+ 	print("[Vortex] generating %s world, seed \"%s\" (%d)..." % [world_size, seed_text, world_seed])
+ 	var t0 := Time.get_ticks_msec()
+-	world = WorldData.new(world_seed, world_size)
++	# The creation screen usually generated this world already, for its map
++	# preview; take that grid instead of making the same world twice.
++	var pre: WorldGrid = GameSession.take_pregenerated(world_seed, world_size)
++	world = WorldData.new(world_seed, world_size, pre)
++	if pre != null:
++		print("[Vortex] using the world generated for the preview")
+ 	var t1 := Time.get_ticks_msec()
+ 	print("[Vortex] world ready in %d ms (%d x %d, hash %s)" % [
+ 		t1 - t0, world.width, world.depth, world.grid.world_hash.substr(0, 16),
+diff --git a/scripts/ui/world_create.gd b/scripts/ui/world_create.gd
+index 42d1b3a..3df8934 100644
+--- a/scripts/ui/world_create.gd
++++ b/scripts/ui/world_create.gd
+@@ -26,11 +26,39 @@ var _difficulty_group: ButtonGroup = ButtonGroup.new()
+ var _size: String = WorldGenConfig.DEFAULT_SIZE
+ var _size_group: ButtonGroup = ButtonGroup.new()
+ 
++# Map preview (task 14i). The world for the current seed + size is generated in
++# the background by GameSession.pregen; Create reuses it, so starting is
++# instant. A blank seed field previews (and later creates) _random_text.
++const PREVIEW_SIZE := Vector2(560.0, 250.0)
++const PREVIEW_DELAY := 0.45		# seconds of no typing before a new preview starts
++var _random_text: String = ""
++var _preview_rect: TextureRect
++var _preview_status: Label
++var _preview_bar: ProgressBar
++var _preview_timer: Timer
++
+ 
+ func _ready() -> void:
++	_random_text = WorldSeed.random_text()
+ 	_build()
+ 	_refresh_seed_label(_seed_edit.text)
+ 	_name_edit.grab_focus()
++	GameSession.pregen.preview_ready.connect(_on_preview_ready)
++	_request_preview()
++
++
++func _exit_tree() -> void:
++	if GameSession.pregen.preview_ready.is_connected(_on_preview_ready):
++		GameSession.pregen.preview_ready.disconnect(_on_preview_ready)
++
++
++func _process(_delta: float) -> void:
++	if _preview_bar == null:
++		return
++	var busy := GameSession.pregen.is_busy()
++	_preview_bar.visible = busy
++	if busy:
++		_preview_bar.value = GameSession.pregen.progress()
+ 
+ 
+ func _unhandled_input(event: InputEvent) -> void:
+@@ -54,12 +82,20 @@ func _build() -> void:
+ 	panel.add_theme_stylebox_override("panel", _stylebox(Constants.SKY_COLOR.darkened(0.30), _accent))
+ 	center.add_child(panel)
+ 
++	var outer := VBoxContainer.new()
++	outer.add_theme_constant_override("separation", 8)
++	panel.add_child(outer)
++	outer.add_child(_make_label("World Creation", FONT_TITLE, Color(1, 1, 1)))
++	outer.add_child(_make_spacer(14))
++
++	var columns := HBoxContainer.new()
++	columns.add_theme_constant_override("separation", 28)
++	outer.add_child(columns)
++
+ 	var column := VBoxContainer.new()
+ 	column.add_theme_constant_override("separation", 8)
+-	panel.add_child(column)
+-
+-	column.add_child(_make_label("World Creation", FONT_TITLE, Color(1, 1, 1)))
+-	column.add_child(_make_spacer(14))
++	columns.add_child(column)
++	columns.add_child(_build_preview_column())
+ 
+ 	column.add_child(_make_label("World name", FONT_LABEL, _muted, false))
+ 	_name_edit = _make_field(GameSession.world_name())
+@@ -218,15 +254,84 @@ static func seed_to_int(text: String) -> int:
+ 
+ 
+ func _refresh_seed_label(text: String) -> void:
++	_schedule_preview()
+ 	var trimmed := text.strip_edges()
+ 	if trimmed.is_empty():
+-		_seed_value_label.text = "No seed given — a random one will be drawn and shown in the pause menu."
++		_seed_value_label.text = "No seed typed — using random seed %s (shown in the pause menu)." % _random_text
+ 	elif trimmed.is_valid_int():
+ 		_seed_value_label.text = "Seed value: %s" % trimmed
+ 	else:
+ 		_seed_value_label.text = "Seed value: %d (from the text \"%s\")" % [seed_to_int(trimmed), trimmed]
+ 
+ 
++# ============================================================
++#	Map preview
++# ============================================================
++
++func _build_preview_column() -> VBoxContainer:
++	var col := VBoxContainer.new()
++	col.add_theme_constant_override("separation", 8)
++	col.add_child(_make_label("World map  (yellow mark = where you start)", FONT_LABEL, _muted, false))
++
++	var frame := PanelContainer.new()
++	frame.add_theme_stylebox_override("panel", _stylebox(Color(0.03, 0.03, 0.06), _accent.darkened(0.35)))
++	col.add_child(frame)
++	_preview_rect = TextureRect.new()
++	_preview_rect.custom_minimum_size = PREVIEW_SIZE
++	_preview_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
++	_preview_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
++	_preview_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
++	frame.add_child(_preview_rect)
++
++	_preview_bar = ProgressBar.new()
++	_preview_bar.min_value = 0.0
++	_preview_bar.max_value = 1.0
++	_preview_bar.show_percentage = false
++	_preview_bar.custom_minimum_size = Vector2(PREVIEW_SIZE.x, 8.0)
++	col.add_child(_preview_bar)
++
++	_preview_status = _make_label("", FONT_LABEL, _muted, false)
++	_preview_status.custom_minimum_size = Vector2(PREVIEW_SIZE.x, 0.0)
++	_preview_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
++	col.add_child(_preview_status)
++	col.add_child(_make_label("The whole world, sky to bedrock. Create uses this exact world.", FONT_LABEL, _muted, false))
++
++	_preview_timer = Timer.new()
++	_preview_timer.one_shot = true
++	_preview_timer.wait_time = PREVIEW_DELAY
++	_preview_timer.timeout.connect(_request_preview)
++	add_child(_preview_timer)
++	return col
++
++
++# The seed text the world will actually use: what was typed, or the random
++# seed drawn for a blank field.
++func _effective_seed_text() -> String:
++	var t := _seed_edit.text.strip_edges()
++	return t if not t.is_empty() else _random_text
++
++
++func _schedule_preview() -> void:
++	if _preview_timer != null:
++		_preview_timer.start()
++
++
++func _request_preview() -> void:
++	var seed_text := _effective_seed_text()
++	_preview_status.text = "Generating the %s world for seed \"%s\"…" % [_size, seed_text]
++	GameSession.request_world_preview(seed_to_int(seed_text), _size)
++
++
++func _on_preview_ready(image: Image, seed_value: int, size_name: String) -> void:
++	if seed_value != seed_to_int(_effective_seed_text()) or size_name != _size:
++		return		# an older request finished; the newer one is on its way
++	_preview_rect.texture = ImageTexture.create_from_image(image)
++	var grid: WorldGrid = GameSession.pregen.result_grid
++	_preview_status.text = "Seed \"%s\" · %s · %s x 4,000 · made in %.1f s" % [
++		_effective_seed_text(), size_name.capitalize(), _thousands(grid.width), float(grid.gen_ms) / 1000.0,
++	]
++
++
+ # ============================================================
+ #	Handlers
+ # ============================================================
+@@ -238,6 +343,7 @@ func _on_randomize_pressed() -> void:
+ 
+ func _on_size_pressed(value: String) -> void:
+ 	_size = value
++	_schedule_preview()
+ 
+ 
+ func _on_difficulty_pressed(value: String) -> void:
+@@ -252,7 +358,8 @@ func _on_create_pressed() -> void:
+ 	var world_name := _name_edit.text.strip_edges()
+ 	if world_name.is_empty():
+ 		world_name = GameSession.DEFAULT_WORLD_NAME
+-	var seed_string := WorldSeed.resolve_text(_seed_edit.text)
++	# A blank field creates the random seed the map is already showing.
++	var seed_string := _effective_seed_text()
+ 	GameSession.world_draft = {
+ 		"name": world_name,
+ 		"seed_text": seed_string,
+diff --git a/scripts/world/gen/passes/p40_finalize.gd b/scripts/world/gen/passes/p40_finalize.gd
+new file mode 100644
+index 0000000..534af6f
+--- /dev/null
++++ b/scripts/world/gen/passes/p40_finalize.gd
+@@ -0,0 +1,47 @@
++extends GenPass
++
++# Pass 40 · Phase 11 · finalize
++# Last pass of every world:
++#   - grid.top_solid: the highest non-air tile of each column (cave entrances
++#     and ravines open the surface, so it is not always the surface tile)
++#   - a sampled validation: every 16th column keeps its bedrock floor and
++#     holds only tile ids that have a palette. A failure is pushed as an error
++#     with the seed, so a bad world is caught the moment it is made.
++# The world hash itself is computed by WorldGenerator after this pass.
++
++func _init() -> void:
++	super("finalize", 11)
++
++
++func run(grid: WorldGrid) -> void:
++	var h := grid.height
++	var top := PackedInt32Array()
++	top.resize(grid.width)
++	for cx in grid.width:
++		var base := cx * h
++		# Nothing generates above the surface before task 14j (sky islands);
++		# 14j widens this scan for the columns it builds islands in.
++		var z: int = grid.surface[cx]
++		while z > 3 and grid.tiles[base + z] == 0:
++			z -= 1
++		top[cx] = z
++	grid.top_solid = top
++
++	var known := PackedByteArray()
++	known.resize(256)
++	known[0] = 1
++	for t: Variant in Constants.PALETTES.keys():
++		if int(t) >= 0 and int(t) < 255:
++			known[int(t) + 1] = 1
++	var bad := 0
++	for cx in range(0, grid.width, 16):
++		var base := cx * h
++		for z in 4:
++			if grid.tiles[base + z] != Constants.T_BEDROCK + 1:
++				bad += 1
++		for z in range(0, h, 3):
++			if known[grid.tiles[base + z]] == 0:
++				bad += 1
++	if bad > 0:
++		push_error("[WorldGen] finalize: %d bad cells in seed %d (%s)" % [bad, grid.seed_value, grid.size_name])
++	grid.bad_cells = bad
+diff --git a/scripts/world/gen/world_generator.gd b/scripts/world/gen/world_generator.gd
+index 8c62c59..b0c8943 100644
+--- a/scripts/world/gen/world_generator.gd
++++ b/scripts/world/gen/world_generator.gd
+@@ -18,12 +18,28 @@ const PASS_SCRIPTS: Array[Script] = [
+ 	preload("res://scripts/world/gen/passes/p03_layer_lines.gd"),
+ 	preload("res://scripts/world/gen/passes/p04_fill_columns.gd"),
+ 	preload("res://scripts/world/gen/passes/p05_bedrock.gd"),
++	# Phase 11 — final (task 14i). Always the last pass.
++	preload("res://scripts/world/gen/passes/p40_finalize.gd"),
+ ]
+ 
+ # Pass names to skip (debugging and the determinism tests).
+ var disabled: Dictionary = {}
+ var verbose: bool = false
+ 
++# Per-pass snapshots (task 14i): when set, a PNG of the world is written after
++# every pass as <dir>/<NN>_<pass>.png, at 1/snapshot_scale.
++var snapshot_dir: String = ""
++var snapshot_scale: int = 4
++
++# Background generation (the creation-screen preview, later the loading screen)
++# runs this on a worker thread. The main thread may set cancel_requested; the
++# generator stops at the next pass boundary and returns null. passes_done is
++# read by the main thread for a progress bar. Both are plain ints/bools, so a
++# torn read is impossible.
++var cancel_requested: bool = false
++var passes_done: int = 0
++var passes_total: int = 0
++
+ 
+ static func create_passes() -> Array[GenPass]:
+ 	var out: Array[GenPass] = []
+@@ -45,10 +61,15 @@ func generate(world_seed: int, size_name: String) -> WorldGrid:
+ 	var grid := WorldGrid.new()
+ 	grid.setup(world_seed, size)
+ 	var passes := create_passes()
++	passes_total = passes.size()
++	passes_done = 0
+ 	var started := Time.get_ticks_msec()
+ 	for i in passes.size():
++		if cancel_requested:
++			return null
+ 		var p: GenPass = passes[i]
+ 		if disabled.has(p.pass_name):
++			passes_done = i + 1
+ 			continue
+ 		pass_started.emit(p.pass_name, i, passes.size())
+ 		var t0 := Time.get_ticks_msec()
+@@ -57,6 +78,13 @@ func generate(world_seed: int, size_name: String) -> WorldGrid:
+ 		var ms := Time.get_ticks_msec() - t0
+ 		grid.pass_times_ms[p.pass_name] = ms
+ 		grid.pass_order.append(p.pass_name)
++		# A planner's output is hashed on its own, so tests can prove that
++		# adding, removing or reordering other passes leaves it unchanged.
++		if grid.plans.has(p.pass_name):
++			grid.plan_hashes[p.pass_name] = plan_hash(grid.plans[p.pass_name])
++		if not snapshot_dir.is_empty():
++			WorldgenDebug.export_png(grid, snapshot_dir.path_join("%02d_%s.png" % [i + 1, p.pass_name]), snapshot_scale)
++		passes_done = i + 1
+ 		if verbose:
+ 			print("[WorldGen] %-18s %6d ms" % [p.pass_name, ms])
+ 	grid.gen_ms = Time.get_ticks_msec() - started
+@@ -66,3 +94,11 @@ func generate(world_seed: int, size_name: String) -> WorldGrid:
+ 			size, grid.width, grid.height, world_seed, grid.gen_ms, grid.world_hash.substr(0, 16),
+ 		])
+ 	return grid
++
++
++# SHA-256 of a plan (arrays/dictionaries of numbers and strings).
++static func plan_hash(plan: Variant) -> String:
++	var ctx := HashingContext.new()
++	ctx.start(HashingContext.HASH_SHA256)
++	ctx.update(var_to_bytes(plan))
++	return ctx.finish().hex_encode()
+diff --git a/scripts/world/gen/world_grid.gd b/scripts/world/gen/world_grid.gd
+index 7a8141a..8f7ce44 100644
+--- a/scripts/world/gen/world_grid.gd
++++ b/scripts/world/gen/world_grid.gd
+@@ -34,6 +34,7 @@ var meta: PackedByteArray = PackedByteArray()
+ var surface: PackedInt32Array = PackedInt32Array()
+ var biome: PackedByteArray = PackedByteArray()
+ var rock_line: PackedInt32Array = PackedInt32Array()		# Z of the topsoil rock line
++var top_solid: PackedInt32Array = PackedInt32Array()		# highest non-air tile (pass finalize)
+ var layer_lines: Array[PackedInt32Array] = []				# 5 arrays of boundary Z
+ 
+ # Plans and records (filled by later tasks).
+@@ -50,6 +51,7 @@ var pass_times_ms: Dictionary = {}
+ var pass_order: Array[String] = []
+ var gen_ms: int = 0
+ var world_hash: String = ""
++var bad_cells: int = 0			# sampled validation result (pass finalize)
+ 
+ 
+ func setup(seed_val: int, size: String) -> void:
+diff --git a/scripts/world/gen/world_pregen.gd b/scripts/world/gen/world_pregen.gd
+new file mode 100644
+index 0000000..1663ea6
+--- /dev/null
++++ b/scripts/world/gen/world_pregen.gd
+@@ -0,0 +1,130 @@
++class_name WorldPregen
++extends RefCounted
++
++# ============================================================
++#	Background world generation (task 14i)
++# ============================================================
++#	The creation screen asks for a world as soon as the seed or size changes.
++#	It is generated on a WorkerThreadPool task, turned into a small preview
++#	map, and kept: when the player presses Create, main.gd takes this grid
++#	instead of generating the same world a second time.
++#
++#	Owned by the GameSession autoload, so it survives the scene change.
++#	GameSession calls poll() every frame; everything that touches nodes or
++#	textures happens there, on the main thread.
++# ============================================================
++
++signal preview_ready(image: Image, seed_value: int, size_name: String)
++
++const PREVIEW_WIDTH := 560
++
++var _task_id: int = -1
++var _gen: WorldGenerator = null
++var _running_key: String = ""
++
++# What was asked for most recently.
++var _want_seed: int = 0
++var _want_size: String = ""
++var _want_key: String = ""
++
++# Written by the worker, read by poll() only after the task completed.
++var _work_grid: WorldGrid = null
++var _work_image: Image = null
++
++# The last finished world.
++var result_grid: WorldGrid = null
++var result_image: Image = null
++var result_key: String = ""
++
++
++static func key_for(seed_value: int, size_name: String) -> String:
++	return "%d|%s|%d" % [seed_value, size_name, WorldGenConfig.GEN_VERSION]
++
++
++func request(seed_value: int, size_name: String) -> void:
++	_want_seed = seed_value
++	_want_size = size_name
++	_want_key = key_for(seed_value, size_name)
++	if _want_key == result_key or _want_key == _running_key:
++		if _want_key == result_key and result_image != null:
++			preview_ready.emit(result_image, seed_value, size_name)
++		return
++	if _task_id >= 0:
++		# Stop at the next pass boundary; poll() starts the new one after.
++		_gen.cancel_requested = true
++		return
++	_start()
++
++
++func is_busy() -> bool:
++	return _task_id >= 0
++
++
++# 0..1 for a progress bar.
++func progress() -> float:
++	if _gen == null or _gen.passes_total == 0:
++		return 0.0
++	return float(_gen.passes_done) / float(_gen.passes_total)
++
++
++func poll() -> void:
++	if _task_id < 0 or not WorkerThreadPool.is_task_completed(_task_id):
++		return
++	_finish_task()
++	if _want_key != "" and _want_key != result_key:
++		_start()
++
++
++# The grid for this seed and size: the finished one, or the one still being
++# generated (this waits for it). null when nothing matches; the caller then
++# generates synchronously.
++func take(seed_value: int, size_name: String) -> WorldGrid:
++	var key := key_for(seed_value, size_name)
++	if _task_id >= 0 and _running_key == key:
++		WorkerThreadPool.wait_for_task_completion(_task_id)
++		_finish_task()
++	if result_key == key:
++		return result_grid
++	return null
++
++
++# Stop and wait (game exit, or before freeing memory).
++func shutdown() -> void:
++	if _task_id >= 0:
++		_gen.cancel_requested = true
++		WorkerThreadPool.wait_for_task_completion(_task_id)
++		_task_id = -1
++		_running_key = ""
++
++
++func _start() -> void:
++	_gen = WorldGenerator.new()
++	_running_key = _want_key
++	_work_grid = null
++	_work_image = null
++	var seed_value := _want_seed
++	var size_name := _want_size
++	_task_id = WorkerThreadPool.add_task(_work.bind(_gen, seed_value, size_name), false, "world preview")
++
++
++func _work(gen: WorldGenerator, seed_value: int, size_name: String) -> void:
++	var grid := gen.generate(seed_value, size_name)
++	if grid == null:
++		return
++	_work_image = WorldgenDebug.preview(grid, PREVIEW_WIDTH)
++	_work_grid = grid
++
++
++func _finish_task() -> void:
++	WorkerThreadPool.wait_for_task_completion(_task_id)
++	_task_id = -1
++	var key := _running_key
++	_running_key = ""
++	if _work_grid == null:
++		return		# cancelled
++	result_grid = _work_grid
++	result_image = _work_image
++	result_key = key
++	_work_grid = null
++	_work_image = null
++	preview_ready.emit(result_image, result_grid.seed_value, result_grid.size_name)
+diff --git a/scripts/world/gen/worldgen_debug.gd b/scripts/world/gen/worldgen_debug.gd
+new file mode 100644
+index 0000000..09c517f
+--- /dev/null
++++ b/scripts/world/gen/worldgen_debug.gd
+@@ -0,0 +1,143 @@
++class_name WorldgenDebug
++extends RefCounted
++
++# ============================================================
++#	World maps: the generated grid as a picture (task 14i)
++# ============================================================
++#	Skill rule: "See before you tune." Every pass can be looked at as a PNG,
++#	1 pixel = 1 tile (or shrunk by `scale`), one colour per tile type.
++#	  - render()   any scale, for files and per-pass snapshots
++#	  - preview()  a small map for the world creation screen
++#	Pure data: safe to call from a worker thread.
++# ============================================================
++
++const SKY := Color8(122, 165, 235)
++const CAVE_AIR := Color8(14, 14, 22)
++const SPAWN_MARK := Color8(255, 214, 64)
++# Debug colours per cave system, so a map shows which pass carved what.
++const CAVE_COLORS := {
++	Constants.CAVE_POCKET: Color8(40, 34, 30),
++	Constants.CAVE_TUNNEL: Color8(26, 22, 30),
++	Constants.CAVE_CHAMBER: Color8(48, 20, 44),
++	Constants.CAVE_CAVERN: Color8(20, 34, 52),
++}
++
++
++# 256 x 3 bytes: tile byte (id + 1) -> RGB. Index 0 (air) is filled per pixel.
++static func palette() -> PackedByteArray:
++	var lut := PackedByteArray()
++	lut.resize(256 * 3)
++	lut.fill(255)		# unknown ids show white
++	for t: Variant in Constants.PALETTES.keys():
++		var id: int = int(t) + 1
++		if id <= 0 or id > 255:
++			continue
++		var c: Color = Constants.top_color(int(t))
++		lut[id * 3] = c.r8
++		lut[id * 3 + 1] = c.g8
++		lut[id * 3 + 2] = c.b8
++	return lut
++
++
++# The whole world at 1/scale. Row 0 is the top of the sky.
++# cave_colors: tint cave air by the cave system that carved it.
++static func render(grid: WorldGrid, scale: int = 1, cave_colors: bool = true) -> Image:
++	scale = maxi(scale, 1)
++	var w := int(ceil(float(grid.width) / float(scale)))
++	var h := int(ceil(float(grid.height) / float(scale)))
++	var lut := palette()
++	var rgb := PackedByteArray()
++	rgb.resize(w * h * 3)
++	var sky := [SKY.r8, SKY.g8, SKY.b8]
++	var cave := [CAVE_AIR.r8, CAVE_AIR.g8, CAVE_AIR.b8]
++	var cave_lut := {}
++	for k: Variant in CAVE_COLORS.keys():
++		var c: Color = CAVE_COLORS[k]
++		cave_lut[int(k)] = [c.r8, c.g8, c.b8]
++	for px in w:
++		var cx := mini(px * scale, grid.width - 1)
++		var base := cx * grid.height
++		var surf: int = grid.surface[cx]
++		for py in h:
++			var z := grid.height - 1 - mini(py * scale, grid.height - 1)
++			var v: int = grid.tiles[base + z]
++			var o := (py * w + px) * 3
++			if v == 0:
++				var col: Array = sky
++				if z <= surf:
++					col = cave
++					if cave_colors:
++						var cat: int = grid.meta[base + z] & WorldGrid.META_CAVE_MASK
++						if cave_lut.has(cat):
++							col = cave_lut[cat]
++				rgb[o] = col[0]
++				rgb[o + 1] = col[1]
++				rgb[o + 2] = col[2]
++			else:
++				rgb[o] = lut[v * 3]
++				rgb[o + 1] = lut[v * 3 + 1]
++				rgb[o + 2] = lut[v * 3 + 2]
++	return Image.create_from_data(w, h, false, Image.FORMAT_RGB8, rgb)
++
++
++# A small whole-world map for the creation screen, `width_px` wide. Each pixel
++# looks at a 3 x 3 spread of tiles in its block, so caves narrower than one
++# pixel still show up instead of vanishing between samples.
++static func preview(grid: WorldGrid, width_px: int = 560) -> Image:
++	var scale := maxi(int(ceil(float(grid.width) / float(width_px))), 1)
++	var w := int(ceil(float(grid.width) / float(scale)))
++	var h := int(ceil(float(grid.height) / float(scale)))
++	var lut := palette()
++	var rgb := PackedByteArray()
++	rgb.resize(w * h * 3)
++	var step := maxi(scale / 3, 1)
++	for px in w:
++		var cx0 := px * scale
++		for py in h:
++			var z0 := grid.height - 1 - py * scale
++			var caves := 0
++			var center := 0
++			var center_z := z0
++			var center_x := mini(cx0 + scale / 2, grid.width - 1)
++			for sx in 3:
++				var cx := mini(cx0 + sx * step, grid.width - 1)
++				var base := cx * grid.height
++				var surf: int = grid.surface[cx]
++				for sz in 3:
++					var z := maxi(z0 - sz * step, 0)
++					if grid.tiles[base + z] == 0 and z <= surf:
++						caves += 1
++			center_z = maxi(z0 - scale / 2, 0)
++			center = grid.tiles[center_x * grid.height + center_z]
++			var o := (py * w + px) * 3
++			if caves >= 3:
++				rgb[o] = CAVE_AIR.r8
++				rgb[o + 1] = CAVE_AIR.g8
++				rgb[o + 2] = CAVE_AIR.b8
++			elif center == 0:
++				var under := center_z <= grid.surface[center_x]
++				var c: Color = CAVE_AIR if under else SKY
++				rgb[o] = c.r8
++				rgb[o + 1] = c.g8
++				rgb[o + 2] = c.b8
++			else:
++				rgb[o] = lut[center * 3]
++				rgb[o + 1] = lut[center * 3 + 1]
++				rgb[o + 2] = lut[center * 3 + 2]
++	var img := Image.create_from_data(w, h, false, Image.FORMAT_RGB8, rgb)
++	# Spawn marker: a short yellow post standing on the surface at x = 0.
++	var spx := (grid.half_width) / scale
++	var spy := (grid.height - 1 - grid.surface[grid.half_width]) / scale
++	for dy in range(1, 6):
++		for dx in range(-1, 2):
++			var mx := spx + dx
++			var my := spy - dy
++			if mx >= 0 and mx < w and my >= 0 and my < h:
++				img.set_pixel(mx, my, SPAWN_MARK)
++	return img
++
++
++static func export_png(grid: WorldGrid, path: String, scale: int = 1, cave_colors: bool = true) -> Error:
++	var img := render(grid, scale, cave_colors)
++	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
++	return img.save_png(path)
+diff --git a/tests/worldgen_map.gd b/tests/worldgen_map.gd
+new file mode 100644
+index 0000000..4f01bc5
+--- /dev/null
++++ b/tests/worldgen_map.gd
+@@ -0,0 +1,54 @@
++extends SceneTree
++
++# World map tool (task 14i). Not a test: run it to SEE a world before tuning.
++#
++#   godot --headless -s res://tests/worldgen_map.gd -- --seed vael --size small
++#   godot --headless -s res://tests/worldgen_map.gd -- --seed 42 --size medium --scale 4 --snapshots
++#
++#   --seed TEXT      seed text, as typed on the creation screen (default 20260227)
++#   --size NAME      test | small | medium | large | massive (default small)
++#   --scale N        1 pixel = N x N tiles (default 2; 1 = full size)
++#   --snapshots      also write one picture after every pass
++#   --plain          cave air black instead of coloured by cave system
++#
++# Writes to user://worldgen_maps/ and prints the absolute paths.
++
++func _initialize() -> void:
++	var args := _parse(OS.get_cmdline_user_args())
++	var seed_text: String = args.get("seed", "20260227")
++	var size: String = args.get("size", "small")
++	var scale := int(args.get("scale", "2"))
++	var seed_value := WorldSeed.to_int(seed_text)
++	var out_dir := ProjectSettings.globalize_path("user://worldgen_maps")
++	var name := "%s_%s" % [seed_text.to_lower().replace(" ", "_"), size]
++
++	var gen := WorldGenerator.new()
++	gen.verbose = true
++	if args.has("snapshots"):
++		gen.snapshot_dir = out_dir.path_join(name + "_passes")
++		gen.snapshot_scale = maxi(scale, 4)
++	var grid := gen.generate(seed_value, size)
++	var path := out_dir.path_join(name + ".png")
++	var err := WorldgenDebug.export_png(grid, path, scale, not args.has("plain"))
++	print("[worldgen_map] %s  (%s)" % [path, error_string(err)])
++	WorldgenDebug.preview(grid, WorldPregen.PREVIEW_WIDTH).save_png(out_dir.path_join(name + "_preview.png"))
++	print("[worldgen_map] %s" % out_dir.path_join(name + "_preview.png"))
++	if args.has("snapshots"):
++		print("[worldgen_map] per-pass pictures in %s" % gen.snapshot_dir)
++	quit(0 if err == OK else 1)
++
++
++func _parse(list: PackedStringArray) -> Dictionary:
++	var out := {}
++	var i := 0
++	while i < list.size():
++		var a := list[i]
++		if a.begins_with("--"):
++			var key := a.substr(2)
++			if i + 1 < list.size() and not list[i + 1].begins_with("--"):
++				out[key] = list[i + 1]
++				i += 1
++			else:
++				out[key] = "true"
++		i += 1
++	return out
+diff --git a/tests/worldgen_probe.gd b/tests/worldgen_probe.gd
+index 9c66cf7..80d0466 100644
+--- a/tests/worldgen_probe.gd
++++ b/tests/worldgen_probe.gd
+@@ -39,6 +39,7 @@ func _initialize() -> void:
+ 	_surface_checks(small)
+ 	_layer_checks(small)
+ 	_seed_checks(test_a, test_b)
++	_map_checks(test_a, test_b)
+ 
+ 	print("\nelapsed: %d ms" % (Time.get_ticks_msec() - t0))
+ 	print("SKIP=%d (checks for passes not built yet)" % _skip)
+@@ -226,6 +227,45 @@ func _seed_checks(a: WorldGrid, b: WorldGrid) -> void:
+ 		"same seed + size twice -> identical hash %s...; another seed differs" % a.world_hash.substr(0, 12))
+ 
+ 
++# ===========================================================
++#	W9-W12: plans, maps, preview (task 14i)
++# ===========================================================
++
++func _map_checks(a: WorldGrid, b: WorldGrid) -> void:
++	var same := a.plan_hashes.size() > 0 and a.plan_hashes == b.plan_hashes
++	_check("W9", "finalize", same,
++		"every planner's plan hash is identical across two runs (%d plans: %s)" % [a.plan_hashes.size(), ", ".join(a.plan_hashes.keys())])
++
++	# Planners read only config + frame, never tiles: switching off the
++	# stampers that fill and floor the world must not change any plan.
++	print("  (an 'ERROR: finalize' line next is expected: bedrock is switched off on purpose)")
++	var gen := WorldGenerator.new()
++	gen.disabled = {"fill_columns": true, "bedrock": true}
++	var c := gen.generate(SEED, "test")
++	var changed: Array[String] = []
++	for k: String in a.plan_hashes.keys():
++		if c.plan_hashes.get(k, "") != a.plan_hashes[k]:
++			changed.append(k)
++	_check("W10", "finalize", changed.is_empty() and c.plan_hashes.size() == a.plan_hashes.size(),
++		"plans are unchanged with fill_columns and bedrock switched off (changed: %s)" % str(changed))
++
++	var img := WorldgenDebug.render(a, 4)
++	var colors := {}
++	for y in range(0, img.get_height(), 7):
++		for x in range(0, img.get_width(), 7):
++			colors[img.get_pixel(x, y).to_rgba32()] = true
++	_check("W11", "finalize", img.get_width() == 600 and img.get_height() == 1000 and colors.size() >= 8,
++		"map at 1/4 is 600 x 1,000 px with %d colours (>= 8)" % colors.size())
++
++	var t0 := Time.get_ticks_msec()
++	var prev := WorldgenDebug.preview(a, WorldPregen.PREVIEW_WIDTH)
++	var ms := Time.get_ticks_msec() - t0
++	var sky := prev.get_pixel(prev.get_width() / 2, 2).is_equal_approx(WorldgenDebug.SKY)
++	var deep := not prev.get_pixel(prev.get_width() / 2, prev.get_height() - 3).is_equal_approx(WorldgenDebug.SKY)
++	_check("W12", "finalize", prev.get_width() <= WorldPregen.PREVIEW_WIDTH and prev.get_width() * 2 >= WorldPregen.PREVIEW_WIDTH and sky and deep and a.bad_cells == 0,
++		"preview map is %d x %d px (sky on top, rock below) in %d ms; finalize found %d bad cells" % [prev.get_width(), prev.get_height(), ms, a.bad_cells])
++
++
+ # ===========================================================
+ #	Helpers
+ # ===========================================================

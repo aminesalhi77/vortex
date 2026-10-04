@@ -14,6 +14,11 @@ signal died(info: DamageInfo)
 
 var hp: int = 0
 var dead: bool = false
+## Set every frame by StatusEffects (bosses): damage taken multiplier and extra defense.
+var incoming_mult: float = 1.0
+var defense_bonus: int = 0
+## Set every frame by Bosses from StatusEffects: healing multiplier (Rot Bloom, Forgotten = 0).
+var heal_mult: float = 1.0
 var _invuln_left: float = 0.0
 
 
@@ -32,13 +37,15 @@ func is_invulnerable() -> bool:
 
 ## Returns the damage actually dealt (0 = ignored).
 func take_damage(info: DamageInfo) -> int:
-	if dead or info.team == team or _invuln_left > 0.0:
+	if dead or info.team == team or (_invuln_left > 0.0 and not info.dot):
 		return 0
-	var dmg: int = maxi(info.amount - int(defense * 0.5), 1)
+	var amount: int = int(roundf(info.amount * incoming_mult))
+	var dmg: int = maxi(amount - int(maxi(defense + defense_bonus, 0) * 0.5), 1)
 	if info.crit:
 		dmg *= 2
 	hp = maxi(hp - dmg, 0)
-	_invuln_left = invuln_time
+	if not info.dot:
+		_invuln_left = invuln_time
 	damaged.emit(info, dmg)
 	if hp == 0:
 		dead = true
@@ -47,8 +54,10 @@ func take_damage(info: DamageInfo) -> int:
 
 
 func heal(amount: int) -> void:
-	if dead or amount <= 0:
+	if dead or amount <= 0 or heal_mult <= 0.0:
 		return
+	if heal_mult != 1.0:
+		amount = maxi(int(roundf(amount * heal_mult)), 1)
 	var before: int = hp
 	hp = mini(hp + amount, max_hp)
 	if hp > before:

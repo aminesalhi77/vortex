@@ -1,0 +1,6361 @@
+{
+	"_comment": "Generated from the boss design source (docs/bosses/BOSS_BIBLE.md). Edit the source, not this file.",
+	"version": 1,
+	"bosses": {
+		"buried_king": {
+			"id": "buried_king",
+			"num": "1",
+			"name": "The Buried King",
+			"title": "Last Lord of Durn",
+			"main": true,
+			"slot": 1,
+			"biome": "Stonebeds",
+			"depth": [
+				30,
+				60
+			],
+			"method": "Ground melee",
+			"archetype": "Bruiser",
+			"sprite_size": [
+				96,
+				112
+			],
+			"move": 4.5,
+			"stats": {
+				"hp": 800,
+				"defense": 6,
+				"contact": 18,
+				"melee": 24,
+				"ranged": 14,
+				"magic": null,
+				"summon": 10,
+				"kb": 0.85,
+				"move": 4.5,
+				"atk": 0.6,
+				"sight": 40
+			},
+			"class_mult": {
+				"warrior": 0.85,
+				"ranger": 0.85,
+				"mage": 1.15,
+				"summoner": 1.15
+			},
+			"phases": [
+				[
+					1.0,
+					0.5
+				],
+				[
+					0.5,
+					0.0
+				]
+			],
+			"phase_names": [
+				"The King Receives",
+				"The Court Answers"
+			],
+			"enrage": {
+				"cond": "You leave the throne chamber (more than 40 tiles from where he rose) or the fight passes 3:00",
+				"effect": "'There is no door in a tomb': the chamber seals with rubble, +50% damage, ×1.5 move speed, Throne Quake every 6 s."
+			},
+			"states": {
+				"stalk": {
+					"name": "Stalk",
+					"tele": 0.0,
+					"dur": 2.0,
+					"dmg": 18,
+					"cd": 0.0,
+					"next": "pattern",
+					"phase": 1
+				},
+				"grave_sweep": {
+					"name": "Grave Sweep",
+					"tele": 0.6,
+					"dur": 0.35,
+					"dmg": 24,
+					"cd": 1.2,
+					"next": "stalk",
+					"phase": 1,
+					"radius": 64,
+					"arc": 180
+				},
+				"charge": {
+					"name": "Charge",
+					"tele": 0.5,
+					"dur": 1.2,
+					"dmg": 26,
+					"cd": 2.0,
+					"next": "stalk",
+					"phase": 1,
+					"speed": 192,
+					"max_tiles": 14,
+					"self_stun": 1.0
+				},
+				"bone_scatter": {
+					"name": "Bone Scatter",
+					"tele": 0.8,
+					"dur": 0.4,
+					"dmg": 20,
+					"cd": 3.0,
+					"next": "royal_guard",
+					"phase": 1,
+					"wave_tiles": 8,
+					"bones": 6,
+					"bone_dmg": 14
+				},
+				"royal_guard": {
+					"name": "Royal Guard",
+					"tele": 0.2,
+					"dur": 1.5,
+					"dmg": 0,
+					"cd": 0.0,
+					"next": "grave_grasp",
+					"phase": 1,
+					"block": 0.8,
+					"reflect": 0.3
+				},
+				"grave_grasp": {
+					"name": "Grave Grasp",
+					"tele": 0.7,
+					"dur": 0.5,
+					"dmg": 16,
+					"cd": 4.0,
+					"next": "grave_sweep",
+					"phase": 1,
+					"columns": 3
+				},
+				"crown_toss": {
+					"name": "Crown Toss",
+					"tele": 0.5,
+					"dur": 2.2,
+					"dmg": 18,
+					"cd": 7.0,
+					"next": "stalk",
+					"phase": 2,
+					"range_tiles": 16,
+					"vuln": 0.2
+				},
+				"raise_court": {
+					"name": "Raise the Court",
+					"tele": 1.0,
+					"dur": 0.6,
+					"dmg": 10,
+					"cd": 12.0,
+					"next": "stalk",
+					"phase": 2,
+					"count": 2,
+					"minion_hp": 60,
+					"max_alive": 4
+				},
+				"throne_quake": {
+					"name": "Throne Quake",
+					"tele": 1.2,
+					"dur": 1.0,
+					"dmg": 22,
+					"cd": 9.0,
+					"next": "stalk",
+					"phase": 2,
+					"columns": 5
+				}
+			},
+			"pattern": {
+				"1": [
+					"grave_sweep",
+					"stalk",
+					"charge",
+					"stalk",
+					"bone_scatter",
+					"royal_guard",
+					"grave_grasp"
+				],
+				"2": [
+					"grave_sweep",
+					"crown_toss",
+					"stalk",
+					"bone_scatter",
+					"royal_guard",
+					"grave_grasp",
+					"raise_court",
+					"charge",
+					"throne_quake"
+				]
+			},
+			"effects": {
+				"gravebound": {
+					"name": "Gravebound",
+					"root": 1.2
+				},
+				"crowns_tithe": {
+					"name": "Crown's Tithe",
+					"coin_pct": 0.02
+				}
+			},
+			"summon": {
+				"item": "tarnished_crown",
+				"item_name": "Tarnished Crown",
+				"recipe": "10 Stone + 6 Copper Bar + 5 Bone + 1 Skull",
+				"station": "Workbench",
+				"time": "Any",
+				"where": "Any open chamber in the Stonebeds band (depth 30–60). Inside a generated throne room it uses that room.",
+				"warning": "The stone beneath you begins to grind, like old teeth...",
+				"warning_color": "#FFFFFF",
+				"warn_tier": 1,
+				"conditions": [
+					"Mine 300 stone-type blocks (stone, dark stone, moss stone) while in the Stonebeds band",
+					"Open 3 treasure chests below depth 10",
+					"Be at depth 40–60 carrying at least 1 Skull"
+				],
+				"altar_cost": "25% of your current HP + 50 copper coins; altar cooldown 1 in-game day"
+			},
+			"lighting": {
+				"arena": "Warm dim amber (0.55, 0.45, 0.32) — torch-lit tomb; the throne casts a cold green moss glow",
+				"boss": "Ember-red point light on the eye (radius 3 tiles), flares to 6 tiles on every telegraph",
+				"flashes": "White-gold flash 0.08 s on Bone Scatter impact; red pulse on enrage"
+			},
+			"music": {
+				"track": "Throne of Dust",
+				"file": "res://assets/audio/music/bosses/boss_01_buried_king_throne_of_dust.ogg",
+				"stinger": "res://assets/audio/music/bosses/stingers/boss_01_buried_king_throne_of_dust_stinger.ogg",
+				"bpm": 92,
+				"key": "D Phrygian",
+				"meter": "4/4"
+			},
+			"sfx": {
+				"roar": "res://assets/audio/sfx/bosses/buried_king/roar.ogg",
+				"hurt": "res://assets/audio/sfx/bosses/buried_king/hurt.ogg",
+				"melee": "res://assets/audio/sfx/bosses/buried_king/melee.ogg",
+				"projectile": "res://assets/audio/sfx/bosses/buried_king/projectile.ogg",
+				"spell": "res://assets/audio/sfx/bosses/buried_king/spell.ogg",
+				"summon": "res://assets/audio/sfx/bosses/buried_king/summon.ogg",
+				"aoe": "res://assets/audio/sfx/bosses/buried_king/aoe.ogg",
+				"phase": "res://assets/audio/sfx/bosses/buried_king/phase.ogg",
+				"death": "res://assets/audio/sfx/bosses/buried_king/death.ogg",
+				"ambient": "res://assets/audio/sfx/bosses/buried_king/ambient.ogg",
+				"summon_item": "res://assets/audio/sfx/bosses/buried_king/summon_item.ogg"
+			},
+			"voice": "res://assets/audio/sfx/bosses/buried_king/voice.ogg",
+			"dialogue": {
+				"intro": [
+					"Another grave-robber. Kneel, and I'll make it quick."
+				],
+				"taunt": [
+					"You dig like a dog. You'll die like one.",
+					"My court had better manners than you.",
+					"This crown outlived nine cities. It will outlive you.",
+					"Crawl back to the surface, worm.",
+					"Kneel!"
+				],
+				"hit": [
+					"Feel that? That is royalty.",
+					"Your coin is mine now. Tithe!"
+				],
+				"low": [
+					"Your bones will make a fine footstool."
+				],
+				"phase": [
+					"Court! Rise for your king!"
+				],
+				"enrage": [
+					"Running? There is no door in a tomb."
+				],
+				"player_death": [
+					"Another subject for the Stonebeds."
+				],
+				"death": [
+					"The Silence... was it... ours...?"
+				]
+			},
+			"loot": {
+				"key": {
+					"id": "durn_signet",
+					"name": "Signet of Durn",
+					"desc": "The King's seal-ring. Holding it lets iron ore 'wake' — it can be mined."
+				},
+				"coins": [
+					300,
+					600
+				],
+				"weapons": [
+					{
+						"id": "buried_king_warrior_wpn",
+						"cls": "warrior",
+						"type": "greatsword",
+						"base": "grave_claymore",
+						"name": "Courtier-Breaker",
+						"dmg": 30,
+						"special": "Every 3rd swing sheds 2 bone shards (8 dmg each)."
+					},
+					{
+						"id": "buried_king_mage_wpn",
+						"cls": "mage",
+						"type": "scepter",
+						"base": "grave_crozier",
+						"name": "Crozier of Durn",
+						"dmg": 22,
+						"special": "Bolt splits into 3 bone shards on hit · 8 mana."
+					},
+					{
+						"id": "buried_king_ranger_wpn",
+						"cls": "ranger",
+						"type": "bow",
+						"base": "marrow_recurve",
+						"name": "Tithe-Taker",
+						"dmg": 20,
+						"special": "Crits knock 1–3 copper coins out of the target."
+					},
+					{
+						"id": "buried_king_summoner_wpn",
+						"cls": "summoner",
+						"type": "staff",
+						"base": "null_skull_staff",
+						"name": "Scepter of the Sealed Court",
+						"dmg": 14,
+						"special": "Summons a risen courtier (bone minion) that taunts enemies."
+					}
+				],
+				"armor": {
+					"set": "Mossbone Regalia",
+					"pieces": [
+						[
+							"mossbone_crown",
+							"Moss Crown",
+							"head",
+							3
+						],
+						[
+							"mossbone_cuirass",
+							"Mossbone Cuirass",
+							"body",
+							4
+						],
+						[
+							"mossbone_greaves",
+							"Grave Greaves",
+							"legs",
+							3
+						]
+					],
+					"bonus": "Royal Guard: taking a hit grants +4 defense for 4 s (10 s cooldown)."
+				},
+				"accessory": {
+					"id": "unbent_knee",
+					"name": "The Unbent Knee",
+					"effect": "Immune to Gravebound/root; stuns on you last 50% shorter."
+				},
+				"pet": {
+					"id": "buried_king_pet",
+					"name": "Little Lord",
+					"behavior": "Follows you; pulls coins within 6 tiles to you.",
+					"flavor": "A knee-high skeleton wearing an oversized mossy crown that keeps slipping over its eyes."
+				},
+				"mount": {
+					"id": "buried_king_mount",
+					"name": "Throne Crawler",
+					"speed": "2.2× walk",
+					"special": "Landing stomp damages enemies (15) and you take no fall damage",
+					"how": "Use the 'Throne Key' item (mount slot)"
+				},
+				"vanity": [
+					{
+						"id": "crown_of_durn",
+						"name": "Crown of Durn (vanity)",
+						"what": "The mossy crown, with a faint gold glint."
+					}
+				],
+				"materials": [
+					{
+						"id": "royal_bone",
+						"name": "Royal Bone",
+						"amount": [
+							5,
+							10
+						],
+						"use": "Tier-1/2 armor (Mossbone Regalia), iron-tier upgrades"
+					},
+					{
+						"id": "kingsdust",
+						"name": "Kingsdust",
+						"amount": [
+							1,
+							3
+						],
+						"use": "Tier-2 weapons; First Visitor summon"
+					}
+				]
+			},
+			"unlocks": {
+				"ore": "Iron ore (depth 30–120) wakes: its veins can now be mined (needs a copper pickaxe or better)",
+				"station": "Anvil recipe unlocked (iron anvil)",
+				"area": "The rubble seal at the bottom of the Stonebeds cracks: the way into the Crystal Caverns opens",
+				"npc": "The Blacksmith moves in (needs a valid house)",
+				"world": "Durn's carved tablets in the Stonebeds become readable (first lore)",
+				"recipes": "Iron tools, weapons and armor; Mossbone Regalia; Tuning Shard (Choir summon)",
+				"ability": "Dash (double-tap a direction, 0.6 s cooldown)"
+			}
+		},
+		"choir": {
+			"id": "choir",
+			"num": "2",
+			"name": "The Choir",
+			"title": "Three Voices, One Throat",
+			"main": true,
+			"slot": 2,
+			"biome": "Crystal Caverns",
+			"depth": [
+				100,
+				200
+			],
+			"method": "Flying mage",
+			"archetype": "Caster (phase 1) → Summoner (phase 2)",
+			"sprite_size": [
+				160,
+				120
+			],
+			"move": 7.0,
+			"stats": {
+				"hp": 2000,
+				"defense": 8,
+				"contact": 22,
+				"melee": null,
+				"ranged": 18,
+				"magic": 26,
+				"summon": 14,
+				"kb": 1.0,
+				"move": 7.0,
+				"atk": 0.8,
+				"sight": 48
+			},
+			"class_mult": {
+				"warrior": 1.2,
+				"ranger": 1.2,
+				"mage": 0.7,
+				"summoner": 0.7
+			},
+			"phases": [
+				[
+					1.0,
+					0.6
+				],
+				[
+					0.6,
+					0.25
+				],
+				[
+					0.25,
+					0.0
+				]
+			],
+			"phase_names": [
+				"Plainsong",
+				"Harmony",
+				"One Throat"
+			],
+			"enrage": {
+				"cond": "You leave the depth band 100–200, or the fight passes 4:00",
+				"effect": "'Fortissimo': projectile counts ×2, Resonance stacks ×2 per hit."
+			},
+			"states": {
+				"orbit": {
+					"name": "Orbit",
+					"tele": 0.0,
+					"dur": 2.5,
+					"dmg": 22,
+					"cd": 0.0,
+					"next": "pattern",
+					"phase": 1
+				},
+				"halo_pulse": {
+					"name": "Halo Pulse (Cantor)",
+					"tele": 0.8,
+					"dur": 1.0,
+					"dmg": 26,
+					"cd": 4.0,
+					"next": "orbit",
+					"phase": 1,
+					"radius_tiles": 14,
+					"gaps": 2
+				},
+				"prism_beam": {
+					"name": "Prism Beam (Alto)",
+					"tele": 1.0,
+					"dur": 0.6,
+					"dmg": 9,
+					"cd": 3.5,
+					"next": "orbit",
+					"phase": 1,
+					"tick": 0.2
+				},
+				"shard_volley": {
+					"name": "Shard Volley (Basso)",
+					"tele": 0.5,
+					"dur": 0.3,
+					"dmg": 18,
+					"cd": 3.0,
+					"next": "orbit",
+					"phase": 1,
+					"count": 5,
+					"spread": 20,
+					"speed": 224
+				},
+				"chord": {
+					"name": "Chord",
+					"tele": 1.2,
+					"dur": 0.5,
+					"dmg": 26,
+					"cd": 10.0,
+					"next": "orbit",
+					"phase": 2
+				},
+				"shardling_brood": {
+					"name": "Shardling Brood (Basso)",
+					"tele": 0.8,
+					"dur": 0.5,
+					"dmg": 12,
+					"cd": 9.0,
+					"next": "orbit",
+					"phase": 2,
+					"count": 3,
+					"minion_hp": 40,
+					"max_alive": 6
+				},
+				"revive": {
+					"name": "Revive Hymn",
+					"tele": 0.0,
+					"dur": 10.0,
+					"dmg": 0,
+					"cd": 0.0,
+					"next": "orbit",
+					"phase": 1,
+					"window": 10.0
+				},
+				"triangle_crescendo": {
+					"name": "Triangle Crescendo",
+					"tele": 1.0,
+					"dur": 6.0,
+					"dmg": 10,
+					"cd": 12.0,
+					"next": "orbit",
+					"phase": 3,
+					"radius_tiles": 7,
+					"spin": 1.4
+				}
+			},
+			"pattern": {
+				"1": [
+					"halo_pulse",
+					"orbit",
+					"prism_beam",
+					"orbit",
+					"shard_volley",
+					"orbit"
+				],
+				"2": [
+					"chord",
+					"shard_volley",
+					"prism_beam",
+					"shardling_brood",
+					"halo_pulse",
+					"orbit"
+				],
+				"3": [
+					"triangle_crescendo",
+					"halo_pulse",
+					"chord",
+					"prism_beam",
+					"shard_volley",
+					"shardling_brood"
+				]
+			},
+			"effects": {
+				"resonance": {
+					"name": "Resonance",
+					"per_stack": 0.06,
+					"max_stacks": 5,
+					"shatter_dmg": 30,
+					"stun": 0.8
+				},
+				"dissonance": {
+					"name": "Dissonance",
+					"invert": 3.0
+				}
+			},
+			"summon": {
+				"item": "tuning_shard",
+				"item_name": "Tuning Shard",
+				"recipe": "12 Crystal Shard + 5 Iron Bar + 2 Glass",
+				"station": "Anvil",
+				"time": "Any",
+				"where": "Inside the Crystal Caverns band (depth 100–200), in a cavern at least 20 tiles wide",
+				"warning": "A low hum grows in your teeth. It has three voices...",
+				"warning_color": "#FFFFFF",
+				"warn_tier": 2,
+				"conditions": [
+					"Break 40 crystal formations in the Crystal Caverns",
+					"Kill 15 enemies in the Crystal Caverns band",
+					"Stand still for 10 s in a cavern at depth 100–200"
+				],
+				"altar_cost": "30% of current HP + 2 silver coins"
+			},
+			"lighting": {
+				"arena": "Cold cyan cathedral light (0.35, 0.65, 0.75); the three cast cyan/violet/rose point lights that move with them",
+				"boss": "Each singer: point light radius 5 tiles in its own color; Halo Pulse ring lights tiles as it passes",
+				"flashes": "White flash 0.1 s on Shatter; screen tints toward the caster's color during Chord"
+			},
+			"music": {
+				"track": "Three Voices, One Throat",
+				"file": "res://assets/audio/music/bosses/boss_02_choir_three_voices.ogg",
+				"stinger": "res://assets/audio/music/bosses/stingers/boss_02_choir_three_voices_stinger.ogg",
+				"bpm": 132,
+				"key": "F♯ Lydian",
+				"meter": "3/4"
+			},
+			"sfx": {
+				"roar": "res://assets/audio/sfx/bosses/choir/roar.ogg",
+				"hurt": "res://assets/audio/sfx/bosses/choir/hurt.ogg",
+				"projectile": "res://assets/audio/sfx/bosses/choir/projectile.ogg",
+				"spell": "res://assets/audio/sfx/bosses/choir/spell.ogg",
+				"summon": "res://assets/audio/sfx/bosses/choir/summon.ogg",
+				"aoe": "res://assets/audio/sfx/bosses/choir/aoe.ogg",
+				"phase": "res://assets/audio/sfx/bosses/choir/phase.ogg",
+				"death": "res://assets/audio/sfx/bosses/choir/death.ogg",
+				"ambient": "res://assets/audio/sfx/bosses/choir/ambient.ogg",
+				"summon_item": "res://assets/audio/sfx/bosses/choir/summon_item.ogg"
+			},
+			"voice": "res://assets/audio/sfx/bosses/choir/voice.ogg",
+			"dialogue": {
+				"intro": [
+					"We were the voices of Esmer. You are only noise."
+				],
+				"taunt": [
+					"Off-key. Off-key. OFF-KEY.",
+					"Hush, little digger. Hush forever.",
+					"We sang the Wells shut. We can sing you shut.",
+					"Every step you take is a wrong note."
+				],
+				"hit": [
+					"Resonate for us.",
+					"Hold that note. Hold it... break."
+				],
+				"low": [
+					"Your heartbeat is out of tempo."
+				],
+				"phase": [
+					"Harmony! Break the noise apart!",
+					"One throat. ONE VOICE."
+				],
+				"enrage": [
+					"Fortissimo!"
+				],
+				"revive": [
+					"Sister! Sing her back!"
+				],
+				"player_death": [
+					"Silence. Finally, silence."
+				],
+				"death": [
+					"...the song... was a warning..."
+				]
+			},
+			"loot": {
+				"key": {
+					"id": "tuning_prism",
+					"name": "Tuning Prism",
+					"desc": "Rings when silver ore is near. Silver ore can now be mined."
+				},
+				"coins": [
+					800,
+					1400
+				],
+				"weapons": [
+					{
+						"id": "choir_warrior_wpn",
+						"cls": "warrior",
+						"type": "sword",
+						"base": "shard_sword",
+						"name": "Cantor's Edge",
+						"dmg": 40,
+						"special": "Every 4th hit releases a 3-tile halo pulse (12 dmg)."
+					},
+					{
+						"id": "choir_mage_wpn",
+						"cls": "mage",
+						"type": "orb",
+						"base": "lumen_sphere",
+						"name": "Alto's Prism",
+						"dmg": 30,
+						"special": "Beam splits into 3 colors: cyan slows, violet pierces, rose bursts · 10 mana."
+					},
+					{
+						"id": "choir_ranger_wpn",
+						"cls": "ranger",
+						"type": "rifle",
+						"base": "geode_rifle",
+						"name": "Basso Profundo",
+						"dmg": 34,
+						"special": "Shots shatter into 4 shards on a wall hit (6 dmg each)."
+					},
+					{
+						"id": "choir_summoner_wpn",
+						"cls": "summoner",
+						"type": "sentry staff",
+						"base": "crystal_sentry_staff",
+						"name": "Choirmaster's Baton",
+						"dmg": 18,
+						"special": "Summons a singing crystal sentry: +10% damage to your other minions."
+					}
+				],
+				"armor": {
+					"set": "Resonant Glass",
+					"pieces": [
+						[
+							"resonant_circlet",
+							"Halo Circlet",
+							"head",
+							5
+						],
+						[
+							"resonant_mail",
+							"Prism Mail",
+							"body",
+							6
+						],
+						[
+							"resonant_greaves",
+							"Facet Greaves",
+							"legs",
+							5
+						]
+					],
+					"bonus": "Harmony: every 5th hit you land rings a chime that heals 3 HP."
+				},
+				"accessory": {
+					"id": "tuning_fork_pendant",
+					"name": "Tuning-Fork Pendant",
+					"effect": "Immune to Dissonance and Resonance; +8% magic damage."
+				},
+				"pet": {
+					"id": "choir_pet",
+					"name": "Choirlings",
+					"behavior": "Three tiny crystals orbit you and hum; +2 light radius.",
+					"flavor": "Thumb-sized cyan, violet and rose crystals that harmonize when you stand still."
+				},
+				"mount": {
+					"id": "choir_mount",
+					"name": "Singing Shard",
+					"speed": "1.8× walk",
+					"special": "Hovers over gaps for 2 s",
+					"how": "'Tuning Whistle' item"
+				},
+				"vanity": [
+					{
+						"id": "choir_halo",
+						"name": "Choir Halo",
+						"what": "A floating cyan halo over your head."
+					}
+				],
+				"materials": [
+					{
+						"id": "choir_shard",
+						"name": "Choir Shard",
+						"amount": [
+							6,
+							12
+						],
+						"use": "Tier-2 armor (Resonant Glass)"
+					},
+					{
+						"id": "resonant_essence",
+						"name": "Resonant Essence",
+						"amount": [
+							1,
+							3
+						],
+						"use": "Tier-2 weapons; First Visitor summon"
+					},
+					{
+						"id": "silent_note",
+						"name": "Silent Note",
+						"amount": [
+							1,
+							1
+						],
+						"use": "Summons The Silence and the Forgotten King"
+					}
+				]
+			},
+			"unlocks": {
+				"ore": "Silver ore (depth 80–200) wakes and can be mined",
+				"station": "Prism Bench (cut crystals, silver jewelry)",
+				"area": "The glass seal at the bottom of the Crystal Caverns shatters: the way into the Fungal Deeps opens",
+				"npc": "The Chronicler moves in (translates the tablets)",
+				"world": "Crystal formations now hum and glow brighter (light radius +1)",
+				"recipes": "Silver gear, Resonant Glass set, Sweetrot Offering, Heartwood Seed",
+				"ability": "Double jump ('Echo Step')"
+			}
+		},
+		"rotmother": {
+			"id": "rotmother",
+			"num": "3",
+			"name": "The Rotmother",
+			"title": "She Who Feeds the Deep",
+			"main": true,
+			"slot": 4,
+			"biome": "Fungal Deeps",
+			"depth": [
+				280,
+				420
+			],
+			"method": "Ground mage",
+			"archetype": "Caster (with brood summons)",
+			"sprite_size": [
+				128,
+				128
+			],
+			"move": 2.0,
+			"stats": {
+				"hp": 4000,
+				"defense": 12,
+				"contact": 30,
+				"melee": 32,
+				"ranged": 22,
+				"magic": 26,
+				"summon": 16,
+				"kb": 0.95,
+				"move": 2.0,
+				"atk": 0.7,
+				"sight": 40
+			},
+			"class_mult": {
+				"warrior": 1.25,
+				"ranger": 0.8,
+				"mage": 1.15,
+				"summoner": 0.8
+			},
+			"phases": [
+				[
+					1.0,
+					0.6
+				],
+				[
+					0.6,
+					0.3
+				],
+				[
+					0.3,
+					0.0
+				]
+			],
+			"phase_names": [
+				"Feeding Time",
+				"The Brood",
+				"Full Bloom"
+			],
+			"enrage": {
+				"cond": "You leave the Fungal Deeps band, or 10 Spore Pods are alive at once",
+				"effect": "'Overgrowth': heals 15% once, clouds double in size, Rot Breath every 4 s."
+			},
+			"states": {
+				"idle_breathe": {
+					"name": "Idle (breathing)",
+					"tele": 0.0,
+					"dur": 2.0,
+					"dmg": 30,
+					"cd": 0.0,
+					"next": "pattern",
+					"phase": 1
+				},
+				"rot_breath": {
+					"name": "Rot Breath",
+					"tele": 0.8,
+					"dur": 2.0,
+					"dmg": 8,
+					"cd": 5.0,
+					"next": "idle_breathe",
+					"phase": 1,
+					"length_tiles": 8,
+					"angle": 60,
+					"tick": 0.25
+				},
+				"mushroom_mortar": {
+					"name": "Mushroom Mortar",
+					"tele": 0.6,
+					"dur": 0.6,
+					"dmg": 22,
+					"cd": 3.0,
+					"next": "idle_breathe",
+					"phase": 1,
+					"count": 3
+				},
+				"belly_flop": {
+					"name": "Belly Flop",
+					"tele": 1.0,
+					"dur": 0.6,
+					"dmg": 32,
+					"cd": 6.0,
+					"next": "idle_breathe",
+					"phase": 1,
+					"wave_tiles": 6,
+					"heart_open": 1.5
+				},
+				"spore_pod": {
+					"name": "Spore Pod Growth",
+					"tele": 0.0,
+					"dur": 0.0,
+					"dmg": 0,
+					"cd": 6.0,
+					"next": "—",
+					"phase": 1,
+					"pod_hp": 30,
+					"heal": 20
+				},
+				"sporeling_brood": {
+					"name": "Sporeling Brood",
+					"tele": 1.0,
+					"dur": 0.8,
+					"dmg": 16,
+					"cd": 10.0,
+					"next": "idle_breathe",
+					"phase": 2,
+					"count": 3,
+					"minion_hp": 45,
+					"max_alive": 6,
+					"explode": 18
+				},
+				"root_submerge": {
+					"name": "Root Submerge",
+					"tele": 0.8,
+					"dur": 1.2,
+					"dmg": 26,
+					"cd": 8.0,
+					"next": "idle_breathe",
+					"phase": 2,
+					"spike_radius_tiles": 3
+				},
+				"rot_wave": {
+					"name": "Rot Wave",
+					"tele": 1.5,
+					"dur": 1.5,
+					"dmg": 30,
+					"cd": 9.0,
+					"next": "idle_breathe",
+					"phase": 3,
+					"speed": 192
+				}
+			},
+			"pattern": {
+				"1": [
+					"rot_breath",
+					"idle_breathe",
+					"mushroom_mortar",
+					"belly_flop",
+					"idle_breathe",
+					"mushroom_mortar"
+				],
+				"2": [
+					"sporeling_brood",
+					"rot_breath",
+					"root_submerge",
+					"mushroom_mortar",
+					"belly_flop",
+					"root_submerge"
+				],
+				"3": [
+					"rot_wave",
+					"rot_breath",
+					"sporeling_brood",
+					"root_submerge",
+					"mushroom_mortar",
+					"belly_flop"
+				]
+			},
+			"effects": {
+				"rot_bloom": {
+					"name": "Rot Bloom",
+					"dps": 3,
+					"heal_mult": 0.75,
+					"stacks": 3
+				},
+				"spore_sleep": {
+					"name": "Spore Sleep",
+					"jump": 0.6,
+					"atk": 0.75
+				}
+			},
+			"summon": {
+				"item": "sweetrot_offering",
+				"item_name": "Sweetrot Offering",
+				"recipe": "10 Spore Pod + 5 Glow Mushroom + 3 Honey Jar + 1 Raw Meat",
+				"station": "Workbench",
+				"time": "Night (she feeds at night)",
+				"where": "On fungal ground in the Fungal Deeps band (depth 280–420)",
+				"warning": "The air turns sweet and heavy. Something rotten coos nearby...",
+				"warning_color": "#FFD84A",
+				"warn_tier": 4,
+				"conditions": [
+					"Break 60 glow mushrooms",
+					"Eat 5 food items while in the Fungal Deeps",
+					"Be below 50% hunger at depth 280–420 at night"
+				],
+				"altar_cost": "35% of current HP + all food in your hotbar"
+			},
+			"lighting": {
+				"arena": "Sickly bioluminescent green-purple (0.38, 0.45, 0.30); mushroom beds glow orange",
+				"boss": "Yellow-green heart light (radius 4 tiles) that throbs like a heartbeat; brighter when the heart is open",
+				"flashes": "Green pulse on Rot Wave; orange flash when a pod bursts"
+			},
+			"music": {
+				"track": "Sweet Rot Lullaby",
+				"file": "res://assets/audio/music/bosses/boss_03_rotmother_sweet_rot_lullaby.ogg",
+				"stinger": "res://assets/audio/music/bosses/stingers/boss_03_rotmother_sweet_rot_lullaby_stinger.ogg",
+				"bpm": 72,
+				"key": "B♭ harmonic minor",
+				"meter": "6/8"
+			},
+			"sfx": {
+				"roar": "res://assets/audio/sfx/bosses/rotmother/roar.ogg",
+				"hurt": "res://assets/audio/sfx/bosses/rotmother/hurt.ogg",
+				"melee": "res://assets/audio/sfx/bosses/rotmother/melee.ogg",
+				"projectile": "res://assets/audio/sfx/bosses/rotmother/projectile.ogg",
+				"spell": "res://assets/audio/sfx/bosses/rotmother/spell.ogg",
+				"summon": "res://assets/audio/sfx/bosses/rotmother/summon.ogg",
+				"aoe": "res://assets/audio/sfx/bosses/rotmother/aoe.ogg",
+				"phase": "res://assets/audio/sfx/bosses/rotmother/phase.ogg",
+				"death": "res://assets/audio/sfx/bosses/rotmother/death.ogg",
+				"ambient": "res://assets/audio/sfx/bosses/rotmother/ambient.ogg",
+				"summon_item": "res://assets/audio/sfx/bosses/rotmother/summon_item.ogg"
+			},
+			"voice": "res://assets/audio/sfx/bosses/rotmother/voice.ogg",
+			"dialogue": {
+				"intro": [
+					"Oh! A little one! Come here, let Mother feed you."
+				],
+				"taunt": [
+					"Shh, shh. Rot is just a kind of sleep.",
+					"You smell of the surface. Clean. Disgusting. I'll fix that.",
+					"Such a skinny thing. Mother will fatten you up.",
+					"My babies are hungry, dear."
+				],
+				"hit": [
+					"There, there. Breathe it in.",
+					"Doesn't that smell sweet?"
+				],
+				"low": [
+					"Almost ripe..."
+				],
+				"phase": [
+					"Children! Mother's home!",
+					"Look, dear — Mother's heart is open for you."
+				],
+				"enrage": [
+					"You're wasting food!"
+				],
+				"player_death": [
+					"There we go. Back to the soil, sweetling."
+				],
+				"death": [
+					"...I only... wanted them... fed..."
+				]
+			},
+			"loot": {
+				"key": {
+					"id": "mothers_heartcap",
+					"name": "Mother's Heartcap",
+					"desc": "Her still-warm heart. Gold ore and sporesteel veins can now be mined."
+				},
+				"coins": [
+					1500,
+					2500
+				],
+				"weapons": [
+					{
+						"id": "rotmother_warrior_wpn",
+						"cls": "warrior",
+						"type": "greatsword",
+						"base": "puffcap_greatsword",
+						"name": "Heartcap Cleaver",
+						"dmg": 52,
+						"special": "Hits apply Rot Bloom to enemies (3 dmg/s, 4 s)."
+					},
+					{
+						"id": "rotmother_mage_wpn",
+						"cls": "mage",
+						"type": "scepter",
+						"base": "mold_scepter",
+						"name": "Lullaby Scepter",
+						"dmg": 40,
+						"special": "Bolt leaves a 3 s spore cloud (6 dmg/s) · 12 mana."
+					},
+					{
+						"id": "rotmother_ranger_wpn",
+						"cls": "ranger",
+						"type": "shotgun",
+						"base": "sporebloom_scattergun",
+						"name": "Sporelung Blunderbuss",
+						"dmg": 14,
+						"special": "6 pellets; each leaves a spore puff (4 dmg/s, 2 s)."
+					},
+					{
+						"id": "rotmother_summoner_wpn",
+						"cls": "summoner",
+						"type": "staff",
+						"base": "puffcap_shroom_staff",
+						"name": "Mother's Cradle",
+						"dmg": 26,
+						"special": "Summons 2 sporelings that explode into clouds when they die."
+					}
+				],
+				"armor": {
+					"set": "Mycelial Swaddle",
+					"pieces": [
+						[
+							"mycelial_capcrown",
+							"Capcrown",
+							"head",
+							6
+						],
+						[
+							"mycelial_shawl",
+							"Spore Shawl",
+							"body",
+							7
+						],
+						[
+							"mycelial_rootwraps",
+							"Rootwrap Boots",
+							"legs",
+							6
+						]
+					],
+					"bonus": "Overgrowth: every kill spawns a healing puffball (5 HP)."
+				},
+				"accessory": {
+					"id": "clean_lungs",
+					"name": "Clean Lungs",
+					"effect": "Immune to Rot Bloom, Spore Sleep and poison."
+				},
+				"pet": {
+					"id": "rotmother_pet",
+					"name": "Sporeling",
+					"behavior": "Waddles behind you, burps harmless spore puffs; sniffs out herbs within 10 tiles.",
+					"flavor": "A pear-sized baby Rotmother with one wobbly mushroom on its head."
+				},
+				"mount": {
+					"id": "rotmother_mount",
+					"name": "Rot Toad",
+					"speed": "1.6× walk",
+					"special": "3× jump height, no fall damage",
+					"how": "'Rot Toad Lure' item"
+				},
+				"vanity": [
+					{
+						"id": "mushroom_bonnet",
+						"name": "Mushroom Bonnet",
+						"what": "An orange spotted cap worn like a bonnet."
+					}
+				],
+				"materials": [
+					{
+						"id": "spore_sac",
+						"name": "Rotmother Spore Sac",
+						"amount": [
+							5,
+							10
+						],
+						"use": "Tier-3 armor (Mycelial Swaddle)"
+					},
+					{
+						"id": "heartcap_essence",
+						"name": "Heartcap Essence",
+						"amount": [
+							1,
+							3
+						],
+						"use": "Tier-3 weapons; First Visitor summon"
+					},
+					{
+						"id": "living_mycelium",
+						"name": "Living Mycelium",
+						"amount": [
+							3,
+							6
+						],
+						"use": "Hive Mother summon, fungal bricks"
+					}
+				]
+			},
+			"unlocks": {
+				"ore": "Gold ore (depth 100–280) and sporesteel ore (Fungal Deeps) wake and can be mined",
+				"station": "Alchemy Table recipe (potions)",
+				"area": "The Hive side-cave opens (Hive Mother) and the lower Fungal Deeps become passable — the rot recedes from the tunnels",
+				"npc": "The Alchemist moves in",
+				"world": "'The Rot Recedes': spore fog in the Fungal Deeps lifts by 50% (visibility up)",
+				"recipes": "Gold and sporesteel gear, Mycelial Swaddle, potions, Hymnal Cog, Unlit Vigil Candle",
+				"ability": "Spore Glide (hold jump in the air to fall slowly)"
+			}
+		},
+		"mouths_keeper": {
+			"id": "mouths_keeper",
+			"num": "4",
+			"name": "The Mouth's Keeper",
+			"title": "No One Passes",
+			"main": true,
+			"slot": 7,
+			"biome": "Ash Halls",
+			"depth": [
+				620,
+				780
+			],
+			"method": "Ground melee",
+			"archetype": "Bruiser",
+			"sprite_size": [
+				112,
+				112
+			],
+			"move": 5.0,
+			"stats": {
+				"hp": 9000,
+				"defense": 24,
+				"contact": 40,
+				"melee": 52,
+				"ranged": 36,
+				"magic": 40,
+				"summon": null,
+				"kb": 1.0,
+				"move": 5.0,
+				"atk": 0.8,
+				"sight": 50
+			},
+			"class_mult": {
+				"warrior": 0.8,
+				"ranger": 1.2,
+				"mage": 0.75,
+				"summoner": 1.2
+			},
+			"phases": [
+				[
+					1.0,
+					0.6
+				],
+				[
+					0.6,
+					0.3
+				],
+				[
+					0.3,
+					0.0
+				]
+			],
+			"phase_names": [
+				"The Keeper Holds",
+				"The Bridge Breaks",
+				"Core Unbound"
+			],
+			"enrage": {
+				"cond": "You run past him to the far end of the bridge, or leave the bridge for 8 s",
+				"effect": "'NO ONE PASSES': defense ×2, damage +50%, Molten Charge every 3 s."
+			},
+			"states": {
+				"advance": {
+					"name": "Advance",
+					"tele": 0.0,
+					"dur": 1.5,
+					"dmg": 40,
+					"cd": 0.0,
+					"next": "pattern",
+					"phase": 1
+				},
+				"cleave": {
+					"name": "Cleave",
+					"tele": 0.7,
+					"dur": 0.4,
+					"dmg": 52,
+					"cd": 1.5,
+					"next": "advance",
+					"phase": 1,
+					"radius": 80,
+					"arc": 270
+				},
+				"banner_plant": {
+					"name": "Banner Plant",
+					"tele": 1.0,
+					"dur": 8.0,
+					"dmg": 36,
+					"cd": 12.0,
+					"next": "advance",
+					"phase": 1,
+					"banner_hp": 200,
+					"waves": 3
+				},
+				"molten_charge": {
+					"name": "Molten Charge",
+					"tele": 0.8,
+					"dur": 1.4,
+					"dmg": 48,
+					"cd": 4.0,
+					"next": "advance",
+					"phase": 1,
+					"speed": 256
+				},
+				"bridge_break": {
+					"name": "Bridge Break",
+					"tele": 1.5,
+					"dur": 0.5,
+					"dmg": 40,
+					"cd": 10.0,
+					"next": "advance",
+					"phase": 2,
+					"segment_tiles": 4,
+					"reform": 12.0
+				},
+				"core_pulse": {
+					"name": "Core Pulse",
+					"tele": 1.2,
+					"dur": 0.3,
+					"dmg": 60,
+					"cd": 9.0,
+					"next": "advance",
+					"phase": 2,
+					"radius_tiles": 7
+				},
+				"spike_volley": {
+					"name": "Spike Volley",
+					"tele": 0.6,
+					"dur": 0.5,
+					"dmg": 36,
+					"cd": 6.0,
+					"next": "advance",
+					"phase": 3,
+					"count": 4,
+					"explode": 20
+				},
+				"eruption": {
+					"name": "Eruption",
+					"tele": 0.8,
+					"dur": 0.6,
+					"dmg": 44,
+					"cd": 3.0,
+					"next": "—",
+					"phase": 3,
+					"columns": 2
+				}
+			},
+			"pattern": {
+				"1": [
+					"cleave",
+					"advance",
+					"banner_plant",
+					"cleave",
+					"molten_charge",
+					"advance"
+				],
+				"2": [
+					"bridge_break",
+					"cleave",
+					"molten_charge",
+					"core_pulse",
+					"banner_plant",
+					"cleave"
+				],
+				"3": [
+					"spike_volley",
+					"cleave",
+					"molten_charge",
+					"core_pulse",
+					"bridge_break",
+					"cleave"
+				]
+			},
+			"effects": {
+				"cinderbrand": {
+					"name": "Cinderbrand",
+					"dps": 6,
+					"heal_mult": 0.5,
+					"light": 0.6
+				},
+				"molten_weight": {
+					"name": "Molten Weight",
+					"slow": 0.35,
+					"dps": 8
+				}
+			},
+			"summon": {
+				"item": "ember_toll",
+				"item_name": "Ember Toll",
+				"recipe": "5 Ember Core + 10 Crystal Shard + 1 Gold Coin",
+				"station": "Anvil",
+				"time": "Any",
+				"where": "Over lava in the Ash Halls band (depth 620–780): the toll raises the Last Bridge (40 tiles) if none is there",
+				"warning": "The heat rises. Somewhere ahead, a bridge groans under weight...",
+				"warning_color": "#FF4A3D",
+				"warn_tier": 7,
+				"conditions": [
+					"Reach depth 700",
+					"Kill 30 enemies in the Ash Halls",
+					"Carry 5 Ember Cores and stand on any obsidian block over lava"
+				],
+				"altar_cost": "40% of current HP + 5 Ember Cores"
+			},
+			"lighting": {
+				"arena": "Lava-lit red-orange from below (0.75, 0.38, 0.22); heavy contrast, black ceiling",
+				"boss": "Orange core light radius 5 tiles; flares white on Core Pulse; the banner glows while planted",
+				"flashes": "White-orange flash on Core Pulse and Eruptions; red pulse on enrage"
+			},
+			"music": {
+				"track": "The Last Bridge Burns",
+				"file": "res://assets/audio/music/bosses/boss_04_mouths_keeper_last_bridge.ogg",
+				"stinger": "res://assets/audio/music/bosses/stingers/boss_04_mouths_keeper_last_bridge_stinger.ogg",
+				"bpm": 168,
+				"key": "C minor",
+				"meter": "7/8"
+			},
+			"sfx": {
+				"roar": "res://assets/audio/sfx/bosses/mouths_keeper/roar.ogg",
+				"hurt": "res://assets/audio/sfx/bosses/mouths_keeper/hurt.ogg",
+				"melee": "res://assets/audio/sfx/bosses/mouths_keeper/melee.ogg",
+				"projectile": "res://assets/audio/sfx/bosses/mouths_keeper/projectile.ogg",
+				"spell": "res://assets/audio/sfx/bosses/mouths_keeper/spell.ogg",
+				"aoe": "res://assets/audio/sfx/bosses/mouths_keeper/aoe.ogg",
+				"phase": "res://assets/audio/sfx/bosses/mouths_keeper/phase.ogg",
+				"death": "res://assets/audio/sfx/bosses/mouths_keeper/death.ogg",
+				"ambient": "res://assets/audio/sfx/bosses/mouths_keeper/ambient.ogg",
+				"summon_item": "res://assets/audio/sfx/bosses/mouths_keeper/summon_item.ogg"
+			},
+			"voice": "res://assets/audio/sfx/bosses/mouths_keeper/voice.ogg",
+			"dialogue": {
+				"intro": [
+					"No one passes. Not the nine kings. Not you."
+				],
+				"taunt": [
+					"You smell like ash already.",
+					"I held this bridge for two hundred years. You'll last two minutes.",
+					"Turn back, little ember.",
+					"Burn. BURN."
+				],
+				"hit": [
+					"Feel the heat? That's the bridge welcoming you.",
+					"Down you go."
+				],
+				"low": [
+					"Kneel on the bridge. It's warm."
+				],
+				"phase": [
+					"Then let the bridge fall with you!",
+					"Unbind the core. Let it all burn."
+				],
+				"enrage": [
+					"NO ONE PASSES."
+				],
+				"player_death": [
+					"As I said."
+				],
+				"death": [
+					"...tell the Mouth... I held..."
+				]
+			},
+			"loot": {
+				"key": {
+					"id": "keepers_brand",
+					"name": "Keeper's Brand",
+					"desc": "His brand, still glowing. Obsidian can now be mined and forged (tier 5)."
+				},
+				"coins": [
+					4000,
+					7000
+				],
+				"weapons": [
+					{
+						"id": "mouths_keeper_warrior_wpn",
+						"cls": "warrior",
+						"type": "warhammer",
+						"base": "ember_maul",
+						"name": "Bridgebreaker",
+						"dmg": 82,
+						"special": "Slams leave a lava puddle (2 s, 10 dmg/s to enemies)."
+					},
+					{
+						"id": "mouths_keeper_mage_wpn",
+						"cls": "mage",
+						"type": "horn",
+						"base": "pyre_warhorn",
+						"name": "Banner of the Last Watch",
+						"dmg": 58,
+						"special": "Blast sends a fire wave along the ground · 14 mana."
+					},
+					{
+						"id": "mouths_keeper_ranger_wpn",
+						"cls": "ranger",
+						"type": "launcher",
+						"base": "ember_bombard",
+						"name": "Keeper's Spikethrower",
+						"dmg": 70,
+						"special": "Obsidian spikes stick and explode after 1 s."
+					},
+					{
+						"id": "mouths_keeper_summoner_wpn",
+						"cls": "summoner",
+						"type": "sentry staff",
+						"base": "magma_obelisk",
+						"name": "Ash Knight Standard",
+						"dmg": 42,
+						"special": "Plants a banner sentry that summons an ash knight."
+					}
+				],
+				"armor": {
+					"set": "Ashwarden Plate",
+					"pieces": [
+						[
+							"ashwarden_helm",
+							"Keeper's Helm",
+							"head",
+							12
+						],
+						[
+							"ashwarden_cuirass",
+							"Ashwarden Cuirass",
+							"body",
+							14
+						],
+						[
+							"ashwarden_greaves",
+							"Cinder Greaves",
+							"legs",
+							11
+						]
+					],
+					"bonus": "Hold the Line: standing still 1 s grants +10 defense and a burning aura (8 dmg/s)."
+				},
+				"accessory": {
+					"id": "emberheart_locket",
+					"name": "Emberheart Locket",
+					"effect": "Immune to Cinderbrand/burn; 7 s of lava immunity."
+				},
+				"pet": {
+					"id": "mouths_keeper_pet",
+					"name": "Ember Squire",
+					"behavior": "Clanks after you; +3 light radius and keeps you warm.",
+					"flavor": "A tiny walking helm with lava eyes and a scrap of banner for a cape."
+				},
+				"mount": {
+					"id": "mouths_keeper_mount",
+					"name": "Cinder Destrier",
+					"speed": "2.4× walk",
+					"special": "Walks on lava",
+					"how": "'Ashen Reins' item"
+				},
+				"vanity": [
+					{
+						"id": "torn_banner_cape",
+						"name": "Torn Banner of the Last Watch",
+						"what": "His ash banner worn as a cape."
+					}
+				],
+				"materials": [
+					{
+						"id": "keeper_plate",
+						"name": "Keeper's Obsidian Plate",
+						"amount": [
+							6,
+							12
+						],
+						"use": "Tier-4 armor (Ashwarden Plate)"
+					},
+					{
+						"id": "core_ember",
+						"name": "Core Ember",
+						"amount": [
+							1,
+							3
+						],
+						"use": "Tier-4 weapons; First Visitor summon"
+					},
+					{
+						"id": "banner_scrap",
+						"name": "Torn Banner Scrap",
+						"amount": [
+							2,
+							4
+						],
+						"use": "Vanity, Cinder Forge"
+					}
+				]
+			},
+			"unlocks": {
+				"ore": "Obsidian (depth 500–950) can be mined and smelted into obsidian bars (tier 5)",
+				"station": "Cinder Forge (obsidian + emberite smelting)",
+				"area": "The far side of the Last Bridge: the lower Ash Halls and the flooded shafts down to the Drowned Choir",
+				"npc": "— (none)",
+				"world": "'The Halls Cool': lava damage in the Ash Halls −30%",
+				"recipes": "Obsidian tools/weapons/armor, Ashwarden Plate, Waterlogged Psalter",
+				"ability": "Ember Walk (3 s lava immunity after touching lava)"
+			}
+		},
+		"warden": {
+			"id": "warden",
+			"num": "5",
+			"name": "Warden of the Deep Verdant",
+			"title": "The Grove Remembers",
+			"main": true,
+			"slot": 3,
+			"biome": "Verdant Hills (surface altar)",
+			"depth": [
+				-60,
+				9
+			],
+			"method": "Burrowing",
+			"archetype": "Beast (melee + nature magic hybrid)",
+			"sprite_size": [
+				144,
+				128
+			],
+			"move": 8.0,
+			"stats": {
+				"hp": 1500,
+				"defense": 5,
+				"contact": 20,
+				"melee": 22,
+				"ranged": 12,
+				"magic": 18,
+				"summon": 10,
+				"kb": 1.0,
+				"move": 8.0,
+				"atk": 0.7,
+				"sight": 36
+			},
+			"class_mult": {
+				"warrior": 1.3,
+				"ranger": 0.75,
+				"mage": 1.1,
+				"summoner": 0.8
+			},
+			"phases": [
+				[
+					1.0,
+					0.5
+				],
+				[
+					0.5,
+					0.0
+				]
+			],
+			"phase_names": [
+				"The Grove Stirs",
+				"Old Growth"
+			],
+			"enrage": {
+				"cond": "You chop a tree during the fight, or the fight passes 3:00",
+				"effect": "'Wrath of the Grove': every tree within 30 tiles throws branches at you (12 each, every 3 s) and the Warden deals +40% damage."
+			},
+			"states": {
+				"burrow": {
+					"name": "Burrow",
+					"tele": 0.6,
+					"dur": 2.0,
+					"dmg": 0,
+					"cd": 0.0,
+					"next": "emerge",
+					"phase": 1
+				},
+				"emerge": {
+					"name": "Emerge",
+					"tele": 0.9,
+					"dur": 0.8,
+					"dmg": 22,
+					"cd": 0.0,
+					"next": "pattern",
+					"phase": 1,
+					"radius_tiles": 3
+				},
+				"root_whip": {
+					"name": "Root Whip",
+					"tele": 0.5,
+					"dur": 0.6,
+					"dmg": 22,
+					"cd": 2.0,
+					"next": "pattern",
+					"phase": 1,
+					"reach_tiles": 6
+				},
+				"acorn_barrage": {
+					"name": "Acorn Barrage",
+					"tele": 0.4,
+					"dur": 1.2,
+					"dmg": 12,
+					"cd": 3.0,
+					"next": "pattern",
+					"phase": 1,
+					"count": 6,
+					"bounces": 2
+				},
+				"bird_swoop": {
+					"name": "Bird Swoop",
+					"tele": 0.6,
+					"dur": 1.4,
+					"dmg": 10,
+					"cd": 4.0,
+					"next": "pattern",
+					"phase": 1,
+					"birds": 2
+				},
+				"root_grab": {
+					"name": "Root Grab",
+					"tele": 0.7,
+					"dur": 3.0,
+					"dmg": 6,
+					"cd": 6.0,
+					"next": "burrow",
+					"phase": 1,
+					"speed": 160
+				},
+				"petal_storm": {
+					"name": "Petal Storm",
+					"tele": 1.0,
+					"dur": 1.5,
+					"dmg": 8,
+					"cd": 7.0,
+					"next": "pattern",
+					"phase": 2,
+					"count": 12
+				},
+				"root_cage": {
+					"name": "Root Cage",
+					"tele": 1.0,
+					"dur": 2.0,
+					"dmg": 18,
+					"cd": 10.0,
+					"next": "burrow",
+					"phase": 2,
+					"pillars": 8,
+					"pillar_hp": 60
+				}
+			},
+			"pattern": {
+				"1": [
+					"burrow",
+					"emerge",
+					"root_whip",
+					"acorn_barrage",
+					"bird_swoop",
+					"root_grab"
+				],
+				"2": [
+					"burrow",
+					"emerge",
+					"petal_storm",
+					"root_whip",
+					"root_cage",
+					"burrow",
+					"emerge",
+					"acorn_barrage",
+					"bird_swoop",
+					"root_grab"
+				]
+			},
+			"effects": {
+				"entangled": {
+					"name": "Entangled",
+					"slow": 0.6,
+					"pull": 16,
+					"drain": 6
+				},
+				"hay_fever": {
+					"name": "Hay Fever",
+					"chance": 0.3,
+					"stun": 0.4
+				}
+			},
+			"summon": {
+				"item": "heartwood_seed",
+				"item_name": "Heartwood Seed",
+				"recipe": "25 Wood + 10 Leaves + 3 Red Berries + 1 Sapling",
+				"station": "Workbench",
+				"time": "Day (0:00–8:00 game clock)",
+				"where": "Planted on grass in the Verdant Hills or forest, with at least 5 trees within 20 tiles",
+				"warning": "The trees behind you go silent. The roots are listening...",
+				"warning_color": "#FFFFFF",
+				"warn_tier": 3,
+				"conditions": [
+					"Chop 150 trees in this world",
+					"Chop 10 trees within one in-game day",
+					"Stand in a grove (8+ trees within 20 tiles) at dawn (18:00–20:00)"
+				],
+				"altar_cost": "25% of current HP + 20 Wood"
+			},
+			"lighting": {
+				"arena": "Natural daylight; dappled shadow under the canopy",
+				"boss": "Green heart light radius 4 tiles (stronger in phase 2); the burrow ripple glows faint green",
+				"flashes": "Golden pollen flash on sneeze; green flash when it heals"
+			},
+			"music": {
+				"track": "Heartwood",
+				"file": "res://assets/audio/music/bosses/boss_05_warden_heartwood.ogg",
+				"stinger": "res://assets/audio/music/bosses/stingers/boss_05_warden_heartwood_stinger.ogg",
+				"bpm": 112,
+				"key": "A Dorian",
+				"meter": "5/4"
+			},
+			"sfx": {
+				"roar": "res://assets/audio/sfx/bosses/warden/roar.ogg",
+				"hurt": "res://assets/audio/sfx/bosses/warden/hurt.ogg",
+				"melee": "res://assets/audio/sfx/bosses/warden/melee.ogg",
+				"projectile": "res://assets/audio/sfx/bosses/warden/projectile.ogg",
+				"spell": "res://assets/audio/sfx/bosses/warden/spell.ogg",
+				"summon": "res://assets/audio/sfx/bosses/warden/summon.ogg",
+				"aoe": "res://assets/audio/sfx/bosses/warden/aoe.ogg",
+				"phase": "res://assets/audio/sfx/bosses/warden/phase.ogg",
+				"death": "res://assets/audio/sfx/bosses/warden/death.ogg",
+				"ambient": "res://assets/audio/sfx/bosses/warden/ambient.ogg",
+				"summon_item": "res://assets/audio/sfx/bosses/warden/summon_item.ogg"
+			},
+			"voice": "res://assets/audio/sfx/bosses/warden/voice.ogg",
+			"dialogue": {
+				"intro": [
+					"Another axe. Another stump. NO MORE."
+				],
+				"taunt": [
+					"The grove remembers every tree you cut.",
+					"You smell of sawdust and lies.",
+					"Stand still, little woodcutter.",
+					"Sleep in the soil. Feed my saplings."
+				],
+				"hit": [
+					"Rooted, like you rooted them out.",
+					"Bleed sap for me."
+				],
+				"low": [
+					"You'll make good compost."
+				],
+				"phase": [
+					"Grow, my children! GROW!"
+				],
+				"enrage": [
+					"You cut one IN FRONT OF ME?!"
+				],
+				"player_death": [
+					"Compost."
+				],
+				"death": [
+					"...plant... something... in my place..."
+				]
+			},
+			"loot": {
+				"key": {
+					"id": "sprouted_heartwood",
+					"name": "Sprouted Heartwood",
+					"desc": "No ore gate (side boss). Plant it: a Heartwood tree grows and unlocks the Living Loom and nature recipes."
+				},
+				"coins": [
+					600,
+					1200
+				],
+				"weapons": [
+					{
+						"id": "warden_warrior_wpn",
+						"cls": "warrior",
+						"type": "battleaxe",
+						"base": "verdant_executioner",
+						"name": "Grove-Splitter",
+						"dmg": 34,
+						"special": "Hits root enemies for 0.5 s."
+					},
+					{
+						"id": "warden_mage_wpn",
+						"cls": "mage",
+						"type": "wand",
+						"base": "bramble_switch",
+						"name": "Sapling Wand",
+						"dmg": 26,
+						"special": "Bolts sprout thorn vines on the floor (6 dmg/s, 2 s) · 8 mana."
+					},
+					{
+						"id": "warden_ranger_wpn",
+						"cls": "ranger",
+						"type": "revolver",
+						"base": "verdant_sixgun",
+						"name": "Squirrel's Revenge",
+						"dmg": 22,
+						"special": "Shoots acorns that bounce twice."
+					},
+					{
+						"id": "warden_summoner_wpn",
+						"cls": "summoner",
+						"type": "staff",
+						"base": "wildwood_watcher_staff",
+						"name": "Birdcall Staff",
+						"dmg": 15,
+						"special": "Summons a songbird that dive-bombs enemies."
+					}
+				],
+				"armor": {
+					"set": "Barkskin",
+					"pieces": [
+						[
+							"barkskin_crown",
+							"Flower Crown",
+							"head",
+							4
+						],
+						[
+							"barkskin_vest",
+							"Barkskin Vest",
+							"body",
+							5
+						],
+						[
+							"barkskin_boots",
+							"Rootstep Boots",
+							"legs",
+							4
+						]
+					],
+					"bonus": "Photosynthesis: +1 HP/s in daylight on the surface."
+				},
+				"accessory": {
+					"id": "cheek_pouch",
+					"name": "Squirrel Cheek Pouch",
+					"effect": "+20% pickup range; 10% chance not to use ammo; immune to Entangled."
+				},
+				"pet": {
+					"id": "warden_pet",
+					"name": "Nutkin",
+					"behavior": "Follows you, collects acorns, chitters near hidden chests (10 tiles).",
+					"flavor": "The Warden's red squirrel, with a flower stuck behind one ear."
+				},
+				"mount": {
+					"id": "warden_mount",
+					"name": "Rootstrider",
+					"speed": "1.6× walk",
+					"special": "Climbs 2-tile steps without jumping",
+					"how": "'Walking Seed' item"
+				},
+				"vanity": [
+					{
+						"id": "birds_nest_hat",
+						"name": "Bird's Nest Hat",
+						"what": "A nest with a sleepy bird in it."
+					}
+				],
+				"materials": [
+					{
+						"id": "heartwood",
+						"name": "Heartwood",
+						"amount": [
+							5,
+							10
+						],
+						"use": "Barkskin armor, Living Loom"
+					},
+					{
+						"id": "verdant_essence",
+						"name": "Verdant Essence",
+						"amount": [
+							1,
+							3
+						],
+						"use": "Nature weapons"
+					},
+					{
+						"id": "golden_acorn",
+						"name": "Golden Acorn",
+						"amount": [
+							1,
+							1
+						],
+						"use": "Plant → a fruit tree that drops golden apples"
+					}
+				]
+			},
+			"unlocks": {
+				"ore": "— (no ore gate; side boss on the chain)",
+				"station": "Living Loom (Heartwood + leaves → Barkskin, living planks)",
+				"area": "The Old Grove: giant trees now generate in Verdant Hills chunks you haven't visited",
+				"npc": "— (none)",
+				"world": "Saplings grow 2× faster; the grove birds return",
+				"recipes": "Barkskin set, living planks, nature weapons",
+				"ability": "Vine Grapple (grappling vine, 12-tile reach)"
+			}
+		},
+		"iron_congregation": {
+			"id": "iron_congregation",
+			"num": "6",
+			"name": "The Iron Congregation",
+			"title": "Hymn of Pistons",
+			"main": true,
+			"slot": 5,
+			"biome": "Stonebeds forge",
+			"depth": [
+				160,
+				240
+			],
+			"method": "Ground melee",
+			"archetype": "Bruiser (siege engine)",
+			"sprite_size": [
+				160,
+				112
+			],
+			"move": 3.0,
+			"stats": {
+				"hp": 5500,
+				"defense": 22,
+				"contact": 36,
+				"melee": 44,
+				"ranged": 28,
+				"magic": null,
+				"summon": 16,
+				"kb": 1.0,
+				"move": 3.0,
+				"atk": 0.9,
+				"sight": 44
+			},
+			"class_mult": {
+				"warrior": 1.2,
+				"ranger": 0.7,
+				"mage": 0.75,
+				"summoner": 1.2
+			},
+			"phases": [
+				[
+					1.0,
+					0.6
+				],
+				[
+					0.6,
+					0.25
+				],
+				[
+					0.25,
+					0.0
+				]
+			],
+			"phase_names": [
+				"Matins",
+				"Vespers",
+				"Last Rites"
+			],
+			"enrage": {
+				"cond": "You stay outside the chapel for 6 s, or the fight passes 4:00",
+				"effect": "'Overpressure': the boiler vents arena-wide every 5 s (50 damage unless you're behind cover)."
+			},
+			"states": {
+				"roll": {
+					"name": "Roll",
+					"tele": 0.0,
+					"dur": 2.0,
+					"dmg": 36,
+					"cd": 0.0,
+					"next": "pattern",
+					"phase": 1
+				},
+				"hammer_slam": {
+					"name": "Hammer Slam",
+					"tele": 0.8,
+					"dur": 0.4,
+					"dmg": 44,
+					"cd": 2.0,
+					"next": "roll",
+					"phase": 1,
+					"radius_tiles": 3,
+					"wave_tiles": 5,
+					"wave_dmg": 26
+				},
+				"gear_toss": {
+					"name": "Gear Toss",
+					"tele": 0.5,
+					"dur": 0.5,
+					"dmg": 28,
+					"cd": 4.0,
+					"next": "roll",
+					"phase": 1,
+					"count": 3,
+					"life": 4.0
+				},
+				"steam_vent": {
+					"name": "Steam Vent",
+					"tele": 0.6,
+					"dur": 2.0,
+					"dmg": 10,
+					"cd": 5.0,
+					"next": "roll",
+					"phase": 1,
+					"vents": 4,
+					"tick": 0.5
+				},
+				"magnet_pull": {
+					"name": "Magnet Pull",
+					"tele": 1.0,
+					"dur": 3.0,
+					"dmg": 0,
+					"cd": 9.0,
+					"next": "saw_grab",
+					"phase": 1,
+					"pull": 24
+				},
+				"saw_grab": {
+					"name": "Saw Grab",
+					"tele": 0.4,
+					"dur": 1.2,
+					"dmg": 16,
+					"cd": 2.0,
+					"next": "roll",
+					"phase": 1,
+					"reach_tiles": 4,
+					"grinds": 3
+				},
+				"skull_furnace": {
+					"name": "Skull Furnace",
+					"tele": 0.8,
+					"dur": 1.0,
+					"dmg": 24,
+					"cd": 6.0,
+					"next": "roll",
+					"phase": 2,
+					"count": 5,
+					"homing": 1.2
+				},
+				"congregant_call": {
+					"name": "Congregant Call",
+					"tele": 1.0,
+					"dur": 0.6,
+					"dmg": 16,
+					"cd": 12.0,
+					"next": "roll",
+					"phase": 2,
+					"count": 2,
+					"minion_hp": 70,
+					"max_alive": 4,
+					"explode": 30
+				},
+				"overheat": {
+					"name": "Overheat",
+					"tele": 1.2,
+					"dur": 0.4,
+					"dmg": 40,
+					"cd": 10.0,
+					"next": "roll",
+					"phase": 3,
+					"radius_tiles": 9
+				}
+			},
+			"pattern": {
+				"1": [
+					"hammer_slam",
+					"roll",
+					"gear_toss",
+					"steam_vent",
+					"roll",
+					"magnet_pull"
+				],
+				"2": [
+					"skull_furnace",
+					"hammer_slam",
+					"congregant_call",
+					"gear_toss",
+					"magnet_pull",
+					"steam_vent"
+				],
+				"3": [
+					"overheat",
+					"hammer_slam",
+					"skull_furnace",
+					"magnet_pull",
+					"gear_toss",
+					"congregant_call"
+				]
+			},
+			"effects": {
+				"magnetized": {
+					"name": "Magnetized",
+					"pull": 24
+				},
+				"scalded": {
+					"name": "Scalded",
+					"dps": 5
+				},
+				"corroded": {
+					"name": "Corroded",
+					"defense": -6,
+					"stacks": 2
+				}
+			},
+			"summon": {
+				"item": "hymnal_cog",
+				"item_name": "Hymnal Cog",
+				"recipe": "20 Iron Bar + 10 Gold Bar + 5 Skull + 1 Well Bell",
+				"station": "Anvil",
+				"time": "Any",
+				"where": "Inside the Brisk forge-chapel (depth 160–240) or any 30-tile-wide chamber in that band",
+				"warning": "Metal scrapes against metal, deep below. A hymn begins...",
+				"warning_color": "#FFD84A",
+				"warn_tier": 5,
+				"conditions": [
+					"Smelt 100 metal bars",
+					"Kill 25 enemies in the 160–240 band",
+					"Carry 5 Skulls into the forge-chapel"
+				],
+				"altar_cost": "35% of current HP + 10 Iron Bar"
+			},
+			"lighting": {
+				"arena": "Forge-orange over cold stone (0.62, 0.48, 0.36); sparks constantly",
+				"boss": "Furnace light radius 6 tiles (orange); eye light (orange → blue during Magnet Pull)",
+				"flashes": "Orange flash when the furnace opens; white flash on Overheat"
+			},
+			"music": {
+				"track": "Hymn of Pistons",
+				"file": "res://assets/audio/music/bosses/boss_06_iron_congregation_hymn_of_pistons.ogg",
+				"stinger": "res://assets/audio/music/bosses/stingers/boss_06_iron_congregation_hymn_of_pistons_stinger.ogg",
+				"bpm": 126,
+				"key": "E♭ minor",
+				"meter": "4/4"
+			},
+			"sfx": {
+				"roar": "res://assets/audio/sfx/bosses/iron_congregation/roar.ogg",
+				"hurt": "res://assets/audio/sfx/bosses/iron_congregation/hurt.ogg",
+				"melee": "res://assets/audio/sfx/bosses/iron_congregation/melee.ogg",
+				"projectile": "res://assets/audio/sfx/bosses/iron_congregation/projectile.ogg",
+				"spell": "res://assets/audio/sfx/bosses/iron_congregation/spell.ogg",
+				"summon": "res://assets/audio/sfx/bosses/iron_congregation/summon.ogg",
+				"aoe": "res://assets/audio/sfx/bosses/iron_congregation/aoe.ogg",
+				"phase": "res://assets/audio/sfx/bosses/iron_congregation/phase.ogg",
+				"death": "res://assets/audio/sfx/bosses/iron_congregation/death.ogg",
+				"ambient": "res://assets/audio/sfx/bosses/iron_congregation/ambient.ogg",
+				"summon_item": "res://assets/audio/sfx/bosses/iron_congregation/summon_item.ogg"
+			},
+			"voice": "res://assets/audio/sfx/bosses/iron_congregation/voice.ogg",
+			"dialogue": {
+				"intro": [
+					"WE GATHER. WE HAMMER. WE BURN THE UNBELIEVER."
+				],
+				"taunt": [
+					"YOUR BONES WILL FUEL OUR HYMN.",
+					"KNEEL BEFORE THE ANVIL.",
+					"SOFT. SO SOFT. LET US FORGE YOU.",
+					"AMEN. AMEN. AMEN."
+				],
+				"hit": [
+					"CONVERTED.",
+					"THE SAW ABSOLVES."
+				],
+				"low": [
+					"ONE MORE SKULL FOR THE HULL."
+				],
+				"phase": [
+					"VESPERS. THE FURNACE OPENS.",
+					"LAST RITES. WE BURN TOGETHER."
+				],
+				"enrage": [
+					"OVERPRESSURE. NO ONE LEAVES MASS."
+				],
+				"player_death": [
+					"ANOTHER VOICE FOR THE CHOIR OF IRON."
+				],
+				"death": [
+					"...the... fire... goes out... we... are... free..."
+				]
+			},
+			"loot": {
+				"key": {
+					"id": "congregation_cog",
+					"name": "Congregation Cog",
+					"desc": "No ore gate (side boss). Unlocks the Steam Forge and every mech recipe."
+				},
+				"coins": [
+					2500,
+					4000
+				],
+				"weapons": [
+					{
+						"id": "iron_congregation_warrior_wpn",
+						"cls": "warrior",
+						"type": "mace",
+						"base": "storm_mace",
+						"name": "Piston Hammer",
+						"dmg": 46,
+						"special": "Every 3rd hit vents steam (3 tiles, 12 dmg + Scalded)."
+					},
+					{
+						"id": "iron_congregation_mage_wpn",
+						"cls": "mage",
+						"type": "tome",
+						"base": "magma_tome",
+						"name": "Furnace Psalter",
+						"dmg": 36,
+						"special": "Fires burning skulls that home weakly · 10 mana."
+					},
+					{
+						"id": "iron_congregation_ranger_wpn",
+						"cls": "ranger",
+						"type": "throwing knives",
+						"base": "galvanic_knives",
+						"name": "Gearthrower",
+						"dmg": 32,
+						"special": "Saw-gears roll along the floor and bounce off walls."
+					},
+					{
+						"id": "iron_congregation_summoner_wpn",
+						"cls": "summoner",
+						"type": "sentry staff",
+						"base": "gilded_turret_staff",
+						"name": "Congregant Bell",
+						"dmg": 26,
+						"special": "Places a skull-bot turret that explodes when it expires."
+					}
+				],
+				"armor": {
+					"set": "Boilerplate",
+					"pieces": [
+						[
+							"boiler_helm",
+							"Furnace Helm",
+							"head",
+							9
+						],
+						[
+							"boiler_chest",
+							"Boilerplate Chest",
+							"body",
+							11
+						],
+						[
+							"boiler_greaves",
+							"Tread Greaves",
+							"legs",
+							8
+						]
+					],
+					"bonus": "Steam Vent: when hit, you vent steam 3 tiles around you (15 dmg, 5 s cooldown)."
+				},
+				"accessory": {
+					"id": "pressure_valve",
+					"name": "Pressure Valve",
+					"effect": "+15% attack speed below 50% HP; immune to Scalded and Magnetized."
+				},
+				"pet": {
+					"id": "iron_congregation_pet",
+					"name": "Cogling",
+					"behavior": "Trundles after you on tiny treads and vacuums up item drops within 5 tiles.",
+					"flavor": "A lunchbox-sized furnace bot with one skull rivet and a puffing chimney."
+				},
+				"mount": {
+					"id": "iron_congregation_mount",
+					"name": "Steam Crawler",
+					"speed": "1.9× walk",
+					"special": "Can't jump but climbs any 2-tile slope; breaks dirt/sand it drives into",
+					"how": "'Boiler Key' item"
+				},
+				"vanity": [
+					{
+						"id": "valve_wheel_halo",
+						"name": "Valve-Wheel Halo",
+						"what": "A brass valve wheel that spins over your head."
+					}
+				],
+				"materials": [
+					{
+						"id": "psalm_plate",
+						"name": "Iron Psalm Plate",
+						"amount": [
+							6,
+							12
+						],
+						"use": "Boilerplate armor"
+					},
+					{
+						"id": "boiler_heart",
+						"name": "Boiler Heart",
+						"amount": [
+							1,
+							3
+						],
+						"use": "Mech weapons, Steam Jetpack"
+					},
+					{
+						"id": "saw_gear",
+						"name": "Saw-Gear",
+						"amount": [
+							3,
+							6
+						],
+						"use": "Mech recipes, minecart rails"
+					}
+				]
+			},
+			"unlocks": {
+				"ore": "— (no ore gate; side boss on the chain)",
+				"station": "Steam Forge (crafts 2× faster, mech recipes)",
+				"area": "The forge lift: a shaft elevator from the Stonebeds down to depth 350 (fast travel)",
+				"npc": "— (none)",
+				"world": "Abandoned minecarts can be ridden on rails",
+				"recipes": "Boilerplate, Steam Jetpack, rails, mech weapons",
+				"ability": "Steam Jetpack (1.2 s of upward thrust, recharges on the ground)"
+			}
+		},
+		"frozen_vigil": {
+			"id": "frozen_vigil",
+			"num": "7",
+			"name": "The Frozen Vigil",
+			"title": "Two Hundred Winters",
+			"main": true,
+			"slot": 6,
+			"biome": "Tundra (surface)",
+			"depth": [
+				-60,
+				9
+			],
+			"method": "Flying melee",
+			"archetype": "Duelist",
+			"sprite_size": [
+				96,
+				112
+			],
+			"move": 9.0,
+			"stats": {
+				"hp": 7000,
+				"defense": 18,
+				"contact": 34,
+				"melee": 46,
+				"ranged": 30,
+				"magic": 34,
+				"summon": null,
+				"kb": 1.0,
+				"move": 9.0,
+				"atk": 1.0,
+				"sight": 56
+			},
+			"class_mult": {
+				"warrior": 1.25,
+				"ranger": 0.8,
+				"mage": 0.75,
+				"summoner": 1.15
+			},
+			"phases": [
+				[
+					1.0,
+					0.6
+				],
+				[
+					0.6,
+					0.3
+				],
+				[
+					0.3,
+					0.0
+				]
+			],
+			"phase_names": [
+				"The Sentry",
+				"Blizzard",
+				"Last Watch"
+			],
+			"enrage": {
+				"cond": "Dawn arrives (18:00) mid-fight, or you leave the Tundra",
+				"effect": "'Dawn Never Comes': the sky stays dark, +50% speed and dive count ×2."
+			},
+			"states": {
+				"hover": {
+					"name": "Hover",
+					"tele": 0.0,
+					"dur": 1.5,
+					"dmg": 34,
+					"cd": 0.0,
+					"next": "pattern",
+					"phase": 1,
+					"height_tiles": 8
+				},
+				"spear_dive": {
+					"name": "Spear Dive",
+					"tele": 0.7,
+					"dur": 0.6,
+					"dmg": 46,
+					"cd": 2.0,
+					"next": "hover",
+					"phase": 1,
+					"speed": 384,
+					"shards": 6,
+					"shard_dmg": 18
+				},
+				"icicle_rain": {
+					"name": "Icicle Rain",
+					"tele": 0.8,
+					"dur": 1.0,
+					"dmg": 30,
+					"cd": 4.0,
+					"next": "hover",
+					"phase": 1,
+					"count": 8
+				},
+				"cape_gale": {
+					"name": "Cape Gale",
+					"tele": 0.6,
+					"dur": 2.5,
+					"dmg": 0,
+					"cd": 6.0,
+					"next": "hover",
+					"phase": 1,
+					"push": 64
+				},
+				"frost_nova": {
+					"name": "Frost Nova",
+					"tele": 1.0,
+					"dur": 0.4,
+					"dmg": 34,
+					"cd": 6.0,
+					"next": "hover",
+					"phase": 1,
+					"radius_tiles": 7
+				},
+				"triple_dive": {
+					"name": "Triple Dive",
+					"tele": 0.7,
+					"dur": 2.4,
+					"dmg": 46,
+					"cd": 7.0,
+					"next": "hover",
+					"phase": 2,
+					"dives": 3
+				},
+				"ice_pillars": {
+					"name": "Ice Pillars",
+					"tele": 1.0,
+					"dur": 0.5,
+					"dmg": 26,
+					"cd": 8.0,
+					"next": "hover",
+					"phase": 2,
+					"pillars": 4,
+					"stay": 5.0
+				},
+				"spear_turret": {
+					"name": "Spear Turret",
+					"tele": 0.8,
+					"dur": 0.5,
+					"dmg": 22,
+					"cd": 0.0,
+					"next": "glacial_grasp",
+					"phase": 3,
+					"turret_hp": 300,
+					"rate": 1.0
+				},
+				"glacial_grasp": {
+					"name": "Glacial Grasp",
+					"tele": 0.6,
+					"dur": 0.8,
+					"dmg": 30,
+					"cd": 3.0,
+					"next": "hover",
+					"phase": 3
+				}
+			},
+			"pattern": {
+				"1": [
+					"spear_dive",
+					"hover",
+					"icicle_rain",
+					"spear_dive",
+					"cape_gale",
+					"frost_nova"
+				],
+				"2": [
+					"triple_dive",
+					"ice_pillars",
+					"icicle_rain",
+					"frost_nova",
+					"spear_dive",
+					"cape_gale"
+				],
+				"3": [
+					"spear_turret",
+					"glacial_grasp",
+					"icicle_rain",
+					"triple_dive",
+					"frost_nova",
+					"glacial_grasp",
+					"ice_pillars"
+				]
+			},
+			"effects": {
+				"frostbite": {
+					"name": "Frostbite",
+					"slow": 0.15,
+					"max_stacks": 4,
+					"freeze": 1.5
+				},
+				"long_night": {
+					"name": "Long Night",
+					"view": 12
+				}
+			},
+			"summon": {
+				"item": "unlit_vigil_candle",
+				"item_name": "Unlit Vigil Candle",
+				"recipe": "1 Candle + 10 Ice + 10 Snow + 5 Gold Bar",
+				"station": "Workbench",
+				"time": "Night (10:00–18:00 game clock)",
+				"where": "In the Tundra, on snow, with open sky above (no blocks over you)",
+				"warning": "The wind stops. The snow holds still. Something is watching...",
+				"warning_color": "#FFD84A",
+				"warn_tier": 6,
+				"conditions": [
+					"Spend 3 full in-game nights in the Tundra",
+					"Break 50 ice blocks",
+					"Stand at a frozen Well-mouth (ice block with open sky) after midnight (14:00)"
+				],
+				"altar_cost": "35% of current HP + 1 Candle"
+			},
+			"lighting": {
+				"arena": "Pale moonlit blue (0.45, 0.55, 0.75) — the sky darkens when it arrives",
+				"boss": "Blue core light radius 4 tiles; the aim line is lit; the spear glows",
+				"flashes": "Blue-white flash when you freeze; lightning-white flash on dive impact"
+			},
+			"music": {
+				"track": "Vigil Without Dawn",
+				"file": "res://assets/audio/music/bosses/boss_07_frozen_vigil_without_dawn.ogg",
+				"stinger": "res://assets/audio/music/bosses/stingers/boss_07_frozen_vigil_without_dawn_stinger.ogg",
+				"bpm": 146,
+				"key": "B minor",
+				"meter": "4/4"
+			},
+			"sfx": {
+				"roar": "res://assets/audio/sfx/bosses/frozen_vigil/roar.ogg",
+				"hurt": "res://assets/audio/sfx/bosses/frozen_vigil/hurt.ogg",
+				"melee": "res://assets/audio/sfx/bosses/frozen_vigil/melee.ogg",
+				"projectile": "res://assets/audio/sfx/bosses/frozen_vigil/projectile.ogg",
+				"spell": "res://assets/audio/sfx/bosses/frozen_vigil/spell.ogg",
+				"aoe": "res://assets/audio/sfx/bosses/frozen_vigil/aoe.ogg",
+				"phase": "res://assets/audio/sfx/bosses/frozen_vigil/phase.ogg",
+				"death": "res://assets/audio/sfx/bosses/frozen_vigil/death.ogg",
+				"ambient": "res://assets/audio/sfx/bosses/frozen_vigil/ambient.ogg",
+				"summon_item": "res://assets/audio/sfx/bosses/frozen_vigil/summon_item.ogg"
+			},
+			"voice": "res://assets/audio/sfx/bosses/frozen_vigil/voice.ogg",
+			"dialogue": {
+				"intro": [
+					"Halt. You are not the ones I wait for."
+				],
+				"taunt": [
+					"Two hundred winters. You are not worth one.",
+					"Your warmth offends the watch.",
+					"Freeze, and be still, like the rest.",
+					"Kneel in the snow."
+				],
+				"hit": [
+					"Colder.",
+					"Stillness suits you."
+				],
+				"low": [
+					"Your breath is slowing. Good."
+				],
+				"phase": [
+					"The storm keeps the watch with me.",
+					"Then I will hold the line with my hands."
+				],
+				"enrage": [
+					"Dawn never comes here."
+				],
+				"player_death": [
+					"Still. Finally still. Like them."
+				],
+				"death": [
+					"...did they... come back...? ...no... no..."
+				]
+			},
+			"loot": {
+				"key": {
+					"id": "unmelting_core",
+					"name": "Unmelting Core",
+					"desc": "The Vigil's core, still freezing to the touch. Crystal ore wakes (tier 4)."
+				},
+				"coins": [
+					3000,
+					5000
+				],
+				"weapons": [
+					{
+						"id": "frozen_vigil_warrior_wpn",
+						"cls": "warrior",
+						"type": "halberd",
+						"base": "icebound_guisarme",
+						"name": "Vigil Spear",
+						"dmg": 60,
+						"special": "Hold attack to charge a lunge (dashes 6 tiles, 1.5× damage)."
+					},
+					{
+						"id": "frozen_vigil_mage_wpn",
+						"cls": "mage",
+						"type": "wand",
+						"base": "frost_baton",
+						"name": "Winter Core Wand",
+						"dmg": 44,
+						"special": "Bolts apply Frostbite to enemies · 10 mana."
+					},
+					{
+						"id": "frozen_vigil_ranger_wpn",
+						"cls": "ranger",
+						"type": "crossbow",
+						"base": "hoarfrost_arbalest",
+						"name": "Sentinel's Arbalest",
+						"dmg": 56,
+						"special": "Bolts pierce 3 enemies and leave an ice spike (12)."
+					},
+					{
+						"id": "frozen_vigil_summoner_wpn",
+						"cls": "summoner",
+						"type": "staff",
+						"base": "winter_eye_staff",
+						"name": "Eye of the Long Watch",
+						"dmg": 30,
+						"special": "Summons a frost eye that slows what it looks at."
+					}
+				],
+				"armor": {
+					"set": "Rimeguard",
+					"pieces": [
+						[
+							"rimeguard_helm",
+							"Vigil Helm",
+							"head",
+							10
+						],
+						[
+							"rimeguard_plate",
+							"Rimeguard Plate",
+							"body",
+							12
+						],
+						[
+							"rimeguard_greaves",
+							"Snowtread Greaves",
+							"legs",
+							9
+						]
+					],
+					"bonus": "Stand Watch: +12% damage and knockback immunity while not moving."
+				},
+				"accessory": {
+					"id": "ember_in_a_jar",
+					"name": "Ember in a Jar",
+					"effect": "Immune to Frostbite and freeze; you stay warm in any biome."
+				},
+				"pet": {
+					"id": "frozen_vigil_pet",
+					"name": "Little Watcher",
+					"behavior": "Follows you; when you stop it stands sentry and its core lights the area (+2 light).",
+					"flavor": "A doll-sized ice knight with a toothpick spear."
+				},
+				"mount": {
+					"id": "frozen_vigil_mount",
+					"name": "Steed of the Long Watch",
+					"speed": "2.2× walk",
+					"special": "Freezes water it walks on (walk on water)",
+					"how": "'Frozen Bridle' item"
+				},
+				"vanity": [
+					{
+						"id": "cape_of_the_watch",
+						"name": "Cape of the Long Watch",
+						"what": "A tattered ice cape."
+					}
+				],
+				"materials": [
+					{
+						"id": "rime_plate",
+						"name": "Rime Plate",
+						"amount": [
+							6,
+							12
+						],
+						"use": "Tier-3/4 armor (Rimeguard)"
+					},
+					{
+						"id": "unmelting_ice",
+						"name": "Unmelting Ice",
+						"amount": [
+							1,
+							3
+						],
+						"use": "Tier-4 weapons; First Visitor summon"
+					}
+				]
+			},
+			"unlocks": {
+				"ore": "Crystal ore (depth 250–550) wakes and can be mined (gold pickaxe or better)",
+				"station": "Frost Kiln (crystal smelting)",
+				"area": "The Frozen Well: an ice shaft in the Tundra drops straight to the Ash Halls (shortcut)",
+				"npc": "— (none)",
+				"world": "Tundra blizzards calm; the Vigil's crater becomes a respawn shrine",
+				"recipes": "Crystal gear, Rimeguard, Ember Toll",
+				"ability": "Wall cling + wall jump"
+			}
+		},
+		"drowned_choir": {
+			"id": "drowned_choir",
+			"num": "8",
+			"name": "The Drowned Choir-Below",
+			"title": "Hymns Under Pressure",
+			"main": true,
+			"slot": 8,
+			"biome": "Deep water (flooded cathedral)",
+			"depth": [
+				540,
+				660
+			],
+			"method": "Swimming",
+			"archetype": "Caster",
+			"sprite_size": [
+				192,
+				128
+			],
+			"move": 6.0,
+			"stats": {
+				"hp": 11000,
+				"defense": 26,
+				"contact": 44,
+				"melee": null,
+				"ranged": 38,
+				"magic": 48,
+				"summon": 28,
+				"kb": 1.0,
+				"move": 6.0,
+				"atk": 1.0,
+				"sight": 52
+			},
+			"class_mult": {
+				"warrior": 0.8,
+				"ranger": 0.8,
+				"mage": 1.2,
+				"summoner": 1.2
+			},
+			"phases": [
+				[
+					1.0,
+					0.65
+				],
+				[
+					0.65,
+					0.3
+				],
+				[
+					0.3,
+					0.0
+				]
+			],
+			"phase_names": [
+				"Introit",
+				"Requiem",
+				"Dies Irae"
+			],
+			"enrage": {
+				"cond": "You leave the water / the chamber for 5 s",
+				"effect": "'The Hymn Rises': it sings the water up after you — the whole arena floods, +50% damage."
+			},
+			"states": {
+				"drift": {
+					"name": "Drift",
+					"tele": 0.0,
+					"dur": 2.0,
+					"dmg": 44,
+					"cd": 0.0,
+					"next": "pattern",
+					"phase": 1
+				},
+				"pipe_sequence": {
+					"name": "Pipe Sequence",
+					"tele": 1.2,
+					"dur": 1.4,
+					"dmg": 38,
+					"cd": 3.0,
+					"next": "drift",
+					"phase": 1,
+					"pipes": 11,
+					"speed": 160
+				},
+				"hymn_pressure": {
+					"name": "Hymn Pressure",
+					"tele": 1.2,
+					"dur": 0.5,
+					"dmg": 48,
+					"cd": 6.0,
+					"next": "drift",
+					"phase": 1,
+					"radius_tiles": 12
+				},
+				"coral_growth": {
+					"name": "Coral Growth",
+					"tele": 0.8,
+					"dur": 0.5,
+					"dmg": 32,
+					"cd": 6.0,
+					"next": "drift",
+					"phase": 1,
+					"spots": 4,
+					"stay": 6.0
+				},
+				"wing_current": {
+					"name": "Wing Current",
+					"tele": 0.6,
+					"dur": 2.5,
+					"dmg": 0,
+					"cd": 7.0,
+					"next": "pipe_sequence",
+					"phase": 1,
+					"push": 64
+				},
+				"whirlpool": {
+					"name": "Whirlpool",
+					"tele": 1.0,
+					"dur": 4.0,
+					"dmg": 12,
+					"cd": 9.0,
+					"next": "drift",
+					"phase": 2,
+					"pull": 48
+				},
+				"chorister_summon": {
+					"name": "Drowned Choristers",
+					"tele": 1.0,
+					"dur": 0.8,
+					"dmg": 28,
+					"cd": 12.0,
+					"next": "drift",
+					"phase": 2,
+					"count": 2,
+					"minion_hp": 120,
+					"max_alive": 4
+				},
+				"screaming_sweep": {
+					"name": "Screaming Sweep",
+					"tele": 1.5,
+					"dur": 2.5,
+					"dmg": 20,
+					"cd": 8.0,
+					"next": "drift",
+					"phase": 3,
+					"sweep": 120
+				},
+				"ribcage_close": {
+					"name": "Ribcage Close",
+					"tele": 1.0,
+					"dur": 0.4,
+					"dmg": 60,
+					"cd": 5.0,
+					"next": "drift",
+					"phase": 3,
+					"radius_tiles": 3
+				}
+			},
+			"pattern": {
+				"1": [
+					"pipe_sequence",
+					"drift",
+					"hymn_pressure",
+					"coral_growth",
+					"wing_current"
+				],
+				"2": [
+					"whirlpool",
+					"pipe_sequence",
+					"chorister_summon",
+					"hymn_pressure",
+					"coral_growth",
+					"wing_current"
+				],
+				"3": [
+					"screaming_sweep",
+					"pipe_sequence",
+					"ribcage_close",
+					"whirlpool",
+					"hymn_pressure",
+					"chorister_summon"
+				]
+			},
+			"effects": {
+				"pressure": {
+					"name": "Pressure",
+					"jump": -0.08,
+					"vuln": 0.05,
+					"max_stacks": 5
+				},
+				"waterlogged": {
+					"name": "Waterlogged",
+					"breath": 2.0
+				}
+			},
+			"summon": {
+				"item": "waterlogged_psalter",
+				"item_name": "Waterlogged Psalter",
+				"recipe": "1 Tome of the Wells + 10 Obsidian Bar + 5 Raw Fish + 3 Cloth",
+				"station": "Anvil",
+				"time": "Any",
+				"where": "Fully underwater in a flooded chamber at depth 540–660 (it floods a 40×20 chamber if you're in an air pocket)",
+				"warning": "The water pressure drops. Something is singing up from below...",
+				"warning_color": "#FF4A3D",
+				"warn_tier": 8,
+				"conditions": [
+					"Defeat The Choir",
+					"Spend 120 s fully underwater below depth 500",
+					"Carry the Silent Note while underwater at depth 540–660"
+				],
+				"altar_cost": "40% of current HP + 10 Raw Fish"
+			},
+			"lighting": {
+				"arena": "Deep underwater blue-black (0.20, 0.30, 0.42) with caustic shimmer",
+				"boss": "Cold blue glow inside the ribcage (radius 6 tiles); each pipe face lights as it sings",
+				"flashes": "Dark pulse (screen dims) on Hymn Pressure; pale flash on Screaming Sweep"
+			},
+			"music": {
+				"track": "Hymns Under Pressure",
+				"file": "res://assets/audio/music/bosses/boss_08_drowned_choir_hymns_under_pressure.ogg",
+				"stinger": "res://assets/audio/music/bosses/stingers/boss_08_drowned_choir_hymns_under_pressure_stinger.ogg",
+				"bpm": 60,
+				"key": "C♯ Phrygian",
+				"meter": "9/8"
+			},
+			"sfx": {
+				"roar": "res://assets/audio/sfx/bosses/drowned_choir/roar.ogg",
+				"hurt": "res://assets/audio/sfx/bosses/drowned_choir/hurt.ogg",
+				"projectile": "res://assets/audio/sfx/bosses/drowned_choir/projectile.ogg",
+				"spell": "res://assets/audio/sfx/bosses/drowned_choir/spell.ogg",
+				"summon": "res://assets/audio/sfx/bosses/drowned_choir/summon.ogg",
+				"aoe": "res://assets/audio/sfx/bosses/drowned_choir/aoe.ogg",
+				"phase": "res://assets/audio/sfx/bosses/drowned_choir/phase.ogg",
+				"death": "res://assets/audio/sfx/bosses/drowned_choir/death.ogg",
+				"ambient": "res://assets/audio/sfx/bosses/drowned_choir/ambient.ogg",
+				"summon_item": "res://assets/audio/sfx/bosses/drowned_choir/summon_item.ogg"
+			},
+			"voice": "res://assets/audio/sfx/bosses/drowned_choir/voice.ogg",
+			"dialogue": {
+				"intro": [
+					"Come down, come down, where the singing never stops."
+				],
+				"taunt": [
+					"Breathe for us. We forgot how.",
+					"Your lungs are so loud.",
+					"Sink. Sink. Join the hymn.",
+					"They threw us down to quiet the Wells. Who will they throw down for you?"
+				],
+				"hit": [
+					"Deeper.",
+					"Hold your breath, little voice."
+				],
+				"low": [
+					"Almost in tune with us."
+				],
+				"phase": [
+					"Requiem for the dry one.",
+					"Dies irae. Dies illa."
+				],
+				"enrage": [
+					"The water follows the hymn."
+				],
+				"player_death": [
+					"...and one more voice joins in..."
+				],
+				"death": [
+					"...sister... above... we're done singing..."
+				]
+			},
+			"loot": {
+				"key": {
+					"id": "drowned_hymnal",
+					"name": "Drowned Hymnal",
+					"desc": "Grants Gills (breathe underwater) and wakes emberite ore in the drained vents."
+				},
+				"coins": [
+					5000,
+					8000
+				],
+				"weapons": [
+					{
+						"id": "drowned_choir_warrior_wpn",
+						"cls": "warrior",
+						"type": "mace",
+						"base": "reef_bludgeon",
+						"name": "Reef Requiem",
+						"dmg": 88,
+						"special": "No water drag; hits ring a note that deals 20% splash."
+					},
+					{
+						"id": "drowned_choir_mage_wpn",
+						"cls": "mage",
+						"type": "staff",
+						"base": "kraken_crook",
+						"name": "Kraken's Hymn",
+						"dmg": 64,
+						"special": "Notes bounce off walls twice · 14 mana."
+					},
+					{
+						"id": "drowned_choir_ranger_wpn",
+						"cls": "ranger",
+						"type": "greatbow",
+						"base": "tide_siegebow",
+						"name": "Coral Siegebow",
+						"dmg": 82,
+						"special": "Arrows split into 3 coral shards on hit."
+					},
+					{
+						"id": "drowned_choir_summoner_wpn",
+						"cls": "summoner",
+						"type": "staff",
+						"base": "tide_roost_staff",
+						"name": "Chorister's Roost",
+						"dmg": 44,
+						"special": "Summons drowned choir-bats; they sing (+5% minion damage each)."
+					}
+				],
+				"armor": {
+					"set": "Abyssal Vestments",
+					"pieces": [
+						[
+							"abyssal_mitre",
+							"Drowned Mitre",
+							"head",
+							13
+						],
+						[
+							"abyssal_robe",
+							"Hymn-Robe",
+							"body",
+							15
+						],
+						[
+							"abyssal_greaves",
+							"Coral Greaves",
+							"legs",
+							12
+						]
+					],
+					"bonus": "Deep Choir: breathe underwater and +15% damage while submerged."
+				},
+				"accessory": {
+					"id": "ear_of_the_deep",
+					"name": "Ear of the Deep",
+					"effect": "Immune to Pressure; breath lasts 2×."
+				},
+				"pet": {
+					"id": "drowned_choir_pet",
+					"name": "Little Pipe",
+					"behavior": "Floats beside you humming; lights water around you (radius 4).",
+					"flavor": "One tiny organ pipe with a sleepy singing face."
+				},
+				"mount": {
+					"id": "drowned_choir_mount",
+					"name": "Ribcage Ray",
+					"speed": "2.5× in water, 1.2× on land",
+					"special": "Breathes for you while mounted",
+					"how": "'Bone Whistle' item"
+				},
+				"vanity": [
+					{
+						"id": "chorister_robe",
+						"name": "Drowned Chorister's Robe",
+						"what": "A tattered blue choir robe that drips."
+					}
+				],
+				"materials": [
+					{
+						"id": "sunken_pipe",
+						"name": "Sunken Pipe",
+						"amount": [
+							6,
+							12
+						],
+						"use": "Tier-4/5 armor (Abyssal Vestments)"
+					},
+					{
+						"id": "hymn_essence",
+						"name": "Hymn Essence",
+						"amount": [
+							1,
+							3
+						],
+						"use": "Tier-5 weapons; First Visitor summon"
+					},
+					{
+						"id": "coral_bone",
+						"name": "Coral Bone",
+						"amount": [
+							3,
+							6
+						],
+						"use": "Coral recipes"
+					}
+				]
+			},
+			"unlocks": {
+				"ore": "Emberite ore (depth 700–950): the drained water crusts it in the lower vents — now mineable",
+				"station": "Abyssal Anvil (emberite + coral)",
+				"area": "Deep water access: the flooded Well-shaft drains → the way down to the First Visitor's hollow (depth ~880)",
+				"npc": "— (none)",
+				"world": "The Wells' hum drops a semitone (music in deep biomes shifts)",
+				"recipes": "Emberite gear, Abyssal Vestments, Blank Compass",
+				"ability": "Gills: breathe underwater indefinitely, swim 1.5× faster"
+			}
+		},
+		"first_visitor": {
+			"id": "first_visitor",
+			"num": "9",
+			"name": "The First Visitor",
+			"title": "Someone Was Here Before You",
+			"main": true,
+			"slot": 9,
+			"biome": "The Hollow (deepest optional)",
+			"depth": [
+				840,
+				900
+			],
+			"method": "Hybrid — flying",
+			"archetype": "Duelist (mirrors your class)",
+			"sprite_size": [
+				80,
+				120
+			],
+			"move": 10.0,
+			"stats": {
+				"hp": 13000,
+				"defense": 30,
+				"contact": 50,
+				"melee": 58,
+				"ranged": 44,
+				"magic": 54,
+				"summon": 30,
+				"kb": 1.0,
+				"move": 10.0,
+				"atk": 1.1,
+				"sight": 64
+			},
+			"class_mult": {
+				"warrior": 1.0,
+				"ranger": 1.0,
+				"mage": 1.0,
+				"summoner": 1.0
+			},
+			"phases": [
+				[
+					1.0,
+					0.75
+				],
+				[
+					0.75,
+					0.5
+				],
+				[
+					0.5,
+					0.2
+				],
+				[
+					0.2,
+					0.0
+				]
+			],
+			"phase_names": [
+				"Visitor",
+				"Collector",
+				"Mirror",
+				"Arrival"
+			],
+			"enrage": {
+				"cond": "You leave the Hollow, or use the same weapon for 60 s straight",
+				"effect": "'I know this one': immune to that weapon for 10 s (leaving the Hollow: it follows and Arrival triggers immediately)."
+			},
+			"states": {
+				"drift": {
+					"name": "Drift",
+					"tele": 0.0,
+					"dur": 1.2,
+					"dmg": 50,
+					"cd": 0.0,
+					"next": "pattern",
+					"phase": 1
+				},
+				"mirror_strike": {
+					"name": "Mirror Strike",
+					"tele": 0.6,
+					"dur": 0.6,
+					"dmg": 54,
+					"cd": 1.5,
+					"next": "drift",
+					"phase": 1
+				},
+				"trophy_throw": {
+					"name": "Trophy Throw",
+					"tele": 0.6,
+					"dur": 1.0,
+					"dmg": 42,
+					"cd": 3.0,
+					"next": "drift",
+					"phase": 1
+				},
+				"starfinger": {
+					"name": "Starfinger",
+					"tele": 0.8,
+					"dur": 0.6,
+					"dmg": 30,
+					"cd": 4.0,
+					"next": "drift",
+					"phase": 1,
+					"count": 10
+				},
+				"echo": {
+					"name": "Echo",
+					"tele": 0.8,
+					"dur": 1.5,
+					"dmg": 46,
+					"cd": 6.0,
+					"next": "drift",
+					"phase": 2
+				},
+				"place_swap": {
+					"name": "Place Swap",
+					"tele": 0.5,
+					"dur": 0.1,
+					"dmg": 0,
+					"cd": 8.0,
+					"next": "mirror_strike",
+					"phase": 3
+				},
+				"blade_ring": {
+					"name": "Blade Ring",
+					"tele": 0.8,
+					"dur": 6.0,
+					"dmg": 36,
+					"cd": 12.0,
+					"next": "drift",
+					"phase": 3
+				},
+				"arrival": {
+					"name": "Arrival",
+					"tele": 1.5,
+					"dur": 3.0,
+					"dmg": 34,
+					"cd": 10.0,
+					"next": "drift",
+					"phase": 4
+				}
+			},
+			"pattern": {
+				"1": [
+					"mirror_strike",
+					"drift",
+					"trophy_throw",
+					"mirror_strike",
+					"starfinger"
+				],
+				"2": [
+					"echo",
+					"mirror_strike",
+					"trophy_throw",
+					"starfinger",
+					"mirror_strike"
+				],
+				"3": [
+					"place_swap",
+					"blade_ring",
+					"echo",
+					"mirror_strike",
+					"starfinger",
+					"trophy_throw"
+				],
+				"4": [
+					"arrival",
+					"mirror_strike",
+					"echo",
+					"place_swap",
+					"starfinger",
+					"blade_ring"
+				]
+			},
+			"effects": {
+				"forgotten_slot": {
+					"name": "Forgotten Slot",
+					"seal": 8.0
+				},
+				"hollowing": {
+					"name": "Hollowing",
+					"per_hit": 10,
+					"cap": 60
+				},
+				"mirror_mark": {
+					"name": "Mirror Mark",
+					"vuln": 0.25
+				}
+			},
+			"summon": {
+				"item": "blank_compass",
+				"item_name": "Blank Compass",
+				"recipe": "1 Surveyor's Compass + 1 each: Kingsdust, Resonant Essence, Heartcap Essence, Unmelting Ice, Core Ember, Hymn Essence",
+				"station": "Abyssal Anvil",
+				"time": "Any",
+				"where": "In the Hollow (depth 840–900)",
+				"warning": "Reality folds at the edges. Someone was here before you...",
+				"warning_color": "#FF4A3D",
+				"warn_tier": 9,
+				"conditions": [
+					"Defeat The Buried King, The Choir, The Rotmother, The Frozen Vigil, The Mouth's Keeper and The Drowned Choir-Below",
+					"Die 3 times below depth 800",
+					"Return to the Hollow where you last died"
+				],
+				"altar_cost": "50% of current HP + one boss trophy (any progression key)"
+			},
+			"lighting": {
+				"arena": "Near-black with violet star-light (0.25, 0.20, 0.38); the ring of trophies is lit lilac",
+				"boss": "Violet point light radius 6 tiles; the class color tints it per mode",
+				"flashes": "Color-inversion flash on Place Swap; white star flash on Arrival"
+			},
+			"music": {
+				"track": "Someone Was Here Before You",
+				"file": "res://assets/audio/music/bosses/boss_09_first_visitor_someone_was_here.ogg",
+				"stinger": "res://assets/audio/music/bosses/stingers/boss_09_first_visitor_someone_was_here_stinger.ogg",
+				"bpm": 116,
+				"key": "A♭ Lydian ↔ F minor",
+				"meter": "4/4"
+			},
+			"sfx": {
+				"roar": "res://assets/audio/sfx/bosses/first_visitor/roar.ogg",
+				"hurt": "res://assets/audio/sfx/bosses/first_visitor/hurt.ogg",
+				"melee": "res://assets/audio/sfx/bosses/first_visitor/melee.ogg",
+				"projectile": "res://assets/audio/sfx/bosses/first_visitor/projectile.ogg",
+				"spell": "res://assets/audio/sfx/bosses/first_visitor/spell.ogg",
+				"summon": "res://assets/audio/sfx/bosses/first_visitor/summon.ogg",
+				"aoe": "res://assets/audio/sfx/bosses/first_visitor/aoe.ogg",
+				"phase": "res://assets/audio/sfx/bosses/first_visitor/phase.ogg",
+				"death": "res://assets/audio/sfx/bosses/first_visitor/death.ogg",
+				"ambient": "res://assets/audio/sfx/bosses/first_visitor/ambient.ogg",
+				"summon_item": "res://assets/audio/sfx/bosses/first_visitor/summon_item.ogg"
+			},
+			"voice": "res://assets/audio/sfx/bosses/first_visitor/voice.ogg",
+			"dialogue": {
+				"intro": [
+					"Oh. You came down too. I came down first."
+				],
+				"taunt": [
+					"I know that swing. I invented that swing.",
+					"You think you're the first? You're the four-hundredth.",
+					"Every layer kept a piece of me. Let me take a piece of you.",
+					"You don't even remember your name, do you? I do."
+				],
+				"hit": [
+					"Forget that one.",
+					"Mine now."
+				],
+				"low": [
+					"You're starting to look like me."
+				],
+				"phase": [
+					"Let me show you everyone you killed.",
+					"Let's switch. You be me for a while.",
+					"I'm going home. Come with me."
+				],
+				"enrage": [
+					"I know this one."
+				],
+				"player_death": [
+					"Don't worry. You'll come down again. We always do."
+				],
+				"death": [
+					"...go on then... the Mouth is... very... hungry..."
+				]
+			},
+			"loot": {
+				"key": {
+					"id": "visitors_compass",
+					"name": "Visitor's Compass",
+					"desc": "Points down. Voidstone (vortexium) ore wakes; tier-6 weapons unlock."
+				},
+				"coins": [
+					8000,
+					12000
+				],
+				"weapons": [
+					{
+						"id": "first_visitor_warrior_wpn",
+						"cls": "warrior",
+						"type": "broadsword",
+						"base": "void_broadsword",
+						"name": "Borrowed Blade",
+						"dmg": 108,
+						"special": "Every hit echoes for 30% damage 0.5 s later."
+					},
+					{
+						"id": "first_visitor_mage_wpn",
+						"cls": "mage",
+						"type": "tome",
+						"base": "void_codex",
+						"name": "Starfinger Codex",
+						"dmg": 82,
+						"special": "Channels 5 star-orbs that home · 16 mana."
+					},
+					{
+						"id": "first_visitor_ranger_wpn",
+						"cls": "ranger",
+						"type": "rifle",
+						"base": "void_musket",
+						"name": "Trophy Repeater",
+						"dmg": 104,
+						"special": "Shots cycle 5 elements (bone, crystal, spore, fire, frost)."
+					},
+					{
+						"id": "first_visitor_summoner_wpn",
+						"cls": "summoner",
+						"type": "sentry staff",
+						"base": "void_warden_staff",
+						"name": "Ring of Trophies",
+						"dmg": 56,
+						"special": "Summons orbiting trophies that strike nearby enemies."
+					}
+				],
+				"armor": {
+					"set": "Visitor's Skin",
+					"pieces": [
+						[
+							"visitor_hood",
+							"Starless Hood",
+							"head",
+							16
+						],
+						[
+							"visitor_wrap",
+							"Constellation Wrap",
+							"body",
+							18
+						],
+						[
+							"visitor_greaves",
+							"Voidwalk Greaves",
+							"legs",
+							15
+						]
+					],
+					"bonus": "Been Here Before: 10% chance to dodge any hit; after a dodge you blink 4 tiles away."
+				},
+				"accessory": {
+					"id": "blank_name_tag",
+					"name": "Blank Name Tag",
+					"effect": "Immune to Forgotten Slot and Hollowing; +10% all damage."
+				},
+				"pet": {
+					"id": "first_visitor_pet",
+					"name": "Little Visitor",
+					"behavior": "Follows you and copies your idle animation a second late.",
+					"flavor": "A palm-sized void figure with a backpack full of tiny trophies."
+				},
+				"mount": {
+					"id": "first_visitor_mount",
+					"name": "Void Ring",
+					"speed": "3.0× walk",
+					"special": "Blink 6 tiles every 3 s",
+					"how": "'Ring Shard' item"
+				},
+				"vanity": [
+					{
+						"id": "constellation_dye",
+						"name": "Constellation Skin",
+						"what": "Your body becomes a starfield (dye)."
+					}
+				],
+				"materials": [
+					{
+						"id": "void_fragment",
+						"name": "Void Fragment",
+						"amount": [
+							8,
+							14
+						],
+						"use": "Tier-5/6 armor (Visitor's Skin)"
+					},
+					{
+						"id": "borrowed_essence",
+						"name": "Borrowed Essence",
+						"amount": [
+							2,
+							4
+						],
+						"use": "Tier-6 weapons"
+					},
+					{
+						"id": "trophy_shard",
+						"name": "Trophy Shard",
+						"amount": [
+							1,
+							1
+						],
+						"use": "Rematch tokens for earlier bosses"
+					}
+				]
+			},
+			"unlocks": {
+				"ore": "Voidstone / vortexium ore (depth 900+) wakes and can be mined",
+				"station": "Void Anvil (vortexium, tier-6 weapons)",
+				"area": "The last seal above the Mouth opens: the shaft to the bottom of the world",
+				"npc": "— (the Chronicler finishes the true history)",
+				"world": "Stars appear in the underground backgrounds of the Mouth band",
+				"recipes": "Tier-6 weapons for all four classes, Visitor's Skin, Wellbreaker Seal",
+				"ability": "Blink (6-tile teleport toward the cursor, 4 s cooldown)"
+			}
+		},
+		"the_mouth": {
+			"id": "the_mouth",
+			"num": "10",
+			"name": "The Mouth",
+			"title": "The Bottom of the World",
+			"main": true,
+			"slot": 10,
+			"biome": "The Mouth",
+			"depth": [
+				900,
+				9999
+			],
+			"method": "Stationary",
+			"archetype": "Summoner (with everything)",
+			"sprite_size": [
+				400,
+				224
+			],
+			"move": 0.0,
+			"stats": {
+				"hp": 20000,
+				"defense": 34,
+				"contact": 60,
+				"melee": 64,
+				"ranged": 52,
+				"magic": 70,
+				"summon": 34,
+				"kb": 1.0,
+				"move": 0.0,
+				"atk": 1.2,
+				"sight": 80
+			},
+			"class_mult": {
+				"warrior": 1.0,
+				"ranger": 1.0,
+				"mage": 1.0,
+				"summoner": 1.0
+			},
+			"phases": [
+				[
+					1.0,
+					0.7
+				],
+				[
+					0.7,
+					0.4
+				],
+				[
+					0.4,
+					0.15
+				],
+				[
+					0.15,
+					0.0
+				]
+			],
+			"phase_names": [
+				"The Hum",
+				"The Inhale",
+				"The Echo",
+				"The Quiet Ends"
+			],
+			"enrage": {
+				"cond": "The fight passes 12:00",
+				"effect": "'The Mouth closes': the arena walls close in by 1 tile every 10 s."
+			},
+			"states": {
+				"hum": {
+					"name": "Hum",
+					"tele": 0.0,
+					"dur": 2.0,
+					"dmg": 60,
+					"cd": 0.0,
+					"next": "pattern",
+					"phase": 1
+				},
+				"rune_hurl": {
+					"name": "Rune Hurl",
+					"tele": 0.6,
+					"dur": 0.5,
+					"dmg": 52,
+					"cd": 1.5,
+					"next": "hum",
+					"phase": 1,
+					"speed": 288,
+					"fragments": 4,
+					"parry": 300
+				},
+				"watcher_beam": {
+					"name": "Watcher Beam",
+					"tele": 1.0,
+					"dur": 1.2,
+					"dmg": 18,
+					"cd": 3.0,
+					"next": "hum",
+					"phase": 1,
+					"tick": 0.25
+				},
+				"rune_wall": {
+					"name": "Rune Wall",
+					"tele": 0.8,
+					"dur": 2.0,
+					"dmg": 40,
+					"cd": 8.0,
+					"next": "hum",
+					"phase": 2,
+					"stones": 6
+				},
+				"inhale": {
+					"name": "Inhale",
+					"tele": 1.5,
+					"dur": 3.0,
+					"dmg": 120,
+					"cd": 10.0,
+					"next": "hum",
+					"phase": 2,
+					"pull": 64
+				},
+				"tendril_slam": {
+					"name": "Tendril Slam",
+					"tele": 0.8,
+					"dur": 0.5,
+					"dmg": 64,
+					"cd": 4.0,
+					"next": "hum",
+					"phase": 2,
+					"count": 3
+				},
+				"void_spawn": {
+					"name": "Void Spawn",
+					"tele": 1.0,
+					"dur": 0.8,
+					"dmg": 34,
+					"cd": 9.0,
+					"next": "hum",
+					"phase": 2,
+					"count": 3,
+					"minion_hp": 150,
+					"max_alive": 6
+				},
+				"echo_summon": {
+					"name": "Echo Summon",
+					"tele": 1.2,
+					"dur": 1.0,
+					"dmg": 30,
+					"cd": 20.0,
+					"next": "hum",
+					"phase": 3,
+					"shade_hp": 600
+				},
+				"the_quiet": {
+					"name": "The Quiet",
+					"tele": 1.0,
+					"dur": 7.2,
+					"dmg": 52,
+					"cd": 6.0,
+					"next": "hum",
+					"phase": 4,
+					"stones": 6
+				}
+			},
+			"pattern": {
+				"1": [
+					"rune_hurl",
+					"watcher_beam",
+					"hum",
+					"rune_hurl",
+					"rune_hurl",
+					"watcher_beam"
+				],
+				"2": [
+					"inhale",
+					"tendril_slam",
+					"rune_hurl",
+					"void_spawn",
+					"rune_wall",
+					"watcher_beam",
+					"tendril_slam"
+				],
+				"3": [
+					"echo_summon",
+					"rune_hurl",
+					"inhale",
+					"watcher_beam",
+					"tendril_slam",
+					"rune_wall",
+					"void_spawn"
+				],
+				"4": [
+					"the_quiet",
+					"inhale",
+					"rune_hurl",
+					"tendril_slam",
+					"the_quiet",
+					"rune_wall"
+				]
+			},
+			"effects": {
+				"unmade": {
+					"name": "Unmade",
+					"doom": 12.0,
+					"cure_heal": 0.3
+				},
+				"the_pull": {
+					"name": "The Pull",
+					"pull": [
+						16,
+						24,
+						32,
+						40
+					]
+				}
+			},
+			"summon": {
+				"item": "wellbreaker_seal",
+				"item_name": "Wellbreaker Seal",
+				"recipe": "The 9 city sigils (Aldren, Brisk, Corvel, Durn, Esmer, Fenn, Galt, Hesk, Ister) + 10 Vortexium Bar + 1 Well Key",
+				"station": "Void Anvil",
+				"time": "Any",
+				"where": "At the bottom of the world (bedrock floor), in the Mouth band",
+				"warning": "The world has been very quiet. It is about to stop being quiet.",
+				"warning_color": "#FF4A3D",
+				"warn_tier": 10,
+				"conditions": [
+					"Defeat The First Visitor",
+					"Collect all 9 city sigils",
+					"Stand on the bedrock floor of the Mouth band for 60 s without attacking"
+				],
+				"altar_cost": "50% of current HP + 1 Well Key (consumed)"
+			},
+			"lighting": {
+				"arena": "Near-black with violet accents (0.18, 0.14, 0.28); rune stones are the only cyan lights",
+				"boss": "Violet spiral glow radius 10 tiles; Watcher eyes white-blue radius 4; phase 4: all off except the stones",
+				"flashes": "White flash on each Watcher death; violet pulse on Inhale; the screen fades to black at The Quiet"
+			},
+			"music": {
+				"track": "The Quiet Ends",
+				"file": "res://assets/audio/music/bosses/boss_10_the_mouth_the_quiet_ends.ogg",
+				"stinger": "res://assets/audio/music/bosses/stingers/boss_10_the_mouth_the_quiet_ends_stinger.ogg",
+				"bpm": 76,
+				"key": "F Locrian (F pedal)",
+				"meter": "4/4 (3+3+2 accents)"
+			},
+			"sfx": {
+				"roar": "res://assets/audio/sfx/bosses/the_mouth/roar.ogg",
+				"hurt": "res://assets/audio/sfx/bosses/the_mouth/hurt.ogg",
+				"melee": "res://assets/audio/sfx/bosses/the_mouth/melee.ogg",
+				"projectile": "res://assets/audio/sfx/bosses/the_mouth/projectile.ogg",
+				"spell": "res://assets/audio/sfx/bosses/the_mouth/spell.ogg",
+				"summon": "res://assets/audio/sfx/bosses/the_mouth/summon.ogg",
+				"aoe": "res://assets/audio/sfx/bosses/the_mouth/aoe.ogg",
+				"phase": "res://assets/audio/sfx/bosses/the_mouth/phase.ogg",
+				"death": "res://assets/audio/sfx/bosses/the_mouth/death.ogg",
+				"ambient": "res://assets/audio/sfx/bosses/the_mouth/ambient.ogg",
+				"summon_item": "res://assets/audio/sfx/bosses/the_mouth/summon_item.ogg"
+			},
+			"voice": "res://assets/audio/sfx/bosses/the_mouth/voice.ogg",
+			"dialogue": {
+				"intro": [
+					"...there you are..."
+				],
+				"taunt": [
+					"You dug all this way to be eaten. How polite.",
+					"Every Well was a throat. Every city, a meal.",
+					"Your king. Your choir. Your mother. Your keeper. All mine. All me.",
+					"Little thing. Be quiet now."
+				],
+				"hit": [
+					"Come closer.",
+					"Unmade."
+				],
+				"low": [
+					"You taste like the surface."
+				],
+				"phase": [
+					"Open wide.",
+					"Do you recognise them? They recognise you.",
+					"...shhh..."
+				],
+				"enrage": [
+					"Closing now."
+				],
+				"player_death": [
+					"...again. Come down again. We'll wait..."
+				],
+				"death": [
+					"...you can close me... or you can stay... choose..."
+				]
+			},
+			"loot": {
+				"key": {
+					"id": "heart_of_the_vortex",
+					"name": "Heart of the Vortex",
+					"desc": "The ending choice: Seal or Descend. Unlocks New Game+ and the endgame tier."
+				},
+				"coins": [
+					20000,
+					30000
+				],
+				"weapons": [
+					{
+						"id": "the_mouth_warrior_wpn",
+						"cls": "warrior",
+						"type": "warhammer",
+						"base": "rift_crusher",
+						"name": "Quietus",
+						"dmg": 128,
+						"special": "Slams pull enemies 3 tiles in before impact."
+					},
+					{
+						"id": "the_mouth_mage_wpn",
+						"cls": "mage",
+						"type": "horn",
+						"base": "rift_conch",
+						"name": "Watcher's Eye",
+						"dmg": 96,
+						"special": "A beam that splits into two Watcher beams · 18 mana."
+					},
+					{
+						"id": "the_mouth_ranger_wpn",
+						"cls": "ranger",
+						"type": "launcher",
+						"base": "starless_rocketeer",
+						"name": "Runestone Sling",
+						"dmg": 120,
+						"special": "Rune stones shatter into 4 homing fragments."
+					},
+					{
+						"id": "the_mouth_summoner_wpn",
+						"cls": "summoner",
+						"type": "whip",
+						"base": "rift_vinewhip",
+						"name": "Maw Tendril",
+						"dmg": 70,
+						"special": "Lashes summon a tendril for 3 s at the tip."
+					}
+				],
+				"armor": {
+					"set": "Vortex Regalia",
+					"pieces": [
+						[
+							"vortex_crown",
+							"Crown of the Quiet",
+							"head",
+							20
+						],
+						[
+							"vortex_mantle",
+							"Maw Mantle",
+							"body",
+							24
+						],
+						[
+							"vortex_greaves",
+							"Rune Greaves",
+							"legs",
+							19
+						]
+					],
+					"bonus": "The Hum: enemies within 6 tiles are pulled 1 t/s toward you and take +10% damage."
+				},
+				"accessory": {
+					"id": "seal_fragment",
+					"name": "Seal Fragment",
+					"effect": "Immune to Unmade and every pull effect; +12% all damage."
+				},
+				"pet": {
+					"id": "the_mouth_pet",
+					"name": "Tiny Vortex",
+					"behavior": "A little spiral that follows you and eats junk drops (auto-trash list).",
+					"flavor": "A fist-sized spiral flanked by two blinking toothpick Watchers."
+				},
+				"mount": {
+					"id": "the_mouth_mount",
+					"name": "Rune Throne",
+					"speed": "2.6× walk",
+					"special": "True flight (infinite)",
+					"how": "'Rune Key' item"
+				},
+				"vanity": [
+					{
+						"id": "wellkeeper_mask",
+						"name": "Wellkeeper's Mask",
+						"what": "A smooth mask with a spiral where the face should be."
+					}
+				],
+				"materials": [
+					{
+						"id": "runestone_fragment",
+						"name": "Runestone Fragment",
+						"amount": [
+							10,
+							16
+						],
+						"use": "Endgame armor (Vortex Regalia)"
+					},
+					{
+						"id": "silence_essence",
+						"name": "Silence Essence",
+						"amount": [
+							3,
+							5
+						],
+						"use": "Endgame weapons, NG+ upgrades"
+					}
+				]
+			},
+			"unlocks": {
+				"ore": "New Game+ ore: 'Well-forged' vortexium variants in every band (NG+)",
+				"station": "Well-Seal Altar (rematch any boss)",
+				"area": "Ending: SEAL (Wells sealed, daylight returns to the surface) or DESCEND (the Mouth's biome spreads in two violet stripes across the world, like a mid-game world change)",
+				"npc": "— (ending)",
+				"world": "New Game+: enemies +50% HP/damage, every boss gets a 'Remembered' variant with one extra attack",
+				"recipes": "Vortex Regalia, endgame weapons",
+				"ability": "Vortex Wings (true flight, 4 s, recharges on the ground)"
+			}
+		},
+		"grinning_trader": {
+			"id": "grinning_trader",
+			"num": "O1",
+			"name": "The Grinning Trader",
+			"title": "Everyone Has a Price",
+			"main": false,
+			"slot": 5,
+			"biome": "Roams (disguised NPC)",
+			"depth": [
+				-60,
+				500
+			],
+			"method": "Ground summoner",
+			"archetype": "Summoner",
+			"sprite_size": [
+				64,
+				96
+			],
+			"move": 3.5,
+			"stats": {
+				"hp": 6000,
+				"defense": 14,
+				"contact": 26,
+				"melee": 30,
+				"ranged": 24,
+				"magic": 32,
+				"summon": 22,
+				"kb": 0.9,
+				"move": 3.5,
+				"atk": 0.9,
+				"sight": 44
+			},
+			"class_mult": {
+				"warrior": 1.15,
+				"ranger": 1.0,
+				"mage": 1.15,
+				"summoner": 0.7
+			},
+			"phases": [
+				[
+					1.0,
+					0.6
+				],
+				[
+					0.6,
+					0.25
+				],
+				[
+					0.25,
+					0.0
+				]
+			],
+			"phase_names": [
+				"Haggling",
+				"Collections",
+				"Final Offer"
+			],
+			"enrage": {
+				"cond": "You run more than 60 tiles away",
+				"effect": "'No Refunds': he teleports beside you and Long-Arm Grab every 3 s."
+			},
+			"states": {
+				"sidle": {
+					"name": "Sidle",
+					"tele": 0.0,
+					"dur": 1.5,
+					"dmg": 26,
+					"cd": 0.0,
+					"next": "pattern",
+					"phase": 1
+				},
+				"coin_toss": {
+					"name": "Coin Toss",
+					"tele": 0.4,
+					"dur": 0.4,
+					"dmg": 24,
+					"cd": 2.0,
+					"next": "sidle",
+					"phase": 1,
+					"count": 5
+				},
+				"scale_judgement": {
+					"name": "Scale Judgement",
+					"tele": 1.0,
+					"dur": 0.5,
+					"dmg": 32,
+					"cd": 6.0,
+					"next": "sidle",
+					"phase": 1
+				},
+				"wheel_roll": {
+					"name": "Wheel Roll",
+					"tele": 0.6,
+					"dur": 3.0,
+					"dmg": 28,
+					"cd": 5.0,
+					"next": "sidle",
+					"phase": 1,
+					"bounces": 3
+				},
+				"call_debtors": {
+					"name": "Call Debtors",
+					"tele": 1.0,
+					"dur": 0.6,
+					"dmg": 22,
+					"cd": 10.0,
+					"next": "sidle",
+					"phase": 1,
+					"count": 3,
+					"minion_hp": 80,
+					"max_alive": 6
+				},
+				"shadow_hands": {
+					"name": "Shadow Hands",
+					"tele": 0.8,
+					"dur": 0.5,
+					"dmg": 30,
+					"cd": 6.0,
+					"next": "sidle",
+					"phase": 2,
+					"hands": 3
+				},
+				"long_arm": {
+					"name": "Long-Arm Grab",
+					"tele": 0.5,
+					"dur": 0.4,
+					"dmg": 30,
+					"cd": 5.0,
+					"next": "sidle",
+					"phase": 2,
+					"reach_tiles": 7
+				},
+				"final_offer": {
+					"name": "Final Offer",
+					"tele": 0.0,
+					"dur": 10.0,
+					"dmg": 0,
+					"cd": 0.0,
+					"next": "coin_rain",
+					"phase": 3
+				},
+				"coin_rain": {
+					"name": "Coin Rain",
+					"tele": 1.2,
+					"dur": 3.0,
+					"dmg": 20,
+					"cd": 7.0,
+					"next": "sidle",
+					"phase": 3,
+					"count": 30
+				}
+			},
+			"pattern": {
+				"1": [
+					"coin_toss",
+					"sidle",
+					"wheel_roll",
+					"scale_judgement",
+					"call_debtors"
+				],
+				"2": [
+					"shadow_hands",
+					"coin_toss",
+					"long_arm",
+					"wheel_roll",
+					"call_debtors",
+					"scale_judgement"
+				],
+				"3": [
+					"coin_rain",
+					"shadow_hands",
+					"long_arm",
+					"call_debtors",
+					"scale_judgement",
+					"wheel_roll"
+				]
+			},
+			"effects": {
+				"indebted": {
+					"name": "Indebted",
+					"weak": 0.04,
+					"max_stacks": 5
+				},
+				"price_tag": {
+					"name": "Price Tag",
+					"vuln": 0.25
+				}
+			},
+			"summon": {
+				"item": "counterfeit_coin",
+				"item_name": "Counterfeit Coin",
+				"recipe": "1 Gold Coin + 3 Copper Bar + 1 Skull",
+				"station": "Anvil",
+				"time": "Any",
+				"where": "Hand it to the Trader NPC when he visits (talk → 'Pay with this')",
+				"warning": "Somewhere close, coins are being counted. Very slowly...",
+				"warning_color": "#FFD84A",
+				"warn_tier": 5,
+				"conditions": [
+					"Buy from him 25 times",
+					"Sell him 10 items back right after buying them (haggle)",
+					"Carry at least 50 silver on a new-moon night (every 8th night)"
+				],
+				"altar_cost": "Altar: 20% of current HP + 5 silver; attacking him: you lose his shop for 3 days if you win"
+			},
+			"lighting": {
+				"arena": "Lantern-warm gold that turns sickly (0.62, 0.55, 0.40)",
+				"boss": "A soft gold light on the mask; violet on the shadow",
+				"flashes": "Gold flash on Judgement; violet flash when the shadow detaches"
+			},
+			"music": {
+				"track": "A Fair Price",
+				"file": "res://assets/audio/music/bosses/boss_o1_grinning_trader_a_fair_price.ogg",
+				"stinger": "res://assets/audio/music/bosses/stingers/boss_o1_grinning_trader_a_fair_price_stinger.ogg",
+				"bpm": 118,
+				"key": "G harmonic minor",
+				"meter": "4/4 (habanera)"
+			},
+			"sfx": {
+				"roar": "res://assets/audio/sfx/bosses/grinning_trader/roar.ogg",
+				"hurt": "res://assets/audio/sfx/bosses/grinning_trader/hurt.ogg",
+				"melee": "res://assets/audio/sfx/bosses/grinning_trader/melee.ogg",
+				"projectile": "res://assets/audio/sfx/bosses/grinning_trader/projectile.ogg",
+				"spell": "res://assets/audio/sfx/bosses/grinning_trader/spell.ogg",
+				"summon": "res://assets/audio/sfx/bosses/grinning_trader/summon.ogg",
+				"aoe": "res://assets/audio/sfx/bosses/grinning_trader/aoe.ogg",
+				"phase": "res://assets/audio/sfx/bosses/grinning_trader/phase.ogg",
+				"death": "res://assets/audio/sfx/bosses/grinning_trader/death.ogg",
+				"ambient": "res://assets/audio/sfx/bosses/grinning_trader/ambient.ogg",
+				"summon_item": "res://assets/audio/sfx/bosses/grinning_trader/summon_item.ogg"
+			},
+			"voice": "res://assets/audio/sfx/bosses/grinning_trader/voice.ogg",
+			"dialogue": {
+				"intro": [
+					"Every deal has fine print, friend. You just found it."
+				],
+				"taunt": [
+					"That swing? I'll give you two coppers for it.",
+					"Everyone has a price. Yours is very low.",
+					"Smile! It's free. Everything else costs.",
+					"Sold! To the one with no future."
+				],
+				"hit": [
+					"Put it on your tab.",
+					"Interest is due."
+				],
+				"low": [
+					"I'll take the rest in installments."
+				],
+				"phase": [
+					"Collections department!",
+					"Tell you what. Walk away. I'll even pay YOU."
+				],
+				"enrage": [
+					"No refunds."
+				],
+				"player_death": [
+					"Pleasure doing business."
+				],
+				"death": [
+					"...no refunds... no... refunds..."
+				]
+			},
+			"loot": {
+				"key": {
+					"id": "traders_ledger",
+					"name": "Trader's Ledger",
+					"desc": "No progression gate. The Trader returns unmasked and honest as a vendor."
+				},
+				"coins": [
+					6000,
+					10000
+				],
+				"weapons": [
+					{
+						"id": "grinning_trader_warrior_wpn",
+						"cls": "warrior",
+						"type": "battleaxe",
+						"base": "blood_waraxe",
+						"name": "Debt Collector",
+						"dmg": 64,
+						"special": "Kills drop 50% more coins."
+					},
+					{
+						"id": "grinning_trader_mage_wpn",
+						"cls": "mage",
+						"type": "orb",
+						"base": "gilded_crystal_ball",
+						"name": "Scales of Galt",
+						"dmg": 52,
+						"special": "+50% damage to enemies with a higher HP% than you · 12 mana."
+					},
+					{
+						"id": "grinning_trader_ranger_wpn",
+						"cls": "ranger",
+						"type": "revolver",
+						"base": "waxen_wheelgun",
+						"name": "Coin Flinger",
+						"dmg": 48,
+						"special": "Spends 1 copper per shot for ×1.25 damage."
+					},
+					{
+						"id": "grinning_trader_summoner_wpn",
+						"cls": "summoner",
+						"type": "staff",
+						"base": "geode_bonecaller",
+						"name": "Pouch of Debtors",
+						"dmg": 34,
+						"special": "Summons a debtor ghost that steals coins from enemies."
+					}
+				],
+				"armor": {
+					"set": "Merchant's Finery",
+					"pieces": [
+						[
+							"finery_hat",
+							"Wide-Brim Hat",
+							"head",
+							10
+						],
+						[
+							"finery_vest",
+							"Bloodied Vest",
+							"body",
+							12
+						],
+						[
+							"finery_boots",
+							"Road Boots",
+							"legs",
+							9
+						]
+					],
+					"bonus": "Haggler: shop prices −20%; enemies drop 25% more coins."
+				},
+				"accessory": {
+					"id": "smiling_mask",
+					"name": "The Smiling Mask",
+					"effect": "+15% crit chance, −10 max HP; immune to Indebted."
+				},
+				"pet": {
+					"id": "grinning_trader_pet",
+					"name": "Copper",
+					"behavior": "Hops after you and magnetizes coins (8 tiles).",
+					"flavor": "A walking coin pouch with a tiny painted grin."
+				},
+				"mount": {
+					"id": "grinning_trader_mount",
+					"name": "Rattling Cart",
+					"speed": "2.0× walk",
+					"special": "Acts as a mobile chest (20 slots)",
+					"how": "'Cart Bell' item"
+				},
+				"vanity": [
+					{
+						"id": "cracked_grin_mask",
+						"name": "Cracked Grin Mask",
+						"what": "His mask, cracked across the smile."
+					}
+				],
+				"materials": [
+					{
+						"id": "tarnished_coin",
+						"name": "Tarnished Coin",
+						"amount": [
+							10,
+							20
+						],
+						"use": "Curse/luck recipes"
+					},
+					{
+						"id": "shadow_thread",
+						"name": "Shadow Thread",
+						"amount": [
+							2,
+							4
+						],
+						"use": "Merchant's Finery, Rattling Cart"
+					}
+				]
+			},
+			"unlocks": {
+				"ore": "— (no progression gate — side boss)",
+				"station": "—",
+				"area": "—",
+				"npc": "The Honest Trader (sells pet eggs, mount items and modifier rerolls)",
+				"world": "Travelling merchants visit twice as often",
+				"recipes": "Merchant's Finery, luck charms",
+				"ability": "—"
+			}
+		},
+		"hive_mother": {
+			"id": "hive_mother",
+			"num": "O2",
+			"name": "Hive Mother",
+			"title": "Queen of the Rot-Comb",
+			"main": false,
+			"slot": 4,
+			"biome": "Fungal side area (the Hive)",
+			"depth": [
+				320,
+				480
+			],
+			"method": "Ground summoner",
+			"archetype": "Summoner (ranged in phase 1)",
+			"sprite_size": [
+				160,
+				112
+			],
+			"move": 4.0,
+			"stats": {
+				"hp": 4500,
+				"defense": 10,
+				"contact": 28,
+				"melee": null,
+				"ranged": 26,
+				"magic": null,
+				"summon": 18,
+				"kb": 0.9,
+				"move": 4.0,
+				"atk": 1.0,
+				"sight": 40
+			},
+			"class_mult": {
+				"warrior": 0.9,
+				"ranger": 0.75,
+				"mage": 1.2,
+				"summoner": 1.1
+			},
+			"phases": [
+				[
+					1.0,
+					0.55
+				],
+				[
+					0.55,
+					0.2
+				],
+				[
+					0.2,
+					0.0
+				]
+			],
+			"phase_names": [
+				"Court",
+				"Swarm",
+				"Nuptial Flight"
+			],
+			"enrage": {
+				"cond": "You break 10 comb blocks during the fight",
+				"effect": "'Queen's Wrath': +60% damage, swarms ×2."
+			},
+			"states": {
+				"crawl": {
+					"name": "Crawl",
+					"tele": 0.0,
+					"dur": 2.0,
+					"dmg": 28,
+					"cd": 0.0,
+					"next": "pattern",
+					"phase": 1
+				},
+				"spike_volley": {
+					"name": "Spike Volley",
+					"tele": 0.5,
+					"dur": 0.4,
+					"dmg": 26,
+					"cd": 2.5,
+					"next": "crawl",
+					"phase": 1,
+					"count": 7
+				},
+				"honey_bomb": {
+					"name": "Honey Bomb",
+					"tele": 0.6,
+					"dur": 0.5,
+					"dmg": 18,
+					"cd": 4.0,
+					"next": "crawl",
+					"phase": 1,
+					"count": 3,
+					"stay": 6.0
+				},
+				"larva_lob": {
+					"name": "Larva Lob",
+					"tele": 0.6,
+					"dur": 0.6,
+					"dmg": 22,
+					"cd": 5.0,
+					"next": "crawl",
+					"phase": 1,
+					"count": 2,
+					"hatch": 2.0
+				},
+				"bee_swarm": {
+					"name": "Bee Swarm",
+					"tele": 0.8,
+					"dur": 0.6,
+					"dmg": 18,
+					"cd": 7.0,
+					"next": "crawl",
+					"phase": 2,
+					"count": 6,
+					"minion_hp": 25,
+					"max_alive": 12
+				},
+				"royal_guard": {
+					"name": "Royal Guard",
+					"tele": 0.8,
+					"dur": 0.5,
+					"dmg": 20,
+					"cd": 12.0,
+					"next": "crawl",
+					"phase": 2,
+					"count": 2,
+					"minion_hp": 120
+				},
+				"jelly_heal": {
+					"name": "Jelly Heal",
+					"tele": 1.0,
+					"dur": 1.5,
+					"dmg": 0,
+					"cd": 12.0,
+					"next": "crawl",
+					"phase": 2,
+					"heal": 0.03
+				},
+				"buzz_dive": {
+					"name": "Buzz Dive",
+					"tele": 0.7,
+					"dur": 0.7,
+					"dmg": 32,
+					"cd": 2.5,
+					"next": "crawl",
+					"phase": 3
+				}
+			},
+			"pattern": {
+				"1": [
+					"spike_volley",
+					"crawl",
+					"honey_bomb",
+					"larva_lob",
+					"spike_volley"
+				],
+				"2": [
+					"bee_swarm",
+					"spike_volley",
+					"royal_guard",
+					"honey_bomb",
+					"jelly_heal",
+					"larva_lob"
+				],
+				"3": [
+					"buzz_dive",
+					"spike_volley",
+					"buzz_dive",
+					"bee_swarm",
+					"honey_bomb",
+					"buzz_dive"
+				]
+			},
+			"effects": {
+				"honeyed": {
+					"name": "Honeyed",
+					"jump": 0.5,
+					"slow": 0.3
+				},
+				"venom": {
+					"name": "Venom",
+					"dps": 4,
+					"max_stacks": 3
+				}
+			},
+			"summon": {
+				"item": "stolen_royal_comb",
+				"item_name": "Stolen Royal Comb",
+				"recipe": "6 Honey Jar + 10 Grub Chitin + 5 Spore Pod",
+				"station": "Workbench",
+				"time": "Any",
+				"where": "In the Hive side area (depth 320–480)",
+				"warning": "The walls are humming. Honey drips from the ceiling...",
+				"warning_color": "#FFD84A",
+				"warn_tier": 4,
+				"conditions": [
+					"Break 30 hive/comb blocks",
+					"Kill 50 bees",
+					"Eat a Honey Jar inside the Hive"
+				],
+				"altar_cost": "30% of current HP + 5 Honey Jar"
+			},
+			"lighting": {
+				"arena": "Warm amber honey-light (0.70, 0.55, 0.30) through the comb",
+				"boss": "Golden glow from her thorax (radius 4)",
+				"flashes": "Amber flash when the swarm spawns; white flash when she takes flight"
+			},
+			"music": {
+				"track": "Royal Jelly",
+				"file": "res://assets/audio/music/bosses/boss_o2_hive_mother_royal_jelly.ogg",
+				"stinger": "res://assets/audio/music/bosses/stingers/boss_o2_hive_mother_royal_jelly_stinger.ogg",
+				"bpm": 138,
+				"key": "E Phrygian dominant",
+				"meter": "4/4"
+			},
+			"sfx": {
+				"roar": "res://assets/audio/sfx/bosses/hive_mother/roar.ogg",
+				"hurt": "res://assets/audio/sfx/bosses/hive_mother/hurt.ogg",
+				"projectile": "res://assets/audio/sfx/bosses/hive_mother/projectile.ogg",
+				"spell": "res://assets/audio/sfx/bosses/hive_mother/spell.ogg",
+				"summon": "res://assets/audio/sfx/bosses/hive_mother/summon.ogg",
+				"aoe": "res://assets/audio/sfx/bosses/hive_mother/aoe.ogg",
+				"phase": "res://assets/audio/sfx/bosses/hive_mother/phase.ogg",
+				"death": "res://assets/audio/sfx/bosses/hive_mother/death.ogg",
+				"ambient": "res://assets/audio/sfx/bosses/hive_mother/ambient.ogg",
+				"summon_item": "res://assets/audio/sfx/bosses/hive_mother/summon_item.ogg"
+			},
+			"voice": "res://assets/audio/sfx/bosses/hive_mother/voice.ogg",
+			"dialogue": {
+				"intro": [
+					"Bzz... a thief at the comb. The colony will eat you down to the wax."
+				],
+				"taunt": [
+					"You're sticky now, aren't you?",
+					"My children are hungry and you are so... sweet.",
+					"Dance for the queen!",
+					"The Rotmother sends a snack? How kind."
+				],
+				"hit": [
+					"Sting!",
+					"Hold still for the colony."
+				],
+				"low": [
+					"Into the larder with you."
+				],
+				"phase": [
+					"Children! The comb is under attack!",
+					"Then I'll do it MYSELF!"
+				],
+				"enrage": [
+					"MY COMB!"
+				],
+				"player_death": [
+					"Into the larder."
+				],
+				"death": [
+					"...the comb... will... remember..."
+				]
+			},
+			"loot": {
+				"key": {
+					"id": "queens_royal_jelly",
+					"name": "Queen's Royal Jelly",
+					"desc": "No progression gate. Consumable: permanently +20 max HP (once)."
+				},
+				"coins": [
+					2000,
+					3500
+				],
+				"weapons": [
+					{
+						"id": "hive_mother_warrior_wpn",
+						"cls": "warrior",
+						"type": "halberd",
+						"base": "hive_poleaxe",
+						"name": "Royal Stinger",
+						"dmg": 48,
+						"special": "Hits apply Venom (4/s)."
+					},
+					{
+						"id": "hive_mother_mage_wpn",
+						"cls": "mage",
+						"type": "grimoire",
+						"base": "waxen_spellbook",
+						"name": "Honeycomb Codex",
+						"dmg": 38,
+						"special": "Honey bolts slow enemies 30% · 9 mana."
+					},
+					{
+						"id": "hive_mother_ranger_wpn",
+						"cls": "ranger",
+						"type": "crossbow",
+						"base": "amber_windlass",
+						"name": "Stinger Repeater",
+						"dmg": 40,
+						"special": "Rapid stingers (3 per shot)."
+					},
+					{
+						"id": "hive_mother_summoner_wpn",
+						"cls": "summoner",
+						"type": "staff",
+						"base": "sun_drone_staff",
+						"name": "Queen's Scepter",
+						"dmg": 28,
+						"special": "Summons 2 bees (1 slot)."
+					}
+				],
+				"armor": {
+					"set": "Royal Chitin",
+					"pieces": [
+						[
+							"chitin_crown",
+							"Queen's Spined Crown",
+							"head",
+							7
+						],
+						[
+							"chitin_thorax",
+							"Chitin Thorax",
+							"body",
+							9
+						],
+						[
+							"chitin_greaves",
+							"Honeyed Greaves",
+							"legs",
+							7
+						]
+					],
+					"bonus": "Swarm Mind: +1 minion slot; friendly bees sometimes join fights."
+				},
+				"accessory": {
+					"id": "honey_locket",
+					"name": "Honey Locket",
+					"effect": "Heals 2 HP/s while standing in honey; immune to Honeyed and Venom."
+				},
+				"pet": {
+					"id": "hive_mother_pet",
+					"name": "Grubling",
+					"behavior": "Wiggles after you; every 5 min it leaves a Honey Jar.",
+					"flavor": "A fat, happy larva wearing a tiny spiked crown."
+				},
+				"mount": {
+					"id": "hive_mother_mount",
+					"name": "Drone Mount",
+					"speed": "2.0× walk",
+					"special": "4 s of flight",
+					"how": "'Royal Saddle' item"
+				},
+				"vanity": [
+					{
+						"id": "bee_antennae",
+						"name": "Bee Antenna Crown",
+						"what": "Fuzzy antennae on a thin crown."
+					}
+				],
+				"materials": [
+					{
+						"id": "royal_wax",
+						"name": "Royal Wax",
+						"amount": [
+							5,
+							10
+						],
+						"use": "Royal Chitin, comb blocks"
+					},
+					{
+						"id": "queens_jelly",
+						"name": "Queen's Jelly",
+						"amount": [
+							1,
+							3
+						],
+						"use": "Hive weapons, potions"
+					},
+					{
+						"id": "stinger",
+						"name": "Stinger",
+						"amount": [
+							4,
+							8
+						],
+						"use": "Arrows, darts"
+					}
+				]
+			},
+			"unlocks": {
+				"ore": "— (no progression gate — side boss)",
+				"station": "Apiary (farm honey)",
+				"area": "—",
+				"npc": "—",
+				"world": "The Hive's bees become passive",
+				"recipes": "Royal Chitin, honey potions",
+				"ability": "—"
+			}
+		},
+		"singed_one": {
+			"id": "singed_one",
+			"num": "O3",
+			"name": "The Singed One",
+			"title": "The Last Lamplighter",
+			"main": false,
+			"slot": 7,
+			"biome": "Ash Halls magma chamber",
+			"depth": [
+				760,
+				880
+			],
+			"method": "Ground mage",
+			"archetype": "Caster (ranged)",
+			"sprite_size": [
+				64,
+				96
+			],
+			"move": 4.0,
+			"stats": {
+				"hp": 8000,
+				"defense": 20,
+				"contact": 38,
+				"melee": null,
+				"ranged": 40,
+				"magic": 48,
+				"summon": 20,
+				"kb": 0.9,
+				"move": 4.0,
+				"atk": 1.1,
+				"sight": 50
+			},
+			"class_mult": {
+				"warrior": 0.85,
+				"ranger": 1.2,
+				"mage": 0.6,
+				"summoner": 1.2
+			},
+			"phases": [
+				[
+					1.0,
+					0.6
+				],
+				[
+					0.6,
+					0.25
+				],
+				[
+					0.25,
+					0.0
+				]
+			],
+			"phase_names": [
+				"Lamplighter",
+				"Pyre",
+				"Burnout"
+			],
+			"enrage": {
+				"cond": "The fight passes 5:00, or you hit her with water/ice 20 times (she goes berserk)",
+				"effect": "'Wildfire': fire walls close to half the arena, bolts ×2."
+			},
+			"states": {
+				"drift": {
+					"name": "Drift",
+					"tele": 0.0,
+					"dur": 2.0,
+					"dmg": 38,
+					"cd": 0.0,
+					"next": "pattern",
+					"phase": 1
+				},
+				"ember_bolts": {
+					"name": "Ember Bolts",
+					"tele": 0.4,
+					"dur": 1.2,
+					"dmg": 40,
+					"cd": 2.0,
+					"next": "drift",
+					"phase": 1,
+					"bursts": 3,
+					"per": 3
+				},
+				"lantern_sweep": {
+					"name": "Lantern Sweep",
+					"tele": 1.0,
+					"dur": 1.5,
+					"dmg": 16,
+					"cd": 5.0,
+					"next": "drift",
+					"phase": 1,
+					"sweep": 90,
+					"tick": 0.25
+				},
+				"moth_swarm": {
+					"name": "Moth Swarm",
+					"tele": 0.8,
+					"dur": 4.0,
+					"dmg": 20,
+					"cd": 7.0,
+					"next": "drift",
+					"phase": 1,
+					"count": 8
+				},
+				"pillar_step": {
+					"name": "Pillar Step",
+					"tele": 0.7,
+					"dur": 1.0,
+					"dmg": 48,
+					"cd": 4.0,
+					"next": "pattern",
+					"phase": 1
+				},
+				"page_rain": {
+					"name": "Page Rain",
+					"tele": 0.8,
+					"dur": 3.0,
+					"dmg": 24,
+					"cd": 8.0,
+					"next": "drift",
+					"phase": 2,
+					"count": 10
+				},
+				"magma_vents": {
+					"name": "Magma Vents",
+					"tele": 0.8,
+					"dur": 0.6,
+					"dmg": 44,
+					"cd": 6.0,
+					"next": "drift",
+					"phase": 2,
+					"count": 4
+				},
+				"burnout": {
+					"name": "Burnout",
+					"tele": 1.0,
+					"dur": 4.0,
+					"dmg": 30,
+					"cd": 6.0,
+					"next": "pillar_step",
+					"phase": 3,
+					"rate": 0.33
+				}
+			},
+			"pattern": {
+				"1": [
+					"ember_bolts",
+					"drift",
+					"lantern_sweep",
+					"pillar_step",
+					"moth_swarm"
+				],
+				"2": [
+					"page_rain",
+					"ember_bolts",
+					"magma_vents",
+					"pillar_step",
+					"lantern_sweep",
+					"moth_swarm"
+				],
+				"3": [
+					"burnout",
+					"ember_bolts",
+					"magma_vents",
+					"moth_swarm",
+					"page_rain"
+				]
+			},
+			"effects": {
+				"ignited": {
+					"name": "Ignited",
+					"dps": 8,
+					"snuff": 12
+				},
+				"smoke_blind": {
+					"name": "Smoke Blind",
+					"radius": 4
+				}
+			},
+			"summon": {
+				"item": "snuffed_lantern",
+				"item_name": "Snuffed Lantern",
+				"recipe": "1 Lantern + 10 Ember Core + 5 Obsidian Bar",
+				"station": "Cinder Forge",
+				"time": "Any",
+				"where": "In a magma chamber in the Ash Halls (depth 760–880) — must be dark (no torches within 15 tiles)",
+				"warning": "Your torch flickers, then leans toward the dark...",
+				"warning_color": "#FF4A3D",
+				"warn_tier": 7,
+				"conditions": [
+					"Place 100 torches in your world",
+					"Let 10 torches burn out / be destroyed in the Ash Halls",
+					"Stand in total darkness in the Ash Halls for 20 s"
+				],
+				"altar_cost": "40% of current HP + 10 Torches"
+			},
+			"lighting": {
+				"arena": "Lava-dim (0.55, 0.30, 0.20); torches flicker out over time",
+				"boss": "Her lantern: warm white-orange radius 7 tiles (the main light in the room)",
+				"flashes": "White flash on each Pillar Step; phase 3: the arena goes black except her"
+			},
+			"music": {
+				"track": "Lamplighter's Pyre",
+				"file": "res://assets/audio/music/bosses/boss_o3_singed_one_lamplighters_pyre.ogg",
+				"stinger": "res://assets/audio/music/bosses/stingers/boss_o3_singed_one_lamplighters_pyre_stinger.ogg",
+				"bpm": 156,
+				"key": "A Phrygian dominant",
+				"meter": "3/4 ↔ 6/8 (bulería hemiola)"
+			},
+			"sfx": {
+				"roar": "res://assets/audio/sfx/bosses/singed_one/roar.ogg",
+				"hurt": "res://assets/audio/sfx/bosses/singed_one/hurt.ogg",
+				"projectile": "res://assets/audio/sfx/bosses/singed_one/projectile.ogg",
+				"spell": "res://assets/audio/sfx/bosses/singed_one/spell.ogg",
+				"summon": "res://assets/audio/sfx/bosses/singed_one/summon.ogg",
+				"aoe": "res://assets/audio/sfx/bosses/singed_one/aoe.ogg",
+				"phase": "res://assets/audio/sfx/bosses/singed_one/phase.ogg",
+				"death": "res://assets/audio/sfx/bosses/singed_one/death.ogg",
+				"ambient": "res://assets/audio/sfx/bosses/singed_one/ambient.ogg",
+				"summon_item": "res://assets/audio/sfx/bosses/singed_one/summon_item.ogg"
+			},
+			"voice": "res://assets/audio/sfx/bosses/singed_one/voice.ogg",
+			"dialogue": {
+				"intro": [
+					"Put out that torch. PUT IT OUT. Light is mine."
+				],
+				"taunt": [
+					"You carry fire like a child carries a knife.",
+					"I kept the lamps lit while they screamed. You're next.",
+					"Burn bright, burn brief.",
+					"Does it hurt? It stops hurting. Eventually."
+				],
+				"hit": [
+					"Your light is mine.",
+					"Snuffed."
+				],
+				"low": [
+					"Almost out, little candle."
+				],
+				"phase": [
+					"The map burns. Nobody finds the way down again.",
+					"Then let it be DARK."
+				],
+				"enrage": [
+					"EVERYTHING BURNS."
+				],
+				"player_death": [
+					"One less lamp."
+				],
+				"death": [
+					"...finally... it's... cool..."
+				]
+			},
+			"loot": {
+				"key": {
+					"id": "lamplighters_wick",
+					"name": "Lamplighter's Wick",
+					"desc": "No progression gate. Permanent: +2 light radius."
+				},
+				"coins": [
+					4500,
+					7000
+				],
+				"weapons": [
+					{
+						"id": "singed_one_warrior_wpn",
+						"cls": "warrior",
+						"type": "rapier",
+						"base": "magma_needle",
+						"name": "Pyre Rapier",
+						"dmg": 72,
+						"special": "Thrusts apply Ignited to enemies."
+					},
+					{
+						"id": "singed_one_mage_wpn",
+						"cls": "mage",
+						"type": "censer",
+						"base": "scorch_thurible",
+						"name": "Lamplighter's Lantern",
+						"dmg": 56,
+						"special": "A slow burning cloud that lights the area · 12 mana."
+					},
+					{
+						"id": "singed_one_ranger_wpn",
+						"cls": "ranger",
+						"type": "rifle",
+						"base": "scorch_marksman",
+						"name": "Moth-Burner",
+						"dmg": 76,
+						"special": "Bullets release an ember-moth on hit."
+					},
+					{
+						"id": "singed_one_summoner_wpn",
+						"cls": "summoner",
+						"type": "staff",
+						"base": "ember_wraith_staff",
+						"name": "Pyre Wraith Staff",
+						"dmg": 44,
+						"special": "Summons ember-moths that explode."
+					}
+				],
+				"armor": {
+					"set": "Charred Pilgrim",
+					"pieces": [
+						[
+							"pilgrim_hood",
+							"Singed Hood",
+							"head",
+							12
+						],
+						[
+							"pilgrim_coat",
+							"Charcoal Coat",
+							"body",
+							14
+						],
+						[
+							"pilgrim_treads",
+							"Molten Treads",
+							"legs",
+							11
+						]
+					],
+					"bonus": "Afterburn: dashing leaves a 2 s fire trail (10 dmg/s)."
+				},
+				"accessory": {
+					"id": "unlit_lamp",
+					"name": "The Unlit Lamp",
+					"effect": "Immune to Ignited and Smoke Blind; your light can't be snuffed."
+				},
+				"pet": {
+					"id": "singed_one_pet",
+					"name": "Ember Moth",
+					"behavior": "Flutters around your head; +3 light radius.",
+					"flavor": "A moth with wings like burning paper that never burns up."
+				},
+				"mount": {
+					"id": "singed_one_mount",
+					"name": "Cinder Moth",
+					"speed": "2.1× walk",
+					"special": "3 s of flight, leaves ember trail",
+					"how": "'Moth Lamp' item"
+				},
+				"vanity": [
+					{
+						"id": "lamplighter_hat",
+						"name": "Lamplighter's Charred Hat",
+						"what": "A brimmed hat with a tiny lit wick on top."
+					}
+				],
+				"materials": [
+					{
+						"id": "charcoal_heart",
+						"name": "Charcoal Heart",
+						"amount": [
+							1,
+							3
+						],
+						"use": "Fire weapons"
+					},
+					{
+						"id": "living_ember",
+						"name": "Living Ember",
+						"amount": [
+							5,
+							10
+						],
+						"use": "Charred Pilgrim, eternal torches"
+					}
+				]
+			},
+			"unlocks": {
+				"ore": "— (no progression gate — side boss)",
+				"station": "—",
+				"area": "—",
+				"npc": "—",
+				"world": "Ash Halls lamps can be relit and work as respawn checkpoints",
+				"recipes": "Eternal Torch (never snuffed), Charred Pilgrim",
+				"ability": "—"
+			}
+		},
+		"the_silence": {
+			"id": "the_silence",
+			"num": "O4",
+			"name": "The Silence",
+			"title": "(nobody wrote this down)",
+			"main": false,
+			"slot": 8,
+			"biome": "Any (it follows you)",
+			"depth": [
+				-60,
+				9999
+			],
+			"method": "Burrowing",
+			"archetype": "Trapper",
+			"sprite_size": [
+				56,
+				104
+			],
+			"move": 7.0,
+			"stats": {
+				"hp": 6666,
+				"defense": 0,
+				"contact": 0,
+				"melee": null,
+				"ranged": null,
+				"magic": null,
+				"summon": null,
+				"kb": 1.0,
+				"move": 7.0,
+				"atk": 0.5,
+				"sight": 9999
+			},
+			"class_mult": {
+				"warrior": 1.1,
+				"ranger": 1.1,
+				"mage": 0.8,
+				"summoner": 0.6
+			},
+			"phases": [
+				[
+					1.0,
+					0.66
+				],
+				[
+					0.66,
+					0.33
+				],
+				[
+					0.33,
+					0.0
+				]
+			],
+			"phase_names": [
+				"Hush",
+				"Unwriting",
+				"The Gap"
+			],
+			"enrage": {
+				"cond": "The fight passes 3:00",
+				"effect": "'Forgotten': it fades away — the fight fails (no penalty, no loot) and it can be called again next night."
+			},
+			"states": {
+				"submerged": {
+					"name": "Submerged Drift",
+					"tele": 0.0,
+					"dur": 2.5,
+					"dmg": 0,
+					"cd": 0.0,
+					"next": "surface",
+					"phase": 1
+				},
+				"surface": {
+					"name": "Surface",
+					"tele": 0.5,
+					"dur": 1.5,
+					"dmg": 0,
+					"cd": 0.0,
+					"next": "pattern",
+					"phase": 1
+				},
+				"erase_light": {
+					"name": "Erase Light",
+					"tele": 0.5,
+					"dur": 0.2,
+					"dmg": 0,
+					"cd": 8.0,
+					"next": "submerged",
+					"phase": 1,
+					"radius_tiles": 20
+				},
+				"erase_ground": {
+					"name": "Erase Ground",
+					"tele": 0.8,
+					"dur": 0.2,
+					"dmg": 0,
+					"cd": 5.0,
+					"next": "submerged",
+					"phase": 1,
+					"size": 3,
+					"restore": 6.0
+				},
+				"hush": {
+					"name": "Hush",
+					"tele": 1.0,
+					"dur": 0.2,
+					"dmg": 0,
+					"cd": 10.0,
+					"next": "submerged",
+					"phase": 1
+				},
+				"unremember": {
+					"name": "Unremember",
+					"tele": 1.0,
+					"dur": 0.2,
+					"dmg": 0,
+					"cd": 14.0,
+					"next": "submerged",
+					"phase": 2
+				},
+				"portal_door": {
+					"name": "Portal Door",
+					"tele": 0.8,
+					"dur": 3.0,
+					"dmg": 0,
+					"cd": 9.0,
+					"next": "submerged",
+					"phase": 2,
+					"warp_tiles": 20
+				},
+				"the_gap": {
+					"name": "The Gap",
+					"tele": 1.0,
+					"dur": 20.0,
+					"dmg": 0,
+					"cd": 0.0,
+					"next": "the_gap",
+					"phase": 3
+				}
+			},
+			"pattern": {
+				"1": [
+					"submerged",
+					"surface",
+					"erase_light",
+					"submerged",
+					"surface",
+					"erase_ground",
+					"submerged",
+					"surface",
+					"hush"
+				],
+				"2": [
+					"submerged",
+					"surface",
+					"unremember",
+					"submerged",
+					"surface",
+					"portal_door",
+					"submerged",
+					"surface",
+					"erase_ground",
+					"hush"
+				],
+				"3": [
+					"the_gap"
+				]
+			},
+			"effects": {
+				"silenced": {
+					"name": "Silenced",
+					"block_mana": 6.0,
+					"mute": 6.0
+				},
+				"unremembered": {
+					"name": "Unremembered",
+					"hide_hud": 8.0
+				},
+				"erased_step": {
+					"name": "Erased Step",
+					"size": 3,
+					"restore": 6.0
+				}
+			},
+			"summon": {
+				"item": "blank_page",
+				"item_name": "Blank Page",
+				"recipe": "1 Ancient Scroll + 1 Quill and Ink + 1 Silent Note",
+				"station": "Workbench",
+				"time": "Any",
+				"where": "Anywhere, in complete darkness (no light within 12 tiles)",
+				"warning": "Your footsteps stop making a sound. So does everything else.",
+				"warning_color": "#FF4A3D",
+				"warn_tier": 8,
+				"conditions": [
+					"Hold the Silent Note",
+					"Read 9 Durn tablets (lore)",
+					"Stand completely still in total darkness for 30 s"
+				],
+				"altar_cost": "30% of current HP + 1 Quill and Ink + your light (all torches within 20 tiles go out)"
+			},
+			"lighting": {
+				"arena": "Whatever is there — it removes light: every torch near you goes out",
+				"boss": "It glows pale blue-white itself (radius 5): you find it by its glow",
+				"flashes": "No flashes. The world desaturates instead; phase 3 white-out"
+			},
+			"music": {
+				"track": "Unwritten",
+				"file": "res://assets/audio/music/bosses/boss_o4_the_silence_unwritten.ogg",
+				"stinger": "res://assets/audio/music/bosses/stingers/boss_o4_the_silence_unwritten_stinger.ogg",
+				"bpm": 48,
+				"key": "E Lydian",
+				"meter": "4/4 (very free)"
+			},
+			"sfx": {
+				"roar": "res://assets/audio/sfx/bosses/the_silence/roar.ogg",
+				"hurt": "res://assets/audio/sfx/bosses/the_silence/hurt.ogg",
+				"spell": "res://assets/audio/sfx/bosses/the_silence/spell.ogg",
+				"summon": "res://assets/audio/sfx/bosses/the_silence/summon.ogg",
+				"aoe": "res://assets/audio/sfx/bosses/the_silence/aoe.ogg",
+				"phase": "res://assets/audio/sfx/bosses/the_silence/phase.ogg",
+				"death": "res://assets/audio/sfx/bosses/the_silence/death.ogg",
+				"ambient": "res://assets/audio/sfx/bosses/the_silence/ambient.ogg",
+				"summon_item": "res://assets/audio/sfx/bosses/the_silence/summon_item.ogg"
+			},
+			"voice": "res://assets/audio/sfx/bosses/the_silence/voice.ogg",
+			"dialogue": {
+				"intro": [
+					"(nobody wrote this down)"
+				],
+				"taunt": [
+					"you are a typo.",
+					"unimportant.",
+					"no one will write your name.",
+					"shh.",
+					"you were not supposed to remember."
+				],
+				"hit": [
+					"(a line becomes readable)",
+					"...the cities did not empty. they were emptied..."
+				],
+				"low": [
+					"almost blank."
+				],
+				"phase": [
+					"we closed the wells from the inside.",
+					"(the rest of this page is missing)"
+				],
+				"enrage": [
+					"(forgotten)"
+				],
+				"player_death": [
+					"(no one wrote this down either)"
+				],
+				"death": [
+					"It was not the Mouth that closed. It was us. We sealed the Wells with our own voices, and then we made ourselves forget why."
+				]
+			},
+			"loot": {
+				"key": {
+					"id": "missing_page",
+					"name": "The Missing Page",
+					"desc": "No progression gate. The true history: changes the ending epilogue text and lets the Chronicler finish his book."
+				},
+				"coins": [
+					0,
+					0
+				],
+				"weapons": [
+					{
+						"id": "the_silence_warrior_wpn",
+						"cls": "warrior",
+						"type": "rapier",
+						"base": "dawn_foil",
+						"name": "Hush",
+						"dmg": 70,
+						"special": "Hits silence enemies (they can't cast for 1 s)."
+					},
+					{
+						"id": "the_silence_mage_wpn",
+						"cls": "mage",
+						"type": "tome",
+						"base": "quartz_lexicon",
+						"name": "Blank Codex",
+						"dmg": 60,
+						"special": "Every 5 spells writes a sentence: a nova (60) · 0 mana cost every 5th spell."
+					},
+					{
+						"id": "the_silence_ranger_wpn",
+						"cls": "ranger",
+						"type": "longbow",
+						"base": "radiant_farshot",
+						"name": "Quillshot",
+						"dmg": 72,
+						"special": "Arrows erase enemy projectiles they pass through."
+					},
+					{
+						"id": "the_silence_summoner_wpn",
+						"cls": "summoner",
+						"type": "staff",
+						"base": "lumen_blob_staff",
+						"name": "Pen of Nobody",
+						"dmg": 40,
+						"special": "Summons an unwritten echo that copies your last attack."
+					}
+				],
+				"armor": {
+					"set": "Unwritten Linens",
+					"pieces": [
+						[
+							"unwritten_mask",
+							"Blank Mask",
+							"head",
+							14
+						],
+						[
+							"unwritten_wraps",
+							"Inked Wraps",
+							"body",
+							16
+						],
+						[
+							"unwritten_steps",
+							"Quiet Steps",
+							"legs",
+							13
+						]
+					],
+					"bonus": "Unheard: enemies notice you at 50% range; your footsteps are silent."
+				},
+				"accessory": {
+					"id": "written_name",
+					"name": "A Name, Written Down",
+					"effect": "Immune to Silenced, Unremembered and Erased Step; +8% crit."
+				},
+				"pet": {
+					"id": "the_silence_pet",
+					"name": "Ink Blot",
+					"behavior": "Floats beside you and writes your kill count in the air.",
+					"flavor": "A drifting drop of ink with a tiny blank face."
+				},
+				"mount": {
+					"id": "the_silence_mount",
+					"name": "The Door",
+					"speed": "2.4× walk",
+					"special": "Phases through 1-tile walls",
+					"how": "'Door Handle' item"
+				},
+				"vanity": [
+					{
+						"id": "inked_skin",
+						"name": "Inked Skin",
+						"what": "Faint handwriting all over your body (dye)."
+					}
+				],
+				"materials": [
+					{
+						"id": "unwritten_page",
+						"name": "Unwritten Page",
+						"amount": [
+							3,
+							6
+						],
+						"use": "Unwritten Linens, lore books"
+					},
+					{
+						"id": "silence_essence",
+						"name": "Silence Essence",
+						"amount": [
+							1,
+							2
+						],
+						"use": "Endgame recipes"
+					}
+				]
+			},
+			"unlocks": {
+				"ore": "— (no progression gate — side boss)",
+				"station": "—",
+				"area": "—",
+				"npc": "The Chronicler finishes the true history (new dialogue)",
+				"world": "'Remembered' flag: the ending epilogue gains its true final paragraph",
+				"recipes": "Unwritten Linens",
+				"ability": "Hush Step (silent walking: enemy notice range −30%)"
+			}
+		},
+		"tides_of_vael": {
+			"id": "tides_of_vael",
+			"num": "O5",
+			"name": "The Tides of Vael",
+			"title": "Mother of Wrecks",
+			"main": false,
+			"slot": 8,
+			"biome": "World-edge ocean",
+			"depth": [
+				-60,
+				9
+			],
+			"method": "Swimming",
+			"archetype": "Archer (ranged)",
+			"sprite_size": [
+				160,
+				144
+			],
+			"move": 7.0,
+			"stats": {
+				"hp": 12000,
+				"defense": 24,
+				"contact": 42,
+				"melee": 50,
+				"ranged": 44,
+				"magic": 50,
+				"summon": 26,
+				"kb": 1.0,
+				"move": 7.0,
+				"atk": 1.0,
+				"sight": 60
+			},
+			"class_mult": {
+				"warrior": 0.85,
+				"ranger": 0.6,
+				"mage": 1.25,
+				"summoner": 1.15
+			},
+			"phases": [
+				[
+					1.0,
+					0.6
+				],
+				[
+					0.6,
+					0.3
+				],
+				[
+					0.3,
+					0.0
+				]
+			],
+			"phase_names": [
+				"Swell",
+				"Storm",
+				"Grief"
+			],
+			"enrage": {
+				"cond": "You retreat more than 30 tiles inland",
+				"effect": "'Flood': the waves follow you inland, +40% damage."
+			},
+			"states": {
+				"surge": {
+					"name": "Surge",
+					"tele": 0.0,
+					"dur": 2.0,
+					"dmg": 42,
+					"cd": 0.0,
+					"next": "pattern",
+					"phase": 1
+				},
+				"anchor_swing": {
+					"name": "Anchor Swing",
+					"tele": 0.8,
+					"dur": 1.0,
+					"dmg": 50,
+					"cd": 4.0,
+					"next": "surge",
+					"phase": 1,
+					"radius_tiles": 8
+				},
+				"wreck_throw": {
+					"name": "Wreck Throw",
+					"tele": 0.6,
+					"dur": 1.0,
+					"dmg": 44,
+					"cd": 3.0,
+					"next": "surge",
+					"phase": 1
+				},
+				"bell_toll": {
+					"name": "Bell Toll",
+					"tele": 1.0,
+					"dur": 0.8,
+					"dmg": 30,
+					"cd": 7.0,
+					"next": "surge",
+					"phase": 1,
+					"radius_tiles": 12
+				},
+				"claw_snap": {
+					"name": "Claw Snap",
+					"tele": 0.4,
+					"dur": 0.3,
+					"dmg": 50,
+					"cd": 3.0,
+					"next": "surge",
+					"phase": 1,
+					"reach_tiles": 4
+				},
+				"tidal_wash": {
+					"name": "Tidal Wash",
+					"tele": 1.5,
+					"dur": 2.0,
+					"dmg": 40,
+					"cd": 8.0,
+					"next": "surge",
+					"phase": 2,
+					"speed": 224,
+					"height_tiles": 3
+				},
+				"drowned_crew": {
+					"name": "Drowned Crew",
+					"tele": 1.0,
+					"dur": 0.8,
+					"dmg": 30,
+					"cd": 12.0,
+					"next": "surge",
+					"phase": 2,
+					"count": 3,
+					"minion_hp": 140,
+					"max_alive": 6
+				},
+				"soul_masks": {
+					"name": "Soul Masks",
+					"tele": 0.8,
+					"dur": 3.0,
+					"dmg": 26,
+					"cd": 6.0,
+					"next": "surge",
+					"phase": 3,
+					"count": 6
+				},
+				"waterspout": {
+					"name": "Waterspout",
+					"tele": 1.0,
+					"dur": 1.5,
+					"dmg": 12,
+					"cd": 9.0,
+					"next": "surge",
+					"phase": 3,
+					"lift_tiles": 8
+				}
+			},
+			"pattern": {
+				"1": [
+					"wreck_throw",
+					"surge",
+					"anchor_swing",
+					"bell_toll",
+					"claw_snap",
+					"wreck_throw"
+				],
+				"2": [
+					"tidal_wash",
+					"wreck_throw",
+					"drowned_crew",
+					"anchor_swing",
+					"bell_toll",
+					"claw_snap"
+				],
+				"3": [
+					"soul_masks",
+					"tidal_wash",
+					"waterspout",
+					"wreck_throw",
+					"anchor_swing",
+					"bell_toll"
+				]
+			},
+			"effects": {
+				"undertow": {
+					"name": "Undertow",
+					"pull": 32
+				},
+				"seasick": {
+					"name": "Seasick",
+					"invert": 2.0
+				},
+				"brine_soaked": {
+					"name": "Brine-Soaked",
+					"fall": 1.4
+				}
+			},
+			"summon": {
+				"item": "wreck_bell",
+				"item_name": "Wreck Bell",
+				"recipe": "1 Well Bell + 10 Raw Fish + 5 Gold Bar + 1 Aquamarine",
+				"station": "Anvil",
+				"time": "Night, at high tide (10:00–18:00)",
+				"where": "Rung at the end of a pier or beach at the world-edge ocean",
+				"warning": "The tide pulls back too far. A bell rings under the waves...",
+				"warning_color": "#FF4A3D",
+				"warn_tier": 8,
+				"conditions": [
+					"Catch 30 fish",
+					"Loot 3 shipwreck chests on the coast",
+					"Stand on the last pier at night during rain"
+				],
+				"altar_cost": "35% of current HP + 10 Raw Fish"
+			},
+			"lighting": {
+				"arena": "Storm-dark sea (0.30, 0.40, 0.55); lightning flashes in phase 2",
+				"boss": "Pale sea-glow from her body (radius 6), the mask is lit",
+				"flashes": "Lightning-white flashes (random every 6–10 s in phase 2+), bronze flash on Bell Toll"
+			},
+			"music": {
+				"track": "Mother of Wrecks",
+				"file": "res://assets/audio/music/bosses/boss_o5_tides_of_vael_mother_of_wrecks.ogg",
+				"stinger": "res://assets/audio/music/bosses/stingers/boss_o5_tides_of_vael_mother_of_wrecks_stinger.ogg",
+				"bpm": 124,
+				"key": "D Dorian",
+				"meter": "6/8"
+			},
+			"sfx": {
+				"roar": "res://assets/audio/sfx/bosses/tides_of_vael/roar.ogg",
+				"hurt": "res://assets/audio/sfx/bosses/tides_of_vael/hurt.ogg",
+				"melee": "res://assets/audio/sfx/bosses/tides_of_vael/melee.ogg",
+				"projectile": "res://assets/audio/sfx/bosses/tides_of_vael/projectile.ogg",
+				"spell": "res://assets/audio/sfx/bosses/tides_of_vael/spell.ogg",
+				"summon": "res://assets/audio/sfx/bosses/tides_of_vael/summon.ogg",
+				"aoe": "res://assets/audio/sfx/bosses/tides_of_vael/aoe.ogg",
+				"phase": "res://assets/audio/sfx/bosses/tides_of_vael/phase.ogg",
+				"death": "res://assets/audio/sfx/bosses/tides_of_vael/death.ogg",
+				"ambient": "res://assets/audio/sfx/bosses/tides_of_vael/ambient.ogg",
+				"summon_item": "res://assets/audio/sfx/bosses/tides_of_vael/summon_item.ogg"
+			},
+			"voice": "res://assets/audio/sfx/bosses/tides_of_vael/voice.ogg",
+			"dialogue": {
+				"intro": [
+					"Another little boat. Another little hull. Come, let me hold you."
+				],
+				"taunt": [
+					"The sea took every ship that tried. What makes you special?",
+					"I have a thousand captains in my belly.",
+					"Sink, little one. It's quiet at the bottom.",
+					"Ring the bell! Ring it for the drowned!"
+				],
+				"hit": [
+					"Down you go.",
+					"Come home."
+				],
+				"low": [
+					"Almost home now."
+				],
+				"phase": [
+					"STORM!",
+					"WHY DID THEY ALL LEAVE ME?"
+				],
+				"enrage": [
+					"The sea goes where I go."
+				],
+				"player_death": [
+					"Into the wreck you go."
+				],
+				"death": [
+					"...the tide... goes out..."
+				]
+			},
+			"loot": {
+				"key": {
+					"id": "heart_of_the_tide",
+					"name": "Heart of the Tide",
+					"desc": "No progression gate. Permanent: 2× breath and +30% swim speed."
+				},
+				"coins": [
+					7000,
+					10000
+				],
+				"weapons": [
+					{
+						"id": "tides_of_vael_warrior_wpn",
+						"cls": "warrior",
+						"type": "greatsword",
+						"base": "brine_colossus",
+						"name": "Anchor of Vael",
+						"dmg": 96,
+						"special": "Swings pull enemies 2 tiles toward you."
+					},
+					{
+						"id": "tides_of_vael_mage_wpn",
+						"cls": "mage",
+						"type": "scroll",
+						"base": "coral_edict",
+						"name": "Shipwreck Edict",
+						"dmg": 70,
+						"special": "Hurls a random wreck piece (wheel/oar/plank) · 14 mana."
+					},
+					{
+						"id": "tides_of_vael_ranger_wpn",
+						"cls": "ranger",
+						"type": "pistol",
+						"base": "brine_flintlock",
+						"name": "Harpoon of the Last Pier",
+						"dmg": 84,
+						"special": "Harpoon pulls light enemies to you."
+					},
+					{
+						"id": "tides_of_vael_summoner_wpn",
+						"cls": "summoner",
+						"type": "staff",
+						"base": "coral_familiar_staff",
+						"name": "Captain's Bell",
+						"dmg": 48,
+						"special": "Summons a drowned sailor."
+					}
+				],
+				"armor": {
+					"set": "Wreckcaller",
+					"pieces": [
+						[
+							"wreck_crown",
+							"Seaweed Crown",
+							"head",
+							14
+						],
+						[
+							"wreck_hull",
+							"Hull-Plate",
+							"body",
+							16
+						],
+						[
+							"wreck_boots",
+							"Barnacle Boots",
+							"legs",
+							13
+						]
+					],
+					"bonus": "Tidal: +25% speed in water; every 10 s a wave pushes nearby enemies away."
+				},
+				"accessory": {
+					"id": "ship_in_a_bottle",
+					"name": "Ship in a Bottle",
+					"effect": "Immune to Undertow, Seasick and Brine-Soaked; +1 jump in water."
+				},
+				"pet": {
+					"id": "tides_of_vael_pet",
+					"name": "Hermit",
+					"behavior": "Scuttles behind you; rings its bell-shell near buried treasure (8 tiles).",
+					"flavor": "A crab living in a tiny ship's bell."
+				},
+				"mount": {
+					"id": "tides_of_vael_mount",
+					"name": "Wreck Raft",
+					"speed": "2.8× on water, 1.0× on land",
+					"special": "Rides waves",
+					"how": "'Raft Lashing' item"
+				},
+				"vanity": [
+					{
+						"id": "seaweed_wig",
+						"name": "Seaweed Wig",
+						"what": "Long dripping seaweed hair."
+					}
+				],
+				"materials": [
+					{
+						"id": "drowned_brass",
+						"name": "Drowned Brass",
+						"amount": [
+							6,
+							12
+						],
+						"use": "Wreckcaller"
+					},
+					{
+						"id": "tide_essence",
+						"name": "Tide Essence",
+						"amount": [
+							1,
+							3
+						],
+						"use": "Tide weapons"
+					},
+					{
+						"id": "pearl_of_grief",
+						"name": "Pearl of Grief",
+						"amount": [
+							1,
+							1
+						],
+						"use": "Jewelry"
+					}
+				]
+			},
+			"unlocks": {
+				"ore": "— (no progression gate — side boss)",
+				"station": "—",
+				"area": "Shipwrecks along the world-edge coast become explorable (loot)",
+				"npc": "—",
+				"world": "Calm seas: no more drowning currents at the world edge",
+				"recipes": "Wreckcaller, boats",
+				"ability": "—"
+			}
+		},
+		"forgotten_king": {
+			"id": "forgotten_king",
+			"num": "O6",
+			"name": "The Forgotten King of Crystal",
+			"title": "Whose Name Was Sung Away",
+			"main": false,
+			"slot": 6,
+			"biome": "Crystal Caverns secret chamber",
+			"depth": [
+				140,
+				220
+			],
+			"method": "Teleporting",
+			"archetype": "Caster",
+			"sprite_size": [
+				128,
+				112
+			],
+			"move": 2.0,
+			"stats": {
+				"hp": 10000,
+				"defense": 20,
+				"contact": 32,
+				"melee": null,
+				"ranged": 38,
+				"magic": 52,
+				"summon": 24,
+				"kb": 1.0,
+				"move": 2.0,
+				"atk": 1.0,
+				"sight": 54
+			},
+			"class_mult": {
+				"warrior": 1.2,
+				"ranger": 0.7,
+				"mage": 1.15,
+				"summoner": 0.75
+			},
+			"phases": [
+				[
+					1.0,
+					0.6
+				],
+				[
+					0.6,
+					0.3
+				],
+				[
+					0.3,
+					0.0
+				]
+			],
+			"phase_names": [
+				"Audience",
+				"Coronation",
+				"Forgotten"
+			],
+			"enrage": {
+				"cond": "You leave the chamber",
+				"effect": "'Banished': crystal walls seal the chamber and he gains +50% damage."
+			},
+			"states": {
+				"throne_idle": {
+					"name": "Throne Idle",
+					"tele": 0.0,
+					"dur": 1.5,
+					"dmg": 32,
+					"cd": 0.0,
+					"next": "pattern",
+					"phase": 1
+				},
+				"blink": {
+					"name": "Blink",
+					"tele": 0.4,
+					"dur": 0.2,
+					"dmg": 0,
+					"cd": 3.0,
+					"next": "pattern",
+					"phase": 1
+				},
+				"shard_cascade": {
+					"name": "Shard Cascade",
+					"tele": 0.6,
+					"dur": 0.6,
+					"dmg": 38,
+					"cd": 3.0,
+					"next": "throne_idle",
+					"phase": 1
+				},
+				"ice_spikes": {
+					"name": "Ice Spikes",
+					"tele": 0.8,
+					"dur": 1.2,
+					"dmg": 34,
+					"cd": 4.0,
+					"next": "throne_idle",
+					"phase": 1,
+					"speed": 192
+				},
+				"heart_beam": {
+					"name": "Heart Beam",
+					"tele": 1.2,
+					"dur": 1.0,
+					"dmg": 52,
+					"cd": 7.0,
+					"next": "throne_idle",
+					"phase": 1
+				},
+				"royal_summons": {
+					"name": "Royal Summons",
+					"tele": 1.0,
+					"dur": 0.8,
+					"dmg": 30,
+					"cd": 9.0,
+					"next": "shard_cascade",
+					"phase": 1,
+					"pull": 96
+				},
+				"courtiers": {
+					"name": "Crystal Courtiers",
+					"tele": 1.0,
+					"dur": 0.6,
+					"dmg": 24,
+					"cd": 12.0,
+					"next": "throne_idle",
+					"phase": 2,
+					"count": 2,
+					"minion_hp": 150,
+					"max_alive": 4
+				},
+				"crown_prism": {
+					"name": "Crown Prism",
+					"tele": 0.8,
+					"dur": 2.0,
+					"dmg": 14,
+					"cd": 8.0,
+					"next": "throne_idle",
+					"phase": 2,
+					"beams": 3
+				},
+				"mirror_court": {
+					"name": "Mirror Court",
+					"tele": 1.0,
+					"dur": 6.0,
+					"dmg": 38,
+					"cd": 12.0,
+					"next": "throne_idle",
+					"phase": 3,
+					"images": 3
+				}
+			},
+			"pattern": {
+				"1": [
+					"shard_cascade",
+					"blink",
+					"ice_spikes",
+					"throne_idle",
+					"heart_beam",
+					"blink",
+					"royal_summons"
+				],
+				"2": [
+					"crown_prism",
+					"blink",
+					"courtiers",
+					"shard_cascade",
+					"heart_beam",
+					"ice_spikes",
+					"blink"
+				],
+				"3": [
+					"mirror_court",
+					"blink",
+					"crown_prism",
+					"ice_spikes",
+					"heart_beam",
+					"shard_cascade",
+					"blink"
+				]
+			},
+			"effects": {
+				"crystallized": {
+					"name": "Crystallized",
+					"per_hit": 0.25,
+					"encase": 2.0,
+					"break_dmg": 20
+				},
+				"forgotten": {
+					"name": "Forgotten",
+					"no_heal": 6.0
+				}
+			},
+			"summon": {
+				"item": "forgotten_crown",
+				"item_name": "Forgotten Crown",
+				"recipe": "1 Well Crown + 20 Crystal Shard + 1 Silent Note",
+				"station": "Prism Bench",
+				"time": "Midnight (14:00)",
+				"where": "In the secret throne chamber behind the Choir's mural (Crystal Caverns, depth 140–220)",
+				"warning": "The crystals turn to face you. A throne creaks in the dark...",
+				"warning_color": "#FFD84A",
+				"warn_tier": 6,
+				"conditions": [
+					"Defeat The Choir",
+					"Break the Choir's mural (a cracked crystal wall at depth 140–220) to find the chamber",
+					"Place 3 Choir Shards on the empty throne at midnight (14:00)"
+				],
+				"altar_cost": "35% of current HP + 10 Crystal Shard"
+			},
+			"lighting": {
+				"arena": "Cold blue-violet crystal light (0.40, 0.45, 0.70)",
+				"boss": "Red eye glow (radius 2) and a dark violet heart pulse; anchor crystals glow faintly",
+				"flashes": "Prism flash on each blink; pink flash on Crown Prism"
+			},
+			"music": {
+				"track": "Coronation in Ice",
+				"file": "res://assets/audio/music/bosses/boss_o6_forgotten_king_coronation_in_ice.ogg",
+				"stinger": "res://assets/audio/music/bosses/stingers/boss_o6_forgotten_king_coronation_in_ice_stinger.ogg",
+				"bpm": 104,
+				"key": "F♯ minor",
+				"meter": "3/4 (minuet)"
+			},
+			"sfx": {
+				"roar": "res://assets/audio/sfx/bosses/forgotten_king/roar.ogg",
+				"hurt": "res://assets/audio/sfx/bosses/forgotten_king/hurt.ogg",
+				"projectile": "res://assets/audio/sfx/bosses/forgotten_king/projectile.ogg",
+				"spell": "res://assets/audio/sfx/bosses/forgotten_king/spell.ogg",
+				"summon": "res://assets/audio/sfx/bosses/forgotten_king/summon.ogg",
+				"aoe": "res://assets/audio/sfx/bosses/forgotten_king/aoe.ogg",
+				"phase": "res://assets/audio/sfx/bosses/forgotten_king/phase.ogg",
+				"death": "res://assets/audio/sfx/bosses/forgotten_king/death.ogg",
+				"ambient": "res://assets/audio/sfx/bosses/forgotten_king/ambient.ogg",
+				"summon_item": "res://assets/audio/sfx/bosses/forgotten_king/summon_item.ogg"
+			},
+			"voice": "res://assets/audio/sfx/bosses/forgotten_king/voice.ogg",
+			"dialogue": {
+				"intro": [
+					"Kneel. Ah — you don't know who I am. No one does. THEY took my name."
+				],
+				"taunt": [
+					"A peasant with a pickaxe, in MY court.",
+					"My Choir sang for me once. Now it sings for no one.",
+					"Bow, or be made a chandelier.",
+					"I ruled the glass city. You rule a hole in the dirt."
+				],
+				"hit": [
+					"Freeze, subject.",
+					"Forget your healing, as they forgot me."
+				],
+				"low": [
+					"You'll make a fine ornament."
+				],
+				"phase": [
+					"Rise! The king stands!",
+					"Who... who am I fighting? Who am I?"
+				],
+				"enrage": [
+					"You are BANISHED from leaving."
+				],
+				"player_death": [
+					"Another ornament."
+				],
+				"death": [
+					"...my name... it was... it was..."
+				]
+			},
+			"loot": {
+				"key": {
+					"id": "unforgotten_name",
+					"name": "Unforgotten Name",
+					"desc": "No progression gate. Permanent: +1 accessory slot."
+				},
+				"coins": [
+					5000,
+					8000
+				],
+				"weapons": [
+					{
+						"id": "forgotten_king_warrior_wpn",
+						"cls": "warrior",
+						"type": "warhammer",
+						"base": "prism_breaker",
+						"name": "Shatterscepter",
+						"dmg": 74,
+						"special": "Hits spawn 3 crystal shards (10 each)."
+					},
+					{
+						"id": "forgotten_king_mage_wpn",
+						"cls": "mage",
+						"type": "tome",
+						"base": "quartz_lexicon",
+						"name": "Blackheart Grimoire",
+						"dmg": 60,
+						"special": "Beam curses enemies (they take +15% damage) · 14 mana."
+					},
+					{
+						"id": "forgotten_king_ranger_wpn",
+						"cls": "ranger",
+						"type": "longbow",
+						"base": "shard_sightbow",
+						"name": "Royal Prism Bow",
+						"dmg": 66,
+						"special": "Arrows refract into 3 after 6 tiles."
+					},
+					{
+						"id": "forgotten_king_summoner_wpn",
+						"cls": "summoner",
+						"type": "staff",
+						"base": "geode_bonecaller",
+						"name": "Courtier's Chandelier",
+						"dmg": 42,
+						"special": "Summons a crystal courtier that reflects shots."
+					}
+				],
+				"armor": {
+					"set": "Glass Throne",
+					"pieces": [
+						[
+							"glass_crown",
+							"Shattered Crown",
+							"head",
+							13
+						],
+						[
+							"glass_robe",
+							"Frostglass Robe",
+							"body",
+							15
+						],
+						[
+							"glass_slippers",
+							"Crystal Slippers",
+							"legs",
+							12
+						]
+					],
+					"bonus": "Royal Blink: double-tap down to teleport 6 tiles (5 s cooldown)."
+				},
+				"accessory": {
+					"id": "forgotten_signet",
+					"name": "Forgotten Signet",
+					"effect": "Immune to Crystallized and Curse; +10% magic damage."
+				},
+				"pet": {
+					"id": "forgotten_king_pet",
+					"name": "Princeling Shard",
+					"behavior": "Rides on your shoulder and sparkles; +5% crit chance in the Crystal Caverns.",
+					"flavor": "A tiny crowned crystal with red pinpoint eyes."
+				},
+				"mount": {
+					"id": "forgotten_king_mount",
+					"name": "Glass Throne",
+					"speed": "2.0× walk",
+					"special": "Hovers 2 tiles over the ground",
+					"how": "'Throne Shard' item"
+				},
+				"vanity": [
+					{
+						"id": "crown_of_the_forgotten",
+						"name": "Crown of the Forgotten (vanity)",
+						"what": "His crystal crown."
+					}
+				],
+				"materials": [
+					{
+						"id": "black_heart_crystal",
+						"name": "Black Heart Crystal",
+						"amount": [
+							1,
+							2
+						],
+						"use": "Curse weapons"
+					},
+					{
+						"id": "royal_ice",
+						"name": "Royal Ice",
+						"amount": [
+							6,
+							12
+						],
+						"use": "Glass Throne set"
+					}
+				]
+			},
+			"unlocks": {
+				"ore": "— (no progression gate — side boss)",
+				"station": "—",
+				"area": "—",
+				"npc": "—",
+				"world": "The Choir's mural becomes readable (lore); crystal chandeliers spawn as light props",
+				"recipes": "Glass Throne set",
+				"ability": "—"
+			}
+		}
+	}
+}

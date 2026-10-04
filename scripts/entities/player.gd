@@ -206,8 +206,17 @@ func _physics_process(delta: float) -> void:
 		return
 	_horizontal(delta)
 	_vertical(delta)
+	# Boss pulls and pushes (StatusEffects.force, task 14) ride on top of the
+	# player's own velocity for this step only, so they never accumulate.
+	var ext: Vector2 = _status_force()
+	velocity += ext
 	move_and_slide()
 	_resolve_collision()
+	if ext != Vector2.ZERO:
+		if velocity.x != 0.0:
+			velocity.x -= ext.x
+		if velocity.y != 0.0:
+			velocity.y -= ext.y
 	# position is the authority during play: move_and_slide() and the tile
 	# resolver both write it. tile_pos/current_z are read back out of it, and are
 	# never written back into position — doing so would discard sub-tile motion
@@ -278,6 +287,15 @@ func _horizontal(delta: float) -> void:
 	var speed: float = move_speed()
 	if Input.is_action_pressed("sprint"):
 		speed *= SPRINT_MULT
+	# Boss status effects (task 14): Dissonance/Seasick swap left and right,
+	# slows scale the speed, roots and freezes stop the legs.
+	# (looked up by name, not by type: tests compile this file before the autoloads exist)
+	var fx: Node = get_node_or_null("StatusEffects")
+	if fx != null:
+		input *= float(fx.call("input_sign"))
+		speed *= float(fx.call("move_mult"))
+		if bool(fx.call("rooted")):
+			input = 0.0
 	if absf(input) > 0.01:
 		velocity.x = move_toward(velocity.x, input * speed, ACCEL * delta)
 		# Guard the sign: a clamped axis could otherwise produce a zero here,
@@ -290,7 +308,10 @@ func _horizontal(delta: float) -> void:
 
 
 func _vertical(delta: float) -> void:
-	velocity.y = minf(velocity.y + GRAVITY * delta, MAX_FALL)
+	var fx: Node = get_node_or_null("StatusEffects")
+	var jump_k: float = float(fx.call("jump_mult")) if fx != null else 1.0
+	var fall_k: float = float(fx.call("fall_mult")) if fx != null else 1.0
+	velocity.y = minf(velocity.y + GRAVITY * fall_k * delta, MAX_FALL * fall_k)
 
 	if Input.is_action_just_pressed("jump"):
 		_jump_buffer = JUMP_BUFFER
@@ -300,8 +321,8 @@ func _vertical(delta: float) -> void:
 	else:
 		_coyote = maxf(_coyote - delta, 0.0)
 
-	if _jump_buffer > 0.0 and _coyote > 0.0:
-		velocity.y = -JUMP_SPEED
+	if _jump_buffer > 0.0 and _coyote > 0.0 and jump_k > 0.0:
+		velocity.y = -JUMP_SPEED * sqrt(jump_k)
 		_jump_buffer = 0.0
 		_coyote = 0.0
 		_on_floor = false
@@ -310,6 +331,11 @@ func _vertical(delta: float) -> void:
 	# controllable rather than fixed.
 	if velocity.y < 0.0 and not Input.is_action_pressed("jump"):
 		velocity.y += GRAVITY * delta * 0.9
+
+
+func _status_force() -> Vector2:
+	var fx: Node = get_node_or_null("StatusEffects")
+	return fx.get("force") if fx != null else Vector2.ZERO
 
 
 # Tile queries use the y = 0 slice: the 2D world is a single vertical sheet, so

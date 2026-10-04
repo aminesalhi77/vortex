@@ -45,6 +45,7 @@ renown_probe:59:16A
 renown_hud_probe:15:16B
 renown_screen_probe:16:16C
 renown_combat_probe:13:16D
+boss_probe:165:14
 save_probe:86:07"
 
 FAILED=0
@@ -55,7 +56,11 @@ while IFS=: read -r name min task; do
 		printf "%-18s %-6s %-22s %s\n" "$name" "$task" "-" "(not added yet)"
 		continue
 	fi
-	timeout 600 "$GODOT" --headless --path . -s "res://tests/$name.gd" >"$LOGS/$name.log" 2>&1
+	# boss_probe fights all 16 bosses and takes ~7 min, so it gets its own
+	# budget instead of the 600 s every other probe uses.
+	budget=600
+	[ "$name" = "boss_probe" ] && budget=900
+	timeout "$budget" "$GODOT" --headless --path . -s "res://tests/$name.gd" >"$LOGS/$name.log" 2>&1
 	rc=$?
 	line=$(grep -E "PASS=[0-9]+ FAIL=[0-9]+" "$LOGS/$name.log" | tail -1)
 	pass=$(echo "$line" | sed -E 's/.*PASS=([0-9]+).*/\1/')

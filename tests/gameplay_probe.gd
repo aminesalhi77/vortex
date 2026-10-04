@@ -94,6 +94,12 @@ func _run() -> void:
 	# The tier rules are a mining question, not a generation one, so the probe
 	# puts its own gold block in solid ground. Where gold generates (520-1,040
 	# deep since task 14a) is checked by worldgen_probe W18-W19.
+	# Task 14 gates ores behind bosses (gold wakes when the Rotmother falls).
+	# This section tests tool tiers, so every boss counts as beaten here.
+	var bosses: Node = root.get_node_or_null("Bosses")
+	if bosses != null:
+		bosses.set("test_mode", true)
+		bosses.call("debug_defeat_all")
 	var gx := 40
 	var gz: int = world.get_surface_z(gx, 0) - 6
 	world.dig(gx, 0, gz)

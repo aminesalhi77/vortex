@@ -13,6 +13,8 @@ var element: String = ""
 ## WeaponFX (task 12) uses it to play the weapon's own hit animation.
 var weapon_id: String = ""
 var source: Node = null
+## Damage over time (burn, poison...): ignores and doesn't start i-frames.
+var dot: bool = false
 
 
 static func make(p_amount: int, p_team: int, p_knockback: Vector2 = Vector2.ZERO, p_source: Node = null) -> DamageInfo:

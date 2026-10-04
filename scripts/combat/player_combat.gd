@@ -22,6 +22,8 @@ var respawn_point: Vector2 = Vector2.ZERO   # main.gd: the player's spawn positi
 var dead: bool = false
 var respawn_left: float = 0.0
 var mana_denied: float = 0.0               # HUD flashes the stars red while > 0
+## Set every frame by Bosses: true while Silenced / stunned (no spells).
+var cast_blocked: bool = false
 
 var _mana_delay: float = 0.0
 var _regen_delay: float = 0.0
@@ -76,7 +78,7 @@ func apply_knockback(kb: Vector2) -> void:
 func spend_mana(cost: int) -> bool:
 	if cost <= 0:
 		return true
-	if mana < float(cost):
+	if cast_blocked or mana < float(cost):
 		mana_denied = 0.35
 		return false
 	mana -= float(cost)

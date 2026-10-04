@@ -214,6 +214,10 @@ uniform float band_bottom;
 uniform sampler2D light_tex : filter_nearest, repeat_disable;
 uniform vec2 light_origin;
 uniform vec2 light_size;
+// Dynamic lights (bosses, their lanterns and eyes): xy = tile pos, z = radius
+// in tiles, w = strength; colour in dyn_c. w = 0 = unused slot.
+uniform vec4 dyn_a[8];
+uniform vec4 dyn_c[8];
 
 varying vec2 world_pos;
 
@@ -235,6 +239,13 @@ void fragment() {
 	vec3 player_lit = c.rgb * mul;
 	vec2 uv = (tile - light_origin + vec2(0.5)) / light_size;
 	vec3 lamp = texture(light_tex, uv).rgb;
+	for (int i = 0; i < 8; i++) {
+		vec4 L = dyn_a[i];
+		if (L.w > 0.0) {
+			float f = clamp(1.0 - distance(tile, L.xy) / L.z, 0.0, 1.0);
+			lamp = max(lamp, c.rgb * dyn_c[i].rgb * f * L.w * 1.6 + dyn_c[i].rgb * f * f * L.w * 0.12);
+		}
+	}
 	COLOR = vec4(max(player_lit, lamp), c.a);
 }
 """
@@ -336,6 +347,52 @@ func _update_uniforms() -> void:
 	# Tile z covers screen y from -z*TILE_H down to -(z-1)*TILE_H.
 	_material.set_shader_parameter("band_top", -float(view_z_max) * float(TILE_H))
 	_material.set_shader_parameter("band_bottom", -float(view_z_min - 1) * float(TILE_H))
+	_push_dynamic_lights()
+
+
+# ============================================================
+#	Dynamic lights (task 14: bosses)
+# ============================================================
+
+# Up to MAX_DYN_LIGHTS moving lights. A light that is not refreshed for
+# DYN_TTL seconds goes out by itself, so a freed boss never leaves one behind.
+const MAX_DYN_LIGHTS := 8
+const DYN_TTL := 0.3
+var _dyn: Dictionary = {}
+
+
+func set_dynamic_light(key: String, tile_pos: Vector2, color: Color, radius: float, strength: float) -> void:
+	_dyn[key] = [Vector4(tile_pos.x, tile_pos.y, maxf(radius, 0.5), strength), color, DYN_TTL]
+
+
+func clear_dynamic_light(key: String) -> void:
+	_dyn.erase(key)
+
+
+func dynamic_light_count() -> int:
+	return _dyn.size()
+
+
+func _push_dynamic_lights() -> void:
+	var a := PackedVector4Array()
+	var c := PackedVector4Array()
+	a.resize(MAX_DYN_LIGHTS)
+	c.resize(MAX_DYN_LIGHTS)
+	var dt: float = get_process_delta_time()
+	var i: int = 0
+	for key: Variant in _dyn.keys():
+		var e: Array = _dyn[key]
+		e[2] = float(e[2]) - dt
+		if float(e[2]) <= 0.0:
+			_dyn.erase(key)
+			continue
+		if i < MAX_DYN_LIGHTS:
+			a[i] = e[0]
+			var col: Color = e[1]
+			c[i] = Vector4(col.r, col.g, col.b, 1.0)
+			i += 1
+	_material.set_shader_parameter("dyn_a", a)
+	_material.set_shader_parameter("dyn_c", c)
 
 
 

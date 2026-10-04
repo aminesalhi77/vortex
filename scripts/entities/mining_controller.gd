@@ -116,6 +116,13 @@ func _is_valid_target(cell: Vector3i) -> bool:
 		return false
 	if not is_in_reach(cell, player_position):
 		return false
+	# Boss ore gate (task 14): an ore stays asleep until its boss falls.
+	# The autoload is looked up by path: tests compile this file before autoloads exist.
+	var bosses: Node = get_node_or_null("/root/Bosses")
+	var gate: String = String(bosses.call("ore_blocked_reason", t)) if bosses != null else ""
+	if gate != "":
+		blocked_reason = gate
+		return false
 	var need: int = Constants.min_tier(t)
 	if tool_tier < need or (need > 0 and tool_kind != "pickaxe"):
 		blocked_reason = "Needs a %s pickaxe" % Constants.TIER_NAMES[need]

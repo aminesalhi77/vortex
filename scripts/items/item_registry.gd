@@ -11,6 +11,8 @@ const ITEMS_PATH := "res://data/items.json"
 const CATALOG_PATH := "res://data/items_catalog.json"
 # 208 special weapons (4 classes x 52): icon, stats, sprite sheets and attack rig.
 const WEAPONS_PATH := "res://data/weapons_catalog.json"
+# Task 14: boss summon items, keys, boss weapons/armor/accessories/pets/mounts, materials.
+const BOSS_ITEMS_PATH := "res://data/boss_items.json"
 const ICON_DIR := "res://assets/items/"
 const ICON_SIZE := 32
 
@@ -142,7 +144,7 @@ static func _ensure_loaded() -> void:
 	for record: Dictionary in _read_items(ITEMS_PATH, true):
 		var def: ItemDef = ItemDef.from_json(record)
 		_items[def.id] = def
-	for path: String in [CATALOG_PATH, WEAPONS_PATH]:
+	for path: String in [CATALOG_PATH, WEAPONS_PATH, BOSS_ITEMS_PATH]:
 		_merge_records(_read_items(path, false))
 
 
@@ -179,7 +181,8 @@ static func _read_items(path: String, required: bool) -> Array[Dictionary]:
 
 
 # True for the 208 special weapons from data/weapons_catalog.json (they carry an
-# attack "rig"). The basic tier weapons in items_catalog.json are not included.
+# attack "rig") and the 64 boss weapons. The basic tier weapons are not included.
+# special_weapon_ids() lists only the 208 (boss weapons carry a "boss" field).
 static func is_special_weapon(item_id: String) -> bool:
 	var def: ItemDef = get_item(item_id)
 	return def != null and def.raw.has("rig")
@@ -199,7 +202,7 @@ static func special_weapon_ids(weapon_class: String = "") -> Array[String]:
 	var out: Array[String] = []
 	for id: Variant in _items.keys():
 		var def: ItemDef = _items[id]
-		if def.raw.has("rig") and (weapon_class.is_empty() or str(def.raw.get("weapon_class", "")) == weapon_class):
+		if def.raw.has("rig") and not def.raw.has("boss") and (weapon_class.is_empty() or str(def.raw.get("weapon_class", "")) == weapon_class):
 			out.append(str(id))
 	out.sort()
 	return out

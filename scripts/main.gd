@@ -407,7 +407,8 @@ func _update_mining(delta: float) -> void:
 	var dead: bool = player_combat != null and player_combat.dead
 	if player_attack != null:
 		player_attack.held_id = held_id
-		player_attack.ui_blocking = crafting_ui != null and crafting_ui.visible
+		player_attack.ui_blocking = (crafting_ui != null and crafting_ui.visible) \
+				or not Bosses.player_can_attack() or Bosses.hud.altar_open()
 	# The controller returns true on the frame a tile gives way; the signal it
 	# emits is what actually clears the tile and spawns the debris.
 	mining.update(delta, hover_cell, Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not fighting and not dead)
@@ -511,6 +512,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		# Left click is handled by the hold-to-mine controller in _process, so
 		# it is deliberately absent here. Right click places instantly.
 		if mb.button_index == MOUSE_BUTTON_RIGHT:
+			# Boss summon items and the Altar of Calling are used, not placed (task 14).
+			var held: ItemDef = _hotbar_item()
+			if held != null and Bosses.try_use_item(held.id):
+				return
 			_place_at(hover_cell)
 
 
@@ -543,6 +548,11 @@ func _toggle_debug_menu() -> void:
 		_debug_menu.add_option("Print player state", _debug_print_state)
 	_debug_menu.add_option("Renown +500", _debug_renown_add.bind(500.0))
 	_debug_menu.add_option("Renown: defeat the next gate boss", _debug_renown_gate)
+	# Task 14: bosses.
+	_debug_menu.add_option("Boss: summon next (cycles all 16)", _debug_summon_next_boss)
+	_debug_menu.add_option("Boss: kill the current boss", _debug_kill_boss)
+	_debug_menu.add_option("Boss: mark all beaten (wake every ore)", Bosses.debug_defeat_all)
+	_debug_menu.add_option("Boss: give all summon items + altar", _debug_give_boss_items)
 	# The tree is paused while the menu is open, so main.gd only ever receives
 	# the * key with the menu closed; the toggle branch is kept for symmetry.
 	if _debug_menu.is_open:
@@ -613,6 +623,30 @@ func _debug_renown_gate() -> void:
 		renown.call("boss_defeated", str(gate["boss"]))
 
 
+var _debug_boss_index: int = 0
+
+
+func _debug_summon_next_boss() -> void:
+	var ids: Array = BossData.ids()
+	var id: String = String(ids[_debug_boss_index % ids.size()])
+	_debug_boss_index += 1
+	print("[Debug] summoning %s" % id)
+	Bosses.begin_summon(id, "debug")
+
+
+func _debug_kill_boss() -> void:
+	if Bosses.active != null and is_instance_valid(Bosses.active):
+		var h: Health = Bosses.active.get("health")
+		h.set("locked", false)
+		h.take_damage(DamageInfo.make(999999, DamageInfo.Team.PLAYER))
+
+
+func _debug_give_boss_items() -> void:
+	for id: String in BossData.ids():
+		player.inventory.add_item(String((BossData.get_boss(id).get("summon", {}) as Dictionary).get("item", "")), 1)
+	player.inventory.add_item("altar_of_calling", 1)
+
+
 func _debug_full_heal() -> void:
 	print("no health system yet")
 
@@ -663,6 +697,9 @@ func _on_tile_broken(cell: Vector3i, tile: int) -> void:
 	var item_id: String = ItemRegistry.item_for_tile(tile)
 	if not item_id.is_empty():
 		_spawn_drop(item_id, cell)
+	# Bones and skulls from Stonebeds stone, mining counters for boss spawns (task 14).
+	for extra: Variant in Bosses.on_tile_broken(cell, tile):
+		_spawn_drop(String((extra as Dictionary)["id"]), cell, int((extra as Dictionary)["count"]))
 
 
 # A tree finished chopping: remove it for good and drop its wood.
@@ -672,6 +709,7 @@ func _on_tree_felled(cell: Vector3i) -> void:
 	var drop: Dictionary = tree_layer.fell(cell.x, cell.z)
 	if drop.is_empty():
 		return
+	Bosses.on_tree_felled()
 	if particles != null:
 		particles.burst(Constants.tile_rect(cell.x, cell.z).get_center(), Color(0.45, 0.32, 0.20))
 	_spawn_drop(str(drop["item_id"]), cell, int(drop["count"]))
@@ -703,6 +741,7 @@ func _place_at(cell: Vector3i) -> void:
 		if not _has_solid_neighbour(cell):
 			return
 	if world.place(cell.x, 0, cell.z, tile):
+		Bosses.on_tile_placed(tile)
 		if not item_id.is_empty():
 			player.inventory.remove_item(item_id, 1)
 			var renown: Node = _renown()
@@ -802,7 +841,13 @@ func _on_enemy_killed(enemy: Node2D, drops: Array) -> void:
 	var cell := Vector3i(floori(p.x / Constants.TILE_W), 0, ceili(-(p.y - 1.0) / Constants.TILE_H))
 	var renown: Node = _renown()
 	if renown != null:
-		renown.call("on_enemy_killed", int(enemy.get("max_hp")), _depth_at(cell.x, cell.z))
+		# A boss carries its HP on a BossHealth child, not on itself, so the
+		# flat max_hp a slime has is null here and int(null) would throw.
+		var hp: Variant = enemy.get("max_hp")
+		if hp == null:
+			var h: Node = enemy.get("health")
+			hp = h.get("max_hp") if h != null else 0
+		renown.call("on_enemy_killed", int(hp), _depth_at(cell.x, cell.z))
 	for d: Variant in drops:
 		var drop: Dictionary = d
 		_spawn_drop(String(drop["id"]), cell, int(drop["count"]))
