@@ -280,6 +280,10 @@ func _build_hud() -> void:
 	canvas.add_child(combat_hud)
 	hotbar.setup(player)
 
+	var renown_hud: Control = preload("res://scripts/ui/renown_hud.gd").new()
+	renown_hud.name = "RenownHUD"
+	canvas.add_child(renown_hud)
+
 	var timer := Timer.new()
 	timer.wait_time = 0.25
 	timer.autostart = true
