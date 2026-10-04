@@ -208,6 +208,10 @@ func _build_player() -> void:
 	player_combat.name = "PlayerCombat"
 	player_combat.respawn_point = player.position
 	player.add_child(player_combat)
+	var renown: Node = _renown()
+	if renown != null:
+		renown.connect("changed", _apply_renown_perks)
+		_apply_renown_perks()
 	player_attack = PlayerAttack.new()
 	player_attack.name = "PlayerAttack"
 	player.add_child(player_attack)
@@ -715,6 +719,30 @@ func _is_player_placed(cell: Vector3i) -> bool:
 	return world.edits.has(key) and int(world.edits[key]) != Constants.T_AIR
 
 
+# Renown rank perks on the player's body (task 16D): max life, max mana,
+# defense. Base values are read once from PlayerCombat, so perks never stack.
+# Task 15a's stats pipeline takes this over later.
+var _combat_base: Dictionary = {}
+
+func _apply_renown_perks() -> void:
+	var renown: Node = _renown()
+	if renown == null or player_combat == null or player_combat.health == null:
+		return
+	var h: Health = player_combat.health
+	if _combat_base.is_empty():
+		_combat_base = {"max_hp": player_combat.max_hp, "max_mana": player_combat.max_mana, "defense": h.defense}
+	var hp_max: int = int(_combat_base["max_hp"]) + int(renown.call("stat_bonus", "max_life"))
+	var grow: int = hp_max - h.max_hp
+	player_combat.max_hp = hp_max
+	h.max_hp = hp_max
+	if grow > 0:
+		h.heal(grow)
+	h.hp = mini(h.hp, hp_max)
+	player_combat.max_mana = int(_combat_base["max_mana"]) + int(renown.call("stat_bonus", "max_mana"))
+	player_combat.mana = minf(player_combat.mana, float(player_combat.max_mana))
+	h.defense = int(_combat_base["defense"]) + int(renown.call("stat_bonus", "defense"))
+
+
 func _overlaps_player(cell: Vector3i) -> bool:
 	if player == null:
 		return false
@@ -743,6 +771,9 @@ func _spawn_drop(item_id: String, cell: Vector3i, count: int = 1) -> Node2D:
 func _on_enemy_killed(enemy: Node2D, drops: Array) -> void:
 	var p: Vector2 = enemy.global_position
 	var cell := Vector3i(floori(p.x / Constants.TILE_W), 0, ceili(-(p.y - 1.0) / Constants.TILE_H))
+	var renown: Node = _renown()
+	if renown != null:
+		renown.call("on_enemy_killed", int(enemy.get("max_hp")), _depth_at(cell.x, cell.z))
 	for d: Variant in drops:
 		var drop: Dictionary = d
 		_spawn_drop(String(drop["id"]), cell, int(drop["count"]))

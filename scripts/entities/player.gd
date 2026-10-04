@@ -264,10 +264,18 @@ func _ghost_physics(delta: float) -> void:
 	sprite.flip_h = anim.flipped
 
 
+# Walk speed with the Renown move-speed perk (task 16D; 15a's stats take over later).
+func move_speed() -> float:
+	var renown: Node = get_node_or_null("/root/Renown")
+	if renown == null:
+		return WALK_SPEED
+	return WALK_SPEED * (1.0 + float(renown.call("stat_bonus", "move_speed")))
+
+
 func _horizontal(delta: float) -> void:
 	# A side view has one horizontal axis; up/down are jump and fall.
 	var input: float = Input.get_axis("move_left", "move_right")
-	var speed: float = WALK_SPEED
+	var speed: float = move_speed()
 	if Input.is_action_pressed("sprint"):
 		speed *= SPRINT_MULT
 	if absf(input) > 0.01:

@@ -191,6 +191,10 @@ func hit(target: Node2D, info: DamageInfo) -> int:
 	var h: Health = target.get("health")
 	if h == null:
 		return 0
+	if info.team == DamageInfo.Team.PLAYER:
+		var renown: Node = get_node_or_null("/root/Renown")
+		if renown != null:
+			info.amount = roundi(float(info.amount) * (1.0 + float(renown.call("stat_bonus", "damage"))))
 	var dealt: int = h.take_damage(info)
 	if dealt > 0:
 		if target.has_method("apply_knockback"):
