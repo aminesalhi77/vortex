@@ -64,8 +64,13 @@ func _body() -> Node2D:
 # ---------------------------------------------------------------- public API
 
 ## The player's collision box. VortexPlayer's origin is its feet (bottom-center).
+## Task 15c: width is HALF_W * 2, height follows the live body_h (14x44 standing,
+## 14x28 crawling), so the hurtbox is the box the player actually collides with.
 func hurt_rect() -> Rect2:
-	return Rect2(_body().global_position - Vector2(HITBOX.x * 0.5, HITBOX.y), HITBOX)
+	var p: Node = _body()
+	var h: float = float(p.get("body_h")) if "body_h" in p else HITBOX.y
+	var w: float = HITBOX.x
+	return Rect2(p.global_position - Vector2(w * 0.5, h), Vector2(w, h))
 
 
 func apply_knockback(kb: Vector2) -> void:

@@ -56,8 +56,10 @@ func _run() -> void:
 		return
 	_check("Combat.player_combat points at it", combat.get("player_combat") == pc)
 	var r: Rect2 = pc.call("hurt_rect")
-	var want := Rect2(player.global_position - Vector2(7.0, 26.0), Vector2(14.0, 26.0))
-	_check("hurt_rect = the player's 14x26 collision box at the feet", r.is_equal_approx(want), "%s vs %s" % [r, want])
+	# Hitbox is 14×44 as of task 15c (was 14×26). Crawling shrinks it to 14×28,
+	# which is covered by player_rig_probe; this check runs standing.
+	var want := Rect2(player.global_position - Vector2(7.0, 44.0), Vector2(14.0, 44.0))
+	_check("hurt_rect = the player's 14x44 collision box at the feet", r.is_equal_approx(want), "%s vs %s" % [r, want])
 	_check("player is not inside a tile (Combat agrees with the player's collision)", not bool(combat.call("box_hits", r.grow(-0.1))))
 	_check("player stands on ground Combat sees as solid", bool(combat.call("box_hits", Rect2(r.position + Vector2(0.0, 2.0), r.size))))
 	if player.has_method("_is_solid"):

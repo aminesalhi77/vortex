@@ -48,7 +48,8 @@ renown_combat_probe:13:16D
 boss_probe:165:14
 save_probe:86:07
 character_probe:60:15a
-rig_probe:40:15b"
+rig_probe:40:15b
+player_rig_probe:30:15c"
 
 FAILED=0
 printf "\n%-18s %-6s %-22s %s\n" "TEST" "TASK" "RESULT" "EXPECTED"

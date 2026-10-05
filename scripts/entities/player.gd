@@ -29,7 +29,7 @@ const STEP_SMOOTH := 20.0
 # Half-width and height of the collision box, in pixels. Slightly narrower than
 # a tile so the player can walk down a one-tile shaft without catching on it.
 const HALF_W := 7.0
-const BODY_H := 26.0
+const BODY_H := 44.0          # task 15c: 14 x 44 (doc D3); crawl 14 x 28
 
 const ZOOM_MIN := 0.7
 const ZOOM_MAX := 2.5
@@ -57,6 +57,11 @@ signal crafting_toggle_requested
 signal drop_requested(item_id: String)
 
 var sprite: Sprite2D
+# Task 15c: the HD player. body owns the CharacterRig; sprite stays as the fallback.
+var body: PlayerBody
+var character: Dictionary = {}
+var body_h: float = BODY_H
+var crawling: bool = false
 var shadow: Sprite2D
 var camera: Camera2D
 
@@ -204,6 +209,7 @@ func _physics_process(delta: float) -> void:
 	if bool(get_meta(GHOST_MODE_META, false)):
 		_ghost_physics(delta)
 		return
+	PlayerMotion.update_crawl(self)
 	_horizontal(delta)
 	_vertical(delta)
 	# Boss pulls and pushes (StatusEffects.force, task 14) ride on top of the
@@ -284,8 +290,8 @@ func move_speed() -> float:
 func _horizontal(delta: float) -> void:
 	# A side view has one horizontal axis; up/down are jump and fall.
 	var input: float = Input.get_axis("move_left", "move_right")
-	var speed: float = move_speed()
-	if Input.is_action_pressed("sprint"):
+	var speed: float = move_speed() * PlayerMotion.move_mult(self)
+	if Input.is_action_pressed("sprint") and not crawling:
 		speed *= SPRINT_MULT
 	# Boss status effects (task 14): Dissonance/Seasick swap left and right,
 	# slows scale the speed, roots and freezes stop the legs.
@@ -321,8 +327,8 @@ func _vertical(delta: float) -> void:
 	else:
 		_coyote = maxf(_coyote - delta, 0.0)
 
-	if _jump_buffer > 0.0 and _coyote > 0.0 and jump_k > 0.0:
-		velocity.y = -JUMP_SPEED * sqrt(jump_k)
+	if _jump_buffer > 0.0 and _coyote > 0.0 and jump_k > 0.0 and not crawling:
+		velocity.y = -JUMP_SPEED * sqrt(jump_k) * PlayerMotion.jump_mult(self)
 		_jump_buffer = 0.0
 		_coyote = 0.0
 		_on_floor = false
@@ -355,8 +361,15 @@ func _resolve_collision() -> void:
 		return
 	var was_falling: bool = velocity.y >= 0.0
 
-	_resolve_axis_x()
-	_resolve_axis_y(was_falling)
+	# Task 15c: while falling, land first. A falling body that sank a few px into
+	# the floor would otherwise see that floor as a wall (or a step) in the X sweep
+	# and be thrown sideways or up (worse with the 44 px body in jagged caves).
+	if velocity.y > 0.0:
+		_resolve_axis_y(was_falling)
+		_resolve_axis_x()
+	else:
+		_resolve_axis_x()
+		_resolve_axis_y(was_falling)
 
 
 func _resolve_axis_x() -> void:
@@ -372,15 +385,12 @@ func _resolve_axis_x() -> void:
 	# stutter. So the lowest level tested is current_z — the level the body
 	# itself occupies — and anything at or above it counts as a real wall.
 	var body_z: int = int(ceilf(-position.y / float(Constants.TILE_H)))
-	var z_lo: int = int(ceilf((-position.y - BODY_H) / float(Constants.TILE_H)))
-	# Clamp the head end DOWN to the body level. The feet rest exactly on the
-	# ground tile's top edge, so the level below the body is floor, not wall —
-	# testing it would report the floor as a wall every frame and pin the player
-	# in place. Anything from the body's own level upward is a real wall.
-	if z_lo < body_z:
-		z_lo = body_z
+	# Task 15c: test every level the body occupies, feet to head (3 standing,
+	# 2 crawling). The old range only ever tested the feet level, so the head
+	# could slide into an overhang (known issue #1, doc D3).
+	var z_hi: int = int(ceilf(-(position.y - body_h) / float(Constants.TILE_H)))
 	var x: int = int(floor((position.x + signf(velocity.x) * HALF_W) / float(Constants.TILE_W)))
-	for z in range(z_lo, body_z + 1):
+	for z in range(body_z, z_hi + 1):
 		if not _is_solid(x, z):
 			continue
 		# A single-tile step is walked up rather than treated as a wall, which is
@@ -407,14 +417,19 @@ func _try_step_up(x: int, z: int, body_z: int) -> bool:
 	var step_z: int = z + 1
 	if _is_solid(x, step_z):
 		return false
-	# The tiles the body would occupy after rising must be clear.
-	if _is_solid(x, step_z + 1):
-		return false
+	# Task 15c: the tiles the body would occupy after rising are
+	# PlayerMotion.tiles_for(body_h) levels tall (3 standing, 2 crawling), so
+	# every one of them must be clear, not just two.
+	var levels: int = PlayerMotion.tiles_for(body_h)
+	for k in range(levels):
+		if _is_solid(x, step_z + k):
+			return false
 	var x_lo: int = int(floor((position.x - HALF_W + 1.0) / float(Constants.TILE_W)))
 	var x_hi: int = int(floor((position.x + HALF_W - 1.0) / float(Constants.TILE_W)))
 	for cx in range(x_lo, x_hi + 1):
-		if _is_solid(cx, step_z) or _is_solid(cx, step_z + 1):
-			return false
+		for k in range(levels):
+			if _is_solid(cx, step_z + k):
+				return false
 	# The collision box moves now, so the body is standing on the step this frame.
 	# The drawn position is left behind and eased up in _process(), which is what
 	# turns the teleport into a climb.
@@ -433,9 +448,9 @@ func _resolve_axis_y(was_falling: bool) -> void:
 	var ground_z: int = int(ceilf(-(position.y + FOOT_SAMPLE) / float(Constants.TILE_H)))
 	var z: int = ground_z
 	if velocity.y < 0.0:
-		# Rising. The head is BODY_H above the feet, so the level that can block
+		# Rising. The head is body_h above the feet, so the level that can block
 		# the jump is the one the head is in, not the one the feet are in.
-		var head_z: int = int(ceilf(-(position.y - BODY_H) / float(Constants.TILE_H)))
+		var head_z: int = int(ceilf(-(position.y - body_h) / float(Constants.TILE_H)))
 		z = head_z
 	var blocked: bool = false
 	for x in range(x_lo, x_hi + 1):
@@ -453,9 +468,9 @@ func _resolve_axis_y(was_falling: bool) -> void:
 	elif velocity.y < 0.0:
 		# Ran into a ceiling. (This used to be `elif was_falling`, which is never
 		# true while rising, so the head was never snapped out of the tile.) The head stops just below the blocking tile's
-		# bottom edge, which is at -(z-1)*TILE_H, so the feet sit BODY_H below
+		# bottom edge, which is at -(z-1)*TILE_H, so the feet sit body_h below
 		# that.
-		position.y = -float(z - 1) * float(Constants.TILE_H) + BODY_H + FOOT_EPS
+		position.y = -float(z - 1) * float(Constants.TILE_H) + body_h + FOOT_EPS
 	velocity.y = 0.0
 
 
@@ -718,6 +733,10 @@ func _build() -> void:
 	_held_sprite.offset = GRIP_OFFSET
 	_held_sprite.visible = false
 	_held_pivot.add_child(_held_sprite)
+
+	# Task 15c: the layered HD body (hides `sprite` when character art is installed).
+	body = PlayerBody.new()
+	add_child(body)
 
 	camera = Camera2D.new()
 	# Built-in position_smoothing is deliberately OFF. It is a single scalar

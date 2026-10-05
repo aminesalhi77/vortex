@@ -206,6 +206,7 @@ func _build_player() -> void:
 	player = VortexPlayer.new()
 	player.name = "Player"
 	player.world = world
+	player.character = GameSession.character_or_default()
 	# current_z is the ground tile: the feet rest on its top edge. get_top_solid_z
 	# only reports the topmost SOLID tile, so a column whose surface is a
 	# non-solid block (leaves, water) — or one with a solid tile directly above
@@ -478,7 +479,11 @@ func _tile_display_name(t: int) -> String:
 func _spawn_column_clear(x: int, body_z: int) -> bool:
 	if Constants.is_solid(world.get_tile(x, 0, body_z)):
 		return false
-	return not Constants.is_solid(world.get_tile(x, 0, body_z + 1))
+	# Task 15c: the 44 px body needs three clear tiles.
+	for k in 3:
+		if Constants.is_solid(world.get_tile(x, 0, body_z + k)):
+			return false
+	return true
 
 
 # ============================================================
@@ -815,8 +820,8 @@ func _overlaps_player(cell: Vector3i) -> bool:
 	if player == null:
 		return false
 	var body := Rect2(
-		player.position - Vector2(VortexPlayer.HALF_W, VortexPlayer.BODY_H),
-		Vector2(VortexPlayer.HALF_W * 2.0, VortexPlayer.BODY_H),
+		player.position - Vector2(VortexPlayer.HALF_W, player.body_h),
+		Vector2(VortexPlayer.HALF_W * 2.0, player.body_h),
 	)
 	return body.grow(-1.0).intersects(Constants.tile_rect(cell.x, cell.z))
 
