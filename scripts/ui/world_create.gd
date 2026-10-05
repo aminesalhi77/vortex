@@ -351,7 +351,8 @@ func _on_difficulty_pressed(value: String) -> void:
 
 
 func _on_back_pressed() -> void:
-	GameSession.go_to(GameSession.MAIN_MENU_SCENE)
+	# Task 15d: back to the character, every choice intact.
+	GameSession.go_to(GameSession.CHARACTER_SELECT_SCENE)
 
 
 func _on_create_pressed() -> void:
@@ -367,5 +368,6 @@ func _on_create_pressed() -> void:
 		"size": _size,
 		"difficulty": _difficulty,
 	}
-	GameSession.go_to(GameSession.CHARACTER_SELECT_SCENE)
+	# Task 15d: the character was made first; world creation is the last step.
+	GameSession.go_to(GameSession.LOADING_SCENE)
 

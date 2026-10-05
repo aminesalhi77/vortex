@@ -49,7 +49,8 @@ boss_probe:165:14
 save_probe:86:07
 character_probe:60:15a
 rig_probe:40:15b
-player_rig_probe:30:15c"
+player_rig_probe:30:15c
+creation_probe:25:15d"
 
 FAILED=0
 printf "\n%-18s %-6s %-22s %s\n" "TEST" "TASK" "RESULT" "EXPECTED"

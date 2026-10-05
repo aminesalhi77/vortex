@@ -381,7 +381,8 @@ func _make_credits_panel() -> PanelContainer:
 # ============================================================
 
 func _on_new_world_pressed() -> void:
-	GameSession.go_to(GameSession.WORLD_CREATE_SCENE)
+	# Task 15d: New -> Character -> World -> Loading (doc §0 contradictions table).
+	GameSession.go_to(GameSession.CHARACTER_SELECT_SCENE)
 
 
 func _on_load_pressed() -> void:
