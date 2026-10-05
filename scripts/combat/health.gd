@@ -35,6 +35,12 @@ func is_invulnerable() -> bool:
 	return _invuln_left > 0.0
 
 
+## Task 15e: i-frames granted from outside 11A (the player's dodge roll, via
+## player.health). Shares the post-hit counter, so take_damage skips while they last.
+func grant_iframes(seconds: float) -> void:
+	_invuln_left = maxf(_invuln_left, seconds)
+
+
 ## Returns the damage actually dealt (0 = ignored).
 func take_damage(info: DamageInfo) -> int:
 	if dead or info.team == team or (_invuln_left > 0.0 and not info.dot):

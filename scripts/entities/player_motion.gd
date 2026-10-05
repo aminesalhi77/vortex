@@ -11,14 +11,26 @@ extends RefCounted
 # Hitbox (doc D3): standing 14 x 44, crawling 14 x 28. The height option never
 # changes it. 44 px needs 3 tiles of headroom; crawl fits 2-tile gaps.
 #
+#   update_dodge(p, delta)   every physics tick, first (15e)
 #   update_crawl(p)          every physics tick, before _horizontal()
+#   dodge_velocity(p)        _horizontal() uses it while a roll is on
 #   move_mult(p), jump_mult(p)
 #   headroom(p, dx)          free tiles above the feet (0..4) at x offset dx
+#
+# Dodge roll (doc §7.3, 15e): Ctrl (rebindable "dodge") or a double tap of
+# left/right within 0.25 s. 96 px in 0.32 s (300 px/s), i-frames 0.26 s,
+# cooldown 0.8 s from the start, crawl-height hitbox while rolling (rolls
+# under 2-tile gaps, then crawls). Not while crawling or airborne.
 
 const STAND_H := 44.0
 const CRAWL_H := 28.0
 const CRAWL_SPEED := 0.5           # doc §7.3 (15f moves this into PlayerStats "crawling")
 const MAX_SCAN := 4
+const DODGE_DIST := 96.0
+const DODGE_TIME := 0.32
+const DODGE_IFRAMES := 0.26
+const DODGE_COOLDOWN := 0.8
+const DOUBLE_TAP := 0.25
 
 
 static func _f(p: Node, prop: String, fallback: float) -> float:
@@ -172,3 +184,104 @@ static func inside_solid(p: Node) -> bool:
 				if Constants.tile_rect(x, z).intersects(r):
 					return true
 	return false
+
+
+# ------------------------------------------------------------ dodge roll (15e)
+
+static func _meta(p: Node, k: String, d: Variant) -> Variant:
+	return p.get_meta(k, d)
+
+
+static func can_dodge(p: Node) -> bool:
+	return not bool(p.get("dodging")) and not bool(p.get("crawling")) and bool(p.get("_on_floor")) \
+		and float(_meta(p, "dodge_cd", 0.0)) <= 0.0 and not (bool(p.get("dead")) if p.get("dead") != null else false)
+
+
+# Starts a roll in direction dir (-1 / +1). Returns true when it started.
+static func start_dodge(p: Node, dir: float) -> bool:
+	if not can_dodge(p):
+		return false
+	p.set("dodging", true)
+	p.set("dodge_time", 0.0)
+	p.set_meta("dodge_dir", -1.0 if dir < 0.0 else 1.0)
+	p.set_meta("dodge_done", 0.0)
+	p.set_meta("dodge_cd", DODGE_COOLDOWN)
+	p.set("iframes", DODGE_IFRAMES)
+	p.set("facing", Vector2(-1.0 if dir < 0.0 else 1.0, 0.0))
+	_set_height(p, CRAWL_H)
+	# combat (task 11A) owns damage: tell its Health about the i-frames if it can listen
+	var h: Variant = p.get("health")
+	if h is Object:
+		if (h as Object).has_method("grant_iframes"):
+			(h as Object).call("grant_iframes", DODGE_IFRAMES)
+		elif "iframes" in (h as Object):
+			(h as Object).set("iframes", maxf(float((h as Object).get("iframes")), DODGE_IFRAMES))
+	return true
+
+
+static func _set_height(p: Node, h: float) -> void:
+	p.set("body_h", h)
+	for c: Node in p.get_children():
+		if c is CollisionShape2D and (c as CollisionShape2D).shape is RectangleShape2D:
+			var r: RectangleShape2D = (c as CollisionShape2D).shape
+			r.size = Vector2(r.size.x, h)
+			(c as CollisionShape2D).position = Vector2(0.0, -h * 0.5)
+
+
+static func is_invulnerable(p: Node) -> bool:
+	return float(p.get("iframes")) > 0.0 if p.get("iframes") != null else false
+
+
+# Every physics tick, before update_crawl(). Reads the dodge action and the
+# double tap, counts the timers, ends the roll.
+static func update_dodge(p: Node, delta: float) -> void:
+	p.set_meta("dodge_cd", maxf(float(_meta(p, "dodge_cd", 0.0)) - delta, 0.0))
+	if p.get("iframes") != null:
+		p.set("iframes", maxf(float(p.get("iframes")) - delta, 0.0))
+	var now: float = float(_meta(p, "tap_clock", 0.0)) + delta
+	p.set_meta("tap_clock", now)
+	if bool(p.get("dodging")):
+		var t: float = float(p.get("dodge_time")) + delta
+		p.set("dodge_time", t)
+		var done: float = float(_meta(p, "dodge_done", 0.0))
+		if t >= DODGE_TIME or done >= DODGE_DIST - 0.01:
+			end_dodge(p)
+		return
+	var dir: float = 0.0
+	if InputMap.has_action("dodge") and Input.is_action_just_pressed("dodge"):
+		var f: Variant = p.get("facing")
+		var axis: float = Input.get_axis("move_left", "move_right") if InputMap.has_action("move_left") else 0.0
+		dir = signf(axis) if absf(axis) > 0.01 else (-1.0 if f is Vector2 and (f as Vector2).x < 0.0 else 1.0)
+	for side: String in ["move_left", "move_right"]:
+		if InputMap.has_action(side) and Input.is_action_just_pressed(side):
+			var last: float = float(_meta(p, "tap_" + side, -9.0))
+			if now - last <= DOUBLE_TAP:
+				dir = -1.0 if side == "move_left" else 1.0
+				p.set_meta("tap_" + side, -9.0)
+			else:
+				p.set_meta("tap_" + side, now)
+	if dir != 0.0:
+		start_dodge(p, dir)
+
+
+static func end_dodge(p: Node) -> void:
+	p.set("dodging", false)
+	# the roll's momentum ends with it (96 px means 96 px); held input walks on
+	var v: Vector2 = p.get("velocity")
+	p.set("velocity", Vector2(0.0, v.y))
+	# stand if there is room, otherwise keep crawling (rolled under a low gap)
+	if fits(p, STAND_H):
+		_set_height(p, STAND_H)
+		p.set("crawling", false)
+	else:
+		set_crawl(p, true)
+
+
+# Horizontal speed while rolling: 300 px/s, the last step trimmed so the roll is
+# exactly 96 px on open ground. Counts the distance actually covered.
+static func dodge_velocity(p: Node, delta: float) -> float:
+	var dir: float = float(_meta(p, "dodge_dir", 1.0))
+	var done: float = float(_meta(p, "dodge_done", 0.0))
+	var step: float = minf(DODGE_DIST / DODGE_TIME * delta, maxf(DODGE_DIST - done, 0.0))
+	p.set_meta("dodge_done", done + step)
+	return dir * step / maxf(delta, 1e-6)

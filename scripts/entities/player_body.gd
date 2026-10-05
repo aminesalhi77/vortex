@@ -15,6 +15,8 @@ extends Node2D
 #     is kept);
 #   * the front arm layers draw over the held item (z 1), so the hand closes
 #     over the grip (doc §6.3).
+# 15e adds: hurt / die from task 11A's Health signals (if present), and the
+# action pose from the held weapon's rig.kind (thrust / aim / cast, doc §6.3).
 
 const WORLD_SCALE := 2.0 / 3.0
 const FRONT_LAYERS: Array[String] = ["ArmFront", "SleeveFront", "ArmorArmFront", "Glow"]
@@ -81,9 +83,97 @@ func set_character(c: Dictionary) -> void:
 	setup(c)
 
 
+# ---- 15e: hurt / die hooks. Connected to task 11A's Health when the player has
+# one (player.health with signals damaged / died); call them directly otherwise.
+var _hooked: bool = false
+
+
+func _hook_health() -> void:
+	if _hooked or player == null:
+		return
+	_hooked = true
+	var h: Variant = player.get("health")
+	if h is Object:
+		var o: Object = h
+		if o.has_signal("damaged"):
+			o.connect("damaged", func(_a: Variant = null, _b: Variant = null, _c: Variant = null) -> void: on_damaged())
+		if o.has_signal("died"):
+			o.connect("died", func(_a: Variant = null, _b: Variant = null) -> void: on_died())
+
+
+func on_damaged() -> void:
+	if player != null and player.get("hurt_time") != null:
+		player.set("hurt_time", 0.0)
+
+
+func on_died() -> void:
+	if player != null and player.get("dead") != null:
+		player.set("dead", true)
+
+
+func on_revived() -> void:
+	if player != null and player.get("dead") != null:
+		player.set("dead", false)
+
+
+# The action pose for the held item (doc §6.3): weapons_catalog rig.kind ->
+# swing / thrust / aim / cast. Tools and blocks swing.
+static func action_for_item(item_id: String) -> String:
+	if item_id.is_empty():
+		return "swing"
+	var def: Variant = ItemRegistry.get_item(item_id)
+	if def == null:
+		return "swing"
+	var raw: Dictionary = (def as Object).get("raw") if (def as Object).get("raw") is Dictionary else {}
+	var rig_d: Variant = raw.get("rig", {})
+	var kind: String = str((rig_d as Dictionary).get("kind", "swing")) if rig_d is Dictionary else "swing"
+	var map: Dictionary = CharacterRig.rig_data().get("action_from_rig_kind", {})
+	return str(map.get(kind, "swing"))
+
+
+# A short action pose ordered from outside (the armor pack's ability: "cast" for
+# 0.4 s). Wins over the held-item action until it runs out.
+var forced_action: String = ""
+var forced_time: float = 0.0
+var forced_len: float = 0.0
+
+
+func force_action(act: String, seconds: float) -> void:
+	forced_action = act
+	forced_time = maxf(seconds, 0.0)
+	forced_len = maxf(seconds, 0.001)
+
+
+func _update_action(delta: float) -> void:
+	if player.get("hurt_time") != null and float(player.get("hurt_time")) >= 0.0:
+		var ht: float = float(player.get("hurt_time")) + delta
+		player.set("hurt_time", ht if ht < 2.0 else -1.0)
+	if player.get("action") == null:
+		return
+	if forced_time > 0.0:
+		forced_time -= delta
+		player.set("action", forced_action)
+		player.set("action_progress", clampf(1.0 - forced_time / forced_len, 0.0, 1.0))
+		return
+	var swinging: bool = bool(player.get("_swinging"))
+	var held: String = str(player.get("_held_id")) if player.get("_held_id") != null else ""
+	var act: String = action_for_item(held) if swinging else ""
+	if act == "swing":
+		act = ""             # PlayerAnimation drives the swing from the swing timer
+	player.set("action", act)
+	var period: float = float(player.get("SWING_PERIOD")) if player.get("SWING_PERIOD") != null else 0.32
+	player.set("action_progress", clampf(float(player.get("_swing_t")) / maxf(period, 0.001), 0.0, 1.0) if swinging else 0.0)
+	if act == "aim" and player.is_inside_tree():
+		var to: Vector2 = player.get_global_mouse_position() - player.global_position - Vector2(0, -24)
+		var fx: float = -1.0 if (player.get("facing") as Vector2).x < 0.0 else 1.0
+		player.set("aim_angle", atan2(-to.y, absf(to.x) * fx * fx))
+
+
 func _process(delta: float) -> void:
 	if not active or rig == null or player == null:
 		return
+	_hook_health()
+	_update_action(delta)
 	anim.step(player, delta)
 	rig.posture_phase += delta
 	var f: Variant = player.get("facing")

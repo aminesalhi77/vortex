@@ -62,6 +62,23 @@ var body: PlayerBody
 var character: Dictionary = {}
 var body_h: float = BODY_H
 var crawling: bool = false
+# Task 15e: dodge roll, hurt/die and action-pose state (read by PlayerAnimation v2).
+var dodging: bool = false
+var dodge_time: float = 0.0
+var iframes: float = 0.0
+var hurt_time: float = -1.0
+var dead: bool = false
+var action: String = ""
+var action_progress: float = 0.0
+var aim_angle: float = 0.0
+# Task 15e: 11A's Health lives on the PlayerCombat child; PlayerBody's hurt / die
+# hooks and PlayerMotion's dodge i-frame bridge both find it via player.get("health").
+var health: Health:
+	get:
+		var pc: Node = get_node_or_null("PlayerCombat")
+		if pc == null:
+			return null
+		return pc.get("health") as Health
 var shadow: Sprite2D
 var camera: Camera2D
 
@@ -209,6 +226,7 @@ func _physics_process(delta: float) -> void:
 	if bool(get_meta(GHOST_MODE_META, false)):
 		_ghost_physics(delta)
 		return
+	PlayerMotion.update_dodge(self, delta)
 	PlayerMotion.update_crawl(self)
 	_horizontal(delta)
 	_vertical(delta)
@@ -289,6 +307,9 @@ func move_speed() -> float:
 
 func _horizontal(delta: float) -> void:
 	# A side view has one horizontal axis; up/down are jump and fall.
+	if dodging:
+		velocity.x = PlayerMotion.dodge_velocity(self, delta)
+		return
 	var input: float = Input.get_axis("move_left", "move_right")
 	var speed: float = move_speed() * PlayerMotion.move_mult(self)
 	if Input.is_action_pressed("sprint") and not crawling:
@@ -327,7 +348,7 @@ func _vertical(delta: float) -> void:
 	else:
 		_coyote = maxf(_coyote - delta, 0.0)
 
-	if _jump_buffer > 0.0 and _coyote > 0.0 and jump_k > 0.0 and not crawling:
+	if _jump_buffer > 0.0 and _coyote > 0.0 and jump_k > 0.0 and not crawling and not dodging:
 		velocity.y = -JUMP_SPEED * sqrt(jump_k) * PlayerMotion.jump_mult(self)
 		_jump_buffer = 0.0
 		_coyote = 0.0
