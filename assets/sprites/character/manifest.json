@@ -1,0 +1,3332 @@
+{
+"format": "vortex.character_art",
+"version": 1,
+"route": "C (charsmith procedural placeholders)",
+"count": 831,
+"files": {
+"acc/bandana": [
+24,
+24
+],
+"acc/circlet": [
+24,
+24
+],
+"acc/earring": [
+24,
+24
+],
+"acc/eyepatch": [
+24,
+24
+],
+"acc/goggles": [
+24,
+24
+],
+"acc/headband": [
+24,
+24
+],
+"acc/hood_down": [
+24,
+24
+],
+"acc/nose_ring": [
+24,
+24
+],
+"armor/helmet_circlet": [
+32,
+40
+],
+"armor/helmet_cowl": [
+32,
+40
+],
+"armor/helmet_helm": [
+32,
+40
+],
+"armor/helmet_hood": [
+32,
+40
+],
+"armor/leather_boots_female_average": [
+2800,
+74
+],
+"armor/leather_boots_female_fat": [
+2800,
+74
+],
+"armor/leather_boots_female_muscular": [
+2800,
+74
+],
+"armor/leather_boots_female_skinny": [
+2800,
+74
+],
+"armor/leather_boots_male_average": [
+2800,
+74
+],
+"armor/leather_boots_male_fat": [
+2800,
+74
+],
+"armor/leather_boots_male_muscular": [
+2800,
+74
+],
+"armor/leather_boots_male_skinny": [
+2800,
+74
+],
+"armor/leather_chest_female_average": [
+3450,
+74
+],
+"armor/leather_chest_female_average_arm_back": [
+3450,
+74
+],
+"armor/leather_chest_female_average_arm_front": [
+3450,
+74
+],
+"armor/leather_chest_female_fat": [
+3450,
+74
+],
+"armor/leather_chest_female_fat_arm_back": [
+3450,
+74
+],
+"armor/leather_chest_female_fat_arm_front": [
+3450,
+74
+],
+"armor/leather_chest_female_muscular": [
+3450,
+74
+],
+"armor/leather_chest_female_muscular_arm_back": [
+3450,
+74
+],
+"armor/leather_chest_female_muscular_arm_front": [
+3450,
+74
+],
+"armor/leather_chest_female_skinny": [
+3450,
+74
+],
+"armor/leather_chest_female_skinny_arm_back": [
+3450,
+74
+],
+"armor/leather_chest_female_skinny_arm_front": [
+3450,
+74
+],
+"armor/leather_chest_male_average": [
+3450,
+74
+],
+"armor/leather_chest_male_average_arm_back": [
+3450,
+74
+],
+"armor/leather_chest_male_average_arm_front": [
+3450,
+74
+],
+"armor/leather_chest_male_fat": [
+3450,
+74
+],
+"armor/leather_chest_male_fat_arm_back": [
+3450,
+74
+],
+"armor/leather_chest_male_fat_arm_front": [
+3450,
+74
+],
+"armor/leather_chest_male_muscular": [
+3450,
+74
+],
+"armor/leather_chest_male_muscular_arm_back": [
+3450,
+74
+],
+"armor/leather_chest_male_muscular_arm_front": [
+3450,
+74
+],
+"armor/leather_chest_male_skinny": [
+3450,
+74
+],
+"armor/leather_chest_male_skinny_arm_back": [
+3450,
+74
+],
+"armor/leather_chest_male_skinny_arm_front": [
+3450,
+74
+],
+"armor/leather_legs_female_average": [
+2800,
+74
+],
+"armor/leather_legs_female_fat": [
+2800,
+74
+],
+"armor/leather_legs_female_muscular": [
+2800,
+74
+],
+"armor/leather_legs_female_skinny": [
+2800,
+74
+],
+"armor/leather_legs_male_average": [
+2800,
+74
+],
+"armor/leather_legs_male_fat": [
+2800,
+74
+],
+"armor/leather_legs_male_muscular": [
+2800,
+74
+],
+"armor/leather_legs_male_skinny": [
+2800,
+74
+],
+"armor/plate_boots_female_average": [
+2800,
+74
+],
+"armor/plate_boots_female_fat": [
+2800,
+74
+],
+"armor/plate_boots_female_muscular": [
+2800,
+74
+],
+"armor/plate_boots_female_skinny": [
+2800,
+74
+],
+"armor/plate_boots_male_average": [
+2800,
+74
+],
+"armor/plate_boots_male_fat": [
+2800,
+74
+],
+"armor/plate_boots_male_muscular": [
+2800,
+74
+],
+"armor/plate_boots_male_skinny": [
+2800,
+74
+],
+"armor/plate_chest_female_average": [
+3450,
+74
+],
+"armor/plate_chest_female_average_arm_back": [
+3450,
+74
+],
+"armor/plate_chest_female_average_arm_front": [
+3450,
+74
+],
+"armor/plate_chest_female_fat": [
+3450,
+74
+],
+"armor/plate_chest_female_fat_arm_back": [
+3450,
+74
+],
+"armor/plate_chest_female_fat_arm_front": [
+3450,
+74
+],
+"armor/plate_chest_female_muscular": [
+3450,
+74
+],
+"armor/plate_chest_female_muscular_arm_back": [
+3450,
+74
+],
+"armor/plate_chest_female_muscular_arm_front": [
+3450,
+74
+],
+"armor/plate_chest_female_skinny": [
+3450,
+74
+],
+"armor/plate_chest_female_skinny_arm_back": [
+3450,
+74
+],
+"armor/plate_chest_female_skinny_arm_front": [
+3450,
+74
+],
+"armor/plate_chest_male_average": [
+3450,
+74
+],
+"armor/plate_chest_male_average_arm_back": [
+3450,
+74
+],
+"armor/plate_chest_male_average_arm_front": [
+3450,
+74
+],
+"armor/plate_chest_male_fat": [
+3450,
+74
+],
+"armor/plate_chest_male_fat_arm_back": [
+3450,
+74
+],
+"armor/plate_chest_male_fat_arm_front": [
+3450,
+74
+],
+"armor/plate_chest_male_muscular": [
+3450,
+74
+],
+"armor/plate_chest_male_muscular_arm_back": [
+3450,
+74
+],
+"armor/plate_chest_male_muscular_arm_front": [
+3450,
+74
+],
+"armor/plate_chest_male_skinny": [
+3450,
+74
+],
+"armor/plate_chest_male_skinny_arm_back": [
+3450,
+74
+],
+"armor/plate_chest_male_skinny_arm_front": [
+3450,
+74
+],
+"armor/plate_legs_female_average": [
+2800,
+74
+],
+"armor/plate_legs_female_fat": [
+2800,
+74
+],
+"armor/plate_legs_female_muscular": [
+2800,
+74
+],
+"armor/plate_legs_female_skinny": [
+2800,
+74
+],
+"armor/plate_legs_male_average": [
+2800,
+74
+],
+"armor/plate_legs_male_fat": [
+2800,
+74
+],
+"armor/plate_legs_male_muscular": [
+2800,
+74
+],
+"armor/plate_legs_male_skinny": [
+2800,
+74
+],
+"armor/robe_boots_female_average": [
+2800,
+74
+],
+"armor/robe_boots_female_fat": [
+2800,
+74
+],
+"armor/robe_boots_female_muscular": [
+2800,
+74
+],
+"armor/robe_boots_female_skinny": [
+2800,
+74
+],
+"armor/robe_boots_male_average": [
+2800,
+74
+],
+"armor/robe_boots_male_fat": [
+2800,
+74
+],
+"armor/robe_boots_male_muscular": [
+2800,
+74
+],
+"armor/robe_boots_male_skinny": [
+2800,
+74
+],
+"armor/robe_chest_female_average": [
+3450,
+74
+],
+"armor/robe_chest_female_average_arm_back": [
+3450,
+74
+],
+"armor/robe_chest_female_average_arm_front": [
+3450,
+74
+],
+"armor/robe_chest_female_fat": [
+3450,
+74
+],
+"armor/robe_chest_female_fat_arm_back": [
+3450,
+74
+],
+"armor/robe_chest_female_fat_arm_front": [
+3450,
+74
+],
+"armor/robe_chest_female_muscular": [
+3450,
+74
+],
+"armor/robe_chest_female_muscular_arm_back": [
+3450,
+74
+],
+"armor/robe_chest_female_muscular_arm_front": [
+3450,
+74
+],
+"armor/robe_chest_female_skinny": [
+3450,
+74
+],
+"armor/robe_chest_female_skinny_arm_back": [
+3450,
+74
+],
+"armor/robe_chest_female_skinny_arm_front": [
+3450,
+74
+],
+"armor/robe_chest_male_average": [
+3450,
+74
+],
+"armor/robe_chest_male_average_arm_back": [
+3450,
+74
+],
+"armor/robe_chest_male_average_arm_front": [
+3450,
+74
+],
+"armor/robe_chest_male_fat": [
+3450,
+74
+],
+"armor/robe_chest_male_fat_arm_back": [
+3450,
+74
+],
+"armor/robe_chest_male_fat_arm_front": [
+3450,
+74
+],
+"armor/robe_chest_male_muscular": [
+3450,
+74
+],
+"armor/robe_chest_male_muscular_arm_back": [
+3450,
+74
+],
+"armor/robe_chest_male_muscular_arm_front": [
+3450,
+74
+],
+"armor/robe_chest_male_skinny": [
+3450,
+74
+],
+"armor/robe_chest_male_skinny_arm_back": [
+3450,
+74
+],
+"armor/robe_chest_male_skinny_arm_front": [
+3450,
+74
+],
+"armor/robe_legs_female_average": [
+2800,
+74
+],
+"armor/robe_legs_female_fat": [
+2800,
+74
+],
+"armor/robe_legs_female_muscular": [
+2800,
+74
+],
+"armor/robe_legs_female_skinny": [
+2800,
+74
+],
+"armor/robe_legs_male_average": [
+2800,
+74
+],
+"armor/robe_legs_male_fat": [
+2800,
+74
+],
+"armor/robe_legs_male_muscular": [
+2800,
+74
+],
+"armor/robe_legs_male_skinny": [
+2800,
+74
+],
+"armor/wraps_boots_female_average": [
+2800,
+74
+],
+"armor/wraps_boots_female_fat": [
+2800,
+74
+],
+"armor/wraps_boots_female_muscular": [
+2800,
+74
+],
+"armor/wraps_boots_female_skinny": [
+2800,
+74
+],
+"armor/wraps_boots_male_average": [
+2800,
+74
+],
+"armor/wraps_boots_male_fat": [
+2800,
+74
+],
+"armor/wraps_boots_male_muscular": [
+2800,
+74
+],
+"armor/wraps_boots_male_skinny": [
+2800,
+74
+],
+"armor/wraps_chest_female_average": [
+3450,
+74
+],
+"armor/wraps_chest_female_average_arm_back": [
+3450,
+74
+],
+"armor/wraps_chest_female_average_arm_front": [
+3450,
+74
+],
+"armor/wraps_chest_female_fat": [
+3450,
+74
+],
+"armor/wraps_chest_female_fat_arm_back": [
+3450,
+74
+],
+"armor/wraps_chest_female_fat_arm_front": [
+3450,
+74
+],
+"armor/wraps_chest_female_muscular": [
+3450,
+74
+],
+"armor/wraps_chest_female_muscular_arm_back": [
+3450,
+74
+],
+"armor/wraps_chest_female_muscular_arm_front": [
+3450,
+74
+],
+"armor/wraps_chest_female_skinny": [
+3450,
+74
+],
+"armor/wraps_chest_female_skinny_arm_back": [
+3450,
+74
+],
+"armor/wraps_chest_female_skinny_arm_front": [
+3450,
+74
+],
+"armor/wraps_chest_male_average": [
+3450,
+74
+],
+"armor/wraps_chest_male_average_arm_back": [
+3450,
+74
+],
+"armor/wraps_chest_male_average_arm_front": [
+3450,
+74
+],
+"armor/wraps_chest_male_fat": [
+3450,
+74
+],
+"armor/wraps_chest_male_fat_arm_back": [
+3450,
+74
+],
+"armor/wraps_chest_male_fat_arm_front": [
+3450,
+74
+],
+"armor/wraps_chest_male_muscular": [
+3450,
+74
+],
+"armor/wraps_chest_male_muscular_arm_back": [
+3450,
+74
+],
+"armor/wraps_chest_male_muscular_arm_front": [
+3450,
+74
+],
+"armor/wraps_chest_male_skinny": [
+3450,
+74
+],
+"armor/wraps_chest_male_skinny_arm_back": [
+3450,
+74
+],
+"armor/wraps_chest_male_skinny_arm_front": [
+3450,
+74
+],
+"armor/wraps_legs_female_average": [
+2800,
+74
+],
+"armor/wraps_legs_female_fat": [
+2800,
+74
+],
+"armor/wraps_legs_female_muscular": [
+2800,
+74
+],
+"armor/wraps_legs_female_skinny": [
+2800,
+74
+],
+"armor/wraps_legs_male_average": [
+2800,
+74
+],
+"armor/wraps_legs_male_fat": [
+2800,
+74
+],
+"armor/wraps_legs_male_muscular": [
+2800,
+74
+],
+"armor/wraps_legs_male_skinny": [
+2800,
+74
+],
+"belt/buckle_belt_female_average": [
+24,
+14
+],
+"belt/buckle_belt_female_fat": [
+24,
+14
+],
+"belt/buckle_belt_female_muscular": [
+24,
+14
+],
+"belt/buckle_belt_female_skinny": [
+24,
+14
+],
+"belt/buckle_belt_male_average": [
+24,
+14
+],
+"belt/buckle_belt_male_fat": [
+24,
+14
+],
+"belt/buckle_belt_male_muscular": [
+24,
+14
+],
+"belt/buckle_belt_male_skinny": [
+24,
+14
+],
+"belt/rope_belt_female_average": [
+24,
+14
+],
+"belt/rope_belt_female_fat": [
+24,
+14
+],
+"belt/rope_belt_female_muscular": [
+24,
+14
+],
+"belt/rope_belt_female_skinny": [
+24,
+14
+],
+"belt/rope_belt_male_average": [
+24,
+14
+],
+"belt/rope_belt_male_fat": [
+24,
+14
+],
+"belt/rope_belt_male_muscular": [
+24,
+14
+],
+"belt/rope_belt_male_skinny": [
+24,
+14
+],
+"belt/sash_female_average": [
+24,
+14
+],
+"belt/sash_female_fat": [
+24,
+14
+],
+"belt/sash_female_muscular": [
+24,
+14
+],
+"belt/sash_female_skinny": [
+24,
+14
+],
+"belt/sash_male_average": [
+24,
+14
+],
+"belt/sash_male_fat": [
+24,
+14
+],
+"belt/sash_male_muscular": [
+24,
+14
+],
+"belt/sash_male_skinny": [
+24,
+14
+],
+"body/cindrel_female_average_arm_back": [
+3450,
+74
+],
+"body/cindrel_female_average_arm_front": [
+3450,
+74
+],
+"body/cindrel_female_average_lower": [
+2800,
+74
+],
+"body/cindrel_female_average_upper": [
+3450,
+74
+],
+"body/cindrel_female_fat_arm_back": [
+3450,
+74
+],
+"body/cindrel_female_fat_arm_front": [
+3450,
+74
+],
+"body/cindrel_female_fat_lower": [
+2800,
+74
+],
+"body/cindrel_female_fat_upper": [
+3450,
+74
+],
+"body/cindrel_female_muscular_arm_back": [
+3450,
+74
+],
+"body/cindrel_female_muscular_arm_front": [
+3450,
+74
+],
+"body/cindrel_female_muscular_lower": [
+2800,
+74
+],
+"body/cindrel_female_muscular_upper": [
+3450,
+74
+],
+"body/cindrel_female_skinny_arm_back": [
+3450,
+74
+],
+"body/cindrel_female_skinny_arm_front": [
+3450,
+74
+],
+"body/cindrel_female_skinny_lower": [
+2800,
+74
+],
+"body/cindrel_female_skinny_upper": [
+3450,
+74
+],
+"body/cindrel_male_average_arm_back": [
+3450,
+74
+],
+"body/cindrel_male_average_arm_front": [
+3450,
+74
+],
+"body/cindrel_male_average_lower": [
+2800,
+74
+],
+"body/cindrel_male_average_upper": [
+3450,
+74
+],
+"body/cindrel_male_fat_arm_back": [
+3450,
+74
+],
+"body/cindrel_male_fat_arm_front": [
+3450,
+74
+],
+"body/cindrel_male_fat_lower": [
+2800,
+74
+],
+"body/cindrel_male_fat_upper": [
+3450,
+74
+],
+"body/cindrel_male_muscular_arm_back": [
+3450,
+74
+],
+"body/cindrel_male_muscular_arm_front": [
+3450,
+74
+],
+"body/cindrel_male_muscular_lower": [
+2800,
+74
+],
+"body/cindrel_male_muscular_upper": [
+3450,
+74
+],
+"body/cindrel_male_skinny_arm_back": [
+3450,
+74
+],
+"body/cindrel_male_skinny_arm_front": [
+3450,
+74
+],
+"body/cindrel_male_skinny_lower": [
+2800,
+74
+],
+"body/cindrel_male_skinny_upper": [
+3450,
+74
+],
+"body/hollin_female_average_arm_back": [
+3450,
+74
+],
+"body/hollin_female_average_arm_front": [
+3450,
+74
+],
+"body/hollin_female_average_lower": [
+2800,
+74
+],
+"body/hollin_female_average_upper": [
+3450,
+74
+],
+"body/hollin_female_fat_arm_back": [
+3450,
+74
+],
+"body/hollin_female_fat_arm_front": [
+3450,
+74
+],
+"body/hollin_female_fat_lower": [
+2800,
+74
+],
+"body/hollin_female_fat_upper": [
+3450,
+74
+],
+"body/hollin_female_muscular_arm_back": [
+3450,
+74
+],
+"body/hollin_female_muscular_arm_front": [
+3450,
+74
+],
+"body/hollin_female_muscular_lower": [
+2800,
+74
+],
+"body/hollin_female_muscular_upper": [
+3450,
+74
+],
+"body/hollin_female_skinny_arm_back": [
+3450,
+74
+],
+"body/hollin_female_skinny_arm_front": [
+3450,
+74
+],
+"body/hollin_female_skinny_lower": [
+2800,
+74
+],
+"body/hollin_female_skinny_upper": [
+3450,
+74
+],
+"body/hollin_male_average_arm_back": [
+3450,
+74
+],
+"body/hollin_male_average_arm_front": [
+3450,
+74
+],
+"body/hollin_male_average_lower": [
+2800,
+74
+],
+"body/hollin_male_average_upper": [
+3450,
+74
+],
+"body/hollin_male_fat_arm_back": [
+3450,
+74
+],
+"body/hollin_male_fat_arm_front": [
+3450,
+74
+],
+"body/hollin_male_fat_lower": [
+2800,
+74
+],
+"body/hollin_male_fat_upper": [
+3450,
+74
+],
+"body/hollin_male_muscular_arm_back": [
+3450,
+74
+],
+"body/hollin_male_muscular_arm_front": [
+3450,
+74
+],
+"body/hollin_male_muscular_lower": [
+2800,
+74
+],
+"body/hollin_male_muscular_upper": [
+3450,
+74
+],
+"body/hollin_male_skinny_arm_back": [
+3450,
+74
+],
+"body/hollin_male_skinny_arm_front": [
+3450,
+74
+],
+"body/hollin_male_skinny_lower": [
+2800,
+74
+],
+"body/hollin_male_skinny_upper": [
+3450,
+74
+],
+"body/human_female_average_arm_back": [
+3450,
+74
+],
+"body/human_female_average_arm_front": [
+3450,
+74
+],
+"body/human_female_average_lower": [
+2800,
+74
+],
+"body/human_female_average_upper": [
+3450,
+74
+],
+"body/human_female_fat_arm_back": [
+3450,
+74
+],
+"body/human_female_fat_arm_front": [
+3450,
+74
+],
+"body/human_female_fat_lower": [
+2800,
+74
+],
+"body/human_female_fat_upper": [
+3450,
+74
+],
+"body/human_female_muscular_arm_back": [
+3450,
+74
+],
+"body/human_female_muscular_arm_front": [
+3450,
+74
+],
+"body/human_female_muscular_lower": [
+2800,
+74
+],
+"body/human_female_muscular_upper": [
+3450,
+74
+],
+"body/human_female_skinny_arm_back": [
+3450,
+74
+],
+"body/human_female_skinny_arm_front": [
+3450,
+74
+],
+"body/human_female_skinny_lower": [
+2800,
+74
+],
+"body/human_female_skinny_upper": [
+3450,
+74
+],
+"body/human_male_average_arm_back": [
+3450,
+74
+],
+"body/human_male_average_arm_front": [
+3450,
+74
+],
+"body/human_male_average_lower": [
+2800,
+74
+],
+"body/human_male_average_upper": [
+3450,
+74
+],
+"body/human_male_fat_arm_back": [
+3450,
+74
+],
+"body/human_male_fat_arm_front": [
+3450,
+74
+],
+"body/human_male_fat_lower": [
+2800,
+74
+],
+"body/human_male_fat_upper": [
+3450,
+74
+],
+"body/human_male_muscular_arm_back": [
+3450,
+74
+],
+"body/human_male_muscular_arm_front": [
+3450,
+74
+],
+"body/human_male_muscular_lower": [
+2800,
+74
+],
+"body/human_male_muscular_upper": [
+3450,
+74
+],
+"body/human_male_skinny_arm_back": [
+3450,
+74
+],
+"body/human_male_skinny_arm_front": [
+3450,
+74
+],
+"body/human_male_skinny_lower": [
+2800,
+74
+],
+"body/human_male_skinny_upper": [
+3450,
+74
+],
+"body/hushed_female_average_arm_back": [
+3450,
+74
+],
+"body/hushed_female_average_arm_front": [
+3450,
+74
+],
+"body/hushed_female_average_lower": [
+2800,
+74
+],
+"body/hushed_female_average_upper": [
+3450,
+74
+],
+"body/hushed_female_fat_arm_back": [
+3450,
+74
+],
+"body/hushed_female_fat_arm_front": [
+3450,
+74
+],
+"body/hushed_female_fat_lower": [
+2800,
+74
+],
+"body/hushed_female_fat_upper": [
+3450,
+74
+],
+"body/hushed_female_muscular_arm_back": [
+3450,
+74
+],
+"body/hushed_female_muscular_arm_front": [
+3450,
+74
+],
+"body/hushed_female_muscular_lower": [
+2800,
+74
+],
+"body/hushed_female_muscular_upper": [
+3450,
+74
+],
+"body/hushed_female_skinny_arm_back": [
+3450,
+74
+],
+"body/hushed_female_skinny_arm_front": [
+3450,
+74
+],
+"body/hushed_female_skinny_lower": [
+2800,
+74
+],
+"body/hushed_female_skinny_upper": [
+3450,
+74
+],
+"body/hushed_male_average_arm_back": [
+3450,
+74
+],
+"body/hushed_male_average_arm_front": [
+3450,
+74
+],
+"body/hushed_male_average_lower": [
+2800,
+74
+],
+"body/hushed_male_average_upper": [
+3450,
+74
+],
+"body/hushed_male_fat_arm_back": [
+3450,
+74
+],
+"body/hushed_male_fat_arm_front": [
+3450,
+74
+],
+"body/hushed_male_fat_lower": [
+2800,
+74
+],
+"body/hushed_male_fat_upper": [
+3450,
+74
+],
+"body/hushed_male_muscular_arm_back": [
+3450,
+74
+],
+"body/hushed_male_muscular_arm_front": [
+3450,
+74
+],
+"body/hushed_male_muscular_lower": [
+2800,
+74
+],
+"body/hushed_male_muscular_upper": [
+3450,
+74
+],
+"body/hushed_male_skinny_arm_back": [
+3450,
+74
+],
+"body/hushed_male_skinny_arm_front": [
+3450,
+74
+],
+"body/hushed_male_skinny_lower": [
+2800,
+74
+],
+"body/hushed_male_skinny_upper": [
+3450,
+74
+],
+"body/murrow_female_average_arm_back": [
+3450,
+74
+],
+"body/murrow_female_average_arm_front": [
+3450,
+74
+],
+"body/murrow_female_average_lower": [
+2800,
+74
+],
+"body/murrow_female_average_upper": [
+3450,
+74
+],
+"body/murrow_female_fat_arm_back": [
+3450,
+74
+],
+"body/murrow_female_fat_arm_front": [
+3450,
+74
+],
+"body/murrow_female_fat_lower": [
+2800,
+74
+],
+"body/murrow_female_fat_upper": [
+3450,
+74
+],
+"body/murrow_female_muscular_arm_back": [
+3450,
+74
+],
+"body/murrow_female_muscular_arm_front": [
+3450,
+74
+],
+"body/murrow_female_muscular_lower": [
+2800,
+74
+],
+"body/murrow_female_muscular_upper": [
+3450,
+74
+],
+"body/murrow_female_skinny_arm_back": [
+3450,
+74
+],
+"body/murrow_female_skinny_arm_front": [
+3450,
+74
+],
+"body/murrow_female_skinny_lower": [
+2800,
+74
+],
+"body/murrow_female_skinny_upper": [
+3450,
+74
+],
+"body/murrow_male_average_arm_back": [
+3450,
+74
+],
+"body/murrow_male_average_arm_front": [
+3450,
+74
+],
+"body/murrow_male_average_lower": [
+2800,
+74
+],
+"body/murrow_male_average_upper": [
+3450,
+74
+],
+"body/murrow_male_fat_arm_back": [
+3450,
+74
+],
+"body/murrow_male_fat_arm_front": [
+3450,
+74
+],
+"body/murrow_male_fat_lower": [
+2800,
+74
+],
+"body/murrow_male_fat_upper": [
+3450,
+74
+],
+"body/murrow_male_muscular_arm_back": [
+3450,
+74
+],
+"body/murrow_male_muscular_arm_front": [
+3450,
+74
+],
+"body/murrow_male_muscular_lower": [
+2800,
+74
+],
+"body/murrow_male_muscular_upper": [
+3450,
+74
+],
+"body/murrow_male_skinny_arm_back": [
+3450,
+74
+],
+"body/murrow_male_skinny_arm_front": [
+3450,
+74
+],
+"body/murrow_male_skinny_lower": [
+2800,
+74
+],
+"body/murrow_male_skinny_upper": [
+3450,
+74
+],
+"body/vessari_female_average_arm_back": [
+3450,
+74
+],
+"body/vessari_female_average_arm_front": [
+3450,
+74
+],
+"body/vessari_female_average_lower": [
+2800,
+74
+],
+"body/vessari_female_average_upper": [
+3450,
+74
+],
+"body/vessari_female_fat_arm_back": [
+3450,
+74
+],
+"body/vessari_female_fat_arm_front": [
+3450,
+74
+],
+"body/vessari_female_fat_lower": [
+2800,
+74
+],
+"body/vessari_female_fat_upper": [
+3450,
+74
+],
+"body/vessari_female_muscular_arm_back": [
+3450,
+74
+],
+"body/vessari_female_muscular_arm_front": [
+3450,
+74
+],
+"body/vessari_female_muscular_lower": [
+2800,
+74
+],
+"body/vessari_female_muscular_upper": [
+3450,
+74
+],
+"body/vessari_female_skinny_arm_back": [
+3450,
+74
+],
+"body/vessari_female_skinny_arm_front": [
+3450,
+74
+],
+"body/vessari_female_skinny_lower": [
+2800,
+74
+],
+"body/vessari_female_skinny_upper": [
+3450,
+74
+],
+"body/vessari_male_average_arm_back": [
+3450,
+74
+],
+"body/vessari_male_average_arm_front": [
+3450,
+74
+],
+"body/vessari_male_average_lower": [
+2800,
+74
+],
+"body/vessari_male_average_upper": [
+3450,
+74
+],
+"body/vessari_male_fat_arm_back": [
+3450,
+74
+],
+"body/vessari_male_fat_arm_front": [
+3450,
+74
+],
+"body/vessari_male_fat_lower": [
+2800,
+74
+],
+"body/vessari_male_fat_upper": [
+3450,
+74
+],
+"body/vessari_male_muscular_arm_back": [
+3450,
+74
+],
+"body/vessari_male_muscular_arm_front": [
+3450,
+74
+],
+"body/vessari_male_muscular_lower": [
+2800,
+74
+],
+"body/vessari_male_muscular_upper": [
+3450,
+74
+],
+"body/vessari_male_skinny_arm_back": [
+3450,
+74
+],
+"body/vessari_male_skinny_arm_front": [
+3450,
+74
+],
+"body/vessari_male_skinny_lower": [
+2800,
+74
+],
+"body/vessari_male_skinny_upper": [
+3450,
+74
+],
+"bottom/long_robe_female_average": [
+2800,
+74
+],
+"bottom/long_robe_female_fat": [
+2800,
+74
+],
+"bottom/long_robe_female_muscular": [
+2800,
+74
+],
+"bottom/long_robe_female_skinny": [
+2800,
+74
+],
+"bottom/long_robe_male_average": [
+2800,
+74
+],
+"bottom/long_robe_male_fat": [
+2800,
+74
+],
+"bottom/long_robe_male_muscular": [
+2800,
+74
+],
+"bottom/long_robe_male_skinny": [
+2800,
+74
+],
+"bottom/loose_pants_female_average": [
+2800,
+74
+],
+"bottom/loose_pants_female_fat": [
+2800,
+74
+],
+"bottom/loose_pants_female_muscular": [
+2800,
+74
+],
+"bottom/loose_pants_female_skinny": [
+2800,
+74
+],
+"bottom/loose_pants_male_average": [
+2800,
+74
+],
+"bottom/loose_pants_male_fat": [
+2800,
+74
+],
+"bottom/loose_pants_male_muscular": [
+2800,
+74
+],
+"bottom/loose_pants_male_skinny": [
+2800,
+74
+],
+"bottom/shorts_female_average": [
+2800,
+74
+],
+"bottom/shorts_female_fat": [
+2800,
+74
+],
+"bottom/shorts_female_muscular": [
+2800,
+74
+],
+"bottom/shorts_female_skinny": [
+2800,
+74
+],
+"bottom/shorts_male_average": [
+2800,
+74
+],
+"bottom/shorts_male_fat": [
+2800,
+74
+],
+"bottom/shorts_male_muscular": [
+2800,
+74
+],
+"bottom/shorts_male_skinny": [
+2800,
+74
+],
+"bottom/skirt_female_average": [
+2800,
+74
+],
+"bottom/skirt_female_fat": [
+2800,
+74
+],
+"bottom/skirt_female_muscular": [
+2800,
+74
+],
+"bottom/skirt_female_skinny": [
+2800,
+74
+],
+"bottom/skirt_male_average": [
+2800,
+74
+],
+"bottom/skirt_male_fat": [
+2800,
+74
+],
+"bottom/skirt_male_muscular": [
+2800,
+74
+],
+"bottom/skirt_male_skinny": [
+2800,
+74
+],
+"bottom/trousers_female_average": [
+2800,
+74
+],
+"bottom/trousers_female_fat": [
+2800,
+74
+],
+"bottom/trousers_female_muscular": [
+2800,
+74
+],
+"bottom/trousers_female_skinny": [
+2800,
+74
+],
+"bottom/trousers_male_average": [
+2800,
+74
+],
+"bottom/trousers_male_fat": [
+2800,
+74
+],
+"bottom/trousers_male_muscular": [
+2800,
+74
+],
+"bottom/trousers_male_skinny": [
+2800,
+74
+],
+"brows/angled": [
+24,
+24
+],
+"brows/arched": [
+24,
+24
+],
+"brows/scarred": [
+24,
+24
+],
+"brows/straight": [
+24,
+24
+],
+"brows/thick": [
+24,
+24
+],
+"brows/thin": [
+24,
+24
+],
+"ears/cindrel_hooked": [
+24,
+24
+],
+"ears/cindrel_split": [
+24,
+24
+],
+"ears/cindrel_swept_long": [
+24,
+24
+],
+"ears/cindrel_swept_short": [
+24,
+24
+],
+"ears/hollin_blunt": [
+24,
+24
+],
+"ears/hollin_broad": [
+24,
+24
+],
+"ears/hollin_ridged": [
+24,
+24
+],
+"ears/hollin_studded": [
+24,
+24
+],
+"ears/human_lobed": [
+24,
+24
+],
+"ears/human_notched": [
+24,
+24
+],
+"ears/human_round_large": [
+24,
+24
+],
+"ears/human_round_small": [
+24,
+24
+],
+"ears/hushed_lobed": [
+24,
+24
+],
+"ears/hushed_notched": [
+24,
+24
+],
+"ears/hushed_round_large": [
+24,
+24
+],
+"ears/hushed_round_small": [
+24,
+24
+],
+"ears/murrow_double": [
+24,
+24
+],
+"ears/murrow_frill_long": [
+24,
+24
+],
+"ears/murrow_frill_short": [
+24,
+24
+],
+"ears/murrow_torn": [
+24,
+24
+],
+"ears/vessari_shard_long": [
+24,
+24
+],
+"ears/vessari_shard_short": [
+24,
+24
+],
+"ears/vessari_shard_split": [
+24,
+24
+],
+"ears/vessari_shard_swept": [
+24,
+24
+],
+"eyes/hooded_closed": [
+24,
+24
+],
+"eyes/hooded_half": [
+24,
+24
+],
+"eyes/hooded_open": [
+24,
+24
+],
+"eyes/narrow_closed": [
+24,
+24
+],
+"eyes/narrow_half": [
+24,
+24
+],
+"eyes/narrow_open": [
+24,
+24
+],
+"eyes/round_closed": [
+24,
+24
+],
+"eyes/round_half": [
+24,
+24
+],
+"eyes/round_open": [
+24,
+24
+],
+"eyes/sharp_closed": [
+24,
+24
+],
+"eyes/sharp_half": [
+24,
+24
+],
+"eyes/sharp_open": [
+24,
+24
+],
+"eyes/tired_closed": [
+24,
+24
+],
+"eyes/tired_half": [
+24,
+24
+],
+"eyes/tired_open": [
+24,
+24
+],
+"eyes/wide_closed": [
+24,
+24
+],
+"eyes/wide_half": [
+24,
+24
+],
+"eyes/wide_open": [
+24,
+24
+],
+"facial_hair/full_beard": [
+24,
+24
+],
+"facial_hair/goatee": [
+24,
+24
+],
+"facial_hair/mustache": [
+24,
+24
+],
+"facial_hair/short_beard": [
+24,
+24
+],
+"facial_hair/stubble": [
+24,
+24
+],
+"feet/foot_wraps_female_average": [
+2800,
+74
+],
+"feet/foot_wraps_female_fat": [
+2800,
+74
+],
+"feet/foot_wraps_female_muscular": [
+2800,
+74
+],
+"feet/foot_wraps_female_skinny": [
+2800,
+74
+],
+"feet/foot_wraps_male_average": [
+2800,
+74
+],
+"feet/foot_wraps_male_fat": [
+2800,
+74
+],
+"feet/foot_wraps_male_muscular": [
+2800,
+74
+],
+"feet/foot_wraps_male_skinny": [
+2800,
+74
+],
+"feet/short_boots_female_average": [
+2800,
+74
+],
+"feet/short_boots_female_fat": [
+2800,
+74
+],
+"feet/short_boots_female_muscular": [
+2800,
+74
+],
+"feet/short_boots_female_skinny": [
+2800,
+74
+],
+"feet/short_boots_male_average": [
+2800,
+74
+],
+"feet/short_boots_male_fat": [
+2800,
+74
+],
+"feet/short_boots_male_muscular": [
+2800,
+74
+],
+"feet/short_boots_male_skinny": [
+2800,
+74
+],
+"feet/tall_boots_female_average": [
+2800,
+74
+],
+"feet/tall_boots_female_fat": [
+2800,
+74
+],
+"feet/tall_boots_female_muscular": [
+2800,
+74
+],
+"feet/tall_boots_female_skinny": [
+2800,
+74
+],
+"feet/tall_boots_male_average": [
+2800,
+74
+],
+"feet/tall_boots_male_fat": [
+2800,
+74
+],
+"feet/tall_boots_male_muscular": [
+2800,
+74
+],
+"feet/tall_boots_male_skinny": [
+2800,
+74
+],
+"hair/bob_back_rest": [
+32,
+40
+],
+"hair/bob_back_swing": [
+32,
+40
+],
+"hair/bob_back_trail": [
+32,
+40
+],
+"hair/bob_front_rest": [
+32,
+40
+],
+"hair/bob_front_swing": [
+32,
+40
+],
+"hair/bob_front_trail": [
+32,
+40
+],
+"hair/braid_back_rest": [
+32,
+40
+],
+"hair/braid_back_swing": [
+32,
+40
+],
+"hair/braid_back_trail": [
+32,
+40
+],
+"hair/braid_front_rest": [
+32,
+40
+],
+"hair/braid_front_swing": [
+32,
+40
+],
+"hair/braid_front_trail": [
+32,
+40
+],
+"hair/buzz_front_rest": [
+32,
+40
+],
+"hair/buzz_front_swing": [
+32,
+40
+],
+"hair/buzz_front_trail": [
+32,
+40
+],
+"hair/cropped_front_rest": [
+32,
+40
+],
+"hair/cropped_front_swing": [
+32,
+40
+],
+"hair/cropped_front_trail": [
+32,
+40
+],
+"hair/curly_crown_back_rest": [
+32,
+40
+],
+"hair/curly_crown_back_swing": [
+32,
+40
+],
+"hair/curly_crown_back_trail": [
+32,
+40
+],
+"hair/curly_crown_front_rest": [
+32,
+40
+],
+"hair/curly_crown_front_swing": [
+32,
+40
+],
+"hair/curly_crown_front_trail": [
+32,
+40
+],
+"hair/long_loose_back_rest": [
+32,
+40
+],
+"hair/long_loose_back_swing": [
+32,
+40
+],
+"hair/long_loose_back_trail": [
+32,
+40
+],
+"hair/long_loose_front_rest": [
+32,
+40
+],
+"hair/long_loose_front_swing": [
+32,
+40
+],
+"hair/long_loose_front_trail": [
+32,
+40
+],
+"hair/mohawk_front_rest": [
+32,
+40
+],
+"hair/mohawk_front_swing": [
+32,
+40
+],
+"hair/mohawk_front_trail": [
+32,
+40
+],
+"hair/ponytail_back_rest": [
+32,
+40
+],
+"hair/ponytail_back_swing": [
+32,
+40
+],
+"hair/ponytail_back_trail": [
+32,
+40
+],
+"hair/ponytail_front_rest": [
+32,
+40
+],
+"hair/ponytail_front_swing": [
+32,
+40
+],
+"hair/ponytail_front_trail": [
+32,
+40
+],
+"hair/shaggy_back_rest": [
+32,
+40
+],
+"hair/shaggy_back_swing": [
+32,
+40
+],
+"hair/shaggy_back_trail": [
+32,
+40
+],
+"hair/shaggy_front_rest": [
+32,
+40
+],
+"hair/shaggy_front_swing": [
+32,
+40
+],
+"hair/shaggy_front_trail": [
+32,
+40
+],
+"hair/swept_back_back_rest": [
+32,
+40
+],
+"hair/swept_back_back_swing": [
+32,
+40
+],
+"hair/swept_back_back_trail": [
+32,
+40
+],
+"hair/swept_back_front_rest": [
+32,
+40
+],
+"hair/swept_back_front_swing": [
+32,
+40
+],
+"hair/swept_back_front_trail": [
+32,
+40
+],
+"hair/topknot_front_rest": [
+32,
+40
+],
+"hair/topknot_front_swing": [
+32,
+40
+],
+"hair/topknot_front_trail": [
+32,
+40
+],
+"hair/twin_braids_back_rest": [
+32,
+40
+],
+"hair/twin_braids_back_swing": [
+32,
+40
+],
+"hair/twin_braids_back_trail": [
+32,
+40
+],
+"hair/twin_braids_front_rest": [
+32,
+40
+],
+"hair/twin_braids_front_swing": [
+32,
+40
+],
+"hair/twin_braids_front_trail": [
+32,
+40
+],
+"hair/undercut_front_rest": [
+32,
+40
+],
+"hair/undercut_front_swing": [
+32,
+40
+],
+"hair/undercut_front_trail": [
+32,
+40
+],
+"hair/windswept_back_rest": [
+32,
+40
+],
+"hair/windswept_back_swing": [
+32,
+40
+],
+"hair/windswept_back_trail": [
+32,
+40
+],
+"hair/windswept_front_rest": [
+32,
+40
+],
+"hair/windswept_front_swing": [
+32,
+40
+],
+"hair/windswept_front_trail": [
+32,
+40
+],
+"head/cindrel_f_angular": [
+24,
+24
+],
+"head/cindrel_f_hawk": [
+24,
+24
+],
+"head/cindrel_f_long": [
+24,
+24
+],
+"head/cindrel_f_square": [
+24,
+24
+],
+"head/cindrel_m_angular": [
+24,
+24
+],
+"head/cindrel_m_hawk": [
+24,
+24
+],
+"head/cindrel_m_long": [
+24,
+24
+],
+"head/cindrel_m_square": [
+24,
+24
+],
+"head/hollin_f_blocky": [
+24,
+24
+],
+"head/hollin_f_crag": [
+24,
+24
+],
+"head/hollin_f_heavy_brow": [
+24,
+24
+],
+"head/hollin_f_rounded": [
+24,
+24
+],
+"head/hollin_m_blocky": [
+24,
+24
+],
+"head/hollin_m_crag": [
+24,
+24
+],
+"head/hollin_m_heavy_brow": [
+24,
+24
+],
+"head/hollin_m_rounded": [
+24,
+24
+],
+"head/human_f_long": [
+24,
+24
+],
+"head/human_f_oval": [
+24,
+24
+],
+"head/human_f_round": [
+24,
+24
+],
+"head/human_f_square": [
+24,
+24
+],
+"head/human_m_long": [
+24,
+24
+],
+"head/human_m_oval": [
+24,
+24
+],
+"head/human_m_round": [
+24,
+24
+],
+"head/human_m_square": [
+24,
+24
+],
+"head/hushed_f_gaunt": [
+24,
+24
+],
+"head/hushed_f_narrow": [
+24,
+24
+],
+"head/hushed_f_oval": [
+24,
+24
+],
+"head/hushed_f_soft": [
+24,
+24
+],
+"head/hushed_m_gaunt": [
+24,
+24
+],
+"head/hushed_m_narrow": [
+24,
+24
+],
+"head/hushed_m_oval": [
+24,
+24
+],
+"head/hushed_m_soft": [
+24,
+24
+],
+"head/murrow_f_bulb": [
+24,
+24
+],
+"head/murrow_f_gaunt": [
+24,
+24
+],
+"head/murrow_f_round": [
+24,
+24
+],
+"head/murrow_f_wide": [
+24,
+24
+],
+"head/murrow_m_bulb": [
+24,
+24
+],
+"head/murrow_m_gaunt": [
+24,
+24
+],
+"head/murrow_m_round": [
+24,
+24
+],
+"head/murrow_m_wide": [
+24,
+24
+],
+"head/vessari_f_angular": [
+24,
+24
+],
+"head/vessari_f_heart": [
+24,
+24
+],
+"head/vessari_f_long": [
+24,
+24
+],
+"head/vessari_f_narrow": [
+24,
+24
+],
+"head/vessari_m_angular": [
+24,
+24
+],
+"head/vessari_m_heart": [
+24,
+24
+],
+"head/vessari_m_long": [
+24,
+24
+],
+"head/vessari_m_narrow": [
+24,
+24
+],
+"marks/brow_cut": [
+24,
+24
+],
+"marks/burn_patch": [
+24,
+24
+],
+"marks/cheek_line": [
+24,
+24
+],
+"marks/claw_marks": [
+24,
+24
+],
+"marks/dotted_brow": [
+24,
+24
+],
+"marks/eye_cross": [
+24,
+24
+],
+"marks/freckles": [
+24,
+24
+],
+"marks/jaw_lines": [
+24,
+24
+],
+"marks/lip_split": [
+24,
+24
+],
+"marks/under_eye_lines": [
+24,
+24
+],
+"marks/warpaint_band": [
+24,
+24
+],
+"marks/well_sigil": [
+24,
+24
+],
+"mouth/full_grimace": [
+24,
+24
+],
+"mouth/full_neutral": [
+24,
+24
+],
+"mouth/full_open": [
+24,
+24
+],
+"mouth/neutral_grimace": [
+24,
+24
+],
+"mouth/neutral_neutral": [
+24,
+24
+],
+"mouth/neutral_open": [
+24,
+24
+],
+"mouth/smirk_grimace": [
+24,
+24
+],
+"mouth/smirk_neutral": [
+24,
+24
+],
+"mouth/smirk_open": [
+24,
+24
+],
+"mouth/stern_grimace": [
+24,
+24
+],
+"mouth/stern_neutral": [
+24,
+24
+],
+"mouth/stern_open": [
+24,
+24
+],
+"mouth/thin_grimace": [
+24,
+24
+],
+"mouth/thin_neutral": [
+24,
+24
+],
+"mouth/thin_open": [
+24,
+24
+],
+"mouth/wide_grimace": [
+24,
+24
+],
+"mouth/wide_neutral": [
+24,
+24
+],
+"mouth/wide_open": [
+24,
+24
+],
+"neck/cowl_average_rest": [
+24,
+24
+],
+"neck/cowl_average_trail": [
+24,
+24
+],
+"neck/cowl_fat_rest": [
+24,
+24
+],
+"neck/cowl_fat_trail": [
+24,
+24
+],
+"neck/cowl_muscular_rest": [
+24,
+24
+],
+"neck/cowl_muscular_trail": [
+24,
+24
+],
+"neck/cowl_skinny_rest": [
+24,
+24
+],
+"neck/cowl_skinny_trail": [
+24,
+24
+],
+"neck/neckerchief_average_rest": [
+24,
+24
+],
+"neck/neckerchief_average_trail": [
+24,
+24
+],
+"neck/neckerchief_fat_rest": [
+24,
+24
+],
+"neck/neckerchief_fat_trail": [
+24,
+24
+],
+"neck/neckerchief_muscular_rest": [
+24,
+24
+],
+"neck/neckerchief_muscular_trail": [
+24,
+24
+],
+"neck/neckerchief_skinny_rest": [
+24,
+24
+],
+"neck/neckerchief_skinny_trail": [
+24,
+24
+],
+"neck/scarf_average_rest": [
+24,
+24
+],
+"neck/scarf_average_trail": [
+24,
+24
+],
+"neck/scarf_fat_rest": [
+24,
+24
+],
+"neck/scarf_fat_trail": [
+24,
+24
+],
+"neck/scarf_muscular_rest": [
+24,
+24
+],
+"neck/scarf_muscular_trail": [
+24,
+24
+],
+"neck/scarf_skinny_rest": [
+24,
+24
+],
+"neck/scarf_skinny_trail": [
+24,
+24
+],
+"nose/broad": [
+24,
+24
+],
+"nose/button": [
+24,
+24
+],
+"nose/flat": [
+24,
+24
+],
+"nose/hooked": [
+24,
+24
+],
+"nose/long": [
+24,
+24
+],
+"nose/straight": [
+24,
+24
+],
+"race/cindrel_ember_crest": [
+24,
+24
+],
+"race/cindrel_short_horns": [
+24,
+24
+],
+"race/cindrel_short_horns_back": [
+24,
+24
+],
+"race/cindrel_swept_horns": [
+24,
+24
+],
+"race/cindrel_swept_horns_back": [
+24,
+24
+],
+"race/hollin_crag_brow": [
+24,
+24
+],
+"race/hollin_ore_studs": [
+12,
+12
+],
+"race/hollin_temple_stones": [
+24,
+24
+],
+"race/hollin_temple_stones_back": [
+24,
+24
+],
+"race/hushed_hollow_eyes": [
+24,
+24
+],
+"race/hushed_ink_mask": [
+24,
+24
+],
+"race/hushed_veil_mark": [
+24,
+24
+],
+"race/murrow_gill_crown": [
+24,
+24
+],
+"race/murrow_gill_crown_back": [
+24,
+24
+],
+"race/murrow_shelf_fungus": [
+24,
+24
+],
+"race/murrow_shelf_fungus_back": [
+24,
+24
+],
+"race/murrow_spore_lights": [
+24,
+24
+],
+"race/vessari_brow_shard": [
+24,
+24
+],
+"race/vessari_shard_crown": [
+24,
+24
+],
+"race/vessari_shard_crown_back": [
+24,
+24
+],
+"race/vessari_shoulder_shards": [
+24,
+24
+],
+"top/delver_vest_female_average": [
+3450,
+74
+],
+"top/delver_vest_female_average_sleeve_back": [
+3450,
+74
+],
+"top/delver_vest_female_average_sleeve_front": [
+3450,
+74
+],
+"top/delver_vest_female_fat": [
+3450,
+74
+],
+"top/delver_vest_female_fat_sleeve_back": [
+3450,
+74
+],
+"top/delver_vest_female_fat_sleeve_front": [
+3450,
+74
+],
+"top/delver_vest_female_muscular": [
+3450,
+74
+],
+"top/delver_vest_female_muscular_sleeve_back": [
+3450,
+74
+],
+"top/delver_vest_female_muscular_sleeve_front": [
+3450,
+74
+],
+"top/delver_vest_female_skinny": [
+3450,
+74
+],
+"top/delver_vest_female_skinny_sleeve_back": [
+3450,
+74
+],
+"top/delver_vest_female_skinny_sleeve_front": [
+3450,
+74
+],
+"top/delver_vest_male_average": [
+3450,
+74
+],
+"top/delver_vest_male_average_sleeve_back": [
+3450,
+74
+],
+"top/delver_vest_male_average_sleeve_front": [
+3450,
+74
+],
+"top/delver_vest_male_fat": [
+3450,
+74
+],
+"top/delver_vest_male_fat_sleeve_back": [
+3450,
+74
+],
+"top/delver_vest_male_fat_sleeve_front": [
+3450,
+74
+],
+"top/delver_vest_male_muscular": [
+3450,
+74
+],
+"top/delver_vest_male_muscular_sleeve_back": [
+3450,
+74
+],
+"top/delver_vest_male_muscular_sleeve_front": [
+3450,
+74
+],
+"top/delver_vest_male_skinny": [
+3450,
+74
+],
+"top/delver_vest_male_skinny_sleeve_back": [
+3450,
+74
+],
+"top/delver_vest_male_skinny_sleeve_front": [
+3450,
+74
+],
+"top/padded_jacket_female_average": [
+3450,
+74
+],
+"top/padded_jacket_female_average_sleeve_back": [
+3450,
+74
+],
+"top/padded_jacket_female_average_sleeve_front": [
+3450,
+74
+],
+"top/padded_jacket_female_fat": [
+3450,
+74
+],
+"top/padded_jacket_female_fat_sleeve_back": [
+3450,
+74
+],
+"top/padded_jacket_female_fat_sleeve_front": [
+3450,
+74
+],
+"top/padded_jacket_female_muscular": [
+3450,
+74
+],
+"top/padded_jacket_female_muscular_sleeve_back": [
+3450,
+74
+],
+"top/padded_jacket_female_muscular_sleeve_front": [
+3450,
+74
+],
+"top/padded_jacket_female_skinny": [
+3450,
+74
+],
+"top/padded_jacket_female_skinny_sleeve_back": [
+3450,
+74
+],
+"top/padded_jacket_female_skinny_sleeve_front": [
+3450,
+74
+],
+"top/padded_jacket_male_average": [
+3450,
+74
+],
+"top/padded_jacket_male_average_sleeve_back": [
+3450,
+74
+],
+"top/padded_jacket_male_average_sleeve_front": [
+3450,
+74
+],
+"top/padded_jacket_male_fat": [
+3450,
+74
+],
+"top/padded_jacket_male_fat_sleeve_back": [
+3450,
+74
+],
+"top/padded_jacket_male_fat_sleeve_front": [
+3450,
+74
+],
+"top/padded_jacket_male_muscular": [
+3450,
+74
+],
+"top/padded_jacket_male_muscular_sleeve_back": [
+3450,
+74
+],
+"top/padded_jacket_male_muscular_sleeve_front": [
+3450,
+74
+],
+"top/padded_jacket_male_skinny": [
+3450,
+74
+],
+"top/padded_jacket_male_skinny_sleeve_back": [
+3450,
+74
+],
+"top/padded_jacket_male_skinny_sleeve_front": [
+3450,
+74
+],
+"top/robe_top_female_average": [
+3450,
+74
+],
+"top/robe_top_female_average_sleeve_back": [
+3450,
+74
+],
+"top/robe_top_female_average_sleeve_front": [
+3450,
+74
+],
+"top/robe_top_female_fat": [
+3450,
+74
+],
+"top/robe_top_female_fat_sleeve_back": [
+3450,
+74
+],
+"top/robe_top_female_fat_sleeve_front": [
+3450,
+74
+],
+"top/robe_top_female_muscular": [
+3450,
+74
+],
+"top/robe_top_female_muscular_sleeve_back": [
+3450,
+74
+],
+"top/robe_top_female_muscular_sleeve_front": [
+3450,
+74
+],
+"top/robe_top_female_skinny": [
+3450,
+74
+],
+"top/robe_top_female_skinny_sleeve_back": [
+3450,
+74
+],
+"top/robe_top_female_skinny_sleeve_front": [
+3450,
+74
+],
+"top/robe_top_male_average": [
+3450,
+74
+],
+"top/robe_top_male_average_sleeve_back": [
+3450,
+74
+],
+"top/robe_top_male_average_sleeve_front": [
+3450,
+74
+],
+"top/robe_top_male_fat": [
+3450,
+74
+],
+"top/robe_top_male_fat_sleeve_back": [
+3450,
+74
+],
+"top/robe_top_male_fat_sleeve_front": [
+3450,
+74
+],
+"top/robe_top_male_muscular": [
+3450,
+74
+],
+"top/robe_top_male_muscular_sleeve_back": [
+3450,
+74
+],
+"top/robe_top_male_muscular_sleeve_front": [
+3450,
+74
+],
+"top/robe_top_male_skinny": [
+3450,
+74
+],
+"top/robe_top_male_skinny_sleeve_back": [
+3450,
+74
+],
+"top/robe_top_male_skinny_sleeve_front": [
+3450,
+74
+],
+"top/sleeveless_jerkin_female_average": [
+3450,
+74
+],
+"top/sleeveless_jerkin_female_fat": [
+3450,
+74
+],
+"top/sleeveless_jerkin_female_muscular": [
+3450,
+74
+],
+"top/sleeveless_jerkin_female_skinny": [
+3450,
+74
+],
+"top/sleeveless_jerkin_male_average": [
+3450,
+74
+],
+"top/sleeveless_jerkin_male_fat": [
+3450,
+74
+],
+"top/sleeveless_jerkin_male_muscular": [
+3450,
+74
+],
+"top/sleeveless_jerkin_male_skinny": [
+3450,
+74
+],
+"top/wanderer_tunic_female_average": [
+3450,
+74
+],
+"top/wanderer_tunic_female_average_sleeve_back": [
+3450,
+74
+],
+"top/wanderer_tunic_female_average_sleeve_front": [
+3450,
+74
+],
+"top/wanderer_tunic_female_fat": [
+3450,
+74
+],
+"top/wanderer_tunic_female_fat_sleeve_back": [
+3450,
+74
+],
+"top/wanderer_tunic_female_fat_sleeve_front": [
+3450,
+74
+],
+"top/wanderer_tunic_female_muscular": [
+3450,
+74
+],
+"top/wanderer_tunic_female_muscular_sleeve_back": [
+3450,
+74
+],
+"top/wanderer_tunic_female_muscular_sleeve_front": [
+3450,
+74
+],
+"top/wanderer_tunic_female_skinny": [
+3450,
+74
+],
+"top/wanderer_tunic_female_skinny_sleeve_back": [
+3450,
+74
+],
+"top/wanderer_tunic_female_skinny_sleeve_front": [
+3450,
+74
+],
+"top/wanderer_tunic_male_average": [
+3450,
+74
+],
+"top/wanderer_tunic_male_average_sleeve_back": [
+3450,
+74
+],
+"top/wanderer_tunic_male_average_sleeve_front": [
+3450,
+74
+],
+"top/wanderer_tunic_male_fat": [
+3450,
+74
+],
+"top/wanderer_tunic_male_fat_sleeve_back": [
+3450,
+74
+],
+"top/wanderer_tunic_male_fat_sleeve_front": [
+3450,
+74
+],
+"top/wanderer_tunic_male_muscular": [
+3450,
+74
+],
+"top/wanderer_tunic_male_muscular_sleeve_back": [
+3450,
+74
+],
+"top/wanderer_tunic_male_muscular_sleeve_front": [
+3450,
+74
+],
+"top/wanderer_tunic_male_skinny": [
+3450,
+74
+],
+"top/wanderer_tunic_male_skinny_sleeve_back": [
+3450,
+74
+],
+"top/wanderer_tunic_male_skinny_sleeve_front": [
+3450,
+74
+],
+"top/wrap_shirt_female_average": [
+3450,
+74
+],
+"top/wrap_shirt_female_average_sleeve_back": [
+3450,
+74
+],
+"top/wrap_shirt_female_average_sleeve_front": [
+3450,
+74
+],
+"top/wrap_shirt_female_fat": [
+3450,
+74
+],
+"top/wrap_shirt_female_fat_sleeve_back": [
+3450,
+74
+],
+"top/wrap_shirt_female_fat_sleeve_front": [
+3450,
+74
+],
+"top/wrap_shirt_female_muscular": [
+3450,
+74
+],
+"top/wrap_shirt_female_muscular_sleeve_back": [
+3450,
+74
+],
+"top/wrap_shirt_female_muscular_sleeve_front": [
+3450,
+74
+],
+"top/wrap_shirt_female_skinny": [
+3450,
+74
+],
+"top/wrap_shirt_female_skinny_sleeve_back": [
+3450,
+74
+],
+"top/wrap_shirt_female_skinny_sleeve_front": [
+3450,
+74
+],
+"top/wrap_shirt_male_average": [
+3450,
+74
+],
+"top/wrap_shirt_male_average_sleeve_back": [
+3450,
+74
+],
+"top/wrap_shirt_male_average_sleeve_front": [
+3450,
+74
+],
+"top/wrap_shirt_male_fat": [
+3450,
+74
+],
+"top/wrap_shirt_male_fat_sleeve_back": [
+3450,
+74
+],
+"top/wrap_shirt_male_fat_sleeve_front": [
+3450,
+74
+],
+"top/wrap_shirt_male_muscular": [
+3450,
+74
+],
+"top/wrap_shirt_male_muscular_sleeve_back": [
+3450,
+74
+],
+"top/wrap_shirt_male_muscular_sleeve_front": [
+3450,
+74
+],
+"top/wrap_shirt_male_skinny": [
+3450,
+74
+],
+"top/wrap_shirt_male_skinny_sleeve_back": [
+3450,
+74
+],
+"top/wrap_shirt_male_skinny_sleeve_front": [
+3450,
+74
+]
+}
+}
