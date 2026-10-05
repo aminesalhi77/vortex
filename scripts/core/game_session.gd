@@ -18,6 +18,10 @@ const DEFAULT_CHARACTER_NAME := "Wanderer"
 var world_draft: Dictionary = {}
 var character_draft: Dictionary = {}
 
+# Task 15a: the full character block (15_character_creation.md §4.1). Empty until
+# the creation screen confirms one; character_draft stays for older callers.
+var character: Dictionary = {}
+
 # Set when the player picks a save from the main menu instead of making a new
 # world. Empty means "generate a fresh world from world_draft"; otherwise main.gd
 # regenerates the same world from the save's seed and size and then lays the saved
@@ -128,11 +132,38 @@ func difficulty() -> String:
 
 
 func character_name() -> String:
+	if not character.is_empty():
+		return str(character.get("name", DEFAULT_CHARACTER_NAME))
 	return str(character_draft.get("name", DEFAULT_CHARACTER_NAME))
 
 
+# The display name ("Warrior"), not the id. Older callers passed a capitalised
+# class straight into character_draft, so that path is returned untouched.
 func character_class() -> String:
+	if not character.is_empty():
+		var info: Dictionary = CharacterData.class_info(str(character.get("class", "")))
+		if not info.is_empty():
+			return str(info.get("name", ""))
 	return str(character_draft.get("class", ""))
+
+
+# Lower-case id ("warrior"), what PlayerStats and classes.json use.
+func character_class_id() -> String:
+	if not character.is_empty():
+		return str(character.get("class", ""))
+	return str(character_draft.get("class", "")).to_lower()
+
+
+func has_character() -> bool:
+	return not character.is_empty()
+
+
+# The confirmed character, or a default Human built from the old draft,
+# so a run that skips the creation screen still has a valid block.
+func character_or_default() -> Dictionary:
+	if not character.is_empty():
+		return character
+	return CharacterData.new_character("human", "male", character_class_id(), character_name())
 
 
 func go_to(scene_path: String) -> void:

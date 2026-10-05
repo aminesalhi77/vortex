@@ -1,0 +1,1786 @@
+{
+ "format": "vortex.races",
+ "version": 1,
+ "doc": "15_character_creation.md §1.3–§1.5",
+ "order": [
+  "human",
+  "hollin",
+  "vessari",
+  "murrow",
+  "cindrel",
+  "hushed"
+ ],
+ "canonical_height": 67,
+ "max_height": 71,
+ "height_delta": {
+  "short": -4,
+  "average": 0,
+  "tall": 3
+ },
+ "races": {
+  "human": {
+   "id": "human",
+   "name": "Human",
+   "plural": "Humans",
+   "home": "The nine cities",
+   "home_short": "Surface",
+   "tagline": "The ones who chose to go down.",
+   "lore_short": "The surface folk of the nine cities, the ones who never went down. Curious, adaptable, unremarkable — and that is their strength.",
+   "lore": [
+    "The surface folk of the nine cities, the ones who never went down. Curious, adaptable, unremarkable — and that is their strength. When the Wells opened, humans were the ones who chose to go down. They have no inherited memory of the Silence, only the hunger to know what happened to their ancestors.",
+    "For two hundred years the cities kept the Wells capped with stone and story. Children were told the expeditions had found something wonderful and stayed for it; adults knew better and said nothing. Every family on the surface has a name carved on a Well-rim — a great-great-somebody who climbed down with a lamp and a rope and never pulled on it again. When the hum started and the caps cracked, the cities argued for a season. Then the curious ones packed.",
+    "Humans meet the other peoples as cousins who stayed too long in a strange house. Hollin find them quick and careless; Vessari remember their grandparents' names and say them aloud, which unsettles everyone; Murrow feed them; Cindrel test them; the Hushed simply watch them, as if a human face might remind them of something. What humans fear is not the dark. It is finding out the expeditions went down on purpose, and knowing they would have gone too."
+   ],
+   "fear": "Learning the expeditions went down on purpose.",
+   "wants": "To know what happened below, and to bring someone home.",
+   "silhouette": "balanced, upright",
+   "avg_height": 67,
+   "height_offset": 0,
+   "posture": {
+    "lean_idle": 0,
+    "lean_move": 0,
+    "head_bob": 1.0,
+    "arm_swing": 1.0,
+    "shoulder_tilt": 0,
+    "idle_fps": 4.0,
+    "reaction_delay": 0.0,
+    "drift": false,
+    "feel": "neutral, upright, curious, unhurried"
+   },
+   "add": {},
+   "pct": {},
+   "final": {},
+   "flags": [],
+   "situational": [],
+   "traits": [],
+   "budget": {
+    "positive": 0,
+    "negative": 0,
+    "net": 0
+   },
+   "looks": {
+    "skins": [
+     "skin_human_porcelain",
+     "skin_human_fair",
+     "skin_human_light_olive",
+     "skin_human_tan",
+     "skin_human_olive",
+     "skin_human_brown",
+     "skin_human_dark_brown",
+     "skin_human_deep"
+    ],
+    "skin_default": "skin_human_tan",
+    "patterns": [
+     "human_clear",
+     "human_freckled",
+     "human_weathered"
+    ],
+    "pattern_colors": [
+     "pat_human_sienna",
+     "pat_human_rose",
+     "pat_human_umber",
+     "pat_human_sand"
+    ],
+    "heads": {
+     "male": [
+      "human_m_oval",
+      "human_m_round",
+      "human_m_square",
+      "human_m_long"
+     ],
+     "female": [
+      "human_f_oval",
+      "human_f_round",
+      "human_f_square",
+      "human_f_long"
+     ]
+    },
+    "ears": [
+     "human_round_small",
+     "human_round_large",
+     "human_lobed",
+     "human_notched"
+    ],
+    "features": [],
+    "feature_colors": [],
+    "eye_colors": [],
+    "hair_colors": []
+   },
+   "defaults": {
+    "skin": "skin_human_tan",
+    "pattern": "none",
+    "pattern_color": "pat_human_sienna",
+    "head_male": "human_m_oval",
+    "head_female": "human_f_oval",
+    "ears": "human_round_small",
+    "feature": "none",
+    "feature_color": "none",
+    "eye_color": "eye_brown",
+    "hair_color": "hair_brown"
+   },
+   "starting_item": null,
+   "signature": {
+    "id": "well_sigil",
+    "name": "Well-sigil",
+    "text": "A small Well-sigil glows on their palm when they stand near a Well."
+   },
+   "names": {
+    "style": "list",
+    "list": [
+     "Mara",
+     "Tobin",
+     "Elsie",
+     "Corin",
+     "Ada",
+     "Willem",
+     "Jory",
+     "Nell",
+     "Hale",
+     "Pip",
+     "Rowan",
+     "Tess",
+     "Edda",
+     "Bram",
+     "Lise",
+     "Oren",
+     "Wren",
+     "Cass",
+     "Ivo",
+     "Maud",
+     "Senna",
+     "Teo",
+     "Aldo",
+     "Ysolde"
+    ]
+   }
+  },
+  "hollin": {
+   "id": "hollin",
+   "name": "Hollin",
+   "plural": "Hollin",
+   "home": "Stonebeds",
+   "home_short": "Stonebeds",
+   "tagline": "The mountain does not flinch.",
+   "lore_short": "The quarry expedition, sealed in the Stonebeds. Stone dust settled into their skin; they feel the grain of rock like a pulse.",
+   "lore": [
+    "The quarry expedition, sealed in the Stonebeds when the Wells closed. Two hundred years of stone dust settled into their skin. They feel the grain of rock like a pulse — they know where a fault line is before they touch it. Slow, patient, unbreakable. They sing in low notes that carry through stone.",
+    "They went down to cut the pale stone the nine cities were built from, and they were very good at it. When the Silence fell the galleries did not collapse — the Hollin made sure of that, shoring every arch by lamplight while the air went thick. They stayed because leaving meant digging up through a mountain that had stopped answering, and they had all the time in the world. Somewhere in the second century the dust stopped washing off. Their grandchildren were born the colour of the walls.",
+    "Hollin remember everything that was ever carved, and nothing that was only said. They trade with Murrow for food and with Cindrel for tools, and they do not trust Vessari, who ring when you strike them. They think humans are loud and the Hushed are an unfinished sentence. Now that the Wells are open they want one thing: to see whether the cities still stand on the stone their ancestors cut. They fear the one sound a mountain makes before it moves."
+   ],
+   "fear": "The sound a mountain makes before it moves.",
+   "wants": "To see whether the cities still stand on the stone their ancestors cut.",
+   "silhouette": "broad shoulders, thick neck, low centre of gravity, slight forward lean",
+   "avg_height": 63,
+   "height_offset": -4,
+   "posture": {
+    "lean_idle": 1,
+    "lean_move": 1,
+    "head_bob": 0.5,
+    "arm_swing": 0.7,
+    "shoulder_tilt": 0,
+    "idle_fps": 3.2,
+    "reaction_delay": 0.0,
+    "drift": false,
+    "feel": "heavy, deliberate, slight forward lean, low centre — never rushed"
+   },
+   "add": {
+    "defense": 4,
+    "max_mana": -40
+   },
+   "pct": {
+    "mining_speed": 0.3,
+    "move_speed": -0.12,
+    "jump": -0.1
+   },
+   "final": {},
+   "flags": [
+    "ore_sense",
+    "immune_knockback"
+   ],
+   "situational": [
+    {
+     "when": "in_water",
+     "pct": {
+      "move_speed": -0.3
+     },
+     "source": "trait:dense"
+    }
+   ],
+   "traits": [
+    {
+     "id": "grainsense",
+     "name": "Grainsense",
+     "kind": "positive",
+     "text": "Stone has a grain, and you can feel it. Ore glints through the rock within 3 tiles, and you cut it faster than anyone alive.",
+     "effect": "+30% mining speed; ore within 3 tiles glints through walls",
+     "mods": {
+      "pct": {
+       "mining_speed": 0.3
+      }
+     },
+     "flags": [
+      "ore_sense"
+     ],
+     "situational": [],
+     "needs_hook": null,
+     "fallback": null,
+     "budget_parts": [
+      [
+       "mining_speed",
+       2.0
+      ],
+      [
+       "ore_glint",
+       1
+      ]
+     ],
+     "budget": 3.0
+    },
+    {
+     "id": "rooted",
+     "name": "Rooted",
+     "kind": "positive",
+     "text": "You do not move when struck. The mountain does not flinch.",
+     "effect": "Never knocked back",
+     "mods": {},
+     "flags": [
+      "immune_knockback"
+     ],
+     "situational": [],
+     "needs_hook": null,
+     "fallback": null,
+     "budget_parts": [
+      [
+       "knockback_immunity",
+       3
+      ]
+     ],
+     "budget": 3
+    },
+    {
+     "id": "stonehide",
+     "name": "Stonehide",
+     "kind": "positive",
+     "text": "Two hundred years of dust, pressed into skin. Blades find it harder going than they expect.",
+     "effect": "+4 defense",
+     "mods": {
+      "add": {
+       "defense": 4
+      }
+     },
+     "flags": [],
+     "situational": [],
+     "needs_hook": null,
+     "fallback": null,
+     "budget_parts": [
+      [
+       "defense",
+       2.0
+      ]
+     ],
+     "budget": 2.0
+    },
+    {
+     "id": "heavy",
+     "name": "Heavy",
+     "kind": "negative",
+     "text": "You were built to stand, not to leap. Every step lands like a dropped block.",
+     "effect": "-12% move speed, -10% jump",
+     "mods": {
+      "pct": {
+       "move_speed": -0.12,
+       "jump": -0.1
+      }
+     },
+     "flags": [],
+     "situational": [],
+     "needs_hook": null,
+     "fallback": null,
+     "budget_parts": [
+      [
+       "move_speed",
+       -2.4
+      ],
+      [
+       "jump",
+       -2.0
+      ]
+     ],
+     "budget": -4.4
+    },
+    {
+     "id": "dense",
+     "name": "Dense",
+     "kind": "negative",
+     "text": "Water does not hold you up. It barely lets you through.",
+     "effect": "-30% move speed in water",
+     "mods": {},
+     "flags": [],
+     "situational": [
+      {
+       "when": "in_water",
+       "pct": {
+        "move_speed": -0.3
+       }
+      }
+     ],
+     "needs_hook": null,
+     "fallback": null,
+     "budget_parts": [
+      [
+       "dense",
+       -2
+      ]
+     ],
+     "budget": -2
+    },
+    {
+     "id": "dull_hum",
+     "name": "Dull Hum",
+     "kind": "negative",
+     "text": "The Wells' hum reaches you through a mountain's worth of stone. Magic comes slow and thin.",
+     "effect": "-40 max mana",
+     "mods": {
+      "add": {
+       "max_mana": -40
+      }
+     },
+     "flags": [],
+     "situational": [],
+     "needs_hook": null,
+     "fallback": null,
+     "budget_parts": [
+      [
+       "max_mana",
+       -2.0
+      ]
+     ],
+     "budget": -2.0
+    }
+   ],
+   "budget": {
+    "positive": 8.0,
+    "negative": -8.4,
+    "net": -0.4
+   },
+   "looks": {
+    "skins": [
+     "skin_hollin_grey_ochre",
+     "skin_hollin_slate",
+     "skin_hollin_sandstone",
+     "skin_hollin_granite",
+     "skin_hollin_flint",
+     "skin_hollin_rust_stone",
+     "skin_hollin_chalk",
+     "skin_hollin_basalt_grey"
+    ],
+    "skin_default": "skin_hollin_granite",
+    "patterns": [
+     "hollin_seamed",
+     "hollin_veined",
+     "hollin_pitted"
+    ],
+    "pattern_colors": [
+     "pat_hollin_gold",
+     "pat_hollin_quartz",
+     "pat_hollin_copper",
+     "pat_hollin_iron"
+    ],
+    "heads": {
+     "male": [
+      "hollin_m_heavy_brow",
+      "hollin_m_blocky",
+      "hollin_m_rounded",
+      "hollin_m_crag"
+     ],
+     "female": [
+      "hollin_f_heavy_brow",
+      "hollin_f_blocky",
+      "hollin_f_rounded",
+      "hollin_f_crag"
+     ]
+    },
+    "ears": [
+     "hollin_blunt",
+     "hollin_ridged",
+     "hollin_studded",
+     "hollin_broad"
+    ],
+    "features": [
+     "hollin_crag_brow",
+     "hollin_temple_stones",
+     "hollin_ore_studs"
+    ],
+    "feature_colors": [
+     "feat_hollin_iron",
+     "feat_hollin_quartz",
+     "feat_hollin_copper",
+     "feat_hollin_jade"
+    ],
+    "eye_colors": [
+     "eye_hollin_flint",
+     "eye_hollin_ochre"
+    ],
+    "hair_colors": [
+     "hair_hollin_slate",
+     "hair_hollin_dust_white"
+    ]
+   },
+   "defaults": {
+    "skin": "skin_hollin_granite",
+    "pattern": "none",
+    "pattern_color": "pat_hollin_gold",
+    "head_male": "hollin_m_heavy_brow",
+    "head_female": "hollin_f_heavy_brow",
+    "ears": "hollin_blunt",
+    "feature": "hollin_crag_brow",
+    "feature_color": "feat_hollin_iron",
+    "eye_color": "eye_hollin_flint",
+    "hair_color": "hair_hollin_slate"
+   },
+   "starting_item": {
+    "id": "torch",
+    "count": 15
+   },
+   "signature": {
+    "id": "ore_glint",
+    "name": "Grain-pulse",
+    "text": "Ore glints pulse through nearby stone as they walk past."
+   },
+   "names": {
+    "style": "syllables",
+    "first": [
+     "Bra",
+     "Gri",
+     "Ko",
+     "Tam",
+     "Hul",
+     "Dur",
+     "Mor",
+     "Ska",
+     "Gra",
+     "Ol",
+     "Thra",
+     "Bo"
+    ],
+    "second": [
+     "nn",
+     "st",
+     "rk",
+     "mm",
+     "ld",
+     "ga",
+     "ra",
+     "dek",
+     "sk",
+     "rn",
+     "go",
+     "the"
+    ]
+   }
+  },
+  "vessari": {
+   "id": "vessari",
+   "name": "Vessari",
+   "plural": "Vessari",
+   "home": "Crystal Caverns",
+   "home_short": "Crystal Caverns",
+   "tagline": "The song never ended.",
+   "lore_short": "The singers' expedition. When the Silence fell their voices froze into the crystal, and the crystal grew back into them.",
+   "lore": [
+    "The singers' expedition. When the Silence fell, their voices froze into the crystal around them, and the crystal grew back into their bodies. They are beautiful, brittle, and always humming a note that never ends. They remember everything — every song, every name, every death. They do not remember why they went down.",
+    "The cities sent a choir to sound the caverns: to sing into the dark and listen to what sang back. The last note they held is still held. It runs through every Vessari as a faint, endless hum, and each child is born already carrying it, the way a struck glass carries its ring. Their memory is the crystal's memory — perfect, layered, unforgiving — and the one gap in it is the reason for the descent, which sits at the centre of their history like a flaw in a gem.",
+    "Vessari recite the names of the dead to anyone who stands still long enough, including the dead's own descendants, which humans find either beautiful or unbearable. They pity the Hushed, who lost what Vessari cannot lose. They find Hollin restful and Cindrel too loud; they cannot be near Murrow spores without coughing harmonics. They want to finish the song — to find the note that answers theirs. What they fear is a clean break: one hard blow, and a voice two hundred years long goes quiet."
+   ],
+   "fear": "One clean break, and a voice two hundred years long goes quiet.",
+   "wants": "To find the note that answers theirs.",
+   "silhouette": "tall, slender limbs, very still upright stance",
+   "avg_height": 69,
+   "height_offset": 2,
+   "posture": {
+    "lean_idle": 0,
+    "lean_move": 0,
+    "head_bob": 0.0,
+    "arm_swing": 0.5,
+    "shoulder_tilt": 0,
+    "idle_fps": 2.8,
+    "reaction_delay": 0.0,
+    "drift": false,
+    "feel": "still, precise, minimal sway, tall"
+   },
+   "add": {
+    "max_mana": 40,
+    "crit": 0.03,
+    "max_life": -20,
+    "defense": -4
+   },
+   "pct": {
+    "mana_regen": 0.25,
+    "light_radius": 0.2,
+    "knockback_taken": 0.5
+   },
+   "final": {},
+   "flags": [],
+   "situational": [],
+   "traits": [
+    {
+     "id": "resonance",
+     "name": "Resonance",
+     "kind": "positive",
+     "text": "The note in you never stops. Mana gathers to it like dew on glass.",
+     "effect": "+40 max mana, +25% mana regeneration",
+     "mods": {
+      "add": {
+       "max_mana": 40
+      },
+      "pct": {
+       "mana_regen": 0.25
+      }
+     },
+     "flags": [],
+     "situational": [],
+     "needs_hook": null,
+     "fallback": null,
+     "budget_parts": [
+      [
+       "max_mana",
+       2.0
+      ],
+      [
+       "mana_regen",
+       1.0
+      ]
+     ],
+     "budget": 3.0
+    },
+    {
+     "id": "inner_light",
+     "name": "Inner Light",
+     "kind": "positive",
+     "text": "You carry a little of the caverns' glow with you. The dark gives way a few steps further.",
+     "effect": "+20% light radius",
+     "mods": {
+      "pct": {
+       "light_radius": 0.2
+      }
+     },
+     "flags": [],
+     "situational": [],
+     "needs_hook": "light",
+     "fallback": {
+      "effect": "+20 max mana, +1% crit",
+      "mods": {
+       "add": {
+        "max_mana": 20,
+        "crit": 0.01
+       }
+      },
+      "budget_parts": [
+       [
+        "max_mana",
+        1.0
+       ],
+       [
+        "crit",
+        0.5
+       ]
+      ],
+      "budget": 1.5
+     },
+     "budget_parts": [
+      [
+       "light_radius",
+       2.0
+      ]
+     ],
+     "budget": 2.0
+    },
+    {
+     "id": "prism_eye",
+     "name": "Prism Eye",
+     "kind": "positive",
+     "text": "Light splits in your eyes and shows you the seams in things — and in things that want to kill you.",
+     "effect": "+3% critical chance",
+     "mods": {
+      "add": {
+       "crit": 0.03
+      }
+     },
+     "flags": [],
+     "situational": [],
+     "needs_hook": null,
+     "fallback": null,
+     "budget_parts": [
+      [
+       "crit",
+       1.5
+      ]
+     ],
+     "budget": 1.5
+    },
+    {
+     "id": "brittle",
+     "name": "Brittle",
+     "kind": "negative",
+     "text": "Crystal is hard, not tough. What breaks you does not have to hit twice.",
+     "effect": "-20 max life, -4 defense",
+     "mods": {
+      "add": {
+       "max_life": -20,
+       "defense": -4
+      }
+     },
+     "flags": [],
+     "situational": [],
+     "needs_hook": null,
+     "fallback": null,
+     "budget_parts": [
+      [
+       "max_life",
+       -2.0
+      ],
+      [
+       "defense",
+       -2.0
+      ]
+     ],
+     "budget": -4.0
+    },
+    {
+     "id": "echoing",
+     "name": "Echoing",
+     "kind": "negative",
+     "text": "Strike a Vessari and they ring — and the ring carries them. Blows send you flying.",
+     "effect": "+50% knockback taken",
+     "mods": {
+      "pct": {
+       "knockback_taken": 0.5
+      }
+     },
+     "flags": [],
+     "situational": [],
+     "needs_hook": null,
+     "fallback": null,
+     "budget_parts": [
+      [
+       "knockback_taken",
+       -2.0
+      ]
+     ],
+     "budget": -2.0
+    }
+   ],
+   "budget": {
+    "positive": 6.5,
+    "negative": -6.0,
+    "net": 0.5
+   },
+   "looks": {
+    "skins": [
+     "skin_vessari_frost",
+     "skin_vessari_lilac",
+     "skin_vessari_pale_cyan",
+     "skin_vessari_rose_quartz",
+     "skin_vessari_smoky_quartz",
+     "skin_vessari_amethyst",
+     "skin_vessari_aquamarine",
+     "skin_vessari_pearl"
+    ],
+    "skin_default": "skin_vessari_frost",
+    "patterns": [
+     "vessari_clear",
+     "vessari_faceted",
+     "vessari_clouded"
+    ],
+    "pattern_colors": [
+     "pat_vessari_prism",
+     "pat_vessari_milk",
+     "pat_vessari_violet",
+     "pat_vessari_teal"
+    ],
+    "heads": {
+     "male": [
+      "vessari_m_narrow",
+      "vessari_m_heart",
+      "vessari_m_angular",
+      "vessari_m_long"
+     ],
+     "female": [
+      "vessari_f_narrow",
+      "vessari_f_heart",
+      "vessari_f_angular",
+      "vessari_f_long"
+     ]
+    },
+    "ears": [
+     "vessari_shard_short",
+     "vessari_shard_long",
+     "vessari_shard_swept",
+     "vessari_shard_split"
+    ],
+    "features": [
+     "vessari_shard_crown",
+     "vessari_shoulder_shards",
+     "vessari_brow_shard"
+    ],
+    "feature_colors": [
+     "feat_vessari_frost",
+     "feat_vessari_rose",
+     "feat_vessari_violet",
+     "feat_vessari_gold"
+    ],
+    "eye_colors": [
+     "eye_vessari_prism",
+     "eye_vessari_violet"
+    ],
+    "hair_colors": [
+     "hair_vessari_pale_cyan",
+     "hair_vessari_lilac"
+    ]
+   },
+   "defaults": {
+    "skin": "skin_vessari_frost",
+    "pattern": "none",
+    "pattern_color": "pat_vessari_prism",
+    "head_male": "vessari_m_narrow",
+    "head_female": "vessari_f_narrow",
+    "ears": "vessari_shard_short",
+    "feature": "vessari_shard_crown",
+    "feature_color": "feat_vessari_frost",
+    "eye_color": "eye_vessari_prism",
+    "hair_color": "hair_vessari_pale_cyan"
+   },
+   "starting_item": {
+    "id": "tuning_shard",
+    "count": 1
+   },
+   "signature": {
+    "id": "shard_orbit",
+    "name": "Held note",
+    "text": "Crystal shards drift into a slow orbit around them during a long idle."
+   },
+   "names": {
+    "style": "syllables",
+    "first": [
+     "Ae",
+     "Ly",
+     "Sil",
+     "Vae",
+     "Ith",
+     "Sor",
+     "Mel",
+     "Cyr",
+     "Ise",
+     "Thal",
+     "Ora",
+     "Wen"
+    ],
+    "second": [
+     "rien",
+     "ssa",
+     "lune",
+     "theal",
+     "wyn",
+     "ra",
+     "iel",
+     "aeth",
+     "lis",
+     "vane",
+     "ryth",
+     "elle"
+    ]
+   }
+  },
+  "murrow": {
+   "id": "murrow",
+   "name": "Murrow",
+   "plural": "Murrow",
+   "home": "Fungal Deeps",
+   "home_short": "Fungal Deeps",
+   "tagline": "Everything grows in the dark.",
+   "lore_short": "The garden expedition survived by eating what grew in the Deeps, and it grew into them.",
+   "lore": [
+    "The garden expedition survived by eating what grew in the Deeps, and it grew into them. They are soft, kind, and poisonous under the skin. They out-heal wounds that should kill them. They have forgotten what silence sounds like. They have not forgotten hunger.",
+    "They were gardeners and cooks, sent to grow food for the deeper camps. When the Wells closed the deeper camps stopped calling, and the gardeners ate their seed-stock, then their rope, then the pale mushrooms that grew wherever their dead were buried. The mushrooms were good. Their children came out with mycelium threading under the skin, gills behind the ears, and a body that knits itself back together overnight. The Deeps are never quiet — they creak, drip and spore — and a Murrow alone in true silence will start humming to fill it.",
+    "Murrow feed everyone, first and without asking: it is the one law they kept. They love Hollin, who eat slowly and say thank you; they are wary of Cindrel, who smell of burning; they leave food out for the Hushed the way you would for a stray. They want the Deeps to be a place people visit rather than a place people end up. What they fear is fire — not the pain of it but the way it keeps going — and, quietly, being hungry again."
+   ],
+   "fear": "Fire that keeps going. And, quietly, being hungry again.",
+   "wants": "For the Deeps to be a place people visit, not a place people end up.",
+   "silhouette": "soft rounded silhouette, slight hunch, long arms",
+   "avg_height": 65,
+   "height_offset": -2,
+   "posture": {
+    "lean_idle": 1,
+    "lean_move": 1,
+    "head_bob": 1.0,
+    "arm_swing": 1.0,
+    "shoulder_tilt": 1,
+    "idle_fps": 4.4,
+    "reaction_delay": 0.0,
+    "drift": false,
+    "feel": "soft, rolling, slight hunch, always a little off-balance"
+   },
+   "add": {
+    "max_life": 20
+   },
+   "pct": {
+    "life_regen": 1.0,
+    "fire_taken": 0.5,
+    "burn_duration": 1.0,
+    "damage": -0.1,
+    "light_radius": -0.1
+   },
+   "final": {},
+   "flags": [
+    "immune_poison"
+   ],
+   "situational": [],
+   "traits": [
+    {
+     "id": "mending_threads",
+     "name": "Mending Threads",
+     "kind": "positive",
+     "text": "Something under your skin is always sewing. Wounds close while you watch.",
+     "effect": "Life regeneration x2",
+     "mods": {
+      "pct": {
+       "life_regen": 1.0
+      }
+     },
+     "flags": [],
+     "situational": [],
+     "needs_hook": null,
+     "fallback": null,
+     "budget_parts": [
+      [
+       "life_regen",
+       2.0
+      ]
+     ],
+     "budget": 2.0
+    },
+    {
+     "id": "sporeblood",
+     "name": "Sporeblood",
+     "kind": "positive",
+     "text": "You are already the poison. The Deeps' toxins slide off you like rain.",
+     "effect": "Immune to poison",
+     "mods": {},
+     "flags": [
+      "immune_poison"
+     ],
+     "situational": [],
+     "needs_hook": null,
+     "fallback": null,
+     "budget_parts": [
+      [
+       "immunity",
+       2
+      ]
+     ],
+     "budget": 2
+    },
+    {
+     "id": "hardy",
+     "name": "Hardy",
+     "kind": "positive",
+     "text": "Soft is not the same as weak. You bend where others snap.",
+     "effect": "+20 max life",
+     "mods": {
+      "add": {
+       "max_life": 20
+      }
+     },
+     "flags": [],
+     "situational": [],
+     "needs_hook": null,
+     "fallback": null,
+     "budget_parts": [
+      [
+       "max_life",
+       2.0
+      ]
+     ],
+     "budget": 2.0
+    },
+    {
+     "id": "kindling",
+     "name": "Kindling",
+     "kind": "negative",
+     "text": "Fire remembers you. It burns twice as long, twice as hot.",
+     "effect": "+50% fire damage taken; burns last twice as long",
+     "mods": {
+      "pct": {
+       "fire_taken": 0.5,
+       "burn_duration": 1.0
+      }
+     },
+     "flags": [],
+     "situational": [],
+     "needs_hook": null,
+     "fallback": null,
+     "budget_parts": [
+      [
+       "kindling",
+       -3
+      ]
+     ],
+     "budget": -3
+    },
+    {
+     "id": "soft_hands",
+     "name": "Soft Hands",
+     "kind": "negative",
+     "text": "Gardener's hands, not a soldier's. Your blows land kindly whether you mean them to or not.",
+     "effect": "-10% damage",
+     "mods": {
+      "pct": {
+       "damage": -0.1
+      }
+     },
+     "flags": [],
+     "situational": [],
+     "needs_hook": null,
+     "fallback": null,
+     "budget_parts": [
+      [
+       "damage",
+       -2.0
+      ]
+     ],
+     "budget": -2.0
+    },
+    {
+     "id": "dim_eyed",
+     "name": "Dim-eyed",
+     "kind": "negative",
+     "text": "Your eyes grew up by spore-light. Lamps never seem to reach quite as far for you.",
+     "effect": "-10% light radius",
+     "mods": {
+      "pct": {
+       "light_radius": -0.1
+      }
+     },
+     "flags": [],
+     "situational": [],
+     "needs_hook": "light",
+     "fallback": {
+      "effect": "-5% jump",
+      "mods": {
+       "pct": {
+        "jump": -0.05
+       }
+      },
+      "budget_parts": [
+       [
+        "jump",
+        -1.0
+       ]
+      ],
+      "budget": -1.0
+     },
+     "budget_parts": [
+      [
+       "light_radius",
+       -1.0
+      ]
+     ],
+     "budget": -1.0
+    }
+   ],
+   "budget": {
+    "positive": 6.0,
+    "negative": -6.0,
+    "net": 0.0
+   },
+   "looks": {
+    "skins": [
+     "skin_murrow_moss",
+     "skin_murrow_fawn",
+     "skin_murrow_mushroom_grey",
+     "skin_murrow_lichen",
+     "skin_murrow_olive_pale",
+     "skin_murrow_umber_pale",
+     "skin_murrow_lavender_grey",
+     "skin_murrow_spore_cream"
+    ],
+    "skin_default": "skin_murrow_moss",
+    "patterns": [
+     "murrow_threaded",
+     "murrow_spotted",
+     "murrow_mottled"
+    ],
+    "pattern_colors": [
+     "pat_murrow_spore",
+     "pat_murrow_cream",
+     "pat_murrow_teal",
+     "pat_murrow_violet"
+    ],
+    "heads": {
+     "male": [
+      "murrow_m_round",
+      "murrow_m_bulb",
+      "murrow_m_gaunt",
+      "murrow_m_wide"
+     ],
+     "female": [
+      "murrow_f_round",
+      "murrow_f_bulb",
+      "murrow_f_gaunt",
+      "murrow_f_wide"
+     ]
+    },
+    "ears": [
+     "murrow_frill_short",
+     "murrow_frill_long",
+     "murrow_torn",
+     "murrow_double"
+    ],
+    "features": [
+     "murrow_gill_crown",
+     "murrow_spore_lights",
+     "murrow_shelf_fungus"
+    ],
+    "feature_colors": [
+     "feat_murrow_spore",
+     "feat_murrow_cream",
+     "feat_murrow_rust",
+     "feat_murrow_teal"
+    ],
+    "eye_colors": [
+     "eye_murrow_spore_orange",
+     "eye_murrow_moss"
+    ],
+    "hair_colors": [
+     "hair_murrow_moss",
+     "hair_murrow_fawn"
+    ]
+   },
+   "defaults": {
+    "skin": "skin_murrow_moss",
+    "pattern": "none",
+    "pattern_color": "pat_murrow_spore",
+    "head_male": "murrow_m_round",
+    "head_female": "murrow_f_round",
+    "ears": "murrow_frill_short",
+    "feature": "murrow_gill_crown",
+    "feature_color": "feat_murrow_spore",
+    "eye_color": "eye_murrow_spore_orange",
+    "hair_color": "hair_murrow_moss"
+   },
+   "starting_item": {
+    "id": "mendcap",
+    "count": 5
+   },
+   "signature": {
+    "id": "mushroom_sprout",
+    "name": "Sprouting",
+    "text": "Little mushrooms sprout at their feet when they stand still too long."
+   },
+   "names": {
+    "style": "syllables",
+    "first": [
+     "Pob",
+     "Mur",
+     "Fen",
+     "Tuft",
+     "Bram",
+     "Mos",
+     "Lop",
+     "Wim",
+     "Nub",
+     "Pell",
+     "Dob",
+     "Sorrel"
+    ],
+    "second": [
+     "ble",
+     "kin",
+     "rew",
+     "wort",
+     "cap",
+     "ny",
+     "low",
+     "sel",
+     "bit",
+     "moss",
+     "ling",
+     "y"
+    ]
+   }
+  },
+  "cindrel": {
+   "id": "cindrel",
+   "name": "Cindrel",
+   "plural": "Cindrel",
+   "home": "Ash Halls",
+   "home_short": "Ash Halls",
+   "tagline": "The forge still burns.",
+   "lore_short": "The forge expedition went deepest before the Silence. Ember-hot blood under basalt skin.",
+   "lore": [
+    "The forge expedition went deepest before the Silence. They stoked the Wells' fires and stayed to keep them burning. Ember-blood runs under basalt skin. They are hot-tempered, generous, and afraid of nothing except water. They will not go near the ocean.",
+    "The cities sent smiths down to tend the great fires that drove the Wells' machinery, and when everything else stopped, the fires did not — the Cindrel would not let them. Two hundred years of breathing forge-air turned their blood to slow embers and their skin to cooling stone. A Cindrel's cracks glow brighter when they are angry, which is often, and dimmer when they are ashamed, which they will deny. They count their history in rekindlings: every time the great fire nearly died and someone fed it.",
+    "Cindrel give gifts loudly and take offence quickly, and both pass like weather. They respect Hollin, who make things that last, and quarrel with Murrow, whose halls they once tried to light. They think Vessari are beautiful and too easily broken, and they are oddly gentle with the Hushed. They want the world above to know who kept the fires burning while it slept. They fear water: the hiss of it, the way it steals heat, the way an ember goes black and does not come back."
+   ],
+   "fear": "Water. The hiss of it, and the ember that goes black and does not come back.",
+   "wants": "For the world above to know who kept the fires burning.",
+   "silhouette": "angular, squared shoulders, heavy forearms",
+   "avg_height": 68,
+   "height_offset": 1,
+   "posture": {
+    "lean_idle": 0,
+    "lean_move": 1,
+    "head_bob": 0.5,
+    "arm_swing": 1.0,
+    "shoulder_tilt": 0,
+    "idle_fps": 5.0,
+    "reaction_delay": 0.0,
+    "drift": false,
+    "feel": "sharp, angular, quick, squared shoulders"
+   },
+   "add": {
+    "max_mana": -40
+   },
+   "pct": {
+    "lava_taken": -0.5,
+    "damage": 0.1,
+    "light_radius": 0.1,
+    "life_regen": -0.5
+   },
+   "final": {},
+   "flags": [
+    "immune_burn"
+   ],
+   "situational": [
+    {
+     "when": "in_water",
+     "pct": {
+      "move_speed": -0.3
+     },
+     "add": {
+      "hazard_dps": 2
+     },
+     "source": "trait:quenched"
+    }
+   ],
+   "traits": [
+    {
+     "id": "ember_blood",
+     "name": "Ember Blood",
+     "kind": "positive",
+     "text": "Your blood is slow fire. Flame cannot burn what is already burning, and lava is merely very warm.",
+     "effect": "Immune to burning; half lava damage",
+     "mods": {
+      "pct": {
+       "lava_taken": -0.5
+      }
+     },
+     "flags": [
+      "immune_burn"
+     ],
+     "situational": [],
+     "needs_hook": null,
+     "fallback": null,
+     "budget_parts": [
+      [
+       "immunity",
+       2
+      ],
+      [
+       "half_lava",
+       1
+      ]
+     ],
+     "budget": 3
+    },
+    {
+     "id": "forge_temper",
+     "name": "Forge Temper",
+     "kind": "positive",
+     "text": "Two centuries of hammer-work in your shoulders. You hit like the anvil hits back.",
+     "effect": "+10% damage",
+     "mods": {
+      "pct": {
+       "damage": 0.1
+      }
+     },
+     "flags": [],
+     "situational": [],
+     "needs_hook": null,
+     "fallback": null,
+     "budget_parts": [
+      [
+       "damage",
+       2.0
+      ]
+     ],
+     "budget": 2.0
+    },
+    {
+     "id": "warm_glow",
+     "name": "Warm Glow",
+     "kind": "positive",
+     "text": "Your cracks shed a little light of their own. The dark keeps a polite distance.",
+     "effect": "+10% light radius",
+     "mods": {
+      "pct": {
+       "light_radius": 0.1
+      }
+     },
+     "flags": [],
+     "situational": [],
+     "needs_hook": "light",
+     "fallback": {
+      "effect": "+2 defense",
+      "mods": {
+       "add": {
+        "defense": 2
+       }
+      },
+      "budget_parts": [
+       [
+        "defense",
+        1.0
+       ]
+      ],
+      "budget": 1.0
+     },
+     "budget_parts": [
+      [
+       "light_radius",
+       1.0
+      ]
+     ],
+     "budget": 1.0
+    },
+    {
+     "id": "quenched",
+     "name": "Quenched",
+     "kind": "negative",
+     "text": "Water steals your heat. In it you slow, hiss, and hurt.",
+     "effect": "In water: -30% move speed and 2 damage per second",
+     "mods": {},
+     "flags": [],
+     "situational": [
+      {
+       "when": "in_water",
+       "pct": {
+        "move_speed": -0.3
+       },
+       "add": {
+        "hazard_dps": 2
+       }
+      }
+     ],
+     "needs_hook": null,
+     "fallback": null,
+     "budget_parts": [
+      [
+       "quenched",
+       -3
+      ]
+     ],
+     "budget": -3
+    },
+    {
+     "id": "ashen_mind",
+     "name": "Ashen Mind",
+     "kind": "negative",
+     "text": "The forge burned the patience for spellwork out of you.",
+     "effect": "-40 max mana",
+     "mods": {
+      "add": {
+       "max_mana": -40
+      }
+     },
+     "flags": [],
+     "situational": [],
+     "needs_hook": null,
+     "fallback": null,
+     "budget_parts": [
+      [
+       "max_mana",
+       -2.0
+      ]
+     ],
+     "budget": -2.0
+    },
+    {
+     "id": "slow_mend",
+     "name": "Slow Mend",
+     "kind": "negative",
+     "text": "Stone cools slowly and heals slower. A Cindrel wears a wound for a long time.",
+     "effect": "-50% life regeneration",
+     "mods": {
+      "pct": {
+       "life_regen": -0.5
+      }
+     },
+     "flags": [],
+     "situational": [],
+     "needs_hook": null,
+     "fallback": null,
+     "budget_parts": [
+      [
+       "life_regen",
+       -1.0
+      ]
+     ],
+     "budget": -1.0
+    }
+   ],
+   "budget": {
+    "positive": 6.0,
+    "negative": -6.0,
+    "net": 0.0
+   },
+   "looks": {
+    "skins": [
+     "skin_cindrel_basalt",
+     "skin_cindrel_charcoal",
+     "skin_cindrel_ash",
+     "skin_cindrel_iron_red",
+     "skin_cindrel_rust",
+     "skin_cindrel_obsidian_violet",
+     "skin_cindrel_ember_brown",
+     "skin_cindrel_slag"
+    ],
+    "skin_default": "skin_cindrel_basalt",
+    "patterns": [
+     "cindrel_cracked",
+     "cindrel_ash_scaled",
+     "cindrel_ember_freckles"
+    ],
+    "pattern_colors": [
+     "pat_cindrel_ember",
+     "pat_cindrel_gold",
+     "pat_cindrel_white_hot",
+     "pat_cindrel_violet"
+    ],
+    "heads": {
+     "male": [
+      "cindrel_m_angular",
+      "cindrel_m_square",
+      "cindrel_m_hawk",
+      "cindrel_m_long"
+     ],
+     "female": [
+      "cindrel_f_angular",
+      "cindrel_f_square",
+      "cindrel_f_hawk",
+      "cindrel_f_long"
+     ]
+    },
+    "ears": [
+     "cindrel_swept_short",
+     "cindrel_swept_long",
+     "cindrel_split",
+     "cindrel_hooked"
+    ],
+    "features": [
+     "cindrel_short_horns",
+     "cindrel_swept_horns",
+     "cindrel_ember_crest"
+    ],
+    "feature_colors": [
+     "feat_cindrel_bone",
+     "feat_cindrel_obsidian",
+     "feat_cindrel_ember",
+     "feat_cindrel_brass"
+    ],
+    "eye_colors": [
+     "eye_cindrel_ember",
+     "eye_cindrel_gold"
+    ],
+    "hair_colors": [
+     "hair_cindrel_char",
+     "hair_cindrel_ember_red"
+    ]
+   },
+   "defaults": {
+    "skin": "skin_cindrel_basalt",
+    "pattern": "none",
+    "pattern_color": "pat_cindrel_ember",
+    "head_male": "cindrel_m_angular",
+    "head_female": "cindrel_f_angular",
+    "ears": "cindrel_swept_short",
+    "feature": "cindrel_short_horns",
+    "feature_color": "feat_cindrel_bone",
+    "eye_color": "eye_cindrel_ember",
+    "hair_color": "hair_cindrel_char"
+   },
+   "starting_item": {
+    "id": "ember_flask",
+    "count": 1
+   },
+   "signature": {
+    "id": "ember_sparks",
+    "name": "Steam and sparks",
+    "text": "Ember sparks drift off them while they are in water."
+   },
+   "names": {
+    "style": "syllables",
+    "first": [
+     "Ash",
+     "Kal",
+     "Vor",
+     "Tyr",
+     "Bra",
+     "Ign",
+     "Sco",
+     "Har",
+     "Ember",
+     "Ruk",
+     "Sev",
+     "Ka"
+    ],
+    "second": [
+     "ka",
+     "rek",
+     "dra",
+     "ix",
+     "tor",
+     "ven",
+     "ssa",
+     "rin",
+     "ash",
+     "gar",
+     "ra",
+     "zen"
+    ]
+   }
+  },
+  "hushed": {
+   "id": "hushed",
+   "name": "Hushed",
+   "plural": "Hushed",
+   "home": "The Mouth",
+   "home_short": "The Mouth",
+   "tagline": "...where was I?",
+   "lore_short": "Not descendants: people standing at a Well the night it sealed, swallowed and spat back out by the hum, unaged and memoryless.",
+   "lore": [
+    "Not descendants. People standing at a Well the night it sealed, swallowed and spat back out by the hum. Unaged, memoryless. They do not remember their names. They do not remember why they are here. They see in the dark better than anyone, and they are uncomfortable in the sun. They are kind, quiet, and something is missing from them that will never come back.",
+    "They come up out of the Mouth one at a time, years apart, wearing clothes two centuries out of fashion, with ink-dark veins and eyes that have learned the dark too well. Some carry a ring or a letter they cannot read the meaning of. None of them carry a name, so they take one — from an object, a word they like the sound of, the first thing someone calls them. They are the same age they were the night the Well sealed. They will not say what they saw inside, because they do not know, and the not-knowing has a shape they can feel.",
+    "Every other people treats the Hushed as a question. Humans search their faces for family resemblance. Vessari try to sing the missing memory back and fail. Murrow feed them, Cindrel guard them, Hollin set them to work, because work is a kind of remembering. The Hushed want to find the moment they lost — or, failing that, to make enough new moments that the gap stops mattering. What they fear is the sun, which shows them too clearly, and the hum, which sometimes says their old name."
+   ],
+   "fear": "The sun, which shows them too clearly. And the hum, which sometimes says their old name.",
+   "wants": "To find the moment they lost — or to make enough new ones that the gap stops mattering.",
+   "silhouette": "thin, light, drifting posture",
+   "avg_height": 67,
+   "height_offset": 0,
+   "posture": {
+    "lean_idle": 0,
+    "lean_move": 0,
+    "head_bob": 0.5,
+    "arm_swing": 0.6,
+    "shoulder_tilt": -1,
+    "idle_fps": 3.4,
+    "reaction_delay": 0.08,
+    "drift": true,
+    "feel": "drifting, weightless, delayed reactions"
+   },
+   "add": {
+    "dark_floor": 0.2,
+    "max_life": -20
+   },
+   "pct": {
+    "notice_range": -0.3,
+    "move_speed": 0.1,
+    "knockback_taken": 0.25
+   },
+   "final": {},
+   "flags": [],
+   "situational": [
+    {
+     "when": "surface",
+     "pct": {
+      "damage": -0.1
+     },
+     "final": {
+      "life_regen": 0.0
+     },
+     "source": "trait:sunshy"
+    }
+   ],
+   "traits": [
+    {
+     "id": "nightsight",
+     "name": "Nightsight",
+     "kind": "positive",
+     "text": "The dark is not a stranger to you. Unlit places stay bright.",
+     "effect": "Unlit tiles stay at least 70% bright for you",
+     "mods": {
+      "add": {
+       "dark_floor": 0.2
+      }
+     },
+     "flags": [],
+     "situational": [],
+     "needs_hook": "light",
+     "fallback": {
+      "effect": "+10% move speed",
+      "mods": {
+       "pct": {
+        "move_speed": 0.1
+       }
+      },
+      "special": [],
+      "budget_parts": [
+       [
+        "move_speed",
+        2.0
+       ]
+      ],
+      "budget": 2.0
+     },
+     "budget_parts": [
+      [
+       "nightsight",
+       2
+      ]
+     ],
+     "budget": 2
+    },
+    {
+     "id": "quiet_step",
+     "name": "Quiet Step",
+     "kind": "positive",
+     "text": "You were swallowed by the hum and it left no sound on you. Things notice you late.",
+     "effect": "Enemies notice you at 70% of their usual range",
+     "mods": {
+      "pct": {
+       "notice_range": -0.3
+      }
+     },
+     "flags": [],
+     "situational": [],
+     "needs_hook": null,
+     "fallback": null,
+     "budget_parts": [
+      [
+       "quiet_step",
+       2
+      ]
+     ],
+     "budget": 2
+    },
+    {
+     "id": "light_footed",
+     "name": "Light-footed",
+     "kind": "positive",
+     "text": "You weigh less than you should, as if part of you never came back up.",
+     "effect": "+10% move speed",
+     "mods": {
+      "pct": {
+       "move_speed": 0.1
+      }
+     },
+     "flags": [],
+     "situational": [],
+     "needs_hook": null,
+     "fallback": null,
+     "budget_parts": [
+      [
+       "move_speed",
+       2.0
+      ]
+     ],
+     "budget": 2.0
+    },
+    {
+     "id": "hollow",
+     "name": "Hollow",
+     "kind": "negative",
+     "text": "Something is missing from you, and it was holding some of your life.",
+     "effect": "-20 max life",
+     "mods": {
+      "add": {
+       "max_life": -20
+      }
+     },
+     "flags": [],
+     "situational": [],
+     "needs_hook": null,
+     "fallback": null,
+     "budget_parts": [
+      [
+       "max_life",
+       -2.0
+      ]
+     ],
+     "budget": -2.0
+    },
+    {
+     "id": "sunshy",
+     "name": "Sunshy",
+     "kind": "negative",
+     "text": "Under open sky you feel watched, and you flinch from your own blows. Nothing mends up here.",
+     "effect": "On the surface: -10% damage, no life regeneration",
+     "mods": {},
+     "flags": [],
+     "situational": [
+      {
+       "when": "surface",
+       "pct": {
+        "damage": -0.1
+       },
+       "final": {
+        "life_regen": 0.0
+       }
+      }
+     ],
+     "needs_hook": null,
+     "fallback": null,
+     "budget_parts": [
+      [
+       "sunshy",
+       -3
+      ]
+     ],
+     "budget": -3
+    },
+    {
+     "id": "unanchored",
+     "name": "Unanchored",
+     "kind": "negative",
+     "text": "Nothing holds you to the ground but habit. A hard blow moves you further than it should.",
+     "effect": "+25% knockback taken",
+     "mods": {
+      "pct": {
+       "knockback_taken": 0.25
+      }
+     },
+     "flags": [],
+     "situational": [],
+     "needs_hook": null,
+     "fallback": null,
+     "budget_parts": [
+      [
+       "knockback_taken",
+       -1.0
+      ]
+     ],
+     "budget": -1.0
+    }
+   ],
+   "budget": {
+    "positive": 6.0,
+    "negative": -6.0,
+    "net": 0.0
+   },
+   "looks": {
+    "skins": [
+     "skin_hushed_pale_ash",
+     "skin_hushed_bone",
+     "skin_hushed_grey_blue",
+     "skin_hushed_moon",
+     "skin_hushed_dusk_lilac",
+     "skin_hushed_smoke",
+     "skin_hushed_pale_slate",
+     "skin_hushed_paper"
+    ],
+    "skin_default": "skin_hushed_pale_ash",
+    "patterns": [
+     "hushed_ink_veined",
+     "hushed_clear_pale",
+     "hushed_hollow_shadows"
+    ],
+    "pattern_colors": [
+     "pat_hushed_ink",
+     "pat_hushed_violet",
+     "pat_hushed_teal",
+     "pat_hushed_ash"
+    ],
+    "heads": {
+     "male": [
+      "hushed_m_gaunt",
+      "hushed_m_oval",
+      "hushed_m_narrow",
+      "hushed_m_soft"
+     ],
+     "female": [
+      "hushed_f_gaunt",
+      "hushed_f_oval",
+      "hushed_f_narrow",
+      "hushed_f_soft"
+     ]
+    },
+    "ears": [
+     "hushed_round_small",
+     "hushed_round_large",
+     "hushed_lobed",
+     "hushed_notched"
+    ],
+    "features": [
+     "hushed_ink_mask",
+     "hushed_hollow_eyes",
+     "hushed_veil_mark"
+    ],
+    "feature_colors": [
+     "feat_hushed_ink",
+     "feat_hushed_violet",
+     "feat_hushed_ash",
+     "feat_hushed_teal"
+    ],
+    "eye_colors": [
+     "eye_hushed_void",
+     "eye_hushed_ash"
+    ],
+    "hair_colors": [
+     "hair_hushed_ink",
+     "hair_hushed_white"
+    ]
+   },
+   "defaults": {
+    "skin": "skin_hushed_pale_ash",
+    "pattern": "none",
+    "pattern_color": "pat_hushed_ink",
+    "head_male": "hushed_m_gaunt",
+    "head_female": "hushed_f_gaunt",
+    "ears": "hushed_round_small",
+    "feature": "hushed_ink_mask",
+    "feature_color": "feat_hushed_ink",
+    "eye_color": "eye_hushed_void",
+    "hair_color": "hair_hushed_ink"
+   },
+   "starting_item": {
+    "id": "hum_stone",
+    "count": 1
+   },
+   "signature": {
+    "id": "lagging_shadow",
+    "name": "Late shadow",
+    "text": "Their shadow lags 0.2 seconds behind them."
+   },
+   "names": {
+    "style": "list",
+    "list": [
+     "Moth",
+     "Vesper",
+     "Quill",
+     "Lull",
+     "Wick",
+     "Seam",
+     "Murmur",
+     "Dusk",
+     "Pale",
+     "Thread",
+     "Echo",
+     "Still",
+     "Lantern",
+     "Seventh",
+     "Thimble",
+     "Grey",
+     "Later",
+     "Hush",
+     "Keep",
+     "Margin",
+     "Nobody",
+     "Ink",
+     "Ash",
+     "Hem"
+    ]
+   }
+  }
+ }
+}

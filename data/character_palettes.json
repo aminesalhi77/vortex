@@ -1,0 +1,1639 @@
+{
+ "format": "vortex.character_palettes",
+ "version": 1,
+ "doc": "15_character_creation.md §2.2. Ramps run darkest -> lightest, generated with the hue-shift ramp() of docs/skills/character-customization.md and stored as final hex.",
+ "texture": {
+  "width": 8,
+  "height": 32,
+  "row": "slot",
+  "column": "shade"
+ },
+ "slots": [
+  {
+   "index": 0,
+   "id": "fixed",
+   "shades": 3,
+   "fed_by": "outline #1a1a2e, white, deep shadow"
+  },
+  {
+   "index": 1,
+   "id": "skin",
+   "shades": 6,
+   "fed_by": "skin tone"
+  },
+  {
+   "index": 2,
+   "id": "pattern_a",
+   "shades": 3,
+   "fed_by": "skin pattern 1 (selected = pattern colour, else = skin 2-4)"
+  },
+  {
+   "index": 3,
+   "id": "pattern_b",
+   "shades": 3,
+   "fed_by": "skin pattern 2"
+  },
+  {
+   "index": 4,
+   "id": "pattern_c",
+   "shades": 3,
+   "fed_by": "skin pattern 3"
+  },
+  {
+   "index": 5,
+   "id": "lips",
+   "shades": 3,
+   "fed_by": "mouth colour (natural = skin 1-3)"
+  },
+  {
+   "index": 6,
+   "id": "hair",
+   "shades": 6,
+   "fed_by": "hair colour"
+  },
+  {
+   "index": 7,
+   "id": "hair_highlight",
+   "shades": 3,
+   "fed_by": "tips (columns 0-2) and streak (columns 3-5); the unselected group = hair 2-4"
+  },
+  {
+   "index": 8,
+   "id": "brows",
+   "shades": 3,
+   "fed_by": "brow colour (default = hair)"
+  },
+  {
+   "index": 9,
+   "id": "facial_hair",
+   "shades": 4,
+   "fed_by": "facial hair colour (default = hair)"
+  },
+  {
+   "index": 10,
+   "id": "iris",
+   "shades": 3,
+   "fed_by": "eye colour"
+  },
+  {
+   "index": 11,
+   "id": "sclera",
+   "shades": 2,
+   "fed_by": "white; Hushed void eye = dark"
+  },
+  {
+   "index": 12,
+   "id": "hand",
+   "shades": 4,
+   "fed_by": "hands: bare = skin, gloves = leather, bracers = skin"
+  },
+  {
+   "index": 13,
+   "id": "wrist",
+   "shades": 4,
+   "fed_by": "hands: bare/gloves = like hand, bracers = leather + metal"
+  },
+  {
+   "index": 14,
+   "id": "cloth_main",
+   "shades": 6,
+   "fed_by": "top main colour"
+  },
+  {
+   "index": 15,
+   "id": "cloth_trim",
+   "shades": 4,
+   "fed_by": "trim: neckwear, shirt under vest, hems"
+  },
+  {
+   "index": 16,
+   "id": "cloth_bottom",
+   "shades": 5,
+   "fed_by": "bottom colour"
+  },
+  {
+   "index": 17,
+   "id": "leather",
+   "shades": 5,
+   "fed_by": "belts, straps, boots"
+  },
+  {
+   "index": 18,
+   "id": "metal",
+   "shades": 4,
+   "fed_by": "buckles, studs, jewellery"
+  },
+  {
+   "index": 19,
+   "id": "ink",
+   "shades": 3,
+   "fed_by": "marking ink"
+  },
+  {
+   "index": 20,
+   "id": "feature",
+   "shades": 5,
+   "fed_by": "race feature colour"
+  },
+  {
+   "index": 21,
+   "id": "glow",
+   "shades": 3,
+   "fed_by": "emissive; drawn again by Glow"
+  },
+  {
+   "index": 22,
+   "id": "armor_helmet_main",
+   "shades": 6,
+   "fed_by": "armor (task 38 v2)"
+  },
+  {
+   "index": 23,
+   "id": "armor_helmet_accent",
+   "shades": 6,
+   "fed_by": "armor"
+  },
+  {
+   "index": 24,
+   "id": "armor_chest_main",
+   "shades": 6,
+   "fed_by": "armor"
+  },
+  {
+   "index": 25,
+   "id": "armor_chest_accent",
+   "shades": 6,
+   "fed_by": "armor"
+  },
+  {
+   "index": 26,
+   "id": "armor_legs_main",
+   "shades": 6,
+   "fed_by": "armor"
+  },
+  {
+   "index": 27,
+   "id": "armor_legs_accent",
+   "shades": 6,
+   "fed_by": "armor"
+  },
+  {
+   "index": 28,
+   "id": "armor_boots_main",
+   "shades": 6,
+   "fed_by": "armor"
+  },
+  {
+   "index": 29,
+   "id": "armor_boots_accent",
+   "shades": 6,
+   "fed_by": "armor"
+  },
+  {
+   "index": 30,
+   "id": "hair_back",
+   "shades": 6,
+   "fed_by": "HairBack pixels: hair colour, or the highlight colour for two-tone"
+  },
+  {
+   "index": 31,
+   "id": "reserved_31",
+   "shades": 0,
+   "fed_by": "reserved (dyes)"
+  }
+ ],
+ "pick": {
+  "6": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "5": [
+   0,
+   1,
+   2,
+   4,
+   5
+  ],
+  "4": [
+   0,
+   2,
+   3,
+   5
+  ],
+  "3": [
+   1,
+   3,
+   5
+  ],
+  "2": [
+   3,
+   5
+  ]
+ },
+ "derive": {
+  "pattern_unselected": {
+   "from": "skin",
+   "pick": [
+    2,
+    3,
+    4
+   ],
+   "text": "pattern pixels are painted only over skin shades 2-4, so an unselected pattern is invisible"
+  },
+  "lips_natural": {
+   "from": "skin",
+   "pick": [
+    1,
+    2,
+    3
+   ]
+  },
+  "hand_bare": {
+   "from": "skin",
+   "pick": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "hand_gloves": {
+   "from": "leather",
+   "pick": [
+    0,
+    1,
+    3,
+    4
+   ]
+  },
+  "wrist_bracers": {
+   "from_leather": [
+    0,
+    1,
+    3
+   ],
+   "from_metal": [
+    3
+   ]
+  },
+  "brows": {
+   "from": "hair",
+   "pick": [
+    0,
+    1,
+    3
+   ]
+  },
+  "facial_hair": {
+   "from": "hair",
+   "pick": [
+    0,
+    1,
+    3,
+    4
+   ]
+  },
+  "hair_highlight": {
+   "groups": {
+    "tips": [
+     0,
+     1,
+     2
+    ],
+    "streak": [
+     3,
+     4,
+     5
+    ]
+   },
+   "unselected_from": "hair",
+   "pick": [
+    2,
+    3,
+    4
+   ],
+   "text": "highlight pixels are painted only over hair shades 2-4 (like patterns), in the column group of their type; two-tone recolours slot 30 hair_back"
+  },
+  "cloth_trim": {
+   "from": "cloth",
+   "pick": [
+    1,
+    2,
+    4,
+    5
+   ]
+  },
+  "cloth_bottom": {
+   "from": "cloth",
+   "pick": [
+    0,
+    1,
+    2,
+    4,
+    5
+   ]
+  },
+  "glow": {
+   "text": "glowing pattern selected -> its pattern colour lightened; else glowing feature -> feature colour 2-4; else feature/skin",
+   "lighten": 0.1,
+   "feature_pick": [
+    2,
+    3,
+    4
+   ]
+  }
+ },
+ "families": {
+  "skin": [
+   "skin_human_porcelain",
+   "skin_human_fair",
+   "skin_human_light_olive",
+   "skin_human_tan",
+   "skin_human_olive",
+   "skin_human_brown",
+   "skin_human_dark_brown",
+   "skin_human_deep",
+   "skin_hollin_grey_ochre",
+   "skin_hollin_slate",
+   "skin_hollin_sandstone",
+   "skin_hollin_granite",
+   "skin_hollin_flint",
+   "skin_hollin_rust_stone",
+   "skin_hollin_chalk",
+   "skin_hollin_basalt_grey",
+   "skin_vessari_frost",
+   "skin_vessari_lilac",
+   "skin_vessari_pale_cyan",
+   "skin_vessari_rose_quartz",
+   "skin_vessari_smoky_quartz",
+   "skin_vessari_amethyst",
+   "skin_vessari_aquamarine",
+   "skin_vessari_pearl",
+   "skin_murrow_moss",
+   "skin_murrow_fawn",
+   "skin_murrow_mushroom_grey",
+   "skin_murrow_lichen",
+   "skin_murrow_olive_pale",
+   "skin_murrow_umber_pale",
+   "skin_murrow_lavender_grey",
+   "skin_murrow_spore_cream",
+   "skin_cindrel_basalt",
+   "skin_cindrel_charcoal",
+   "skin_cindrel_ash",
+   "skin_cindrel_iron_red",
+   "skin_cindrel_rust",
+   "skin_cindrel_obsidian_violet",
+   "skin_cindrel_ember_brown",
+   "skin_cindrel_slag",
+   "skin_hushed_pale_ash",
+   "skin_hushed_bone",
+   "skin_hushed_grey_blue",
+   "skin_hushed_moon",
+   "skin_hushed_dusk_lilac",
+   "skin_hushed_smoke",
+   "skin_hushed_pale_slate",
+   "skin_hushed_paper"
+  ],
+  "pattern_color": [
+   "pat_human_sienna",
+   "pat_human_rose",
+   "pat_human_umber",
+   "pat_human_sand",
+   "pat_hollin_gold",
+   "pat_hollin_quartz",
+   "pat_hollin_copper",
+   "pat_hollin_iron",
+   "pat_vessari_prism",
+   "pat_vessari_milk",
+   "pat_vessari_violet",
+   "pat_vessari_teal",
+   "pat_murrow_spore",
+   "pat_murrow_cream",
+   "pat_murrow_teal",
+   "pat_murrow_violet",
+   "pat_cindrel_ember",
+   "pat_cindrel_gold",
+   "pat_cindrel_white_hot",
+   "pat_cindrel_violet",
+   "pat_hushed_ink",
+   "pat_hushed_violet",
+   "pat_hushed_teal",
+   "pat_hushed_ash"
+  ],
+  "feature_color": [
+   "feat_hollin_iron",
+   "feat_hollin_quartz",
+   "feat_hollin_copper",
+   "feat_hollin_jade",
+   "feat_vessari_frost",
+   "feat_vessari_rose",
+   "feat_vessari_violet",
+   "feat_vessari_gold",
+   "feat_murrow_spore",
+   "feat_murrow_cream",
+   "feat_murrow_rust",
+   "feat_murrow_teal",
+   "feat_cindrel_bone",
+   "feat_cindrel_obsidian",
+   "feat_cindrel_ember",
+   "feat_cindrel_brass",
+   "feat_hushed_ink",
+   "feat_hushed_violet",
+   "feat_hushed_ash",
+   "feat_hushed_teal"
+  ],
+  "eye_color": [
+   "eye_brown",
+   "eye_hazel",
+   "eye_green",
+   "eye_blue",
+   "eye_grey",
+   "eye_amber",
+   "eye_hollin_flint",
+   "eye_hollin_ochre",
+   "eye_vessari_prism",
+   "eye_vessari_violet",
+   "eye_murrow_spore_orange",
+   "eye_murrow_moss",
+   "eye_cindrel_ember",
+   "eye_cindrel_gold",
+   "eye_hushed_void",
+   "eye_hushed_ash"
+  ],
+  "hair_color": [
+   "hair_black",
+   "hair_dark_brown",
+   "hair_brown",
+   "hair_chestnut",
+   "hair_auburn",
+   "hair_copper",
+   "hair_golden",
+   "hair_ash_blond",
+   "hair_grey",
+   "hair_white",
+   "hair_hollin_slate",
+   "hair_hollin_dust_white",
+   "hair_vessari_pale_cyan",
+   "hair_vessari_lilac",
+   "hair_murrow_moss",
+   "hair_murrow_fawn",
+   "hair_cindrel_char",
+   "hair_cindrel_ember_red",
+   "hair_hushed_ink",
+   "hair_hushed_white"
+  ],
+  "cloth": [
+   "cloth_teal",
+   "cloth_rust",
+   "cloth_bone",
+   "cloth_charcoal",
+   "cloth_umber",
+   "cloth_moss",
+   "cloth_navy",
+   "cloth_wine",
+   "cloth_ochre",
+   "cloth_slate",
+   "cloth_plum",
+   "cloth_sand"
+  ],
+  "leather": [
+   "leather_brown",
+   "leather_dark",
+   "leather_tan",
+   "leather_black",
+   "leather_red"
+  ],
+  "metal": [
+   "metal_iron",
+   "metal_brass",
+   "metal_silver",
+   "metal_copper"
+  ],
+  "ink": [
+   "ink_soot",
+   "ink_woad",
+   "ink_ochre",
+   "ink_crimson",
+   "ink_verdigris",
+   "ink_chalk"
+  ],
+  "lip_color": [
+   "lip_rose",
+   "lip_berry",
+   "lip_umber",
+   "lip_ash"
+  ],
+  "sclera": [
+   "sclera_white",
+   "sclera_void"
+  ]
+ },
+ "ramps": {
+  "skin_human_porcelain": [
+   "#d27d69",
+   "#e0a18b",
+   "#ecc3ae",
+   "#f5e2d4",
+   "#fbf5ef",
+   "#fdfbf8"
+  ],
+  "skin_human_fair": [
+   "#c6674c",
+   "#d58c6d",
+   "#e2ae8e",
+   "#eccdb4",
+   "#f4e8da",
+   "#faf6f0"
+  ],
+  "skin_human_light_olive": [
+   "#a25f44",
+   "#be7d57",
+   "#ce9e76",
+   "#dabb98",
+   "#e5d5bc",
+   "#f2ecdf"
+  ],
+  "skin_human_tan": [
+   "#764537",
+   "#995d43",
+   "#b87a53",
+   "#c59a74",
+   "#d1b797",
+   "#ded0b9"
+  ],
+  "skin_human_olive": [
+   "#53382d",
+   "#74503c",
+   "#956b4a",
+   "#b0895e",
+   "#bda57f",
+   "#cbbea0"
+  ],
+  "skin_human_brown": [
+   "#351f1a",
+   "#563528",
+   "#794d35",
+   "#996843",
+   "#b28759",
+   "#bfa37c"
+  ],
+  "skin_human_dark_brown": [
+   "#160c0a",
+   "#361f18",
+   "#593525",
+   "#7a4e33",
+   "#986b43",
+   "#b18959"
+  ],
+  "skin_human_deep": [
+   "#110909",
+   "#1c100d",
+   "#392119",
+   "#5a3828",
+   "#785238",
+   "#956f4a"
+  ],
+  "skin_hollin_grey_ochre": [
+   "#605145",
+   "#7c6a57",
+   "#99866a",
+   "#ac9f86",
+   "#beb7a2",
+   "#d1cebf"
+  ],
+  "skin_hollin_slate": [
+   "#3a3c42",
+   "#4f535b",
+   "#646b75",
+   "#7b838e",
+   "#959ca3",
+   "#aeb4b8"
+  ],
+  "skin_hollin_sandstone": [
+   "#835944",
+   "#a47451",
+   "#b9926b",
+   "#c8af8b",
+   "#d6c8ac",
+   "#e5decd"
+  ],
+  "skin_hollin_granite": [
+   "#514e4d",
+   "#696664",
+   "#817e7a",
+   "#989692",
+   "#afaeaa",
+   "#c6c5c3"
+  ],
+  "skin_hollin_flint": [
+   "#242426",
+   "#3b3b3f",
+   "#525257",
+   "#6a686f",
+   "#828087",
+   "#9a989d"
+  ],
+  "skin_hollin_rust_stone": [
+   "#472b26",
+   "#684035",
+   "#895743",
+   "#a97252",
+   "#b79172",
+   "#c5ae93"
+  ],
+  "skin_hollin_chalk": [
+   "#a39182",
+   "#b8ab9c",
+   "#ccc4b6",
+   "#dfdbd2",
+   "#f3f2ee",
+   "#f6f6f3"
+  ],
+  "skin_hollin_basalt_grey": [
+   "#151617",
+   "#2c2d30",
+   "#424449",
+   "#585b61",
+   "#6f7379",
+   "#878b90"
+  ],
+  "skin_vessari_frost": [
+   "#81add4",
+   "#a2c9e2",
+   "#c4e1ee",
+   "#e9f5f9",
+   "#eff9fa",
+   "#f7fcfc"
+  ],
+  "skin_vessari_lilac": [
+   "#7963c1",
+   "#9a82d1",
+   "#baa2df",
+   "#d7c5eb",
+   "#f0e9f7",
+   "#f6f0f9"
+  ],
+  "skin_vessari_pale_cyan": [
+   "#549dc3",
+   "#74b9d2",
+   "#95d2e0",
+   "#b9e5ea",
+   "#def4f4",
+   "#f0faf9"
+  ],
+  "skin_vessari_rose_quartz": [
+   "#cd6c9b",
+   "#db8cac",
+   "#e8aec1",
+   "#f2d3db",
+   "#faeff1",
+   "#fcf7f7"
+  ],
+  "skin_vessari_smoky_quartz": [
+   "#5e5253",
+   "#776767",
+   "#907f7e",
+   "#a69997",
+   "#bbb3b0",
+   "#d0ccca"
+  ],
+  "skin_vessari_amethyst": [
+   "#513c84",
+   "#6b48a8",
+   "#8a60bf",
+   "#a981cc",
+   "#c4a4d8",
+   "#dbc6e5"
+  ],
+  "skin_vessari_aquamarine": [
+   "#429699",
+   "#50b9b5",
+   "#6fc9bf",
+   "#91d6c8",
+   "#b5e1d5",
+   "#d7eee6"
+  ],
+  "skin_vessari_pearl": [
+   "#bea692",
+   "#d1c0ae",
+   "#e2d9cb",
+   "#f3f0e9",
+   "#f8f6f2",
+   "#fbfbf9"
+  ],
+  "skin_murrow_moss": [
+   "#3c4d31",
+   "#556c42",
+   "#708a52",
+   "#8da567",
+   "#a6b586",
+   "#bec5a4"
+  ],
+  "skin_murrow_fawn": [
+   "#855a43",
+   "#a77550",
+   "#bc936b",
+   "#cab08b",
+   "#d8c9ad",
+   "#e6e0cd"
+  ],
+  "skin_murrow_mushroom_grey": [
+   "#685c56",
+   "#83746a",
+   "#9a8d81",
+   "#afa69b",
+   "#c4bfb6",
+   "#d8d6d0"
+  ],
+  "skin_murrow_lichen": [
+   "#62754a",
+   "#7f945b",
+   "#9bab72",
+   "#b4bd90",
+   "#c9cdae",
+   "#dedfcc"
+  ],
+  "skin_murrow_olive_pale": [
+   "#767a51",
+   "#979862",
+   "#adab7c",
+   "#bfba99",
+   "#d1ccb7",
+   "#e2e0d4"
+  ],
+  "skin_murrow_umber_pale": [
+   "#58443c",
+   "#765c4e",
+   "#93765f",
+   "#a89279",
+   "#baac97",
+   "#ccc4b4"
+  ],
+  "skin_murrow_lavender_grey": [
+   "#656179",
+   "#7e7693",
+   "#988fa8",
+   "#b2aabd",
+   "#cbc4d1",
+   "#e3dfe5"
+  ],
+  "skin_murrow_spore_cream": [
+   "#be9b73",
+   "#cfb791",
+   "#dfd0b0",
+   "#ece6d1",
+   "#f9f7f1",
+   "#fcfbf8"
+  ],
+  "skin_cindrel_basalt": [
+   "#151313",
+   "#2d2a2a",
+   "#464040",
+   "#5e5756",
+   "#766e6d",
+   "#8e8685"
+  ],
+  "skin_cindrel_charcoal": [
+   "#0d0c0c",
+   "#181617",
+   "#312d2e",
+   "#494344",
+   "#615a5b",
+   "#797171"
+  ],
+  "skin_cindrel_ash": [
+   "#403c3c",
+   "#585352",
+   "#716a69",
+   "#898280",
+   "#9f9b98",
+   "#b6b3b1"
+  ],
+  "skin_cindrel_iron_red": [
+   "#371b1c",
+   "#582c29",
+   "#7b3f36",
+   "#9b5744",
+   "#b3755c",
+   "#bf967e"
+  ],
+  "skin_cindrel_rust": [
+   "#49231f",
+   "#6c362b",
+   "#904c35",
+   "#b36842",
+   "#c18a62",
+   "#cca986"
+  ],
+  "skin_cindrel_obsidian_violet": [
+   "#0c0b0f",
+   "#241e2b",
+   "#3d3147",
+   "#574462",
+   "#72587d",
+   "#8e6e96"
+  ],
+  "skin_cindrel_ember_brown": [
+   "#1b0f0e",
+   "#3b231c",
+   "#5d382a",
+   "#7d5138",
+   "#9b6e49",
+   "#b18b63"
+  ],
+  "skin_cindrel_slag": [
+   "#201e1c",
+   "#393532",
+   "#524e47",
+   "#6b665d",
+   "#848073",
+   "#9a978c"
+  ],
+  "skin_hushed_pale_ash": [
+   "#988c88",
+   "#aea5a0",
+   "#c4beb9",
+   "#dad6d3",
+   "#efeeec",
+   "#f6f5f4"
+  ],
+  "skin_hushed_bone": [
+   "#ad9780",
+   "#c1b19c",
+   "#d4cab8",
+   "#e6e1d5",
+   "#f7f6f2",
+   "#fbfaf9"
+  ],
+  "skin_hushed_grey_blue": [
+   "#5e677f",
+   "#738099",
+   "#8d9bae",
+   "#a8b5c1",
+   "#c4ced4",
+   "#e0e5e8"
+  ],
+  "skin_hushed_moon": [
+   "#a0a6b7",
+   "#babecc",
+   "#d5d7e0",
+   "#f0f1f4",
+   "#f6f7f8",
+   "#fcfcfd"
+  ],
+  "skin_hushed_dusk_lilac": [
+   "#6e6488",
+   "#887ba0",
+   "#a396b5",
+   "#bdb1c8",
+   "#d5cddb",
+   "#ede9ef"
+  ],
+  "skin_hushed_smoke": [
+   "#545357",
+   "#6b6a6f",
+   "#838187",
+   "#9b999e",
+   "#b3b1b5",
+   "#cbc9cc"
+  ],
+  "skin_hushed_pale_slate": [
+   "#676d79",
+   "#7d8592",
+   "#969fa8",
+   "#b0b7bd",
+   "#cacfd2",
+   "#e4e6e8"
+  ],
+  "skin_hushed_paper": [
+   "#bea895",
+   "#d1c3b1",
+   "#e3dbce",
+   "#f4f2ec",
+   "#f7f6f2",
+   "#fbfaf8"
+  ],
+  "pat_human_sienna": [
+   "#68372e",
+   "#9a5a3a",
+   "#b68a5b"
+  ],
+  "pat_human_rose": [
+   "#a85158",
+   "#c47a72",
+   "#d2afa1"
+  ],
+  "pat_human_umber": [
+   "#3e2922",
+   "#6a4a34",
+   "#8d734e"
+  ],
+  "pat_human_sand": [
+   "#c18564",
+   "#d8b48a",
+   "#e4d9bb"
+  ],
+  "pat_hollin_gold": [
+   "#be7a2f",
+   "#e0b44a",
+   "#e1d286"
+  ],
+  "pat_hollin_quartz": [
+   "#cec3b9",
+   "#e8e4dc",
+   "#f7f6f3"
+  ],
+  "pat_hollin_copper": [
+   "#964e3b",
+   "#c47a4a",
+   "#ccac7f"
+  ],
+  "pat_hollin_iron": [
+   "#2f3136",
+   "#4a4e58",
+   "#676f78"
+  ],
+  "pat_vessari_prism": [
+   "#94d0f6",
+   "#c8f4ff",
+   "#ecfdfd"
+  ],
+  "pat_vessari_milk": [
+   "#dccec7",
+   "#f4f0ec",
+   "#f7f6f2"
+  ],
+  "pat_vessari_violet": [
+   "#7c61de",
+   "#b48cf0",
+   "#e0c6f3"
+  ],
+  "pat_vessari_teal": [
+   "#44bcc0",
+   "#6ad8c8",
+   "#a0dfca"
+  ],
+  "pat_murrow_spore": [
+   "#badd50",
+   "#e8f07a",
+   "#f1eab6"
+  ],
+  "pat_murrow_cream": [
+   "#dcbf9a",
+   "#efe4c4",
+   "#faf8f0"
+  ],
+  "pat_murrow_teal": [
+   "#468d8e",
+   "#5ab8a8",
+   "#8ac5b0"
+  ],
+  "pat_murrow_violet": [
+   "#7855b7",
+   "#a87ad0",
+   "#ceabdc"
+  ],
+  "pat_cindrel_ember": [
+   "#da3812",
+   "#ff7a2a",
+   "#f4bb73"
+  ],
+  "pat_cindrel_gold": [
+   "#ed891f",
+   "#ffc84a",
+   "#f6e590"
+  ],
+  "pat_cindrel_white_hot": [
+   "#f6c994",
+   "#fff0c8",
+   "#fdfbec"
+  ],
+  "pat_cindrel_violet": [
+   "#732eee",
+   "#b45aff",
+   "#df9ff7"
+  ],
+  "pat_hushed_ink": [
+   "#0a0a0f",
+   "#1e1a2c",
+   "#3f3350"
+  ],
+  "pat_hushed_violet": [
+   "#3a3551",
+   "#5a4a7a",
+   "#81669b"
+  ],
+  "pat_hushed_teal": [
+   "#1d2e38",
+   "#2e5a64",
+   "#478888"
+  ],
+  "pat_hushed_ash": [
+   "#6a6870",
+   "#8a8690",
+   "#aaa6ad"
+  ],
+  "feat_hollin_iron": [
+   "#303238",
+   "#454851",
+   "#5a5e6a",
+   "#707682",
+   "#888f98"
+  ],
+  "feat_hollin_quartz": [
+   "#b0a195",
+   "#c4baae",
+   "#d8d2c8",
+   "#ebe9e3",
+   "#f6f6f3"
+  ],
+  "feat_hollin_copper": [
+   "#6e382d",
+   "#924e36",
+   "#b8693e",
+   "#c48c60",
+   "#cdab85"
+  ],
+  "feat_hollin_jade": [
+   "#3c6254",
+   "#4c8069",
+   "#5aa07a",
+   "#78b08c",
+   "#97bfa2"
+  ],
+  "feat_vessari_frost": [
+   "#77b2f4",
+   "#9ed2fb",
+   "#c8ecff",
+   "#ebf9fe",
+   "#f5fdfe"
+  ],
+  "feat_vessari_rose": [
+   "#df62a7",
+   "#eb83b3",
+   "#f4a8c4",
+   "#f8d2dd",
+   "#fceef1"
+  ],
+  "feat_vessari_violet": [
+   "#5736d8",
+   "#8157e6",
+   "#a87af0",
+   "#cba6f2",
+   "#e6d0f6"
+  ],
+  "feat_vessari_gold": [
+   "#d89136",
+   "#e6b457",
+   "#f0d27a",
+   "#f2e5a6",
+   "#f6f0d0"
+  ],
+  "feat_murrow_spore": [
+   "#a7cd39",
+   "#c6dc58",
+   "#e0e87a",
+   "#eceaa4",
+   "#f2eecc"
+  ],
+  "feat_murrow_cream": [
+   "#caa77e",
+   "#dac39c",
+   "#e8dcbc",
+   "#f3efdf",
+   "#f9f8f1"
+  ],
+  "feat_murrow_rust": [
+   "#693429",
+   "#8e4a33",
+   "#b4643a",
+   "#c48758",
+   "#cca77e"
+  ],
+  "feat_murrow_teal": [
+   "#3c7070",
+   "#49918b",
+   "#58b0a0",
+   "#7abcaa",
+   "#9ac9b8"
+  ],
+  "feat_cindrel_bone": [
+   "#b4977c",
+   "#c6b398",
+   "#d8ccb4",
+   "#e7e2d3",
+   "#f7f6f1"
+  ],
+  "feat_cindrel_obsidian": [
+   "#0c0b10",
+   "#221d2b",
+   "#3a2e48",
+   "#544163",
+   "#6f557d"
+  ],
+  "feat_cindrel_ember": [
+   "#b8260f",
+   "#ec3d09",
+   "#ff6a24",
+   "#f99a58",
+   "#f5c089"
+  ],
+  "feat_cindrel_brass": [
+   "#81562f",
+   "#a77637",
+   "#c89a44",
+   "#ceb56b",
+   "#d7cb91"
+  ],
+  "feat_hushed_ink": [
+   "#0a0a10",
+   "#101019",
+   "#1a1626",
+   "#312842",
+   "#4a3b5d"
+  ],
+  "feat_hushed_violet": [
+   "#222035",
+   "#372f53",
+   "#4e3e72",
+   "#69518d",
+   "#8567a4"
+  ],
+  "feat_hushed_ash": [
+   "#4e4d53",
+   "#65636c",
+   "#7c7884",
+   "#94909a",
+   "#aca9af"
+  ],
+  "feat_hushed_teal": [
+   "#0c1418",
+   "#1b3037",
+   "#285058",
+   "#397175",
+   "#4b9190"
+  ],
+  "eye_brown": [
+   "#321b15",
+   "#6a4024",
+   "#97723e"
+  ],
+  "eye_hazel": [
+   "#545329",
+   "#8a7a3a",
+   "#b0a25c"
+  ],
+  "eye_green": [
+   "#34583b",
+   "#4a8a4a",
+   "#7bab71"
+  ],
+  "eye_blue": [
+   "#2d406b",
+   "#3a6ea5",
+   "#67a2bf"
+  ],
+  "eye_grey": [
+   "#5a5e69",
+   "#7a8490",
+   "#a2abaf"
+  ],
+  "eye_amber": [
+   "#7e4d25",
+   "#c08a2a",
+   "#d0bd61"
+  ],
+  "eye_hollin_flint": [
+   "#2e3035",
+   "#4e525c",
+   "#707881"
+  ],
+  "eye_hollin_ochre": [
+   "#845835",
+   "#c09040",
+   "#cbbc7d"
+  ],
+  "eye_vessari_prism": [
+   "#6cbdf3",
+   "#a8ecff",
+   "#ecfdfd"
+  ],
+  "eye_vessari_violet": [
+   "#572dcf",
+   "#9a5ce8",
+   "#cfa1ea"
+  ],
+  "eye_murrow_spore_orange": [
+   "#ab4d20",
+   "#e88a2a",
+   "#e5c274"
+  ],
+  "eye_murrow_moss": [
+   "#45612b",
+   "#7a9a3a",
+   "#acb962"
+  ],
+  "eye_cindrel_ember": [
+   "#c22d10",
+   "#ff6a1a",
+   "#f3b56d"
+  ],
+  "eye_cindrel_gold": [
+   "#c97c20",
+   "#f0c040",
+   "#eddc8b"
+  ],
+  "eye_hushed_void": [
+   "#0b0a0f",
+   "#16121e",
+   "#3c2f48"
+  ],
+  "eye_hushed_ash": [
+   "#958e8b",
+   "#b8b4b0",
+   "#d9d8d6"
+  ],
+  "hair_black": [
+   "#0d0c0d",
+   "#161216",
+   "#1d1a1e",
+   "#2b252b",
+   "#3e353d",
+   "#50464e"
+  ],
+  "hair_dark_brown": [
+   "#110a09",
+   "#1b120f",
+   "#32221a",
+   "#493326",
+   "#5e4734",
+   "#735b42"
+  ],
+  "hair_brown": [
+   "#291812",
+   "#42281c",
+   "#5d3a24",
+   "#754f2e",
+   "#8c663a",
+   "#a17e48"
+  ],
+  "hair_chestnut": [
+   "#371713",
+   "#52251a",
+   "#6f3520",
+   "#8a4927",
+   "#a16133",
+   "#b87a3f"
+  ],
+  "hair_auburn": [
+   "#471614",
+   "#652119",
+   "#84301d",
+   "#a04323",
+   "#b85b2e",
+   "#c9773f"
+  ],
+  "hair_copper": [
+   "#733624",
+   "#914829",
+   "#b05e2d",
+   "#cb7834",
+   "#ce9454",
+   "#d3ab72"
+  ],
+  "hair_golden": [
+   "#a66d33",
+   "#c58937",
+   "#d3a44c",
+   "#daba68",
+   "#decc86",
+   "#e3d8a4"
+  ],
+  "hair_ash_blond": [
+   "#8e765c",
+   "#a28b6a",
+   "#b1a07e",
+   "#beb394",
+   "#cac4aa",
+   "#d6d3c0"
+  ],
+  "hair_grey": [
+   "#5f6064",
+   "#707176",
+   "#818187",
+   "#939398",
+   "#a5a5a9",
+   "#b7b7ba"
+  ],
+  "hair_white": [
+   "#c1b4a8",
+   "#d0c7bc",
+   "#dfd9d0",
+   "#edeae4",
+   "#f7f6f3",
+   "#fbfbf9"
+  ],
+  "hair_hollin_slate": [
+   "#34373f",
+   "#444752",
+   "#535966",
+   "#626b79",
+   "#727e8c",
+   "#86919b"
+  ],
+  "hair_hollin_dust_white": [
+   "#af9e8c",
+   "#beb19f",
+   "#cdc4b3",
+   "#dbd6c8",
+   "#e8e6dd",
+   "#f6f5f2"
+  ],
+  "hair_vessari_pale_cyan": [
+   "#6ab4d3",
+   "#82c9de",
+   "#9bdce8",
+   "#b7eaee",
+   "#d4f4f4",
+   "#effafa"
+  ],
+  "hair_vessari_lilac": [
+   "#8b6ccd",
+   "#a583d9",
+   "#bd9be3",
+   "#d3b7eb",
+   "#e5d3f1",
+   "#f5eef9"
+  ],
+  "hair_murrow_moss": [
+   "#354b26",
+   "#486430",
+   "#5e7d3a",
+   "#769545",
+   "#8eaa52",
+   "#a2b36b"
+  ],
+  "hair_murrow_fawn": [
+   "#835c46",
+   "#9d714f",
+   "#b1885d",
+   "#bc9f75",
+   "#c6b38e",
+   "#d0c5a7"
+  ],
+  "hair_cindrel_char": [
+   "#0e0b0e",
+   "#161314",
+   "#221c20",
+   "#352c30",
+   "#483c41",
+   "#5a4c51"
+  ],
+  "hair_cindrel_ember_red": [
+   "#751b1d",
+   "#95221d",
+   "#b7301e",
+   "#d44523",
+   "#da6940",
+   "#db8a62"
+  ],
+  "hair_hushed_ink": [
+   "#0b0a0f",
+   "#121018",
+   "#1a1622",
+   "#211c2b",
+   "#31293e",
+   "#443851"
+  ],
+  "hair_hushed_white": [
+   "#cac1b9",
+   "#dad4cc",
+   "#e9e5e0",
+   "#f6f5f3",
+   "#fafaf9",
+   "#ffffff"
+  ],
+  "cloth_teal": [
+   "#27474d",
+   "#316165",
+   "#3a7e7f",
+   "#459792",
+   "#52aca0",
+   "#6cb5a5"
+  ],
+  "cloth_rust": [
+   "#5b2820",
+   "#773727",
+   "#95492c",
+   "#b05f34",
+   "#c27944",
+   "#c79461"
+  ],
+  "cloth_bone": [
+   "#b69a7b",
+   "#c4af90",
+   "#d2c3a5",
+   "#ddd5bc",
+   "#e8e4d4",
+   "#f4f2eb"
+  ],
+  "cloth_charcoal": [
+   "#131315",
+   "#242328",
+   "#35333b",
+   "#47434d",
+   "#59545f",
+   "#6b6471"
+  ],
+  "cloth_umber": [
+   "#221614",
+   "#39261f",
+   "#50372b",
+   "#674a37",
+   "#7b5f45",
+   "#907453"
+  ],
+  "cloth_moss": [
+   "#2c3d21",
+   "#3f552b",
+   "#546d35",
+   "#6a8541",
+   "#829a4e",
+   "#99aa61"
+  ],
+  "cloth_navy": [
+   "#181e31",
+   "#222c49",
+   "#2b3963",
+   "#354b7b",
+   "#426191",
+   "#5077a6"
+  ],
+  "cloth_wine": [
+   "#371724",
+   "#512030",
+   "#6c2839",
+   "#863140",
+   "#9c3d47",
+   "#b14b4e"
+  ],
+  "cloth_ochre": [
+   "#734724",
+   "#915f29",
+   "#b07b2d",
+   "#cb9934",
+   "#ceae54",
+   "#d3c172"
+  ],
+  "cloth_slate": [
+   "#3b404b",
+   "#4a525f",
+   "#586474",
+   "#677887",
+   "#798b98",
+   "#8e9ea6"
+  ],
+  "cloth_plum": [
+   "#2a1f34",
+   "#3d2b4b",
+   "#533762",
+   "#694378",
+   "#80518d",
+   "#9761a0"
+  ],
+  "cloth_sand": [
+   "#a47856",
+   "#b48f68",
+   "#c1a57d",
+   "#cdba95",
+   "#d6ccae",
+   "#e1dcc6"
+  ],
+  "leather_brown": [
+   "#3e211a",
+   "#5b3423",
+   "#7a4a2a",
+   "#936437",
+   "#aa8146"
+  ],
+  "leather_dark": [
+   "#140b0a",
+   "#2e1b15",
+   "#4a2e20",
+   "#63442e",
+   "#7a5c3d"
+  ],
+  "leather_tan": [
+   "#6e4837",
+   "#8a5e41",
+   "#a8784a",
+   "#b59363",
+   "#bfaa80"
+  ],
+  "leather_black": [
+   "#0c0c0d",
+   "#1a181a",
+   "#2e2a2e",
+   "#423c41",
+   "#554f54"
+  ],
+  "leather_red": [
+   "#3c1616",
+   "#5a231e",
+   "#7a3424",
+   "#944c31",
+   "#ab673f"
+  ],
+  "metal_iron": [
+   "#51555e",
+   "#757b8c",
+   "#a1a7b1",
+   "#cfd2d5"
+  ],
+  "metal_brass": [
+   "#62482b",
+   "#a78038",
+   "#cbb465",
+   "#d9d1a9"
+  ],
+  "metal_silver": [
+   "#868ca0",
+   "#b1b6c6",
+   "#e0e3e8",
+   "#f4f5f6"
+  ],
+  "metal_copper": [
+   "#5a342b",
+   "#9c593b",
+   "#c58e64",
+   "#d4c0a6"
+  ],
+  "ink_soot": [
+   "#111013",
+   "#2a2630",
+   "#463e4b"
+  ],
+  "ink_woad": [
+   "#28396d",
+   "#2e4e9a",
+   "#447bb7"
+  ],
+  "ink_ochre": [
+   "#7f4c28",
+   "#b07a2a",
+   "#c5aa48"
+  ],
+  "ink_crimson": [
+   "#691e36",
+   "#9a2030",
+   "#b93b34"
+  ],
+  "ink_verdigris": [
+   "#265e5f",
+   "#2e8a7a",
+   "#44a784"
+  ],
+  "ink_chalk": [
+   "#cac8b3",
+   "#e0dcd0",
+   "#f4f3ef"
+  ],
+  "lip_rose": [
+   "#a24b69",
+   "#c06070",
+   "#c98b8a"
+  ],
+  "lip_berry": [
+   "#50213b",
+   "#7a2a48",
+   "#983f50"
+  ],
+  "lip_umber": [
+   "#442623",
+   "#6a4030",
+   "#876446"
+  ],
+  "lip_ash": [
+   "#6f686f",
+   "#8a8088",
+   "#a29b9f"
+  ],
+  "sclera_white": [
+   "#c7c2c9",
+   "#f2efe8"
+  ],
+  "sclera_void": [
+   "#0c0a12",
+   "#1e1a2a"
+  ],
+  "fixed": [
+   "#1a1a2e",
+   "#f4f2ea",
+   "#0b0b16"
+  ]
+ }
+}
