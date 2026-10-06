@@ -308,6 +308,7 @@ static func build_world_data(game: Node) -> Dictionary:
 
 
 static func _player_data(game: Node, tp: Vector2) -> Dictionary:
+	var player: Node = game.get("player")
 	var combat: Node = game.get("player_combat")
 	var hp: int = 0
 	var max_hp: int = 0
@@ -323,6 +324,7 @@ static func _player_data(game: Node, tp: Vector2) -> Dictionary:
 		"hp": hp,
 		"max_hp": max_hp,
 		"selected_slot": _selected_slot(game),
+		"starting_items_given": bool(player.get("starting_items_given")) if player != null else false,
 		"character_name": str(session.call("character_name")) if session != null else "",
 		"character_class": str(session.call("character_class")) if session != null else "",
 	}

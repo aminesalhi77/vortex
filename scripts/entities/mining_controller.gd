@@ -46,6 +46,9 @@ var tree_layer: TreeLayer = null
 var tool_kind: String = ""
 var tool_power: float = 1.0
 var tool_tier: int = 0
+# Task 15f: from PlayerStats every tick (Grainsense +30%: break time / 1.3; reach in tiles).
+var mining_speed: float = 1.0
+var reach_tiles: float = 5.0
 
 # Why the hovered cell cannot be mined (empty when it can). Shown on the HUD.
 var blocked_reason: String = ""
@@ -143,7 +146,7 @@ func break_time(cell: Vector3i) -> float:
 	var kind: String = "axe" if _is_tree_target(cell, t) else Constants.tool_kind_for(t)
 	if base <= 0.0:
 		return base
-	var speed: float = 1.0 + _renown_bonus("mining_speed")
+	var speed: float = (1.0 + _renown_bonus("mining_speed")) * maxf(mining_speed, 0.1)
 	if tool_kind == kind:
 		return base / maxf(tool_power, 0.01) / speed
 	return base / speed
@@ -169,7 +172,7 @@ func is_in_reach(cell: Vector3i, from: Vector2) -> bool:
 	var center: Vector2 = Constants.tile_rect(cell.x, cell.z).get_center()
 	var dx: float = absf(center.x - origin.x)
 	var dy: float = absf(center.y - origin.y)
-	var reach: float = MAX_MINING_REACH + _renown_bonus("reach") * float(Constants.TILE_W)
+	var reach: float = (reach_tiles + _renown_bonus("reach")) * float(Constants.TILE_W)
 	return dx <= reach and dy <= reach
 
 

@@ -62,6 +62,10 @@ var body: PlayerBody
 var character: Dictionary = {}
 var body_h: float = BODY_H
 var crawling: bool = false
+# Task 15f: live stats (PlayerStats.compute every tick, PlayerStatsRuntime) and the
+# once-only starting item flag (task 07's save keeps it).
+var stats: PlayerStats = PlayerStats.new()
+var starting_items_given: bool = false
 # Task 15e: dodge roll, hurt/die and action-pose state (read by PlayerAnimation v2).
 var dodging: bool = false
 var dodge_time: float = 0.0
@@ -218,6 +222,8 @@ func _ready() -> void:
 	# Restored zoom applies instantly — no glide on load.
 	zoom_target = clampf(float(InputBindings.get_setting("zoom", ZOOM_DEFAULT)), ZOOM_MIN, ZOOM_MAX)
 	camera.zoom = Vector2.ONE * zoom_target
+	# Task 15f: the race's starting item, on the first world load only.
+	RaceItems.grant_once(self)
 
 
 func _physics_process(delta: float) -> void:
@@ -758,6 +764,10 @@ func _build() -> void:
 	# Task 15c: the layered HD body (hides `sprite` when character art is installed).
 	body = PlayerBody.new()
 	add_child(body)
+
+	# Task 15f: race traits in gameplay + the cosmetic race moments.
+	add_child(PlayerStatsRuntime.new())
+	add_child(RaceEffects.new())
 
 	camera = Camera2D.new()
 	# Built-in position_smoothing is deliberately OFF. It is a single scalar

@@ -195,6 +195,10 @@ const LIGHT_RADIUS := 24.0
 # dim terrain. 0.50 keeps it clearly visible while staying far darker than the
 # lit tiles, and a torch (radius 8) still stands out against it.
 const LIGHT_MIN := 0.50
+# Task 15f light hook (doc §1.4): the player's own light radius and dark floor
+# (Vessari Inner Light, Hushed Nightsight...). Read-only; the light grid is unchanged.
+var player_light_radius: float = LIGHT_RADIUS
+var player_light_min: float = LIGHT_MIN
 
 # Per-pixel lighting. The two light terms the CPU used to bake into vertex
 # colours (the player's falloff and the tile light grid) are done here instead,
@@ -342,8 +346,8 @@ func _update_uniforms() -> void:
 	if _material == null:
 		return
 	_material.set_shader_parameter("light_pos", light_tile)
-	_material.set_shader_parameter("light_radius", LIGHT_RADIUS)
-	_material.set_shader_parameter("light_min", LIGHT_MIN)
+	_material.set_shader_parameter("light_radius", player_light_radius)
+	_material.set_shader_parameter("light_min", player_light_min)
 	# Tile z covers screen y from -z*TILE_H down to -(z-1)*TILE_H.
 	_material.set_shader_parameter("band_top", -float(view_z_max) * float(TILE_H))
 	_material.set_shader_parameter("band_bottom", -float(view_z_min - 1) * float(TILE_H))

@@ -207,6 +207,12 @@ func _build_player() -> void:
 	player.name = "Player"
 	player.world = world
 	player.character = GameSession.character_or_default()
+	# Task 15f: restore the once-only starting-item flag before the player enters
+	# the tree, so a loaded world does not grant its starter item a second time.
+	if not save_folder.is_empty():
+		var saved_player: Variant = SaveManager.read_world(save_folder).get("player", {})
+		if saved_player is Dictionary and bool(saved_player.get("starting_items_given", false)):
+			player.starting_items_given = true
 	# current_z is the ground tile: the feet rest on its top edge. get_top_solid_z
 	# only reports the topmost SOLID tile, so a column whose surface is a
 	# non-solid block (leaves, water) — or one with a solid tile directly above

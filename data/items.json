@@ -58,7 +58,12 @@
 
 		{ "id": "healing_potion", "name": "Healing Potion", "icon_color": "#e05a6a", "stack_size": 1, "category": "material" },
 		{ "id": "crystal_tonic", "name": "Crystal Tonic", "icon_color": "#7fd4f0", "stack_size": 1, "category": "material" },
-		{ "id": "chamber_token", "name": "Chamber Token", "icon_color": "#e8d878", "stack_size": 99, "category": "special" }
+		{ "id": "chamber_token", "name": "Chamber Token", "icon_color": "#e8d878", "stack_size": 99, "category": "special" },
+
+		{ "id": "tuning_shard", "name": "Tuning Shard", "icon_color": "#a8ecff", "stack_size": 1, "category": "special", "desc": "A sliver of the Crystal Caverns that still hums. Carried, it makes crystal ore within 8 tiles pulse." },
+		{ "id": "mendcap", "name": "Mendcap", "icon_color": "#c8506a", "stack_size": 30, "category": "special", "use": { "heal": 20, "seconds": 5 }, "desc": "A soft red cap from the Fungal Deeps. Eaten: +20 life over 5 seconds." },
+		{ "id": "ember_flask", "name": "Ember Flask", "icon_color": "#ff7a2a", "stack_size": 1, "category": "special", "light": 0.35, "desc": "Forge-fire in thick glass. Held, it lights the way, even underwater." },
+		{ "id": "hum_stone", "name": "Hum-Stone", "icon_color": "#7c68c8", "stack_size": 1, "category": "special", "desc": "It hums a little louder toward the nearest Well. Held, it points the way." }
 	]
 }
 
