@@ -66,6 +66,8 @@ var crawling: bool = false
 # once-only starting item flag (task 07's save keeps it).
 var stats: PlayerStats = PlayerStats.new()
 var starting_items_given: bool = false
+# Task 15g: the race + gender voice (a child node named "Voice").
+var voice: PlayerVoice = null
 # Task 15e: dodge roll, hurt/die and action-pose state (read by PlayerAnimation v2).
 var dodging: bool = false
 var dodge_time: float = 0.0
@@ -768,6 +770,9 @@ func _build() -> void:
 	# Task 15f: race traits in gameplay + the cosmetic race moments.
 	add_child(PlayerStatsRuntime.new())
 	add_child(RaceEffects.new())
+	# Task 15g: race + gender voice.
+	voice = PlayerVoice.new()
+	add_child(voice)
 
 	camera = Camera2D.new()
 	# Built-in position_smoothing is deliberately OFF. It is a single scalar

@@ -62,6 +62,9 @@ func _build() -> void:
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(rows)
 
+	# Task 15g: voice pitch + voice volume sliders, above the key rows.
+	rows.add_child(VoiceSettings.new())
+
 	for action: String in InputBindings.DEFAULT_BINDINGS.keys():
 		rows.add_child(_make_row(action))
 
