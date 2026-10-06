@@ -53,7 +53,8 @@ player_rig_probe:30:15c
 creation_probe:25:15d
 anim_probe:20:15e
 race_probe:30:15f
-voice_probe:40:15g"
+voice_probe:40:15g
+speech_probe:40:15h"
 
 FAILED=0
 printf "\n%-18s %-6s %-22s %s\n" "TEST" "TASK" "RESULT" "EXPECTED"

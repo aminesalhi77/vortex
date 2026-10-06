@@ -68,6 +68,8 @@ var stats: PlayerStats = PlayerStats.new()
 var starting_items_given: bool = false
 # Task 15g: the race + gender voice (a child node named "Voice").
 var voice: PlayerVoice = null
+# Task 15h: voice lines + speech bubble + the V radial menu (child "Speech").
+var speech: PlayerSpeech = null
 # Task 15e: dodge roll, hurt/die and action-pose state (read by PlayerAnimation v2).
 var dodging: bool = false
 var dodge_time: float = 0.0
@@ -773,6 +775,9 @@ func _build() -> void:
 	# Task 15g: race + gender voice.
 	voice = PlayerVoice.new()
 	add_child(voice)
+	# Task 15h: speech (after Voice: it plays on the Voice bus).
+	speech = PlayerSpeech.new()
+	add_child(speech)
 
 	camera = Camera2D.new()
 	# Built-in position_smoothing is deliberately OFF. It is a single scalar

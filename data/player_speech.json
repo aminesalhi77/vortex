@@ -1,0 +1,467 @@
+{
+ "format": "vortex.player_speech",
+ "version": 1,
+ "doc": "Task-15 brief §10. 8 radial slices; every line is voiced by the player's race x gender voice set.",
+ "line_count": 67,
+ "menu": {
+  "action": "speech",
+  "default_key": "V",
+  "slices": 8,
+  "radius": 132,
+  "slice_size": [
+   128,
+   40
+  ],
+  "dead_zone": 44,
+  "lines_per_page": 5
+ },
+ "categories": [
+  {
+   "id": "greetings",
+   "name": "Greetings",
+   "kind": "lines",
+   "lines": [
+    {
+     "id": "greetings.hello_there",
+     "text": "Hello there."
+    },
+    {
+     "id": "greetings.well_met",
+     "text": "Well met."
+    },
+    {
+     "id": "greetings.traveler",
+     "text": "Traveler."
+    },
+    {
+     "id": "greetings.you_look_lost",
+     "text": "You look lost."
+    },
+    {
+     "id": "greetings.greetings",
+     "text": "Greetings."
+    }
+   ]
+  },
+  {
+   "id": "confidence",
+   "name": "Confidence",
+   "kind": "lines",
+   "lines": [
+    {
+     "id": "confidence.i_ll_win",
+     "text": "I'll win."
+    },
+    {
+     "id": "confidence.watch_me",
+     "text": "Watch me."
+    },
+    {
+     "id": "confidence.easy",
+     "text": "Easy."
+    },
+    {
+     "id": "confidence.too_slow",
+     "text": "Too slow."
+    },
+    {
+     "id": "confidence.come_on_then",
+     "text": "Come on then."
+    }
+   ]
+  },
+  {
+   "id": "taunts",
+   "name": "Taunts",
+   "kind": "lines",
+   "lines": [
+    {
+     "id": "taunts.is_that_all",
+     "text": "Is that all?"
+    },
+    {
+     "id": "taunts.you_hit_like_a_hollow_farmer",
+     "text": "You hit like a Hollow Farmer."
+    },
+    {
+     "id": "taunts.my_grandmother_hits_harder",
+     "text": "My grandmother hits harder."
+    },
+    {
+     "id": "taunts.try_again",
+     "text": "Try again."
+    },
+    {
+     "id": "taunts.that_the_best_you_got",
+     "text": "That the best you got?"
+    }
+   ]
+  },
+  {
+   "id": "fear_pain",
+   "name": "Fear / Pain",
+   "kind": "lines",
+   "lines": [
+    {
+     "id": "fear_pain.ow",
+     "text": "Ow!"
+    },
+    {
+     "id": "fear_pain.that_hurt",
+     "text": "That hurt."
+    },
+    {
+     "id": "fear_pain.okay_okay",
+     "text": "Okay, okay."
+    },
+    {
+     "id": "fear_pain.i_m_fine_i_m_fine",
+     "text": "I'm fine. I'm fine."
+    },
+    {
+     "id": "fear_pain.this_is_bad",
+     "text": "This is bad."
+    }
+   ]
+  },
+  {
+   "id": "lore",
+   "name": "Lore",
+   "kind": "lines",
+   "lines": [
+    {
+     "id": "lore.the_wells_were_never_holes",
+     "text": "The Wells were never holes."
+    },
+    {
+     "id": "lore.nine_cities",
+     "text": "Nine cities."
+    },
+    {
+     "id": "lore.two_hundred_years",
+     "text": "Two hundred years."
+    },
+    {
+     "id": "lore.what_did_they_find",
+     "text": "What did they find?"
+    },
+    {
+     "id": "lore.the_silence_wasn_t_silence",
+     "text": "The Silence wasn't silence."
+    }
+   ]
+  },
+  {
+   "id": "race",
+   "name": "{race}",
+   "kind": "race",
+   "note": "the 3 lines of the player's own race (slice label = race name)"
+  },
+  {
+   "id": "class",
+   "name": "{class}",
+   "kind": "class",
+   "note": "the 3 lines of the player's own class (slice label = class name)"
+  },
+  {
+   "id": "situational",
+   "name": "Here & Now",
+   "kind": "situational",
+   "note": "the lines of every context true right now (cave or surface always is), up to 5"
+  }
+ ],
+ "race_lines": {
+  "human": [
+   {
+    "id": "race.human.i_should_have_stayed_on_the",
+    "text": "I should have stayed on the surface."
+   },
+   {
+    "id": "race.human.the_cities_are_quiet_now",
+    "text": "The cities are quiet now."
+   },
+   {
+    "id": "race.human.i_chose_to_come_down",
+    "text": "I chose to come down."
+   }
+  ],
+  "hollin": [
+   {
+    "id": "race.hollin.the_stone_remembers_me",
+    "text": "The stone remembers me."
+   },
+   {
+    "id": "race.hollin.i_can_feel_the_fault_line",
+    "text": "I can feel the fault line."
+   },
+   {
+    "id": "race.hollin.two_hundred_years_is_one_bre",
+    "text": "Two hundred years is one breath."
+   }
+  ],
+  "vessari": [
+   {
+    "id": "race.vessari.i_can_hear_the_crystal_hum",
+    "text": "I can hear the crystal hum."
+   },
+   {
+    "id": "race.vessari.the_song_never_ended",
+    "text": "The song never ended."
+   },
+   {
+    "id": "race.vessari.i_remember_every_name",
+    "text": "I remember every name."
+   }
+  ],
+  "murrow": [
+   {
+    "id": "race.murrow.everything_grows_in_the_dark",
+    "text": "Everything grows in the dark."
+   },
+   {
+    "id": "race.murrow.i_am_never_hungry",
+    "text": "I am never hungry."
+   },
+   {
+    "id": "race.murrow.the_rot_knows_me",
+    "text": "The rot knows me."
+   }
+  ],
+  "cindrel": [
+   {
+    "id": "race.cindrel.the_heat_doesn_t_bother_me",
+    "text": "The heat doesn't bother me."
+   },
+   {
+    "id": "race.cindrel.water_is_for_other_people",
+    "text": "Water is for other people."
+   },
+   {
+    "id": "race.cindrel.the_forge_still_burns",
+    "text": "The forge still burns."
+   }
+  ],
+  "hushed": [
+   {
+    "id": "race.hushed.where_was_i",
+    "text": "...where was I?"
+   },
+   {
+    "id": "race.hushed.i_forgot_my_own_name_again",
+    "text": "I forgot my own name again."
+   },
+   {
+    "id": "race.hushed.the_dark_is_friendlier_than",
+    "text": "The dark is friendlier than the sun."
+   }
+  ]
+ },
+ "class_lines": {
+  "warrior": [
+   {
+    "id": "class.warrior.stand_behind_me",
+    "text": "Stand behind me."
+   },
+   {
+    "id": "class.warrior.hold_the_line",
+    "text": "Hold the line."
+   },
+   {
+    "id": "class.warrior.through_me_not_past_me",
+    "text": "Through me, not past me."
+   }
+  ],
+  "mage": [
+   {
+    "id": "class.mage.knowledge_is_a_weapon",
+    "text": "Knowledge is a weapon."
+   },
+   {
+    "id": "class.mage.everything_is_a_pattern",
+    "text": "Everything is a pattern."
+   },
+   {
+    "id": "class.mage.one_spell_is_worth_a_thousan",
+    "text": "One spell is worth a thousand swords."
+   }
+  ],
+  "ranger": [
+   {
+    "id": "class.ranger.you_won_t_see_me_coming",
+    "text": "You won't see me coming."
+   },
+   {
+    "id": "class.ranger.slow_and_steady",
+    "text": "Slow and steady."
+   },
+   {
+    "id": "class.ranger.i_already_won",
+    "text": "I already won."
+   }
+  ],
+  "summoner": [
+   {
+    "id": "class.summoner.meet_my_friends",
+    "text": "Meet my friends."
+   },
+   {
+    "id": "class.summoner.i_am_never_alone",
+    "text": "I am never alone."
+   },
+   {
+    "id": "class.summoner.they_come_when_i_call",
+    "text": "They come when I call."
+   }
+  ]
+ },
+ "contexts": [
+  {
+   "id": "near_boss",
+   "name": "Near boss",
+   "detect": "a node in group \"boss\" within 600 px",
+   "lines": [
+    {
+     "id": "ctx.near_boss.let_s_finish_this",
+     "text": "Let's finish this."
+    },
+    {
+     "id": "ctx.near_boss.so_you_re_what_s_down_here",
+     "text": "So you're what's down here."
+    }
+   ]
+  },
+  {
+   "id": "low_hp",
+   "name": "Low HP",
+   "detect": "life at 30% or less (task 11A Health / PlayerCombat; never true without it)",
+   "lines": [
+    {
+     "id": "ctx.low_hp.not_dying_today",
+     "text": "Not... dying... today..."
+    },
+    {
+     "id": "ctx.low_hp.just_a_scratch_maybe_two",
+     "text": "Just a scratch. Maybe two."
+    }
+   ]
+  },
+  {
+   "id": "in_water",
+   "name": "In water",
+   "detect": "PlayerStatsRuntime ctx.in_water (water at 15% or 60% of body height)",
+   "lines": [
+    {
+     "id": "ctx.in_water.colder_than_i_thought",
+     "text": "Colder than I thought."
+    },
+    {
+     "id": "ctx.in_water.i_should_have_brought_a_boat",
+     "text": "I should have brought a boat."
+    }
+   ]
+  },
+  {
+   "id": "after_kill",
+   "name": "After kill",
+   "detect": "PlayerSpeech.notify_kill() in the last 20 s (or an enemy_killed signal)",
+   "lines": [
+    {
+     "id": "ctx.after_kill.that_was_fast",
+     "text": "That was fast."
+    },
+    {
+     "id": "ctx.after_kill.onto_the_next",
+     "text": "Onto the next."
+    }
+   ]
+  },
+  {
+   "id": "in_cave",
+   "name": "In cave",
+   "detect": "player.is_underground()",
+   "lines": [
+    {
+     "id": "ctx.in_cave.it_s_dark_down_here",
+     "text": "It's dark down here."
+    },
+    {
+     "id": "ctx.in_cave.the_echoes_go_on_forever",
+     "text": "The echoes go on forever."
+    }
+   ]
+  },
+  {
+   "id": "on_surface",
+   "name": "On surface",
+   "detect": "not underground",
+   "lines": [
+    {
+     "id": "ctx.on_surface.fresh_air",
+     "text": "Fresh air."
+    },
+    {
+     "id": "ctx.on_surface.i_can_see_the_sky",
+     "text": "I can see the sky."
+    }
+   ]
+  }
+ ],
+ "auto": {
+  "min_s": 180.0,
+  "max_s": 480.0,
+  "combat_quiet_s": 8.0,
+  "retry_s": 20.0,
+  "boss_range_px": 600.0,
+  "low_hp": 0.3,
+  "kill_memory_s": 20.0,
+  "no_repeat": 4,
+  "pool": {
+   "context": 0.7,
+   "race": 0.2,
+   "class": 0.1
+  },
+  "priority": [
+   "near_boss",
+   "low_hp",
+   "in_water",
+   "after_kill",
+   "in_cave",
+   "on_surface"
+  ]
+ },
+ "bubble": {
+  "dir": "res://assets/sprites/speech_bubble/",
+  "font_size": 16,
+  "max_width": 260,
+  "base_s": 1.4,
+  "per_char_s": 0.055,
+  "fade_s": 0.3,
+  "head_offset_px": 6,
+  "task14_script": "res://scripts/ui/speech_bubble.gd",
+  "whisper_races": [
+   "hushed"
+  ]
+ },
+ "babble": {
+  "letters_per_syllable": 2,
+  "min_syllables": 2,
+  "max_syllables": 16,
+  "gap_s": 0.085,
+  "comma_pause_s": 0.12,
+  "period_pause_s": 0.18,
+  "ellipsis_pause_s": 0.3,
+  "question_rise": 1.15,
+  "exclaim_lift": 1.08,
+  "trail_fall": 0.9,
+  "contour": 0.05,
+  "race_tempo": {
+   "human": 1.0,
+   "hollin": 1.22,
+   "vessari": 1.05,
+   "murrow": 1.08,
+   "cindrel": 0.82,
+   "hushed": 1.1
+  },
+  "volume_db": -2.0
+ }
+}

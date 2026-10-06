@@ -418,7 +418,8 @@ func _update_mining(delta: float) -> void:
 				or not Bosses.player_can_attack() or Bosses.hud.altar_open()
 	# The controller returns true on the frame a tile gives way; the signal it
 	# emits is what actually clears the tile and spawns the debris.
-	mining.update(delta, hover_cell, Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not fighting and not dead)
+	# Task 15h: no mining through the open speech menu.
+	mining.update(delta, hover_cell, Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not SpeechMenu.blocks_mouse() and not fighting and not dead)
 	if player != null:
 		# PlayerAttack draws the weapon while it attacks, so the hand sprite hides.
 		var attacking: bool = player_attack != null and player_attack.is_attacking()
