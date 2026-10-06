@@ -1,0 +1,1639 @@
+{
+ "version": 1,
+ "sample_rate": 44100,
+ "buses": {
+  "Music": -6,
+  "Ambience": -8,
+  "SFX": 0,
+  "Voice": 0,
+  "UI": -4
+ },
+ "sfx": {
+  "pick_stone": {
+   "files": [
+    "res://assets/audio/sfx/pick_stone_1.wav",
+    "res://assets/audio/sfx/pick_stone_2.wav",
+    "res://assets/audio/sfx/pick_stone_3.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -4,
+   "pitch_jitter": 0.05,
+   "when": "pickaxe hit on stone-family tiles"
+  },
+  "pick_dirt": {
+   "files": [
+    "res://assets/audio/sfx/pick_dirt_1.wav",
+    "res://assets/audio/sfx/pick_dirt_2.wav",
+    "res://assets/audio/sfx/pick_dirt_3.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -4,
+   "pitch_jitter": 0.05,
+   "when": "pickaxe hit on dirt, clay, mud, grass"
+  },
+  "pick_sand": {
+   "files": [
+    "res://assets/audio/sfx/pick_sand_1.wav",
+    "res://assets/audio/sfx/pick_sand_2.wav",
+    "res://assets/audio/sfx/pick_sand_3.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -5,
+   "pitch_jitter": 0.05,
+   "when": "pickaxe hit on sand, snow, gravel"
+  },
+  "pick_wood": {
+   "files": [
+    "res://assets/audio/sfx/pick_wood_1.wav",
+    "res://assets/audio/sfx/pick_wood_2.wav",
+    "res://assets/audio/sfx/pick_wood_3.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -4,
+   "pitch_jitter": 0.05,
+   "when": "axe/pickaxe hit on wood, planks, trees"
+  },
+  "pick_ore": {
+   "files": [
+    "res://assets/audio/sfx/pick_ore_1.wav",
+    "res://assets/audio/sfx/pick_ore_2.wav",
+    "res://assets/audio/sfx/pick_ore_3.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -4,
+   "pitch_jitter": 0.05,
+   "when": "pickaxe hit on any ore"
+  },
+  "pick_crystal": {
+   "files": [
+    "res://assets/audio/sfx/pick_crystal_1.wav",
+    "res://assets/audio/sfx/pick_crystal_2.wav",
+    "res://assets/audio/sfx/pick_crystal_3.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -6,
+   "pitch_jitter": 0.05,
+   "when": "pickaxe hit on crystal, quartz, ice, glass"
+  },
+  "break_stone": {
+   "files": [
+    "res://assets/audio/sfx/break_stone_1.wav",
+    "res://assets/audio/sfx/break_stone_2.wav",
+    "res://assets/audio/sfx/break_stone_3.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -2,
+   "pitch_jitter": 0.05,
+   "when": "stone-family tile breaks"
+  },
+  "break_dirt": {
+   "files": [
+    "res://assets/audio/sfx/break_dirt_1.wav",
+    "res://assets/audio/sfx/break_dirt_2.wav",
+    "res://assets/audio/sfx/break_dirt_3.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -3,
+   "pitch_jitter": 0.05,
+   "when": "dirt-family tile breaks"
+  },
+  "break_sand": {
+   "files": [
+    "res://assets/audio/sfx/break_sand_1.wav",
+    "res://assets/audio/sfx/break_sand_2.wav",
+    "res://assets/audio/sfx/break_sand_3.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -4,
+   "pitch_jitter": 0.05,
+   "when": "sand, snow, gravel breaks"
+  },
+  "break_wood": {
+   "files": [
+    "res://assets/audio/sfx/break_wood_1.wav",
+    "res://assets/audio/sfx/break_wood_2.wav",
+    "res://assets/audio/sfx/break_wood_3.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -3,
+   "pitch_jitter": 0.05,
+   "when": "wood tile breaks"
+  },
+  "break_ore": {
+   "files": [
+    "res://assets/audio/sfx/break_ore_1.wav",
+    "res://assets/audio/sfx/break_ore_2.wav",
+    "res://assets/audio/sfx/break_ore_3.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -2,
+   "pitch_jitter": 0.05,
+   "when": "ore tile breaks"
+  },
+  "break_crystal": {
+   "files": [
+    "res://assets/audio/sfx/break_crystal_1.wav",
+    "res://assets/audio/sfx/break_crystal_2.wav",
+    "res://assets/audio/sfx/break_crystal_3.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -5,
+   "pitch_jitter": 0.05,
+   "when": "crystal/ice/glass breaks"
+  },
+  "break_plant": {
+   "files": [
+    "res://assets/audio/sfx/break_plant_1.wav",
+    "res://assets/audio/sfx/break_plant_2.wav",
+    "res://assets/audio/sfx/break_plant_3.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -6,
+   "pitch_jitter": 0.05,
+   "when": "leaves, grass tufts, mushrooms break"
+  },
+  "place_stone": {
+   "files": [
+    "res://assets/audio/sfx/place_stone_1.wav",
+    "res://assets/audio/sfx/place_stone_2.wav",
+    "res://assets/audio/sfx/place_stone_3.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -5,
+   "pitch_jitter": 0.05,
+   "when": "place stone-family tile"
+  },
+  "place_dirt": {
+   "files": [
+    "res://assets/audio/sfx/place_dirt_1.wav",
+    "res://assets/audio/sfx/place_dirt_2.wav",
+    "res://assets/audio/sfx/place_dirt_3.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -5,
+   "pitch_jitter": 0.05,
+   "when": "place dirt-family tile"
+  },
+  "place_wood": {
+   "files": [
+    "res://assets/audio/sfx/place_wood_1.wav",
+    "res://assets/audio/sfx/place_wood_2.wav",
+    "res://assets/audio/sfx/place_wood_3.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -5,
+   "pitch_jitter": 0.05,
+   "when": "place wood-family tile"
+  },
+  "tree_fall": {
+   "files": [
+    "res://assets/audio/sfx/tree_fall_1.wav",
+    "res://assets/audio/sfx/tree_fall_2.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -2,
+   "pitch_jitter": 0.05,
+   "when": "a chopped tree comes down"
+  },
+  "door_open": {
+   "files": [
+    "res://assets/audio/sfx/door_open_1.wav",
+    "res://assets/audio/sfx/door_open_2.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -5,
+   "pitch_jitter": 0.05,
+   "when": "door opens"
+  },
+  "door_close": {
+   "files": [
+    "res://assets/audio/sfx/door_close_1.wav",
+    "res://assets/audio/sfx/door_close_2.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -5,
+   "pitch_jitter": 0.05,
+   "when": "door closes"
+  },
+  "chest_open": {
+   "files": [
+    "res://assets/audio/sfx/chest_open_1.wav",
+    "res://assets/audio/sfx/chest_open_2.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -4,
+   "pitch_jitter": 0.05,
+   "when": "chest opens"
+  },
+  "chest_close": {
+   "files": [
+    "res://assets/audio/sfx/chest_close_1.wav",
+    "res://assets/audio/sfx/chest_close_2.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -5,
+   "pitch_jitter": 0.05,
+   "when": "chest closes"
+  },
+  "torch_place": {
+   "files": [
+    "res://assets/audio/sfx/torch_place_1.wav",
+    "res://assets/audio/sfx/torch_place_2.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -6,
+   "pitch_jitter": 0.05,
+   "when": "torch placed / lit"
+  },
+  "sign_interact": {
+   "files": [
+    "res://assets/audio/sfx/sign_interact_1.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -6,
+   "pitch_jitter": 0.05,
+   "when": "read a sign"
+  },
+  "jump_male": {
+   "files": [
+    "res://assets/audio/sfx/jump_male_1.wav",
+    "res://assets/audio/sfx/jump_male_2.wav",
+    "res://assets/audio/sfx/jump_male_3.wav",
+    "res://assets/audio/sfx/jump_male_4.wav"
+   ],
+   "bus": "Voice",
+   "volume_db": -6,
+   "pitch_jitter": 0.05,
+   "when": "player jumps (male body)"
+  },
+  "jump_female": {
+   "files": [
+    "res://assets/audio/sfx/jump_female_1.wav",
+    "res://assets/audio/sfx/jump_female_2.wav",
+    "res://assets/audio/sfx/jump_female_3.wav",
+    "res://assets/audio/sfx/jump_female_4.wav"
+   ],
+   "bus": "Voice",
+   "volume_db": -6,
+   "pitch_jitter": 0.05,
+   "when": "player jumps (female body)"
+  },
+  "land_soft": {
+   "files": [
+    "res://assets/audio/sfx/land_soft_1.wav",
+    "res://assets/audio/sfx/land_soft_2.wav",
+    "res://assets/audio/sfx/land_soft_3.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -5,
+   "pitch_jitter": 0.05,
+   "when": "landing on grass, dirt, sand, snow, mud"
+  },
+  "land_hard": {
+   "files": [
+    "res://assets/audio/sfx/land_hard_1.wav",
+    "res://assets/audio/sfx/land_hard_2.wav",
+    "res://assets/audio/sfx/land_hard_3.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -5,
+   "pitch_jitter": 0.05,
+   "when": "landing on stone, ore, brick, ice"
+  },
+  "land_wood": {
+   "files": [
+    "res://assets/audio/sfx/land_wood_1.wav",
+    "res://assets/audio/sfx/land_wood_2.wav",
+    "res://assets/audio/sfx/land_wood_3.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -5,
+   "pitch_jitter": 0.05,
+   "when": "landing on wood, planks, platforms"
+  },
+  "land_heavy": {
+   "files": [
+    "res://assets/audio/sfx/land_heavy_1.wav",
+    "res://assets/audio/sfx/land_heavy_2.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -3,
+   "pitch_jitter": 0.05,
+   "when": "landing after a fall of more than 8 tiles"
+  },
+  "step_grass": {
+   "files": [
+    "res://assets/audio/sfx/step_grass_1.wav",
+    "res://assets/audio/sfx/step_grass_2.wav",
+    "res://assets/audio/sfx/step_grass_3.wav",
+    "res://assets/audio/sfx/step_grass_4.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -12,
+   "pitch_jitter": 0.05,
+   "when": "footstep"
+  },
+  "step_dirt": {
+   "files": [
+    "res://assets/audio/sfx/step_dirt_1.wav",
+    "res://assets/audio/sfx/step_dirt_2.wav",
+    "res://assets/audio/sfx/step_dirt_3.wav",
+    "res://assets/audio/sfx/step_dirt_4.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -12,
+   "pitch_jitter": 0.05,
+   "when": "footstep"
+  },
+  "step_stone": {
+   "files": [
+    "res://assets/audio/sfx/step_stone_1.wav",
+    "res://assets/audio/sfx/step_stone_2.wav",
+    "res://assets/audio/sfx/step_stone_3.wav",
+    "res://assets/audio/sfx/step_stone_4.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -12,
+   "pitch_jitter": 0.05,
+   "when": "footstep"
+  },
+  "step_wood": {
+   "files": [
+    "res://assets/audio/sfx/step_wood_1.wav",
+    "res://assets/audio/sfx/step_wood_2.wav",
+    "res://assets/audio/sfx/step_wood_3.wav",
+    "res://assets/audio/sfx/step_wood_4.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -12,
+   "pitch_jitter": 0.05,
+   "when": "footstep"
+  },
+  "step_sand": {
+   "files": [
+    "res://assets/audio/sfx/step_sand_1.wav",
+    "res://assets/audio/sfx/step_sand_2.wav",
+    "res://assets/audio/sfx/step_sand_3.wav",
+    "res://assets/audio/sfx/step_sand_4.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -12,
+   "pitch_jitter": 0.05,
+   "when": "footstep"
+  },
+  "step_snow": {
+   "files": [
+    "res://assets/audio/sfx/step_snow_1.wav",
+    "res://assets/audio/sfx/step_snow_2.wav",
+    "res://assets/audio/sfx/step_snow_3.wav",
+    "res://assets/audio/sfx/step_snow_4.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -12,
+   "pitch_jitter": 0.05,
+   "when": "footstep"
+  },
+  "step_ice": {
+   "files": [
+    "res://assets/audio/sfx/step_ice_1.wav",
+    "res://assets/audio/sfx/step_ice_2.wav",
+    "res://assets/audio/sfx/step_ice_3.wav",
+    "res://assets/audio/sfx/step_ice_4.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -12,
+   "pitch_jitter": 0.05,
+   "when": "footstep"
+  },
+  "step_mud": {
+   "files": [
+    "res://assets/audio/sfx/step_mud_1.wav",
+    "res://assets/audio/sfx/step_mud_2.wav",
+    "res://assets/audio/sfx/step_mud_3.wav",
+    "res://assets/audio/sfx/step_mud_4.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -11,
+   "pitch_jitter": 0.05,
+   "when": "footstep"
+  },
+  "crawl": {
+   "files": [
+    "res://assets/audio/sfx/crawl_1.wav",
+    "res://assets/audio/sfx/crawl_2.wav",
+    "res://assets/audio/sfx/crawl_3.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -12,
+   "pitch_jitter": 0.05,
+   "when": "each crawl cycle"
+  },
+  "dodge_roll": {
+   "files": [
+    "res://assets/audio/sfx/dodge_roll_1.wav",
+    "res://assets/audio/sfx/dodge_roll_2.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -5,
+   "pitch_jitter": 0.05,
+   "when": "dodge roll"
+  },
+  "dodge_male": {
+   "files": [
+    "res://assets/audio/sfx/dodge_male_1.wav",
+    "res://assets/audio/sfx/dodge_male_2.wav",
+    "res://assets/audio/sfx/dodge_male_3.wav"
+   ],
+   "bus": "Voice",
+   "volume_db": -9,
+   "pitch_jitter": 0.05,
+   "when": "dodge effort (male)"
+  },
+  "dodge_female": {
+   "files": [
+    "res://assets/audio/sfx/dodge_female_1.wav",
+    "res://assets/audio/sfx/dodge_female_2.wav",
+    "res://assets/audio/sfx/dodge_female_3.wav"
+   ],
+   "bus": "Voice",
+   "volume_db": -9,
+   "pitch_jitter": 0.05,
+   "when": "dodge effort (female)"
+  },
+  "splash_enter": {
+   "files": [
+    "res://assets/audio/sfx/splash_enter_1.wav",
+    "res://assets/audio/sfx/splash_enter_2.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -4,
+   "pitch_jitter": 0.05,
+   "when": "enter water"
+  },
+  "splash_exit": {
+   "files": [
+    "res://assets/audio/sfx/splash_exit_1.wav",
+    "res://assets/audio/sfx/splash_exit_2.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -6,
+   "pitch_jitter": 0.05,
+   "when": "leave water"
+  },
+  "swim_stroke": {
+   "files": [
+    "res://assets/audio/sfx/swim_stroke_1.wav",
+    "res://assets/audio/sfx/swim_stroke_2.wav",
+    "res://assets/audio/sfx/swim_stroke_3.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -9,
+   "pitch_jitter": 0.05,
+   "when": "each swim stroke"
+  },
+  "bubble": {
+   "files": [
+    "res://assets/audio/sfx/bubble_1.wav",
+    "res://assets/audio/sfx/bubble_2.wav",
+    "res://assets/audio/sfx/bubble_3.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -10,
+   "pitch_jitter": 0.05,
+   "when": "underwater breath bubbles"
+  },
+  "hurt_male": {
+   "files": [
+    "res://assets/audio/sfx/hurt_male_1.wav",
+    "res://assets/audio/sfx/hurt_male_2.wav",
+    "res://assets/audio/sfx/hurt_male_3.wav",
+    "res://assets/audio/sfx/hurt_male_4.wav"
+   ],
+   "bus": "Voice",
+   "volume_db": -4,
+   "pitch_jitter": 0.05,
+   "when": "player takes damage (male)"
+  },
+  "hurt_female": {
+   "files": [
+    "res://assets/audio/sfx/hurt_female_1.wav",
+    "res://assets/audio/sfx/hurt_female_2.wav",
+    "res://assets/audio/sfx/hurt_female_3.wav",
+    "res://assets/audio/sfx/hurt_female_4.wav"
+   ],
+   "bus": "Voice",
+   "volume_db": -4,
+   "pitch_jitter": 0.05,
+   "when": "player takes damage (female)"
+  },
+  "death_male": {
+   "files": [
+    "res://assets/audio/sfx/death_male_1.wav",
+    "res://assets/audio/sfx/death_male_2.wav"
+   ],
+   "bus": "Voice",
+   "volume_db": -3,
+   "pitch_jitter": 0.05,
+   "when": "player dies (male)"
+  },
+  "death_female": {
+   "files": [
+    "res://assets/audio/sfx/death_female_1.wav",
+    "res://assets/audio/sfx/death_female_2.wav"
+   ],
+   "bus": "Voice",
+   "volume_db": -3,
+   "pitch_jitter": 0.05,
+   "when": "player dies (female)"
+  },
+  "swing_light": {
+   "files": [
+    "res://assets/audio/sfx/swing_light_1.wav",
+    "res://assets/audio/sfx/swing_light_2.wav",
+    "res://assets/audio/sfx/swing_light_3.wav",
+    "res://assets/audio/sfx/swing_light_4.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -5,
+   "pitch_jitter": 0.05,
+   "when": "swing: swords, daggers, pickaxes, whips"
+  },
+  "swing_heavy": {
+   "files": [
+    "res://assets/audio/sfx/swing_heavy_1.wav",
+    "res://assets/audio/sfx/swing_heavy_2.wav",
+    "res://assets/audio/sfx/swing_heavy_3.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -4,
+   "pitch_jitter": 0.05,
+   "when": "swing: hammers, axes, broadswords"
+  },
+  "hit_flesh": {
+   "files": [
+    "res://assets/audio/sfx/hit_flesh_1.wav",
+    "res://assets/audio/sfx/hit_flesh_2.wav",
+    "res://assets/audio/sfx/hit_flesh_3.wav",
+    "res://assets/audio/sfx/hit_flesh_4.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -4,
+   "pitch_jitter": 0.05,
+   "when": "weapon hits an unarmored enemy"
+  },
+  "hit_armor": {
+   "files": [
+    "res://assets/audio/sfx/hit_armor_1.wav",
+    "res://assets/audio/sfx/hit_armor_2.wav",
+    "res://assets/audio/sfx/hit_armor_3.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -5,
+   "pitch_jitter": 0.05,
+   "when": "weapon hits an armored/stone enemy"
+  },
+  "hit_crit": {
+   "files": [
+    "res://assets/audio/sfx/hit_crit_1.wav",
+    "res://assets/audio/sfx/hit_crit_2.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -4,
+   "pitch_jitter": 0.05,
+   "when": "critical hit"
+  },
+  "parry": {
+   "files": [
+    "res://assets/audio/sfx/parry_1.wav",
+    "res://assets/audio/sfx/parry_2.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -5,
+   "pitch_jitter": 0.05,
+   "when": "shield block / parry"
+  },
+  "bow_draw": {
+   "files": [
+    "res://assets/audio/sfx/bow_draw_1.wav",
+    "res://assets/audio/sfx/bow_draw_2.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -8,
+   "pitch_jitter": 0.05,
+   "when": "bow drawn"
+  },
+  "arrow_release": {
+   "files": [
+    "res://assets/audio/sfx/arrow_release_1.wav",
+    "res://assets/audio/sfx/arrow_release_2.wav",
+    "res://assets/audio/sfx/arrow_release_3.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -5,
+   "pitch_jitter": 0.05,
+   "when": "arrow / bolt fired"
+  },
+  "arrow_impact": {
+   "files": [
+    "res://assets/audio/sfx/arrow_impact_1.wav",
+    "res://assets/audio/sfx/arrow_impact_2.wav",
+    "res://assets/audio/sfx/arrow_impact_3.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -6,
+   "pitch_jitter": 0.05,
+   "when": "arrow hits tile or enemy"
+  },
+  "gun_shot": {
+   "files": [
+    "res://assets/audio/sfx/gun_shot_1.wav",
+    "res://assets/audio/sfx/gun_shot_2.wav",
+    "res://assets/audio/sfx/gun_shot_3.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -4,
+   "pitch_jitter": 0.05,
+   "when": "firearm (shoot rig with gun family)"
+  },
+  "throw": {
+   "files": [
+    "res://assets/audio/sfx/throw_1.wav",
+    "res://assets/audio/sfx/throw_2.wav",
+    "res://assets/audio/sfx/throw_3.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -6,
+   "pitch_jitter": 0.05,
+   "when": "thrown weapon"
+  },
+  "magic_cast": {
+   "files": [
+    "res://assets/audio/sfx/magic_cast_1.wav",
+    "res://assets/audio/sfx/magic_cast_2.wav",
+    "res://assets/audio/sfx/magic_cast_3.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -5,
+   "pitch_jitter": 0.05,
+   "when": "cast rig: staves, tomes, wands"
+  },
+  "spell_impact": {
+   "files": [
+    "res://assets/audio/sfx/spell_impact_1.wav",
+    "res://assets/audio/sfx/spell_impact_2.wav",
+    "res://assets/audio/sfx/spell_impact_3.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -4,
+   "pitch_jitter": 0.05,
+   "when": "magic projectile hits"
+  },
+  "beam": {
+   "files": [
+    "res://assets/audio/sfx/beam_1.wav",
+    "res://assets/audio/sfx/beam_2.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -7,
+   "pitch_jitter": 0.05,
+   "when": "beam rig fires"
+  },
+  "explosion": {
+   "files": [
+    "res://assets/audio/sfx/explosion_1.wav",
+    "res://assets/audio/sfx/explosion_2.wav",
+    "res://assets/audio/sfx/explosion_3.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -2,
+   "pitch_jitter": 0.05,
+   "when": "meteor, nova, erupt, bombs"
+  },
+  "summon": {
+   "files": [
+    "res://assets/audio/sfx/summon_1.wav",
+    "res://assets/audio/sfx/summon_2.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -5,
+   "pitch_jitter": 0.05,
+   "when": "summon rig: minion appears"
+  },
+  "whip_crack": {
+   "files": [
+    "res://assets/audio/sfx/whip_crack_1.wav",
+    "res://assets/audio/sfx/whip_crack_2.wav",
+    "res://assets/audio/sfx/whip_crack_3.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -5,
+   "pitch_jitter": 0.05,
+   "when": "whip rig"
+  },
+  "slime_hop": {
+   "files": [
+    "res://assets/audio/sfx/slime_hop_1.wav",
+    "res://assets/audio/sfx/slime_hop_2.wav",
+    "res://assets/audio/sfx/slime_hop_3.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -9,
+   "pitch_jitter": 0.05,
+   "when": "slime jumps"
+  },
+  "slime_land": {
+   "files": [
+    "res://assets/audio/sfx/slime_land_1.wav",
+    "res://assets/audio/sfx/slime_land_2.wav",
+    "res://assets/audio/sfx/slime_land_3.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -9,
+   "pitch_jitter": 0.05,
+   "when": "slime lands"
+  },
+  "slime_hurt": {
+   "files": [
+    "res://assets/audio/sfx/slime_hurt_1.wav",
+    "res://assets/audio/sfx/slime_hurt_2.wav",
+    "res://assets/audio/sfx/slime_hurt_3.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -6,
+   "pitch_jitter": 0.05,
+   "when": "slime takes damage"
+  },
+  "slime_death": {
+   "files": [
+    "res://assets/audio/sfx/slime_death_1.wav",
+    "res://assets/audio/sfx/slime_death_2.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -5,
+   "pitch_jitter": 0.05,
+   "when": "slime dies"
+  },
+  "brute_hurt": {
+   "files": [
+    "res://assets/audio/sfx/brute_hurt_1.wav",
+    "res://assets/audio/sfx/brute_hurt_2.wav",
+    "res://assets/audio/sfx/brute_hurt_3.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -5,
+   "pitch_jitter": 0.05,
+   "when": "brute-class enemy hurt (growl)"
+  },
+  "brute_death": {
+   "files": [
+    "res://assets/audio/sfx/brute_death_1.wav",
+    "res://assets/audio/sfx/brute_death_2.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -4,
+   "pitch_jitter": 0.05,
+   "when": "brute-class enemy dies"
+  },
+  "caster_hurt": {
+   "files": [
+    "res://assets/audio/sfx/caster_hurt_1.wav",
+    "res://assets/audio/sfx/caster_hurt_2.wav",
+    "res://assets/audio/sfx/caster_hurt_3.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -7,
+   "pitch_jitter": 0.05,
+   "when": "caster-class enemy hurt (shriek)"
+  },
+  "caster_death": {
+   "files": [
+    "res://assets/audio/sfx/caster_death_1.wav",
+    "res://assets/audio/sfx/caster_death_2.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -6,
+   "pitch_jitter": 0.05,
+   "when": "caster-class enemy dies"
+  },
+  "beast_hurt": {
+   "files": [
+    "res://assets/audio/sfx/beast_hurt_1.wav",
+    "res://assets/audio/sfx/beast_hurt_2.wav",
+    "res://assets/audio/sfx/beast_hurt_3.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -5,
+   "pitch_jitter": 0.05,
+   "when": "beast-class enemy hurt (snarl)"
+  },
+  "beast_death": {
+   "files": [
+    "res://assets/audio/sfx/beast_death_1.wav",
+    "res://assets/audio/sfx/beast_death_2.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -4,
+   "pitch_jitter": 0.05,
+   "when": "beast-class enemy dies"
+  },
+  "enemy_poof": {
+   "files": [
+    "res://assets/audio/sfx/enemy_poof_1.wav",
+    "res://assets/audio/sfx/enemy_poof_2.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -6,
+   "pitch_jitter": 0.05,
+   "when": "generic enemy vanish / death puff"
+  },
+  "boss_roar": {
+   "files": [
+    "res://assets/audio/sfx/boss_roar_1.wav",
+    "res://assets/audio/sfx/boss_roar_2.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -2,
+   "pitch_jitter": 0.05,
+   "when": "boss intro / phase change"
+  },
+  "boss_hurt": {
+   "files": [
+    "res://assets/audio/sfx/boss_hurt_1.wav",
+    "res://assets/audio/sfx/boss_hurt_2.wav",
+    "res://assets/audio/sfx/boss_hurt_3.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -4,
+   "pitch_jitter": 0.05,
+   "when": "boss takes damage"
+  },
+  "ui_hover": {
+   "files": [
+    "res://assets/audio/sfx/ui_hover_1.wav"
+   ],
+   "bus": "UI",
+   "volume_db": -16,
+   "pitch_jitter": 0.05,
+   "when": "pointer moves onto a button"
+  },
+  "ui_click": {
+   "files": [
+    "res://assets/audio/sfx/ui_click_1.wav"
+   ],
+   "bus": "UI",
+   "volume_db": -8,
+   "pitch_jitter": 0.05,
+   "when": "button pressed"
+  },
+  "ui_back": {
+   "files": [
+    "res://assets/audio/sfx/ui_back_1.wav"
+   ],
+   "bus": "UI",
+   "volume_db": -8,
+   "pitch_jitter": 0.05,
+   "when": "back / cancel"
+  },
+  "ui_tab": {
+   "files": [
+    "res://assets/audio/sfx/ui_tab_1.wav"
+   ],
+   "bus": "UI",
+   "volume_db": -10,
+   "pitch_jitter": 0.05,
+   "when": "tab or hotbar slot changes"
+  },
+  "inventory_open": {
+   "files": [
+    "res://assets/audio/sfx/inventory_open_1.wav"
+   ],
+   "bus": "UI",
+   "volume_db": -7,
+   "pitch_jitter": 0.05,
+   "when": "inventory opens"
+  },
+  "inventory_close": {
+   "files": [
+    "res://assets/audio/sfx/inventory_close_1.wav"
+   ],
+   "bus": "UI",
+   "volume_db": -7,
+   "pitch_jitter": 0.05,
+   "when": "inventory closes"
+  },
+  "item_pickup": {
+   "files": [
+    "res://assets/audio/sfx/item_pickup_1.wav",
+    "res://assets/audio/sfx/item_pickup_2.wav",
+    "res://assets/audio/sfx/item_pickup_3.wav"
+   ],
+   "bus": "UI",
+   "volume_db": -8,
+   "pitch_jitter": 0.05,
+   "when": "item picked up"
+  },
+  "item_drop": {
+   "files": [
+    "res://assets/audio/sfx/item_drop_1.wav",
+    "res://assets/audio/sfx/item_drop_2.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -8,
+   "pitch_jitter": 0.05,
+   "when": "item dropped"
+  },
+  "coin": {
+   "files": [
+    "res://assets/audio/sfx/coin_1.wav",
+    "res://assets/audio/sfx/coin_2.wav",
+    "res://assets/audio/sfx/coin_3.wav"
+   ],
+   "bus": "UI",
+   "volume_db": -8,
+   "pitch_jitter": 0.05,
+   "when": "coins picked up"
+  },
+  "craft_success": {
+   "files": [
+    "res://assets/audio/sfx/craft_success_1.wav",
+    "res://assets/audio/sfx/craft_success_2.wav"
+   ],
+   "bus": "UI",
+   "volume_db": -6,
+   "pitch_jitter": 0.05,
+   "when": "craft succeeded"
+  },
+  "craft_fail": {
+   "files": [
+    "res://assets/audio/sfx/craft_fail_1.wav"
+   ],
+   "bus": "UI",
+   "volume_db": -7,
+   "pitch_jitter": 0.05,
+   "when": "craft failed / missing materials"
+  },
+  "denied": {
+   "files": [
+    "res://assets/audio/sfx/denied_1.wav"
+   ],
+   "bus": "UI",
+   "volume_db": -8,
+   "pitch_jitter": 0.05,
+   "when": "not enough mana / can't do that"
+  },
+  "level_up": {
+   "files": [
+    "res://assets/audio/sfx/level_up_1.wav"
+   ],
+   "bus": "UI",
+   "volume_db": -3,
+   "pitch_jitter": 0.05,
+   "when": "level up"
+  },
+  "achievement": {
+   "files": [
+    "res://assets/audio/sfx/achievement_1.wav"
+   ],
+   "bus": "UI",
+   "volume_db": -4,
+   "pitch_jitter": 0.05,
+   "when": "achievement / discovery"
+  },
+  "menu_confirm": {
+   "files": [
+    "res://assets/audio/sfx/menu_confirm_1.wav"
+   ],
+   "bus": "UI",
+   "volume_db": -4,
+   "pitch_jitter": 0.05,
+   "when": "Create / Begin / Load"
+  },
+  "lava_hiss": {
+   "files": [
+    "res://assets/audio/sfx/lava_hiss_1.wav",
+    "res://assets/audio/sfx/lava_hiss_2.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -6,
+   "pitch_jitter": 0.05,
+   "when": "water touches lava"
+  },
+  "ore_glint": {
+   "files": [
+    "res://assets/audio/sfx/ore_glint_1.wav",
+    "res://assets/audio/sfx/ore_glint_2.wav",
+    "res://assets/audio/sfx/ore_glint_3.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": -14,
+   "pitch_jitter": 0.05,
+   "when": "Hollin Grainsense: ore glints nearby"
+  },
+  "well_hum": {
+   "files": [
+    "res://assets/audio/sfx/well_hum_1.wav"
+   ],
+   "bus": "Ambience",
+   "volume_db": -6,
+   "pitch_jitter": 0.05,
+   "when": "approaching a Well"
+  },
+  "thunder": {
+   "files": [
+    "res://assets/audio/sfx/thunder_1.wav",
+    "res://assets/audio/sfx/thunder_2.wav",
+    "res://assets/audio/sfx/thunder_3.wav"
+   ],
+   "bus": "Ambience",
+   "volume_db": -3,
+   "pitch_jitter": 0.05,
+   "when": "lightning strike (weather)"
+  }
+ },
+ "ambience": {
+  "verdant_day": {
+   "file": "res://assets/audio/ambience/verdant_day.ogg",
+   "loop": true,
+   "bus": "Ambience",
+   "volume_db": -8,
+   "when": "Verdant Hills by day"
+  },
+  "wildwood": {
+   "file": "res://assets/audio/ambience/wildwood.ogg",
+   "loop": true,
+   "bus": "Ambience",
+   "volume_db": -8,
+   "when": "Wildwood"
+  },
+  "night_crickets": {
+   "file": "res://assets/audio/ambience/night_crickets.ogg",
+   "loop": true,
+   "bus": "Ambience",
+   "volume_db": -10,
+   "when": "any grassy surface at night"
+  },
+  "dunes_wind": {
+   "file": "res://assets/audio/ambience/dunes_wind.ogg",
+   "loop": true,
+   "bus": "Ambience",
+   "volume_db": -9,
+   "when": "Sunwrack Dunes"
+  },
+  "frost_wind": {
+   "file": "res://assets/audio/ambience/frost_wind.ogg",
+   "loop": true,
+   "bus": "Ambience",
+   "volume_db": -9,
+   "when": "Frostreach"
+  },
+  "mirefen": {
+   "file": "res://assets/audio/ambience/mirefen.ogg",
+   "loop": true,
+   "bus": "Ambience",
+   "volume_db": -8,
+   "when": "Mirefen"
+  },
+  "crag_wind": {
+   "file": "res://assets/audio/ambience/crag_wind.ogg",
+   "loop": true,
+   "bus": "Ambience",
+   "volume_db": -9,
+   "when": "Greyspire Crags"
+  },
+  "ocean_waves": {
+   "file": "res://assets/audio/ambience/ocean_waves.ogg",
+   "loop": true,
+   "bus": "Ambience",
+   "volume_db": -8,
+   "when": "Saltmarch Coast"
+  },
+  "sky_wind": {
+   "file": "res://assets/audio/ambience/sky_wind.ogg",
+   "loop": true,
+   "bus": "Ambience",
+   "volume_db": -10,
+   "when": "Sky Islands"
+  },
+  "space": {
+   "file": "res://assets/audio/ambience/space.ogg",
+   "loop": true,
+   "bus": "Ambience",
+   "volume_db": -12,
+   "when": "Space layer"
+  },
+  "cave_drips": {
+   "file": "res://assets/audio/ambience/cave_drips.ogg",
+   "loop": true,
+   "bus": "Ambience",
+   "volume_db": -9,
+   "when": "Topsoil caves, Rootways, any cave without its own bed"
+  },
+  "stonebeds_pulse": {
+   "file": "res://assets/audio/ambience/stonebeds_pulse.ogg",
+   "loop": true,
+   "bus": "Ambience",
+   "volume_db": -9,
+   "when": "Stoneworks, Granite Deeps, Echo Chasms"
+  },
+  "old_mines": {
+   "file": "res://assets/audio/ambience/old_mines.ogg",
+   "loop": true,
+   "bus": "Ambience",
+   "volume_db": -9,
+   "when": "Old Mines, Hollow Roots"
+  },
+  "silkveil": {
+   "file": "res://assets/audio/ambience/silkveil.ogg",
+   "loop": true,
+   "bus": "Ambience",
+   "volume_db": -9,
+   "when": "Silkveil Nests, Bone Pits"
+  },
+  "crystal_resonance": {
+   "file": "res://assets/audio/ambience/crystal_resonance.ogg",
+   "loop": true,
+   "bus": "Ambience",
+   "volume_db": -8,
+   "when": "Crystal Caverns regions, Rime Caverns"
+  },
+  "fungal_wet": {
+   "file": "res://assets/audio/ambience/fungal_wet.ogg",
+   "loop": true,
+   "bus": "Ambience",
+   "volume_db": -8,
+   "when": "Mycelial Wastes, Rot Marsh, Chitin Hive, Drowned Hollows"
+  },
+  "glowcap": {
+   "file": "res://assets/audio/ambience/glowcap.ogg",
+   "loop": true,
+   "bus": "Ambience",
+   "volume_db": -8,
+   "when": "Glowcap Forest"
+  },
+  "ash_rumble": {
+   "file": "res://assets/audio/ambience/ash_rumble.ogg",
+   "loop": true,
+   "bus": "Ambience",
+   "volume_db": -8,
+   "when": "Ash Halls regions"
+  },
+  "lava_bubbling": {
+   "file": "res://assets/audio/ambience/lava_bubbling.ogg",
+   "loop": true,
+   "bus": "Ambience",
+   "volume_db": -8,
+   "when": "near lava; Magma Sea"
+  },
+  "mouth_note": {
+   "file": "res://assets/audio/ambience/mouth_note.ogg",
+   "loop": true,
+   "bus": "Ambience",
+   "volume_db": -6,
+   "when": "The Mouth (single sustained note)"
+  },
+  "hum_rift": {
+   "file": "res://assets/audio/ambience/hum_rift.ogg",
+   "loop": true,
+   "bus": "Ambience",
+   "volume_db": -8,
+   "when": "inside a Hum Rift"
+  },
+  "well_hum": {
+   "file": "res://assets/audio/ambience/well_hum.ogg",
+   "loop": true,
+   "bus": "Ambience",
+   "volume_db": -6,
+   "when": "near one of the Nine Wells"
+  },
+  "rain": {
+   "file": "res://assets/audio/ambience/rain.ogg",
+   "loop": true,
+   "bus": "Ambience",
+   "volume_db": -7,
+   "when": "rain (surface)"
+  },
+  "underwater": {
+   "file": "res://assets/audio/ambience/underwater.ogg",
+   "loop": true,
+   "bus": "Ambience",
+   "volume_db": -6,
+   "when": "player's head under water (also low-pass the SFX bus)"
+  }
+ },
+ "music": {
+  "menu_theme": {
+   "bpm": 72,
+   "loop": true,
+   "bus": "Music",
+   "volume_db": -6.0,
+   "when": "main menu, character + world creation",
+   "stems": {
+    "main": "res://assets/audio/music/menu_theme.ogg"
+   },
+   "seconds": 53.33
+  },
+  "verdant": {
+   "bpm": 90,
+   "loop": true,
+   "bus": "Music",
+   "volume_db": -4.2,
+   "when": "Verdant Hills by day",
+   "stems": {
+    "main": "res://assets/audio/music/verdant.ogg",
+    "combat": "res://assets/audio/music/verdant_combat.ogg"
+   },
+   "seconds": 42.67
+  },
+  "wildwood": {
+   "bpm": 80,
+   "loop": true,
+   "bus": "Music",
+   "volume_db": -4.1,
+   "when": "Wildwood",
+   "stems": {
+    "main": "res://assets/audio/music/wildwood.ogg",
+    "combat": "res://assets/audio/music/wildwood_combat.ogg"
+   },
+   "seconds": 48.0
+  },
+  "dunes": {
+   "bpm": 92,
+   "loop": true,
+   "bus": "Music",
+   "volume_db": -1.5,
+   "when": "Sunwrack Dunes",
+   "stems": {
+    "main": "res://assets/audio/music/dunes.ogg",
+    "combat": "res://assets/audio/music/dunes_combat.ogg"
+   },
+   "seconds": 41.74
+  },
+  "frostreach": {
+   "bpm": 64,
+   "loop": true,
+   "bus": "Music",
+   "volume_db": -1.8,
+   "when": "Frostreach",
+   "stems": {
+    "main": "res://assets/audio/music/frostreach.ogg",
+    "combat": "res://assets/audio/music/frostreach_combat.ogg"
+   },
+   "seconds": 60.0
+  },
+  "mirefen": {
+   "bpm": 68,
+   "loop": true,
+   "bus": "Music",
+   "volume_db": -6.0,
+   "when": "Mirefen",
+   "stems": {
+    "main": "res://assets/audio/music/mirefen.ogg",
+    "combat": "res://assets/audio/music/mirefen_combat.ogg"
+   },
+   "seconds": 56.47
+  },
+  "crag": {
+   "bpm": 70,
+   "loop": true,
+   "bus": "Music",
+   "volume_db": -6.0,
+   "when": "Greyspire Crags",
+   "stems": {
+    "main": "res://assets/audio/music/crag.ogg",
+    "combat": "res://assets/audio/music/crag_combat.ogg"
+   },
+   "seconds": 54.86
+  },
+  "ocean": {
+   "bpm": 76,
+   "loop": true,
+   "bus": "Music",
+   "volume_db": -3.8,
+   "when": "Saltmarch Coast",
+   "stems": {
+    "main": "res://assets/audio/music/ocean.ogg",
+    "combat": "res://assets/audio/music/ocean_combat.ogg"
+   },
+   "seconds": 50.53
+  },
+  "sky": {
+   "bpm": 84,
+   "loop": true,
+   "bus": "Music",
+   "volume_db": -4.2,
+   "when": "Sky Islands and Space",
+   "stems": {
+    "main": "res://assets/audio/music/sky.ogg",
+    "combat": "res://assets/audio/music/sky_combat.ogg"
+   },
+   "seconds": 45.71
+  },
+  "stonebeds": {
+   "bpm": 96,
+   "loop": true,
+   "bus": "Music",
+   "volume_db": -3.5,
+   "when": "Stonebeds, Topsoil caves, Granite Deeps, Old Mines",
+   "stems": {
+    "main": "res://assets/audio/music/stonebeds.ogg",
+    "combat": "res://assets/audio/music/stonebeds_combat.ogg"
+   },
+   "seconds": 40.0
+  },
+  "crystal": {
+   "bpm": 70,
+   "loop": true,
+   "bus": "Music",
+   "volume_db": -3.2,
+   "when": "Crystal Caverns, Rime Caverns",
+   "stems": {
+    "main": "res://assets/audio/music/crystal.ogg",
+    "combat": "res://assets/audio/music/crystal_combat.ogg"
+   },
+   "seconds": 54.86
+  },
+  "fungal": {
+   "bpm": 64,
+   "loop": true,
+   "bus": "Music",
+   "volume_db": -5.8,
+   "when": "Fungal Deeps, Drowned Hollows",
+   "stems": {
+    "main": "res://assets/audio/music/fungal.ogg",
+    "combat": "res://assets/audio/music/fungal_combat.ogg"
+   },
+   "seconds": 60.0
+  },
+  "ash": {
+   "bpm": 84,
+   "loop": true,
+   "bus": "Music",
+   "volume_db": -6.0,
+   "when": "Ash Halls",
+   "stems": {
+    "main": "res://assets/audio/music/ash.ogg",
+    "combat": "res://assets/audio/music/ash_combat.ogg"
+   },
+   "seconds": 45.71
+  },
+  "mouth": {
+   "bpm": 40,
+   "loop": true,
+   "bus": "Music",
+   "volume_db": -6.0,
+   "when": "The Mouth",
+   "stems": {
+    "main": "res://assets/audio/music/mouth.ogg"
+   },
+   "seconds": 48.0
+  },
+  "boss": {
+   "bpm": 140,
+   "loop": true,
+   "bus": "Music",
+   "volume_db": -2.3,
+   "when": "any boss fight (until each boss gets its own theme)",
+   "stems": {
+    "main": "res://assets/audio/music/boss.ogg",
+    "combat": "res://assets/audio/music/boss_combat.ogg"
+   },
+   "seconds": 54.86
+  },
+  "victory": {
+   "bpm": 110,
+   "loop": false,
+   "bus": "Music",
+   "volume_db": -4,
+   "when": "boss defeated (5 s)",
+   "stems": {
+    "main": "res://assets/audio/music/victory.ogg"
+   },
+   "seconds": 5.0
+  },
+  "death": {
+   "bpm": 50,
+   "loop": false,
+   "bus": "Music",
+   "volume_db": -4,
+   "when": "player died (8 s): 'The Silence takes you...'",
+   "stems": {
+    "main": "res://assets/audio/music/death.ogg"
+   },
+   "seconds": 8.0
+  },
+  "discovery": {
+   "bpm": 90,
+   "loop": false,
+   "bus": "Music",
+   "volume_db": -4,
+   "when": "new biome / Well found (3 s)",
+   "stems": {
+    "main": "res://assets/audio/music/discovery.ogg"
+   },
+   "seconds": 3.5
+  }
+ },
+ "material_sets": {
+  "stone": {
+   "pick": "pick_stone",
+   "break": "break_stone",
+   "place": "place_stone",
+   "step": "step_stone",
+   "land": "land_hard"
+  },
+  "ore": {
+   "pick": "pick_ore",
+   "break": "break_ore",
+   "place": "place_stone",
+   "step": "step_stone",
+   "land": "land_hard"
+  },
+  "crystal": {
+   "pick": "pick_crystal",
+   "break": "break_crystal",
+   "place": "place_stone",
+   "step": "step_stone",
+   "land": "land_hard"
+  },
+  "ice": {
+   "pick": "pick_crystal",
+   "break": "break_crystal",
+   "place": "place_stone",
+   "step": "step_ice",
+   "land": "land_hard"
+  },
+  "dirt": {
+   "pick": "pick_dirt",
+   "break": "break_dirt",
+   "place": "place_dirt",
+   "step": "step_dirt",
+   "land": "land_soft"
+  },
+  "grass": {
+   "pick": "pick_dirt",
+   "break": "break_dirt",
+   "place": "place_dirt",
+   "step": "step_grass",
+   "land": "land_soft"
+  },
+  "mud": {
+   "pick": "pick_dirt",
+   "break": "break_dirt",
+   "place": "place_dirt",
+   "step": "step_mud",
+   "land": "land_soft"
+  },
+  "sand": {
+   "pick": "pick_sand",
+   "break": "break_sand",
+   "place": "place_dirt",
+   "step": "step_sand",
+   "land": "land_soft"
+  },
+  "snow": {
+   "pick": "pick_sand",
+   "break": "break_sand",
+   "place": "place_dirt",
+   "step": "step_snow",
+   "land": "land_soft"
+  },
+  "wood": {
+   "pick": "pick_wood",
+   "break": "break_wood",
+   "place": "place_wood",
+   "step": "step_wood",
+   "land": "land_wood"
+  },
+  "plant": {
+   "pick": "pick_dirt",
+   "break": "break_plant",
+   "place": "place_dirt",
+   "step": "step_grass",
+   "land": "land_soft"
+  },
+  "liquid": {}
+ },
+ "block_material": {
+  "cloud": "plant",
+  "rain_cloud": "plant",
+  "skystone": "stone",
+  "aether_soil": "dirt",
+  "aether_grass": "grass",
+  "skystone_brick": "stone",
+  "starbrass_plate": "ore",
+  "sunglass": "crystal",
+  "grass": "grass",
+  "flower_grass": "grass",
+  "dirt": "dirt",
+  "sand": "sand",
+  "dune_sand": "sand",
+  "sandstone": "stone",
+  "hardened_sand": "stone",
+  "cactus": "plant",
+  "snow": "snow",
+  "ice": "ice",
+  "ice_stone": "ice",
+  "mud": "mud",
+  "swamp_grass": "grass",
+  "clay": "dirt",
+  "gravel": "sand",
+  "rock": "stone",
+  "wood": "wood",
+  "leaves": "plant",
+  "pine_leaves": "plant",
+  "autumn_leaves": "plant",
+  "road": "stone",
+  "water": "liquid",
+  "stone": "stone",
+  "cobblestone": "stone",
+  "cracked_stone": "stone",
+  "moss_stone": "stone",
+  "cave_gravel": "sand",
+  "slate": "stone",
+  "limestone": "stone",
+  "granite": "stone",
+  "marble": "stone",
+  "dark_stone": "stone",
+  "deep_stone": "stone",
+  "bedrock": "stone",
+  "crystal_rock": "crystal",
+  "crystal_formation": "crystal",
+  "amethyst_cluster": "crystal",
+  "glowing_quartz": "crystal",
+  "geode": "crystal",
+  "spore_soil": "dirt",
+  "mycelium": "grass",
+  "fungal_rock": "stone",
+  "fungal_cap": "plant",
+  "fungal_stem": "wood",
+  "spore_block": "plant",
+  "glow_mushroom": "plant",
+  "ash": "sand",
+  "ash_stone": "stone",
+  "basalt": "stone",
+  "magma_rock": "stone",
+  "obsidian": "stone",
+  "charred_wood": "wood",
+  "lava": "liquid",
+  "voidstone": "stone",
+  "void_crystal": "crystal",
+  "well_stone": "stone",
+  "impossible_geometry": "stone",
+  "coal_ore": "ore",
+  "copper_ore": "ore",
+  "iron_ore": "ore",
+  "silver_ore": "ore",
+  "gold_ore": "ore",
+  "crystal_ore": "ore",
+  "diamond_ore": "ore",
+  "sporesteel_ore": "ore",
+  "obsidian_ore": "ore",
+  "emberite_ore": "ore",
+  "vortexium_ore": "ore",
+  "copper_ore_exposed": "ore",
+  "iron_ore_exposed": "ore",
+  "gold_ore_exposed": "ore",
+  "crystal_ore_exposed": "ore",
+  "obsidian_ore_exposed": "ore",
+  "planks": "wood",
+  "darkwood_planks": "wood",
+  "pine_planks": "wood",
+  "fungal_planks": "wood",
+  "ash_planks": "wood",
+  "stone_brick": "stone",
+  "mossy_brick": "stone",
+  "cracked_brick": "stone",
+  "red_brick": "stone",
+  "sandstone_brick": "stone",
+  "marble_brick": "stone",
+  "granite_brick": "stone",
+  "ice_brick": "ice",
+  "snow_brick": "stone",
+  "crystal_brick": "crystal",
+  "fungal_brick": "stone",
+  "obsidian_brick": "stone",
+  "voidstone_brick": "stone",
+  "gold_brick": "stone",
+  "stone_tiles": "stone",
+  "marble_tiles": "stone",
+  "copper_block": "ore",
+  "iron_block": "ore",
+  "silver_block": "ore",
+  "gold_block": "ore",
+  "sporesteel_block": "ore",
+  "emberite_block": "ore",
+  "vortexium_block": "ore",
+  "glass": "crystal",
+  "red_stained_glass": "crystal",
+  "blue_stained_glass": "crystal",
+  "green_stained_glass": "crystal",
+  "violet_stained_glass": "crystal",
+  "crystal_glass": "crystal",
+  "white_wool": "plant",
+  "red_wool": "plant",
+  "blue_wool": "plant",
+  "green_wool": "plant",
+  "hay_bale": "plant",
+  "crate": "wood"
+ }
+}
