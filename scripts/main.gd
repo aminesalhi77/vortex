@@ -240,6 +240,16 @@ func _build_player() -> void:
 	if renown != null:
 		renown.connect("changed", _apply_renown_perks)
 		_apply_renown_perks()
+
+	# Task 37: connect armor equipment signals to reapply defense/set bonuses
+	var equip: Node = player.get_node_or_null("PlayerEquipment")
+	if equip != null:
+		equip.equipment_changed.connect(_apply_armor_perks)
+		equip.equipment_changed.connect(_update_armor_visuals)
+		equip.set_bonus_changed.connect(_apply_armor_perks)
+		_apply_armor_perks()
+		_update_armor_visuals()
+
 	player_attack = PlayerAttack.new()
 	player_attack.name = "PlayerAttack"
 	player.add_child(player_attack)
@@ -821,6 +831,159 @@ func _apply_renown_perks() -> void:
 	player_combat.max_mana = int(_combat_base["max_mana"]) + int(renown.call("stat_bonus", "max_mana"))
 	player_combat.mana = minf(player_combat.mana, float(player_combat.max_mana))
 	h.defense = int(_combat_base["defense"]) + int(renown.call("stat_bonus", "defense"))
+
+
+# Armor equipment perks (Task 37): defense and set bonuses layered on the same
+# _combat_base so nothing stacks twice. Runs after renown so armor defense
+# adds on top of base + renown defense.
+func _apply_armor_perks() -> void:
+	var equip: Node = player.get_node_or_null("PlayerEquipment")
+	if equip == null or player_combat == null or player_combat.health == null:
+		return
+	var h: Health = player_combat.health
+	if _combat_base.is_empty():
+		_combat_base = {"max_hp": player_combat.max_hp, "max_mana": player_combat.max_mana, "defense": h.defense}
+	
+	# Armor defense adds to base + renown
+	var armor_def: int = equip.total_defense()
+	var renown_def: int = 0
+	var renown: Node = _renown()
+	if renown != null:
+		renown_def = int(renown.call("stat_bonus", "defense"))
+	h.defense = int(_combat_base["defense"]) + renown_def + armor_def
+	
+	# Set bonuses: apply via renown's stat_bonus pipeline where possible
+	_apply_set_bonuses(equip)
+
+
+func _apply_set_bonuses(equip: Node) -> void:
+	var active: Array = equip.active_set_ids()
+	for set_id: String in active:
+		var mech: Dictionary = ArmorSets.mechanics(set_id)
+		var mods: Array = (mech.get("mods", []) as Array)
+		# Mods are conditional stat multipliers like {"stat": "melee_mult", "add": 0.15, "when": {...}}
+		# For now, we skip these as they require combat hooks (Task 39).
+		# They will be handled by ArmorEffects when Task 39 lands.
+		pass
+
+
+# Armor visuals (Task 38): update CharacterRig armor layers from equipped items.
+# Uses real rig sprites from assets/sprites/character/armor/ with set-based palette colors.
+func _update_armor_visuals() -> void:
+	var equip: Node = player.get_node_or_null("PlayerEquipment")
+	var body: Node = player.get_node_or_null("Body")
+	if equip == null or body == null:
+		return
+	var rig: Node = body.get("rig")
+	if rig == null or not rig.has_method("set_armor_piece"):
+		return
+	
+	# Get character fit (gender + body type) for rig sprite variants
+	var char: Dictionary = player.get("character") or {}
+	var app: Dictionary = char.get("appearance") or {}
+	var gender: String = str(app.get("gender") or "male")
+	var body_type: String = str(app.get("body") or "average")
+	var fit: String = "%s_%s" % [gender, body_type]
+	
+	# Slot mapping: equipment slot -> rig piece
+	var slot_map: Dictionary = {"head": "helmet", "body": "chest", "legs": "legs", "feet": "boots"}
+	
+	# Class affinity -> rig sprite type mapping
+	var class_to_type: Dictionary = {
+		"warrior": "plate",
+		"mage": "robe",
+		"ranger": "leather",
+		"summoner": "wraps"
+	}
+	# Helmet subtype per class
+	var class_to_helmet: Dictionary = {
+		"warrior": "helm",
+		"mage": "hood",
+		"ranger": "circlet",
+		"summoner": "cowl"
+	}
+	
+	for slot: String in equip.get_all_equipped():
+		var item_id: String = equip.get_equipped(slot)
+		if item_id.is_empty():
+			if slot_map.has(slot):
+				rig.set_armor_piece(slot_map[slot], "", [], [], "full")
+			continue
+		
+		var def: ItemDef = ItemRegistry.get_item(item_id)
+		if def == null:
+			continue
+		
+		var piece: String = slot_map.get(slot, "")
+		if piece.is_empty():
+			continue
+		
+		# Determine colors: use set colors if piece belongs to a set, else item colors
+		var set_id: String = str(def.raw.get("armor_set_id", ""))
+		var main_color: String
+		var accent_color: String
+		if not set_id.is_empty() and ArmorSets.has_set(set_id):
+			var set_data: Dictionary = ArmorSets.get_set(set_id)
+			# All pieces in a set share the same colors; grab from first piece
+			var pieces: Array = set_data.get("pieces", [])
+			if pieces.size() > 0:
+				var first_piece: ItemDef = ItemRegistry.get_item(str(pieces[0]))
+				if first_piece != null:
+					main_color = str(first_piece.raw.get("icon_color", "#888888"))
+					accent_color = str(first_piece.raw.get("icon_accent", "#aaaaaa"))
+				else:
+					main_color = str(def.raw.get("icon_color", "#888888"))
+					accent_color = str(def.raw.get("icon_accent", "#aaaaaa"))
+			else:
+				main_color = str(def.raw.get("icon_color", "#888888"))
+				accent_color = str(def.raw.get("icon_accent", "#aaaaaa"))
+		else:
+			main_color = str(def.raw.get("icon_color", "#888888"))
+			accent_color = str(def.raw.get("icon_accent", "#aaaaaa"))
+		
+		var main_ramp: Array = _color_to_ramp(main_color)
+		var accent_ramp: Array = _color_to_ramp(accent_color)
+		
+		# Build art key for rig sprite
+		var art_key: String = ""
+		var armor_type: String = class_to_type.get(str(def.raw.get("class_affinity", "warrior")), "plate")
+		if piece == "helmet":
+			var helmet_type: String = class_to_helmet.get(str(def.raw.get("class_affinity", "warrior")), "helm")
+			art_key = "armor/helmet_%s" % helmet_type
+		else:
+			# Rig sprites use gender_body variant (e.g., "plate_chest_male_average")
+			art_key = "armor/%s_%s_%s" % [armor_type, piece, fit]
+		
+		# Verify texture exists, fall back to male_average if not
+		var tex_path: String = "res://assets/sprites/character/%s.png" % art_key
+		if not ResourceLoader.exists(tex_path):
+			var fallback_fit: String = "male_average"
+			if piece == "helmet":
+				# Helmet types don't have gender/body variants
+				art_key = ""
+			else:
+				art_key = "armor/%s_%s_%s" % [armor_type, piece, fallback_fit]
+				tex_path = "res://assets/sprites/character/%s.png" % art_key
+				if not ResourceLoader.exists(tex_path):
+					art_key = ""
+		
+		var hair_mode: String = "full"
+		if piece == "helmet":
+			hair_mode = "partial"
+		
+		rig.set_armor_piece(piece, art_key, main_ramp, accent_ramp, hair_mode)
+
+
+# Simple 6-step ramp from a base color (lighter to darker).
+func _color_to_ramp(hex_color: String) -> Array:
+	var base: Color = Color(hex_color)
+	var out: Array = []
+	for i in 6:
+		var t: float = float(i) / 5.0
+		# Brighten then darken: middle is base, ends are lighter/darker
+		var c: Color = base.lerp(Color(1, 1, 1), 0.3 * abs(1.0 - t * 2.0))
+		out.append(c.to_html(false))
+	return out
 
 
 func _overlaps_player(cell: Vector3i) -> bool:

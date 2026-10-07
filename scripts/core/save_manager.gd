@@ -298,6 +298,7 @@ static func build_world_data(game: Node) -> Dictionary:
 		"play_seconds": play_seconds,
 		"player": _player_data(game, tp),
 		"inventory": _inventory_data(game),
+		"equipment": _equipment_data(game),
 		"felled_trees": _felled_trees_data(world),
 		"object_state": _object_state_data(world),
 	}
@@ -374,6 +375,17 @@ static func _renown_data(game: Node) -> Dictionary:
 		return {}
 	var d: Variant = renown.call("to_dict")
 	return d if d is Dictionary else {}
+
+
+# Equipment data for save (Task 37): { "equipped": { "head": "", "body": "", "legs": "", "feet": "" } }
+static func _equipment_data(game: Node) -> Dictionary:
+	var player: Node = game.get("player")
+	if player == null:
+		return {"equipped": {"head": "", "body": "", "legs": "", "feet": ""}}
+	var equip: Node = player.get_node_or_null("PlayerEquipment")
+	if equip == null or not equip.has_method("to_dict"):
+		return {"equipped": {"head": "", "body": "", "legs": "", "feet": ""}}
+	return equip.to_dict()
 
 
 # SaveManager is a RefCounted and never enters the tree, so it can neither call
@@ -521,6 +533,13 @@ static func apply_player_state(game: Node, meta: Dictionary) -> void:
 		# into the inventory block.
 		var slot := int((saved_player as Dictionary).get("selected_slot", 0)) if saved_player is Dictionary else 0
 		_restore_inventory(player.get("inventory"), saved_inv, slot)
+
+	# Task 37: restore equipment
+	var saved_equip: Variant = meta.get("equipment", {})
+	if saved_equip is Dictionary:
+		var equip: Node = player.get_node_or_null("PlayerEquipment")
+		if equip != null and equip.has_method("from_dict"):
+			equip.from_dict(saved_equip)
 
 
 static func _restore_inventory(inventory: Object, data: Dictionary, selected_slot: int) -> void:

@@ -70,6 +70,8 @@ var starting_items_given: bool = false
 var voice: PlayerVoice = null
 # Task 15h: voice lines + speech bubble + the V radial menu (child "Speech").
 var speech: PlayerSpeech = null
+# Task 37: armor equipment (slots, defense, set bonuses, save/load).
+var equipment: PlayerEquipment = null
 # Task 15e: dodge roll, hurt/die and action-pose state (read by PlayerAnimation v2).
 var dodging: bool = false
 var dodge_time: float = 0.0
@@ -816,6 +818,11 @@ func _build() -> void:
 	# Task 15h: speech (after Voice: it plays on the Voice bus).
 	speech = PlayerSpeech.new()
 	add_child(speech)
+
+	# Task 37: armor equipment (slots, defense, set bonuses, save/load).
+	equipment = PlayerEquipment.new()
+	equipment.set_inventory(inventory)
+	add_child(equipment)
 
 	camera = Camera2D.new()
 	# Built-in position_smoothing is deliberately OFF. It is a single scalar

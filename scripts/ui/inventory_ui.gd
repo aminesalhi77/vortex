@@ -93,6 +93,7 @@ var _blur_copy: BackBufferCopy = null
 var _blur_material: ShaderMaterial
 var _settings_button: Button
 var _pause_menu: PauseMenu
+var _equip_slots: Array = []  # Task 37: equipment slot widgets
 # The visible frame of the sheet. A release outside this rect is a drop into
 # the world rather than a click on empty sheet.
 var _panel: PanelContainer
@@ -205,13 +206,101 @@ class Slot extends Control:
 		if host != null:
 			host.show_tooltip(area, index)
 
-	func _on_hover_exit() -> void:
+func _on_hover_exit() -> void:
 		_hovered = false
 		_restyle()
 		if host != null:
 			host.hide_tooltip()
 
 
+# Equipment slot (Task 37): binds to PlayerEquipment slot, supports drag-and-drop
+# to equip/unequip. Mirrors Slot API but reads/writes equipment instead of inventory.
+class EquipmentSlot extends Control:
+	var slot_name: String = ""      # "head", "body", "legs", "feet"
+	var host: InventoryUI = null
+	var tint: int = TIN_EQUIP
+	var _filled: bool = false
+	var _hovered: bool = false
+
+	var _back: Panel
+	var _icon: TextureRect
+	var _ghost: String = ""         # fallback ghost icon name
+
+	func _init() -> void:
+		custom_minimum_size = Vector2(SLOT_SIZE, SLOT_SIZE)
+		mouse_filter = Control.MOUSE_FILTER_STOP
+
+		_back = Panel.new()
+		_back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_back)
+
+		_icon = UITheme.make_icon("", ICON_SIZE)
+		_icon.position = Vector2((SLOT_SIZE - ICON_SIZE) * 0.5, (SLOT_SIZE - ICON_SIZE) * 0.5)
+		add_child(_icon)
+
+		_restyle()
+
+		mouse_entered.connect(_on_hover_enter)
+		mouse_exited.connect(_on_hover_exit)
+
+	func set_ghost(ghost: String) -> void:
+		_ghost = ghost
+		_update_ghost()
+
+	func _update_ghost() -> void:
+		if _icon.visible or _ghost.is_empty():
+			return
+		_icon.texture = ItemRegistry.icon(_ghost)
+		_icon.visible = true
+		_icon.modulate = Color(0.55, 0.5, 0.8, 0.28)
+
+	func set_data(item_id: String) -> void:
+		if item_id.is_empty():
+			_icon.visible = false
+			_icon.modulate = Color(1, 1, 1, 1)
+			_filled = false
+			_update_ghost()
+			_restyle()
+			return
+		_icon.visible = ItemRegistry.get_item(item_id) != null
+		_icon.texture = ItemRegistry.icon(item_id)
+		_icon.modulate = Color(1, 1, 1, 1)
+		_filled = true
+		_restyle()
+
+	func _restyle() -> void:
+		var name: String = "slot"
+		if _hovered:
+			name = "slot_hover"
+		elif not _filled and tint != TIN_BLUE:
+			name = "slot_empty"
+		_back.add_theme_stylebox_override("panel", UITheme.box(name))
+
+	func _gui_input(event: InputEvent) -> void:
+		if host == null or not (event is InputEventMouseButton):
+			return
+		var mb := event as InputEventMouseButton
+		if not mb.pressed:
+			return
+		if mb.button_index == MOUSE_BUTTON_LEFT:
+			host.on_equip_slot_pressed(self)
+			accept_event()
+		elif mb.button_index == MOUSE_BUTTON_RIGHT:
+			host.on_equip_slot_right_pressed(self)
+			accept_event()
+
+	func _on_hover_enter() -> void:
+		_hovered = true
+		_restyle()
+		if host != null:
+			host.show_equip_tooltip(slot_name)
+
+	func _on_hover_exit() -> void:
+		_hovered = false
+		_restyle()
+		if host != null:
+			host.hide_tooltip()
 
 
 func _ready() -> void:
@@ -308,6 +397,112 @@ func on_slot_right_pressed(slot: Slot) -> void:
 	_held_origin_index = slot.index
 	_update_cursor()
 	refresh()
+
+
+# ============================================================
+#	Equipment slots: pick up, put down (Task 37)
+# ============================================================
+# Left click on an equipment slot. An empty hand picks up the equipped item
+# (unequips it to inventory); a full hand tries to equip the held item if it
+# matches the slot. Right click unequips to inventory.
+func on_equip_slot_pressed(slot: EquipmentSlot) -> void:
+	var equip: PlayerEquipment = _get_equipment()
+	var inv: PlayerInventory = slot_inventory()
+	if equip == null or inv == null:
+		return
+	var slot_name: String = slot.slot_name
+	
+	if _held == null:
+		# Pick up: unequip current item to cursor
+		var current: String = equip.get_equipped(slot_name)
+		if current.is_empty():
+			return
+		_held = {"item_id": current, "count": 1}
+		_held_area = -1  # special area for equipment
+		_held_index = EQUIP_SLOT_NAMES.find(slot_name)
+		_held_origin_area = -1
+		_held_origin_index = _held_index
+		equip.unequip(slot_name)
+		_update_cursor()
+		refresh()
+		return
+	
+	# Put down: try to equip held item
+	var stack: Dictionary = _held
+	var item_id: String = str(stack.get("item_id", ""))
+	if item_id.is_empty():
+		return
+	var def: ItemDef = ItemRegistry.get_item(item_id)
+	if def == null or def.category != "armor":
+		return
+	var item_slot: String = str(def.raw.get("slot", ""))
+	if item_slot != slot_name:
+		return
+	
+	# Equip it (current item goes back to inventory automatically)
+	if equip.equip(slot_name, item_id):
+		if stack.get("count", 1) <= 1:
+			_held = null
+		else:
+			stack["count"] = int(stack.get("count", 1)) - 1
+			_held = stack
+		_update_cursor()
+		refresh()
+
+
+func on_equip_slot_right_pressed(slot: EquipmentSlot) -> void:
+	var equip: PlayerEquipment = _get_equipment()
+	if equip == null:
+		return
+	var slot_name: String = slot.slot_name
+	
+	# If holding something, don't do anything (let inventory handle it)
+	if _held != null:
+		return
+	
+	# Right-click to unequip to inventory
+	var current: String = equip.get_equipped(slot_name)
+	if current.is_empty():
+		return
+	equip.unequip(slot_name)
+	refresh()
+
+
+func _get_equipment() -> PlayerEquipment:
+	if player == null:
+		return null
+	return player.get_node_or_null("PlayerEquipment")
+
+
+# Equipment tooltip (Task 37): show item details for equipment slot.
+func show_equip_tooltip(slot_name: String) -> void:
+	var equip: PlayerEquipment = _get_equipment()
+	if equip == null:
+		return
+	var item_id: String = equip.get_equipped(slot_name)
+	if item_id.is_empty():
+		return
+	var def: ItemDef = ItemRegistry.get_item(item_id)
+	if def == null:
+		return
+	_tooltip_label.text = def.name
+	_tooltip_kind.text = "Armor (%s)" % slot_name
+	_tooltip_stats.text = "Defense: %d" % def.defense
+	if def.raw.has("armor_set_id"):
+		var set_id: String = str(def.raw.get("armor_set_id", ""))
+		if not set_id.is_empty():
+			_tooltip_desc.text = "Set: %s" % set_id.replace("_", " ").capitalize()
+		else:
+			_tooltip_desc.text = ""
+	else:
+		_tooltip_desc.text = ""
+	_tooltip.visible = true
+	_tooltip.position = get_global_mouse_position() + Vector2(24, 24)
+	# Clamp to screen
+	var vp: Viewport = get_viewport()
+	var size: Vector2 = _tooltip.get_combined_minimum_size()
+	var max_pos: Vector2 = vp.get_visible_rect().size - size - Vector2(8, 8)
+	_tooltip.position = _tooltip.position.clamp(Vector2(8, 8), max_pos)
 
 
 # Escape while holding cancels the pick-up: the stack goes back where it came
@@ -507,6 +702,16 @@ func refresh() -> void:
 		var numbered: Slot = _num_slots[i]
 		numbered.set_data(inv.get_slot(PlayerInventory.AREA_HOTBAR, i))
 		_mark_selected(numbered, i == inv.selected)
+	
+	# Task 37: refresh equipment slots
+	var equip: PlayerEquipment = _get_equipment()
+	if equip != null:
+		for i in range(_equip_slots.size()):
+			var slot: EquipmentSlot = _equip_slots[i]
+			var slot_name: String = EQUIP_SLOT_NAMES[i]
+			var item_id: String = equip.get_equipped(slot_name)
+			slot.set_data(item_id)
+	
 	if _page_label != null:
 		_page_label.text = "Page %d / %d" % [_page + 1, _page_count()]
 
@@ -548,6 +753,11 @@ func _build() -> void:
 	root.add_theme_constant_override("separation", 16)
 	margin.add_child(root)
 
+	# Equipment slot names matching EQUIP_GHOSTS order (head, body, legs, feet)
+const EQUIP_SLOT_NAMES := ["head", "body", "legs", "feet"]
+
+# ...existing code...
+
 	# ---- left: equipment column beside the portrait ----
 	var left := HBoxContainer.new()
 	left.add_theme_constant_override("separation", 10)
@@ -556,8 +766,15 @@ func _build() -> void:
 	var equip_col := VBoxContainer.new()
 	equip_col.add_theme_constant_override("separation", 6)
 	left.add_child(equip_col)
-	for ghost: String in EQUIP_GHOSTS:
-		equip_col.add_child(_make_deco_slot(TIN_EQUIP, ghost))
+
+	# Real equipment slots with drag-and-drop (Task 37)
+	_equip_slots = []
+	for i in range(EQUIP_GHOSTS.size()):
+		var slot_name: String = EQUIP_SLOT_NAMES[i]
+		var ghost: String = EQUIP_GHOSTS[i]
+		var slot: EquipmentSlot = _make_equip_slot(slot_name, ghost)
+		_equip_slots.append(slot)
+		equip_col.add_child(slot)
 
 	left.add_child(_make_portrait(118.0, 148.0))
 
@@ -728,6 +945,15 @@ func _make_deco_slot(_tint: int, ghost: String = "") -> Panel:
 		icon.modulate = Color(0.55, 0.5, 0.8, 0.28)
 		p.add_child(icon)
 	return p
+
+
+# Equipment slot factory (Task 37): creates a real EquipmentSlot bound to a slot name.
+func _make_equip_slot(slot_name: String, ghost: String = "") -> EquipmentSlot:
+	var slot := EquipmentSlot.new()
+	slot.slot_name = slot_name
+	slot.host = self
+	slot.set_ghost(ghost)
+	return slot
 
 
 func _make_portrait(w: float, h: float) -> PanelContainer:
