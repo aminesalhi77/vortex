@@ -1,0 +1,21 @@
+extends MainLoop
+
+func _initialize():
+    var layout = AudioBusLayout.new()
+    layout.add_bus("SFX", 1)
+    layout.set_bus_volume(1, -6.0)
+    layout.set_bus_send(1, "Master")
+    layout.add_bus("UI", 2)
+    layout.set_bus_volume(2, -6.0)
+    layout.set_bus_send(2, "Master")
+    layout.add_bus("Voice", 3)
+    layout.set_bus_volume(3, -6.0)
+    layout.set_bus_send(3, "Master")
+    layout.add_bus("Ambience", 4)
+    layout.set_bus_volume(4, -10.0)
+    layout.set_bus_send(4, "Master")
+    layout.add_bus("Music", 5)
+    layout.set_bus_volume(5, -10.0)
+    layout.set_bus_send(5, "Master")
+    ResourceSaver.save(layout, "res://default_bus_layout.tres")
+    quit(0)

@@ -228,6 +228,44 @@ func _ready() -> void:
 	camera.zoom = Vector2.ONE * zoom_target
 	# Task 15f: the race's starting item, on the first world load only.
 	RaceItems.grant_once(self)
+	# Task 15i: reset the dodge/crouch pose on death + respawn. The combat module
+	# (off-limits here) only rewinds position/physics/visibility, leaving the
+	# pose frozen on the frame of death.
+	var _combat: Node = get_node_or_null("/root/Combat")
+	if _combat is Object:
+		if _combat.has_signal("player_died"):
+			_combat.connect("player_died", Callable(self, "_on_player_died"))
+		if _combat.has_signal("player_respawned"):
+			_combat.connect("player_respawned", Callable(self, "_on_player_respawned"))
+
+
+func _on_player_died() -> void:
+	_reset_locomotion_state()
+
+
+func _on_player_respawned() -> void:
+	_reset_locomotion_state()
+	# PlayerBody.on_revived() (which would reset this) is never connected, so
+	# PlayerAnimation's live-read "die" branch would otherwise freeze too.
+	dead = false
+
+
+# Task 15i: clears the dodge/crouch pose, height and timers the rig carries into a
+# respawn, so the next frame reads idle (PlayerAnimation v2, driven live by
+# PlayerBody._process; the dodge roll has no tween/timer to kill — it is tick-based).
+func _reset_locomotion_state() -> void:
+	dodging = false
+	crawling = false
+	dodge_time = 0.0
+	iframes = 0.0
+	velocity = Vector2.ZERO
+	PlayerMotion._set_height(self, BODY_H)   # 14 x 44 standing box + body_h
+	# dodge roll double-tap / cooldown metas (a fresh roll starts clean next)
+	set_meta("dodge_done", 0.0)
+	set_meta("dodge_cd", 0.0)
+	set_meta("tap_clock", 0.0)
+	set_meta("tap_move_left", -9.0)
+	set_meta("tap_move_right", -9.0)
 
 
 func _physics_process(delta: float) -> void:
