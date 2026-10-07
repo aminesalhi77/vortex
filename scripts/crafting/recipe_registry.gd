@@ -6,6 +6,8 @@ extends RefCounted
 # all-or-nothing so a full inventory never eats ingredients for nothing.
 
 const RECIPES_PATH := "res://data/recipes.json"
+# Task 36: class armor recipes (480 pieces + 6 reagent/station recipes).
+const ARMOR_RECIPES_PATH := "res://data/armor_recipes.json"
 
 static var _recipes: Array[Recipe] = []
 static var _by_id: Dictionary = {}
@@ -134,7 +136,8 @@ static func _ensure_loaded() -> void:
 	if not (list is Array):
 		push_error("[Vortex] recipe file has no 'recipes' array: %s" % RECIPES_PATH)
 		return
-	var entries: Array = list
+	var entries: Array = (list as Array).duplicate()
+	entries.append_array(_extra_recipe_entries())	# task 36
 	for entry: Variant in entries:
 		if not (entry is Dictionary):
 			continue
@@ -166,3 +169,14 @@ static func _validate(recipe: Recipe) -> void:
 		if not ItemRegistry.has_item(item_id):
 			push_error("[Vortex] recipe '%s' needs unknown item '%s'" % [recipe.id, item_id])
 
+
+# Task 36: class armor recipes, kept in their own file and merged after recipes.json.
+static func _extra_recipe_entries() -> Array:
+	if not FileAccess.file_exists(ARMOR_RECIPES_PATH):
+		return []
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(ARMOR_RECIPES_PATH))
+	if not (parsed is Dictionary):
+		push_error("[Vortex] armor recipe file is not a JSON object: %s" % ARMOR_RECIPES_PATH)
+		return []
+	var list: Variant = (parsed as Dictionary).get("recipes", null)
+	return list if list is Array else []

@@ -10,8 +10,11 @@ const WORKBENCH := "workbench"
 const FURNACE := "furnace"
 const ANVIL := "anvil"
 const ALCHEMY_TABLE := "alchemy_table"
+const LOOM := "loom"	# task 36
+const EMBERITE_ANVIL := "emberite_anvil"	# task 36
+const SIGIL_FORGE := "sigil_forge"	# task 36
 
-const ALL: Array[String] = [HAND, WORKBENCH, FURNACE, ANVIL, ALCHEMY_TABLE]
+const ALL: Array[String] = [HAND, WORKBENCH, FURNACE, ANVIL, ALCHEMY_TABLE, LOOM, EMBERITE_ANVIL, SIGIL_FORGE]
 
 const DISPLAY_NAMES := {
 	HAND: "Hand",
@@ -19,6 +22,9 @@ const DISPLAY_NAMES := {
 	FURNACE: "Furnace",
 	ANVIL: "Anvil",
 	ALCHEMY_TABLE: "Alchemy Table",
+	LOOM: "Loom",
+	EMBERITE_ANVIL: "Emberite Anvil",
+	SIGIL_FORGE: "Sigil Forge",
 }
 
 

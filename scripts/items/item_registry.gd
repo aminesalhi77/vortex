@@ -11,6 +11,8 @@ const ITEMS_PATH := "res://data/items.json"
 const CATALOG_PATH := "res://data/items_catalog.json"
 # 208 special weapons (4 classes x 52): icon, stats, sprite sheets and attack rig.
 const WEAPONS_PATH := "res://data/weapons_catalog.json"
+# Task 36: 120 class armor sets (480 pieces), 4 class sigils, voidstone, Sigil Forge.
+const ARMOR_PATH := "res://data/armor_catalog.json"
 # Task 14: boss summon items, keys, boss weapons/armor/accessories/pets/mounts, materials.
 const BOSS_ITEMS_PATH := "res://data/boss_items.json"
 const ICON_DIR := "res://assets/items/"
@@ -144,7 +146,7 @@ static func _ensure_loaded() -> void:
 	for record: Dictionary in _read_items(ITEMS_PATH, true):
 		var def: ItemDef = ItemDef.from_json(record)
 		_items[def.id] = def
-	for path: String in [CATALOG_PATH, WEAPONS_PATH, BOSS_ITEMS_PATH]:
+	for path: String in [CATALOG_PATH, WEAPONS_PATH, BOSS_ITEMS_PATH, ARMOR_PATH]:
 		_merge_records(_read_items(path, false))
 
 
