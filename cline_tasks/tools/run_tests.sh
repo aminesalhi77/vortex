@@ -56,7 +56,7 @@ race_probe:30:15f
 voice_probe:40:15g
 speech_probe:40:15h
 armor_probe:70:36
-armor_equip_probe:40:37"
+armor_equip_probe:45:37"
 
 FAILED=0
 printf "\n%-18s %-6s %-22s %s\n" "TEST" "TASK" "RESULT" "EXPECTED"

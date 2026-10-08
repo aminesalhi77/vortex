@@ -947,7 +947,25 @@ func _update_armor_visuals() -> void:
 		# Build art key for rig sprite
 		var art_key: String = ""
 		var armor_type: String = class_to_type.get(str(def.raw.get("class_affinity", "warrior")), "plate")
-		if piece == "helmet":
+		
+		# Try per-set overlay first (Task 39)
+		var overlay_key: String = ""
+		if not set_id.is_empty() and ArmorSets.has_set(set_id):
+			var set_data: Dictionary = ArmorSets.get_set(set_id)
+			var overlay_paths: Dictionary = set_data.get("overlay", {})
+			var overlay_slot_map: Dictionary = {"head": "head", "body": "body", "legs": "leg", "feet": "foot"}
+			var overlay_piece: String = overlay_slot_map.get(slot, "")
+			if not overlay_piece.is_empty() and overlay_paths.has(overlay_piece):
+				var overlay_path: String = str(overlay_paths[overlay_piece])
+				if ResourceLoader.exists(overlay_path):
+					# Use relative key from ART_DIR (res://assets/sprites/character/) to armor/overlays/
+					# Need to go up two levels: character/ -> sprites/ -> project root/ -> armor/overlays/
+					var filename: String = overlay_path.get_file().get_basename()
+					overlay_key = "../../armor/overlays/%s" % filename
+		
+		if not overlay_key.is_empty():
+			art_key = overlay_key
+		elif piece == "helmet":
 			var helmet_type: String = class_to_helmet.get(str(def.raw.get("class_affinity", "warrior")), "helm")
 			art_key = "armor/helmet_%s" % helmet_type
 		else:
