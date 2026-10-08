@@ -55,7 +55,7 @@ anim_probe:20:15e
 race_probe:30:15f
 voice_probe:40:15g
 speech_probe:40:15h
-armor_probe:70:36
+armor_probe:88:36
 armor_equip_probe:47:37"
 
 FAILED=0

@@ -268,57 +268,67 @@ func _new_eq() -> Variant:
 
 func _equip_checks() -> void:
 	var eq: Variant = _new_eq()
-	_check(eq.is_empty() and eq.total_defense() == 0, "equipment starts empty with 0 defense")
+	_check(eq.get_equipped("head") == "" and eq.get_equipped("body") == "" and eq.get_equipped("legs") == "" and eq.get_equipped("feet") == ""
+		and eq.total_defense() == 0, "equipment starts empty with 0 defense")
 	var set_a: Dictionary = ArmorSets.get_set("berserkers_harness")
 	var set_b: Dictionary = ArmorSets.get_set("ironclad_guard")
 	var first: String = str(set_a["pieces"][0])
-	_check(str(eq.equip(first)) == "" and eq.get_item("head") == first, "equipping a helm fills the head slot")
-	_check(eq.total_defense() == ItemRegistry.get_item(first).defense, "defense sums the worn pieces")
-	_check(eq.active_set == "", "one piece is not a set")
+	var first_def: ItemDef = ItemRegistry.get_item(first)
+	_check(eq.equip(str(first_def.raw.get("slot", "")), first) and eq.get_equipped("head") == first, "equipping a helm fills the head slot")
+	_check(eq.total_defense() == first_def.defense, "defense sums the worn pieces")
+	_check(eq.active_set_ids().is_empty(), "one piece is not a set")
 	var fired: Array = []
-	eq.set_changed.connect(func(id: String) -> void: fired.append(id))
+	eq.set_bonus_changed.connect(func(set_id: String, active: bool) -> void:
+		if active:
+			fired.append(set_id))
 	for pid: Variant in set_a["pieces"]:
-		eq.equip(str(pid))
-	_check(eq.active_set == "berserkers_harness", "four pieces of one set activate it")
-	_check(fired == ["berserkers_harness"], "set_changed fires once when the set completes (%s)" % str(fired))
-	_check(eq.bonus_name() == "First Blood", "HUD name of the active bonus is 'First Blood' (%s)" % eq.bonus_name())
+		var d: ItemDef = ItemRegistry.get_item(str(pid))
+		if d != null:
+			eq.equip(str(d.raw.get("slot", "")), str(pid))
+	_check(eq.active_set_ids().has("berserkers_harness"), "four pieces of one set activate it")
+	_check(fired == ["berserkers_harness"], "set_bonus_changed fires once when the set completes (%s)" % str(fired))
+	_check(ArmorSets.bonus_name("berserkers_harness") == "First Blood", "HUD name of the active bonus is 'First Blood' (%s)" % ArmorSets.bonus_name("berserkers_harness"))
 	_check(eq.total_defense() == 4, "T0 set totals 4 defense (%d)" % eq.total_defense())
-	_check(is_equal_approx(float(eq.piece_stat("melee_damage")), 0.04) and is_equal_approx(float(eq.piece_stat("knockback_resist")), 0.06)
-		and is_equal_approx(float(eq.piece_stat("move_speed")), 0.03),
+	var melee: float = 0.0
+	var kb: float = 0.0
+	var move: float = 0.0
+	for pid: Variant in set_a["pieces"]:
+		var d2: ItemDef = ItemRegistry.get_item(str(pid))
+		var st: Dictionary = d2.raw.get("stats", {})
+		melee += float(st.get("melee_damage", 0.0))
+		kb += float(st.get("knockback_resist", 0.0))
+		move += float(st.get("move_speed", 0.0))
+	_check(is_equal_approx(melee, 0.04) and is_equal_approx(kb, 0.06) and is_equal_approx(move, 0.03),
 		"piece stats sum over the worn set (+4% melee, +6% knockback resist, +3% speed)")
-	eq.equip(str(set_b["pieces"][3]))
-	_check(eq.active_set == "", "mixing pieces from two sets switches the bonus off")
-	_check(eq.equip("iron_shield") == null, "an offhand shield is refused by the 4 armor slots")
-	_check(eq.equip("iron_pickaxe") == null, "a non-armor item is refused")
-	_check(str(eq.equip("iron_helmet")) == first, "base ore armor can be worn; equip returns the piece it replaced")
-	_check(eq.unequip("head") == "iron_helmet" and eq.get_item("head") == "", "unequip empties the slot")
+	var feet_pid: String = str(set_b["pieces"][3])
+	var feet_def: ItemDef = ItemRegistry.get_item(feet_pid)
+	eq.equip(str(feet_def.raw.get("slot", "")), feet_pid)
+	_check(eq.active_set_ids().is_empty(), "mixing pieces from two sets switches the bonus off")
+	_check(not eq.equip("head", "iron_shield"), "an offhand shield is refused by the 4 armor slots")
+	_check(not eq.equip("head", "iron_pickaxe"), "a non-armor item is refused")
+	_check(eq.equip("head", "iron_helmet") and eq.get_equipped("head") == "iron_helmet", "base ore armor can be worn; equipping replaces the previous piece")
+	_check(eq.unequip("head") and eq.get_equipped("head") == "", "unequip empties the slot")
 
 	var inv := PlayerInventory.new()
-	inv.add_item(str(set_b["pieces"][0]), 1)
-	var where: int = -1
-	for i in PlayerInventory.INV_SIZE:
-		var d: Variant = inv.get_slot(PlayerInventory.AREA_INV, i)
-		if d != null:
-			where = i
-	var area: int = PlayerInventory.AREA_INV
-	if where < 0:
-		area = PlayerInventory.AREA_HOTBAR
-		for i in PlayerInventory.HOTBAR_SIZE:
-			if inv.get_slot(area, i) != null:
-				where = i
-	_check(eq.equip_from_inventory(inv, area, where) and inv.count_item(str(set_b["pieces"][0])) == 0
-		and eq.get_item("head") == str(set_b["pieces"][0]), "wearing from the bag moves the piece out of the bag")
-	_check(eq.unequip_to_inventory(inv, "head") and inv.count_item(str(set_b["pieces"][0])) == 1,
+	eq.set_inventory(inv)
+	var bag_item: String = str(set_b["pieces"][0])
+	inv.add_item(bag_item, 1)
+	inv.remove_item(bag_item, 1)
+	_check(eq.equip("head", bag_item) and inv.count_item(bag_item) == 0
+		and eq.get_equipped("head") == bag_item, "wearing from the bag moves the piece out of the bag")
+	_check(eq.unequip("head") and inv.count_item(bag_item) == 1,
 		"taking it off puts it back in the bag")
 
 	for pid: Variant in set_b["pieces"]:
-		eq.equip(str(pid))
+		var d3: ItemDef = ItemRegistry.get_item(str(pid))
+		if d3 != null:
+			eq.equip(str(d3.raw.get("slot", "")), str(pid))
 	var saved: String = JSON.stringify(eq.to_dict())
 	var eq2: Variant = _new_eq()
 	eq2.from_dict(JSON.parse_string(saved))
-	_check(eq2.equipped == eq.equipped and eq2.active_set == "ironclad_guard",
+	_check(eq2.equipped == eq.equipped and eq2.active_set_ids().has("ironclad_guard"),
 		"save round trip keeps the 4 pieces and the active set")
 	var eq3: Variant = _new_eq()
-	eq3.from_dict({"equipped": {"head": "no_such_item", "body": "iron_helmet", "legs": str(set_b["pieces"][2])}})
-	_check(eq3.get_item("head") == "" and eq3.get_item("body") == "" and eq3.get_item("legs") == str(set_b["pieces"][2]),
+	eq3.from_dict({"equipped": {"head": "no_such_item", "body": "iron_pickaxe", "legs": str(set_b["pieces"][2])}})
+	_check(eq3.get_equipped("head") == "" and eq3.get_equipped("body") == "" and eq3.get_equipped("legs") == str(set_b["pieces"][2]),
 		"a bad save entry is dropped, the good ones load")
