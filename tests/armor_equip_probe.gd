@@ -281,6 +281,26 @@ func _visual_checks() -> void:
 		var tex_path: String = str(chest2.texture.resource_path) if chest2.texture else ""
 		_check("armor/overlays" in tex_path, "overlay texture path contains armor/overlays: %s" % tex_path)
 
+	# Task 40: per-fit armor overlay routing
+	var eq_fit: PlayerEquipment = _new_equip()
+	var bh_set: Dictionary = ArmorSets.get_set("berserkers_harness")
+	var bh_body_id: String = str(bh_set["pieces"][1])  # berserkers_harness_plate
+	eq_fit.equip("body", bh_body_id)
+
+	# 1. female_fat: overlay texture path contains "/female_fat/"
+	rig.set("fit", "female_fat")
+	_apply_visuals(eq_fit, rig as CharacterRig, {"appearance": {"gender": "female", "body": "fat"}})
+	var chest_ff: Sprite2D = rig.layer_sprite("ArmorChest")
+	var tex_ff: String = str(chest_ff.texture.resource_path) if chest_ff.texture else ""
+	_check("/female_fat/" in tex_ff, "fit routing: female_fat overlay path contains /female_fat/: %s" % tex_ff)
+
+	# 2. male_average: overlay path differs from female_fat
+	rig.set("fit", "male_average")
+	_apply_visuals(eq_fit, rig as CharacterRig, {"appearance": {"gender": "male", "body": "average"}})
+	var chest_ma: Sprite2D = rig.layer_sprite("ArmorChest")
+	var tex_ma: String = str(chest_ma.texture.resource_path) if chest_ma.texture else ""
+	_check(tex_ma != tex_ff, "fit routing: male_average overlay path differs from female_fat (%s vs %s)" % [tex_ma, tex_ff])
+
 	rig.queue_free()
 
 
@@ -290,12 +310,24 @@ func _apply_visuals(equip: PlayerEquipment, rig: CharacterRig, char: Dictionary)
 	var gender: String = str(app.get("gender") or "male")
 	var body_type: String = str(app.get("body") or "average")
 	var fit: String = "%s_%s" % [gender, body_type]
-	
+
 	var slot_map: Dictionary = {"head": "helmet", "body": "chest", "legs": "legs", "feet": "boots"}
 	var class_to_type: Dictionary = {"warrior": "plate", "mage": "robe", "ranger": "leather", "summoner": "wraps"}
 	var class_to_helmet: Dictionary = {"warrior": "helm", "mage": "hood", "ranger": "circlet", "summoner": "cowl"}
 	var overlay_slot_map: Dictionary = {"head": "head", "body": "body", "legs": "leg", "feet": "foot"}
-	
+
+	# Read the rig's current fit for per-fit overlay routing (Task 40)
+	var rig_fit: String = "male_average"
+	if rig is CharacterRig:
+		rig_fit = (rig as CharacterRig).fit
+	var known_fits: Array = [
+		"male_average", "male_fat", "male_muscular", "male_skinny",
+		"female_average", "female_fat", "female_muscular", "female_skinny"
+	]
+	if not known_fits.has(rig_fit):
+		push_warning("Unknown fit '%s', falling back to male_average" % rig_fit)
+		rig_fit = "male_average"
+
 	for slot: String in equip.get_all_equipped():
 		var item_id: String = equip.get_equipped(slot)
 		if item_id.is_empty():
@@ -332,8 +364,8 @@ func _apply_visuals(equip: PlayerEquipment, rig: CharacterRig, char: Dictionary)
 		var accent_ramp: Array = _color_to_ramp(accent_color)
 		var art_key: String = ""
 		var armor_type: String = class_to_type.get(str(def.raw.get("class_affinity", "warrior")), "plate")
-		
-		# Try per-set overlay first (Task 39)
+
+		# Try per-set overlay first (Task 39 + Task 40 fit routing)
 		var overlay_key: String = ""
 		if not set_id.is_empty() and ArmorSets.has_set(set_id):
 			var set_data: Dictionary = ArmorSets.get_set(set_id)
@@ -341,17 +373,22 @@ func _apply_visuals(equip: PlayerEquipment, rig: CharacterRig, char: Dictionary)
 			var overlay_piece: String = overlay_slot_map.get(slot, "")
 			if not overlay_piece.is_empty() and overlay_paths.has(overlay_piece):
 				var overlay_path: String = str(overlay_paths[overlay_piece])
-				if ResourceLoader.exists(overlay_path):
-					var filename: String = overlay_path.get_file().get_basename()
+				var filename: String = overlay_path.get_file().get_basename()
+				# Fit-specific overlay (Task 40) — prefer over legacy flat (Task 39)
+				var fit_overlay_tex: String = "res://assets/armor/overlays/%s/%s.png" % [rig_fit, filename]
+				if ResourceLoader.exists(fit_overlay_tex):
+					overlay_key = "../../armor/overlays/%s/%s" % [rig_fit, filename]
+				elif ResourceLoader.exists(overlay_path):
+					# Legacy flat overlay (Task 39 backwards compatibility)
 					overlay_key = "../../armor/overlays/%s" % filename
-		
+
 		if not overlay_key.is_empty():
 			art_key = overlay_key
 		elif piece == "helmet":
 			var helmet_type: String = class_to_helmet.get(str(def.raw.get("class_affinity", "warrior")), "helm")
 			art_key = "armor/helmet_%s" % helmet_type
 		else:
-			art_key = "armor/%s_%s_%s" % [armor_type, piece, fit]
+			art_key = "armor/%s_%s_%s" % [armor_type, piece, rig_fit]
 		var tex_path: String = "res://assets/sprites/character/%s.png" % art_key
 		if not ResourceLoader.exists(tex_path):
 			var fallback_fit: String = "male_average"

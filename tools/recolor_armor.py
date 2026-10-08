@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """
 Recolor generic armor sprites to per-set palettes.
-Generates overlay PNGs at assets/armor/overlays/{class}_{style}_{piece}.png
+Generates overlay PNGs at assets/armor/overlays/{fit}/{class}_{style}_{piece}.png
+The fit subdirectory is added at write time; the overlay path stored in
+armor_sets.json stays fit-agnostic (the rig inserts the fit at lookup time).
 """
 
 import argparse
@@ -280,6 +282,8 @@ def main():
     
     base_path = Path("assets/sprites/character/armor")
     output_dir = Path("assets/armor/overlays")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    output_dir = output_dir / args.fit
     output_dir.mkdir(parents=True, exist_ok=True)
     
     results = []

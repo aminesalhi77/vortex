@@ -884,6 +884,19 @@ func _update_armor_visuals() -> void:
 	var gender: String = str(app.get("gender") or "male")
 	var body_type: String = str(app.get("body") or "average")
 	var fit: String = "%s_%s" % [gender, body_type]
+
+	# Read the rig's current fit (CharacterRig.fit) for per-fit overlay routing.
+	# Fall back to male_average for unknown variants (e.g. a new race added later).
+	var known_fits: Array = [
+		"male_average", "male_fat", "male_muscular", "male_skinny",
+		"female_average", "female_fat", "female_muscular", "female_skinny"
+	]
+	var rig_fit: String = "male_average"
+	if rig is CharacterRig:
+		rig_fit = (rig as CharacterRig).fit
+	if not known_fits.has(rig_fit):
+		push_warning("CharacterRig.fit '%s' is not a known variant, falling back to male_average" % rig_fit)
+		rig_fit = "male_average"
 	
 	# Slot mapping: equipment slot -> rig piece
 	var slot_map: Dictionary = {"head": "helmet", "body": "chest", "legs": "legs", "feet": "boots"}
@@ -948,7 +961,7 @@ func _update_armor_visuals() -> void:
 		var art_key: String = ""
 		var armor_type: String = class_to_type.get(str(def.raw.get("class_affinity", "warrior")), "plate")
 		
-		# Try per-set overlay first (Task 39)
+		# Try per-set overlay first (Task 39 + Task 40 fit routing)
 		var overlay_key: String = ""
 		if not set_id.is_empty() and ArmorSets.has_set(set_id):
 			var set_data: Dictionary = ArmorSets.get_set(set_id)
@@ -957,10 +970,15 @@ func _update_armor_visuals() -> void:
 			var overlay_piece: String = overlay_slot_map.get(slot, "")
 			if not overlay_piece.is_empty() and overlay_paths.has(overlay_piece):
 				var overlay_path: String = str(overlay_paths[overlay_piece])
-				if ResourceLoader.exists(overlay_path):
-					# Use relative key from ART_DIR (res://assets/sprites/character/) to armor/overlays/
-					# Need to go up two levels: character/ -> sprites/ -> project root/ -> armor/overlays/
-					var filename: String = overlay_path.get_file().get_basename()
+				var filename: String = overlay_path.get_file().get_basename()
+				# Fit-specific overlay (Task 40) — prefer over legacy flat (Task 39)
+				var fit_overlay_tex: String = "res://assets/armor/overlays/%s/%s.png" % [rig_fit, filename]
+				if ResourceLoader.exists(fit_overlay_tex):
+					# Relative key from ART_DIR (res://assets/sprites/character/) to armor/overlays/{fit}/
+					# character/ -> sprites/ -> assets/ -> armor/overlays/{fit}/
+					overlay_key = "../../armor/overlays/%s/%s" % [rig_fit, filename]
+				elif ResourceLoader.exists(overlay_path):
+					# Legacy flat overlay (Task 39 backwards compatibility)
 					overlay_key = "../../armor/overlays/%s" % filename
 		
 		if not overlay_key.is_empty():
@@ -970,7 +988,7 @@ func _update_armor_visuals() -> void:
 			art_key = "armor/helmet_%s" % helmet_type
 		else:
 			# Rig sprites use gender_body variant (e.g., "plate_chest_male_average")
-			art_key = "armor/%s_%s_%s" % [armor_type, piece, fit]
+			art_key = "armor/%s_%s_%s" % [armor_type, piece, rig_fit]
 		
 		# Verify texture exists, fall back to male_average if not
 		var tex_path: String = "res://assets/sprites/character/%s.png" % art_key
