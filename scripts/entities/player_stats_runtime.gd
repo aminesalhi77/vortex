@@ -23,7 +23,7 @@ extends Node
 
 const BASE_HP_REGEN := 1.0          # 11A hp_regen per second at 100%
 const BASE_MANA_REGEN := 12.0       # 11A mana_regen per second at 100%
-const BASE_LIGHT_RADIUS := 24.0     # WorldRenderer.LIGHT_RADIUS
+const BASE_LIGHT_RADIUS := 8.0     # WorldRenderer.LIGHT_RADIUS
 const EMBER_FLASK_LIGHT := 0.35     # held Ember Flask: +35% light radius, underwater too
 
 var player: Node2D = null

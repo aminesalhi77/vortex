@@ -649,15 +649,18 @@ func _update_camera_offset(delta: float) -> void:
 	# the view by exactly nothing, and a ledge fall is caught up on landing.
 	var dy: float = _ground_y - _cam_pos.y
 	var rate: float = FOLLOW_Y if absf(dy) > Y_DEADZONE else FOLLOW_RECENTER
+	# Fall faster -> catch up harder. Prevents the camera from ever falling
+	# far behind a terminal-velocity drop.
+	if velocity.y > 300.0:
+		rate *= 1.0 + (velocity.y - 300.0) / 300.0
 	_cam_pos.y = lerpf(_cam_pos.y, _ground_y, 1.0 - exp(-rate * delta))
 
-	# Hard cap on how far the view may trail the player. Pure smoothing would
-	# let a long fall drag the camera hundreds of pixels behind, and the renderer
-	# draws a band centred on the PLAYER, so a camera that far outside it would
-	# be looking at terrain that was never drawn. Clamped against the live
-	# position rather than the aim, so the bound holds however the aim is set.
+		# Soft cap: when the camera trails further than MAX_LAG_Y, pull harder
+	# (rate 12) instead of snapping. The render band now follows the camera
+	# (see cull_top_for), so a wide trail is safe — this just keeps the player
+	# visible during a long fall.
 	if absf(_cam_pos.y - target.y) > MAX_LAG_Y:
-		_cam_pos.y = target.y
+		_cam_pos.y = lerpf(_cam_pos.y, target.y, 1.0 - exp(-12.0 * delta))
 	camera.global_position = _cam_pos
 
 
@@ -702,7 +705,7 @@ const Y_DEADZONE := 24.0
 # Very weak pull back to centre while inside the deadzone.
 const FOLLOW_RECENTER := 1.5
 # Furthest the view may trail the player vertically before it snaps.
-const MAX_LAG_Y := 160.0
+const MAX_LAG_Y := 600.0
 
 var _cam_pos: Vector2 = Vector2.ZERO
 var _cam_ready: bool = false
