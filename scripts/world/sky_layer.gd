@@ -80,10 +80,27 @@ const DEPTH_BAND_ART: Array[String] = [
 
 const BG_CANVAS_LAYER := -50
 
+# The procedural sky is painted by this Control, which lives inside _bg_root —
+# a real CanvasLayer — so it is in SCREEN space. SkyLayer itself is a Node2D in
+# the default canvas layer: its own _draw() is in WORLD coordinates and landed
+# ~57,600 px below the player, which is why the sky read black (bug B3).
+class ProcSky extends Control:
+	var owner_layer: SkyLayer = null
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	func _draw() -> void:
+		if owner_layer == null:
+			return
+		owner_layer.paint_procedural(self)
+
 var _textures: Dictionary = {}
 var _missing: Array[String] = []
 var _bg_root: CanvasLayer = null
 var _void_fill: ColorRect = null
+var _proc_sky: ProcSky = null
 var _back: TextureRect = null
 var _front: TextureRect = null
 var _current_biome: String = ""
@@ -154,6 +171,10 @@ func _build_background_layer() -> void:
 	_void_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_void_fill.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_bg_root.add_child(_void_fill)
+	_proc_sky = ProcSky.new()
+	_proc_sky.name = "ProcSky"
+	_proc_sky.owner_layer = self
+	_bg_root.add_child(_proc_sky)
 	_back = _make_bg_rect("Back")
 	_front = _make_bg_rect("Front")
 
@@ -198,23 +219,31 @@ func _on_resize() -> void:
 		c["x"] = float(c["fx"]) * _width
 	_layout_backgrounds()
 	queue_redraw()
+	_redraw_proc()
+
+
+# A fixed seed, so the cloud layout is the same in every session and a
+# screenshot comparison means something. main_menu.gd's backdrop does the same.
+const CLOUD_SEED := 20441
 
 
 func _build_clouds() -> void:
 	_clouds.clear()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = CLOUD_SEED
 	for i in CLOUD_COUNT:
 		var puffs: int = CLOUD_MIN_PUFFS + (i % (CLOUD_MAX_PUFFS - CLOUD_MIN_PUFFS + 1))
 		var shapes: Array = []
 		for p in puffs:
 			shapes.append({
-				"ox": randf_range(-46.0, 46.0),
-				"oy": randf_range(-13.0, 13.0),
-				"r": randf_range(17.0, 31.0),
+				"ox": rng.randf_range(-46.0, 46.0),
+				"oy": rng.randf_range(-13.0, 13.0),
+				"r": rng.randf_range(17.0, 31.0),
 			})
 		_clouds.append({
-			"fx": randf(),
-			"fy": randf_range(0.08, 0.44),
-			"scale": randf_range(0.75, 1.35),
+			"fx": rng.randf(),
+			"fy": rng.randf_range(0.08, 0.44),
+			"scale": rng.randf_range(0.75, 1.35),
 			"shapes": shapes,
 		})
 
@@ -227,6 +256,13 @@ func set_visibility(v: float) -> void:
 	queue_redraw()
 
 
+# Repaint the procedural sky. SkyLayer's own _draw() is a no-op (see 1.3), so a
+# bare queue_redraw() on this node repaints nothing.
+func _redraw_proc() -> void:
+	if _proc_sky != null:
+		_proc_sky.queue_redraw()
+
+
 func _process(delta: float) -> void:
 	if _visibility > 0.0:
 		for c: Dictionary in _clouds:
@@ -234,6 +270,7 @@ func _process(delta: float) -> void:
 			if float(c["fx"]) < 0.0:
 				c["fx"] = 1.0
 		queue_redraw()
+		_redraw_proc()
 	_update_background(delta)
 
 
@@ -275,6 +312,7 @@ func _update_background(delta: float) -> void:
 	_proc_alpha = _visibility * (1.0 - art) * time_of_day_tint
 	if not is_equal_approx(_proc_alpha, 0.0):
 		queue_redraw()
+		_redraw_proc()
 
 
 # Which background the player is standing in.
@@ -404,20 +442,33 @@ func _fit_rect(r: TextureRect, cam_x: float) -> void:
 	r.visible = _biome_strength > 0.001 and r.modulate.a > 0.001
 
 
+# SkyLayer is a Node2D in the default canvas layer, so anything drawn here is in
+# WORLD space and ends up wherever world origin happens to be — which is how the
+# sky came to be painted ~57,600 px below the player (bug B3). The procedural sky
+# is painted by the ProcSky Control inside _bg_root instead; see
+# paint_procedural(). Nothing is drawn here on purpose.
 func _draw() -> void:
+	return
+
+
+# Called by ProcSky._draw(), in SCREEN coordinates. `into` supplies the canvas
+# and its size; the three helpers below draw onto it.
+func paint_procedural(into: Control) -> void:
 	if _proc_alpha <= 0.0:
 		return
-	_draw_gradient()
-	_draw_sun()
-	_draw_clouds()
+	_width = into.size.x
+	_height = into.size.y
+	_draw_gradient(into)
+	_draw_sun(into)
+	_draw_clouds(into)
 
 
 # Vertical band across the top of the screen: deep blue overhead easing into a
 # warm horizon. Baked as a thin gradient texture because CanvasItem has no
 # built-in gradient fill.
-func _draw_gradient() -> void:
+func _draw_gradient(into: Control) -> void:
 	var tex := _gradient_texture()
-	draw_texture_rect(tex, Rect2(0.0, 0.0, _width, _height * 0.75), false,
+	into.draw_texture_rect(tex, Rect2(0.0, 0.0, _width, _height * 0.75), false,
 		Color(1, 1, 1, _proc_alpha))
 
 
@@ -437,15 +488,15 @@ func _gradient_texture() -> ImageTexture:
 
 
 # Bright disk with a soft radial glow, parked in the upper right.
-func _draw_sun() -> void:
+func _draw_sun(into: Control) -> void:
 	var center := Vector2(_width * 0.78, _height * 0.18)
 	var glow := _glow_texture()
-	draw_texture_rect(glow, Rect2(
+	into.draw_texture_rect(glow, Rect2(
 		center - Vector2(SUN_GLOW, SUN_GLOW),
 		Vector2(SUN_GLOW * 2.0, SUN_GLOW * 2.0),
 	), false, Color(1, 1, 1, 0.55 * _proc_alpha))
-	draw_circle(center, SUN_RADIUS, Color(SUN_COLOR.r, SUN_COLOR.g, SUN_COLOR.b, _proc_alpha))
-	draw_circle(center, SUN_RADIUS * 0.82, Color(1, 1, 1, 0.9 * _proc_alpha))
+	into.draw_circle(center, SUN_RADIUS, Color(SUN_COLOR.r, SUN_COLOR.g, SUN_COLOR.b, _proc_alpha))
+	into.draw_circle(center, SUN_RADIUS * 0.82, Color(1, 1, 1, 0.9 * _proc_alpha))
 
 
 var _sun_tex: ImageTexture = null
@@ -471,7 +522,7 @@ func _glow_texture() -> ImageTexture:
 
 # Each cloud is a few overlapping circles, which reads softer than a sprite and
 # costs nothing to generate.
-func _draw_clouds() -> void:
+func _draw_clouds(into: Control) -> void:
 	for c: Dictionary in _clouds:
 		var cx: float = float(c["fx"]) * _width
 		var cy: float = float(c["fy"]) * _height
@@ -481,4 +532,4 @@ func _draw_clouds() -> void:
 				cx + float(shape["ox"]) * s,
 				cy + float(shape["oy"]) * s,
 			)
-			draw_circle(p, float(shape["r"]) * s, Color(CLOUD_COLOR.r, CLOUD_COLOR.g, CLOUD_COLOR.b, CLOUD_COLOR.a * _proc_alpha))
+			into.draw_circle(p, float(shape["r"]) * s, Color(CLOUD_COLOR.r, CLOUD_COLOR.g, CLOUD_COLOR.b, CLOUD_COLOR.a * _proc_alpha))
