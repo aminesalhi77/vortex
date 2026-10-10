@@ -152,8 +152,8 @@ var _top_solid_col: Dictionary = {}
 # task converts this to a tweening var.
 const SUN_LEVEL := 1.0
 # Falloff per tile-step, multiplied into each channel during the sweep.
-const AIR_FALLOFF := 0.91
-const SOLID_FALLOFF := 0.85
+const AIR_FALLOFF := 0.88
+const SOLID_FALLOFF := 0.4
 
 # The same grid staged for the GPU: RGB8, one texel per tile, nearest filtered.
 # A byte buffer rather than per-pixel set_pixel calls, because this is uploaded
