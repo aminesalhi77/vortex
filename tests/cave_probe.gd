@@ -94,7 +94,8 @@ func _measure_walls(world: WorldData) -> void:
 
 func _measure_top_z(world: WorldData) -> void:
 	# Untouched columns report their surface (no caves open the surface yet;
-	# from task 14e entrance columns are skipped).
+	# from task 14e entrance columns are skipped; from FIX 01 well-post columns
+	# are skipped — top_solid correctly sees the 3-tall ruin stub above ground).
 	var mismatch := 0
 	var entrances_skipped := 0
 	for i in 400:
@@ -103,7 +104,11 @@ func _measure_top_z(world: WorldData) -> void:
 		if world.get_tile(x, 0, surf) == Constants.T_AIR:
 			entrances_skipped += 1
 			continue
-		if world.get_top_solid_z(x, 0) != surf:
+		var top: int = world.get_top_solid_z(x, 0)
+		if top != surf and world.get_tile(x, 0, top) == Constants.T_WELL_STONE:
+			entrances_skipped += 1
+			continue
+		if top != surf:
 			mismatch += 1
 	_assert(mismatch == 0, "untouched columns report surface as top (%d bad, %d entrances skipped)" % [
 		mismatch, entrances_skipped,

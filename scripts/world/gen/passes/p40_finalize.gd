@@ -21,9 +21,9 @@ func run(grid: WorldGrid) -> void:
 	top.resize(grid.width)
 	for cx in grid.width:
 		var base := cx * h
-		# Nothing generates above the surface before task 14j (sky islands);
-		# 14j widens this scan for the columns it builds islands in.
-		var z: int = grid.surface[cx]
+		# Passes may build ABOVE grid.surface (well posts, 14j sky islands), so
+		# the scan starts above the surface line, not on it.
+		var z: int = mini(grid.surface[cx] + WorldGenConfig.ABOVE_SURFACE_HEADROOM, h - 1)
 		while z > 3 and grid.tiles[base + z] == 0:
 			z -= 1
 		top[cx] = z

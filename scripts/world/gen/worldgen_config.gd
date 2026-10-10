@@ -9,7 +9,7 @@ extends RefCounted
 
 # Bump whenever any pass's output changes on purpose. It is part of a world's
 # identity (seed + size + GEN_VERSION), so cached worlds regenerate.
-const GEN_VERSION := 4
+const GEN_VERSION := 5
 
 # --- Frame ---
 const HEIGHT := 4000
@@ -215,6 +215,11 @@ const WELL_WOBBLE := 2.0
 const WELL_RING_DEPTH := 6			# well_stone lining under the surface
 const WELL_PILLAR_HEIGHT := 3		# well_stone posts above the surface
 const WELL_BOTTOM_ROOM := Vector2i(20, 8)	# half width, roof
+# How far above grid.surface[] a pass may build (well posts today, sky islands
+# in 14j). p40_finalize's top_solid scan and WorldData.get_top_solid_z() both
+# start this far above the surface line, so anything standing on the ground is
+# seen as the column's top solid tile instead of being missed.
+const ABOVE_SURFACE_HEADROOM := 16
 
 # Entrances: from the grass down, ~1 per ENTRANCE_SPACING columns.
 const ENTRANCE_SPACING := 400

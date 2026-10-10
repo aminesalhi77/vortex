@@ -43,7 +43,8 @@ const PREBUILD_BUDGET_MS := 3.0
 const EVICT_MARGIN := 4
 # Tiles of light map kept outside the screen, so a torch just off camera lights
 # the visible edge instead of popping in the moment it is stepped on.
-const LIGHT_MARGIN := 2
+# LIGHT_MARGIN is derived from LIGHT_CHUNKS / LIGHT_MIN_INTERVAL and is declared
+# with them, under "Amortized light sweep" below.
 
 # Atlas layout: one atlas slot per tile type x 16 merge masks x 3 jitters, each a
 # single 16x16 cell. The type count is read from TileGenerator rather than
@@ -161,6 +162,8 @@ const SOLID_FALLOFF := 0.4
 # so a frame drawn before the map exists is lit by the player light alone.
 var _light_px: PackedByteArray = PackedByteArray()
 var _light_tex: ImageTexture = null
+var _light_last_w: int = 0
+var _light_last_h: int = 0
 # Set when a tile changed: the map has to be recomputed, not just re-uploaded.
 var _light_dirty: bool = true
 
@@ -171,6 +174,18 @@ var _light_dirty: bool = true
 # 6-frame one). The phases get a fixed share of the frames from the table below.
 const LIGHT_CHUNKS := 6
 const LIGHT_MIN_INTERVAL := 6	# min frames between two rebuilds started by a region move
+# Tiles of light map kept outside the screen, so a torch just off camera lights
+# the visible edge instead of popping in the moment it is stepped on — and, more
+# importantly, so a tile scrolling into view is never outside the PRESENTED
+# region. light_origin / light_size only move at _light_finish(), and the
+# shader's sampler is repeat_disable (clamp to edge), so a tile past the stale
+# region's edge inherits that edge texel's value until the next swap. The
+# presented map can lag the camera by LIGHT_CHUNKS + LIGHT_MIN_INTERVAL frames
+# (task 44c §1.6), and the player's top speed is about 10 tiles/second, so the
+# margin has to cover that much travel plus a tile of slack.
+const LIGHT_LAG_FRAMES := LIGHT_CHUNKS + LIGHT_MIN_INTERVAL
+const LIGHT_TILES_PER_SEC := 10.0
+const LIGHT_MARGIN := int(ceil(LIGHT_TILES_PER_SEC * float(LIGHT_LAG_FRAMES) / 60.0)) + 2
 # Frames each phase gets. Must sum to LIGHT_CHUNKS.
 #   SCAN solid mask · SEED sky+emitters · FORWARD vertical column-strips ·
 #   BACKWARD horizontal row-strips. The two sweeps are order-dependent (BACKWARD
@@ -188,6 +203,16 @@ var _light_work: PackedFloat32Array = PackedFloat32Array()
 # PRESENTED map is for until the swap.
 var _light_work_region: Rect2i = Rect2i()
 var _light_frames_since_start: int = 0	# for LIGHT_MIN_INTERVAL
+# An edit that arrived mid-rebuild and could not be folded into the in-flight
+# work. The rebuild runs to completion and this restarts it on the next frame,
+# so a stream of edits can delay the presented map by at most one extra rebuild
+# instead of starving it forever (bug B4, defect 1).
+var _light_redo: bool = false
+# Frames since the last rebuild started BY A REGION MOVE. Separate from
+# _light_frames_since_start, which every _light_begin() resets: an edit must not
+# push the camera-follow rebuild back by LIGHT_MIN_INTERVAL frames on top of its
+# own cost (bug B4, defect 2).
+var _light_frames_since_move: int = 0
 var _light_work_usec: int = 0			# accumulated across the in-flight frames
 # Stats for the debug overlay and the probe.
 var light_frame_ms: float = 0.0
@@ -914,6 +939,12 @@ func notify_tile_edited(cell: Vector3i) -> void:
 		return
 	_invalidate_around(cell.x, cell.z)
 	_light_dirty = true
+	# This edit is already accounted for, so _poll_edits() must not raise
+	# _light_dirty a second time for it on the next frame (bug B4, defect 1).
+	# world.edits only ever grows, so advancing the watermark past this one key
+	# is safe; an edit that overwrote an existing key leaves the size unchanged
+	# and the clamp below handles it.
+	_edits_seen = mini(world.edits.size(), _edits_seen + 1)
 
 
 # WorldData keeps every player edit in one dictionary and only ever adds to it,
@@ -934,12 +965,17 @@ func _poll_edits() -> void:
 		_warming_buf.clear()
 	var keys: Array = world.edits.keys()
 	var i: int = mini(_edits_seen, keys.size())
+	var found: int = 0
 	while i < n:
 		var key: Vector3i = keys[i]
 		_invalidate_around(key.x, key.z)
 		i += 1
+		found += 1
 	_edits_seen = n
-	_light_dirty = true
+	# Only an edit this poll actually discovered dirties the light map;
+	# notify_tile_edited() already did it for the ones it handled.
+	if found > 0:
+		_light_dirty = true
 
 
 # Wall edits (task 44c): same shape as _poll_edits() over wall_edits. Clears
@@ -1018,6 +1054,7 @@ func _light_rect() -> Rect2i:
 # so light_at() and the shader always see a complete map — never half-swept.
 func _update_light() -> void:
 	_light_frames_since_start += 1
+	_light_frames_since_move += 1
 	var rect: Rect2i = _light_rect()
 
 	# First frame of a session: lit immediately rather than black for a few frames.
@@ -1027,22 +1064,31 @@ func _update_light() -> void:
 		return
 
 	if _light_phase != LightPhase.IDLE:
-		# An edit landed mid-flight: throw the in-flight work away and restart
-		# from SCAN. _light_buf keeps the last complete map until the swap.
 		if _light_dirty:
 			_light_dirty = false
-			_light_begin(rect)
+			# An edit landed mid-flight. Before SEED has run, the in-flight work
+			# is only the solid mask, so restarting is nearly free and keeps the
+			# result fresh. At or past SEED, restarting throws away up to five
+			# frames of sweeping — and a steady stream of edits then never lets
+			# the machine reach _light_finish() at all (bug B4). So the edit is
+			# remembered and applied as the NEXT rebuild instead.
+			if _light_phase <= LightPhase.SEED:
+				_light_begin(rect)
+			else:
+				_light_redo = true
 		_light_advance()
 		return
 
-	if _light_dirty:
+	if _light_dirty or _light_redo:
 		# Edit: start immediately, no interval.
 		_light_dirty = false
+		_light_redo = false
 		_light_begin(rect)
 		_light_advance()
 		return
 
-	if rect != _light_region and _light_frames_since_start >= LIGHT_MIN_INTERVAL:
+	if rect != _light_region and _light_frames_since_move >= LIGHT_MIN_INTERVAL:
+		_light_frames_since_move = 0
 		_light_begin(rect)
 		_light_advance()
 
@@ -1065,6 +1111,13 @@ func _light_begin(region: Rect2i) -> void:
 # per-frame stat, and advances the phase when its frame share is spent. The last
 # BACKWARD strip calls _light_finish(), which is the only swap/upload point.
 func _light_advance() -> void:
+	# IDLE has no entry in LIGHT_PHASE_FRAMES, and GDScript resolves the
+	# resulting index -1 from the END of the array instead of erroring — which
+	# would silently run two no-op frames and then enter SCAN with _light_work
+	# never resized for the current region. Only _light_begin() may start a
+	# rebuild.
+	if _light_phase == LightPhase.IDLE:
+		return
 	var t0: int = Time.get_ticks_usec()
 	var w: int = _region_size.x
 	var h: int = _region_size.y
@@ -1188,6 +1241,12 @@ func _push_wall(
 ) -> void:
 	var wall: int = world.get_wall(x, 0, z)
 	if wall == Constants.WALL_NONE:
+		return
+	# Task 44c B1/§4.3: walls exist ONLY below surface - WALL_TOP_GAP. The
+	# generator already guarantees this, so a wall arriving here above that line
+	# means the wall layer was corrupted (a bad save, a future wall-edit feature,
+	# a mis-ordered pass). Drop it rather than paint backdrop into the sky.
+	if z >= world.get_surface_z(x, 0) - WorldGenConfig.WALL_TOP_GAP:
 		return
 	var variant: int = _variant_for(wall, x, z)
 	var mask: int = _wall_mask_for(x, z, wall)
@@ -1608,16 +1667,18 @@ func _upload_light() -> void:
 	if _light_px.size() != n * 3:
 		_light_px.resize(n * 3)
 		_light_px.fill(0)
-		# A differently sized texture has to be replaced, not updated.
-		_light_tex = null
 	for i in n:
 		var b: int = i * 3
 		_light_px[b] = int(clampf(_light_buf[b], 0.0, 1.0) * 255.0)
 		_light_px[b + 1] = int(clampf(_light_buf[b + 1], 0.0, 1.0) * 255.0)
 		_light_px[b + 2] = int(clampf(_light_buf[b + 2], 0.0, 1.0) * 255.0)
 	var img := Image.create_from_data(w, h, false, Image.FORMAT_RGB8, _light_px)
-	if _light_tex == null:
+	# ImageTexture.update() requires matching dimensions: a same-area resize
+	# (w/h swapped, n unchanged) must recreate, not update.
+	if _light_tex == null or _light_last_w != w or _light_last_h != h:
 		_light_tex = ImageTexture.create_from_image(img)
+		_light_last_w = w
+		_light_last_h = h
 	else:
 		_light_tex.update(img)
 	if _material == null:
@@ -1640,11 +1701,14 @@ func rebuild_light(region: Rect2i) -> void:
 # check A3), and the edge-case path (first frame, wall edit before a region).
 func rebuild_light_sync(region: Rect2i) -> void:
 	_light_begin(region)
+	# LIGHT_CHUNKS advances is the expected cost; the guard is a belt-and-braces
+	# bound so a future phase table cannot hang a headless probe.
 	var guard: int = 0
 	while _light_phase != LightPhase.IDLE:
 		_light_advance()
 		guard += 1
 		if guard > 4096:
+			push_error("[WorldRenderer] light sweep did not reach IDLE in %d advances" % guard)
 			_light_finish()
 			break
 

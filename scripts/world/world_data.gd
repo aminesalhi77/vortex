@@ -160,7 +160,12 @@ func get_top_solid_z(x: int, y: int) -> int:
 	# The scan has to run DOWN from above the surface, not up from it: a dug
 	# shaft, a cave roof, or a removed overhang all leave the topmost solid tile
 	# below the procedural surface. Only an edit above the surface can raise it.
-	var top := surf
+	# Passes may build ABOVE the procedural surface (well posts, 14j sky
+	# islands) and the player may stack blocks there, so the scan starts above
+	# the surface line. Only an edit higher than that raises it further.
+	var top := surf + WorldGenConfig.ABOVE_SURFACE_HEADROOM
+	if top >= DEPTH:
+		top = DEPTH - 1
 	if edit_bounds_cache.has(key):
 		var max_e: int = max_edit_z_cache.get(key, -1)
 		if max_e > top:

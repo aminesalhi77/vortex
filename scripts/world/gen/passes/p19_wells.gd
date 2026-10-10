@@ -28,11 +28,15 @@ func run(grid: WorldGrid) -> void:
 				off = roundi(wob.get_noise_1d(float(z)) * C.WELL_WOBBLE)
 			for x in range(x0 + off - hw, x0 + off + hw + 1):
 				CaveCarver.span(grid, x, z, z, Constants.CAVE_TUNNEL, 0)
-		# The old masonry: well_stone walls in the top rows and posts above ground.
+		# The old masonry: well_stone lining in the top rows and short posts above
+		# ground. Each post is measured against ITS OWN column's surface, not the
+		# well centre's — on sloped ground a shared surf makes one post stand
+		# metres clear of the hillside (task 44c review, B1).
 		for side: int in [-1, 1]:
 			var wx := x0 + side * (hw + 1)
-			CaveCarver.fill(grid, wx, surf - C.WELL_RING_DEPTH, surf, Constants.T_WELL_STONE)
-			CaveCarver.fill(grid, wx, surf + 1, surf + C.WELL_PILLAR_HEIGHT, Constants.T_WELL_STONE)
+			var wsurf := grid.surface_at(wx)
+			CaveCarver.fill(grid, wx, wsurf - C.WELL_RING_DEPTH, wsurf, Constants.T_WELL_STONE)
+			CaveCarver.fill(grid, wx, wsurf + 1, wsurf + C.WELL_PILLAR_HEIGHT, Constants.T_WELL_STONE)
 		# Where the well breaks into the deep.
 		var rim := FastNoiseLite.new()
 		rim.seed = GenRng.noise_seed(int(w[2]), 2)
