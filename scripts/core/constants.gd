@@ -127,6 +127,28 @@ const T_IMPOSSIBLE := 67
 const T_WELL_STONE := 68
 const T_SPORE_BLOCK := 69
 
+# --- Ores, gems and deposits (task 14b). ids 70-89, append-only. ---
+const T_METEORITE := 70
+const T_MYTHRIL := 71
+const T_ADAMANTITE := 72
+const T_AETHER := 73
+const T_FOSSIL := 74
+const T_SALT := 75
+const T_QUARTZ := 76
+const T_AMBER := 77
+const T_RESONANCE_ORE := 78
+const T_GHOST_IRON := 79
+const T_BONE_BLOCK := 80
+const T_SULFUR := 81
+const T_SUNSTONE := 82
+const T_VOIDSTONE_SHARD := 83
+const T_RUBY := 84
+const T_SAPPHIRE := 85
+const T_EMERALD := 86
+const T_TOPAZ := 87
+const T_ONYX := 88
+const T_MOONSTONE := 89
+
 # Every id world generation can place that is not one of the original 31.
 const WORLD_LAYER_TILES: Array[int] = [
 	T_GRANITE, T_SLATE, T_LIMESTONE, T_CRYSTAL_ROCK, T_FUNGAL_ROCK, T_ASH_STONE,
@@ -250,6 +272,27 @@ const PALETTES := {
 	T_IMPOSSIBLE:	{ "top": Color(0.236, 0.146, 0.399), "side": Color(0.146, 0.091, 0.248) },
 	T_WELL_STONE:	{ "top": Color(0.352, 0.273, 0.514), "side": Color(0.218, 0.169, 0.319) },
 	T_SPORE_BLOCK:	{ "top": Color(0.408, 0.192, 0.443), "side": Color(0.253, 0.119, 0.275) },
+	# Ores, gems and deposits (task 14b): the average colour of each tile's art.
+	T_METEORITE:	{ "top": Color(0.315, 0.295, 0.345), "side": Color(0.195, 0.183, 0.214) },
+	T_MYTHRIL:		{ "top": Color(0.196, 0.243, 0.385), "side": Color(0.121, 0.150, 0.239) },
+	T_ADAMANTITE:	{ "top": Color(0.234, 0.326, 0.263), "side": Color(0.145, 0.202, 0.163) },
+	T_AETHER:		{ "top": Color(0.357, 0.267, 0.441), "side": Color(0.221, 0.166, 0.274) },
+	T_FOSSIL:		{ "top": Color(0.452, 0.324, 0.245), "side": Color(0.280, 0.201, 0.152) },
+	T_SALT:			{ "top": Color(0.466, 0.334, 0.266), "side": Color(0.289, 0.207, 0.165) },
+	T_QUARTZ:		{ "top": Color(0.401, 0.405, 0.460), "side": Color(0.249, 0.251, 0.285) },
+	T_AMBER:		{ "top": Color(0.373, 0.344, 0.359), "side": Color(0.231, 0.213, 0.223) },
+	T_RESONANCE_ORE:{ "top": Color(0.216, 0.211, 0.402), "side": Color(0.134, 0.131, 0.249) },
+	T_GHOST_IRON:	{ "top": Color(0.212, 0.244, 0.391), "side": Color(0.131, 0.151, 0.242) },
+	T_BONE_BLOCK:	{ "top": Color(0.356, 0.352, 0.398), "side": Color(0.221, 0.218, 0.247) },
+	T_SULFUR:		{ "top": Color(0.447, 0.261, 0.181), "side": Color(0.277, 0.162, 0.112) },
+	T_SUNSTONE:	{ "top": Color(0.512, 0.529, 0.522), "side": Color(0.317, 0.328, 0.323) },
+	T_VOIDSTONE_SHARD:{ "top": Color(0.231, 0.159, 0.390), "side": Color(0.143, 0.099, 0.242) },
+	T_RUBY:			{ "top": Color(0.455, 0.214, 0.209), "side": Color(0.282, 0.133, 0.129) },
+	T_SAPPHIRE:	{ "top": Color(0.180, 0.217, 0.399), "side": Color(0.111, 0.134, 0.248) },
+	T_EMERALD:		{ "top": Color(0.220, 0.310, 0.253), "side": Color(0.136, 0.192, 0.157) },
+	T_TOPAZ:		{ "top": Color(0.212, 0.232, 0.352), "side": Color(0.131, 0.144, 0.218) },
+	T_ONYX:			{ "top": Color(0.222, 0.143, 0.373), "side": Color(0.138, 0.088, 0.231) },
+	T_MOONSTONE:	{ "top": Color(0.220, 0.249, 0.407), "side": Color(0.136, 0.155, 0.252) },
 }
 
 # --- Naming ---
@@ -356,6 +399,12 @@ const HARDNESS := {
 	T_VOID_CRYSTAL: 2.00,
 	T_IMPOSSIBLE: 2.50,
 	T_SPORE_BLOCK: 0.40,
+	# Ores, gems and deposits (task 14b), from data/ore_definitions.json.
+	T_METEORITE: 1.30, T_MYTHRIL: 1.60, T_ADAMANTITE: 1.90, T_AETHER: 2.30,
+	T_FOSSIL: 0.60, T_SALT: 0.50, T_QUARTZ: 1.10, T_AMBER: 0.70,
+	T_RESONANCE_ORE: 1.50, T_GHOST_IRON: 1.50, T_BONE_BLOCK: 0.60, T_SULFUR: 1.00,
+	T_SUNSTONE: 1.80, T_VOIDSTONE_SHARD: 2.40, T_RUBY: 1.80, T_SAPPHIRE: 1.50,
+	T_EMERALD: 1.60, T_TOPAZ: 1.50, T_ONYX: 2.40, T_MOONSTONE: 1.50,
 }
 
 
@@ -383,11 +432,120 @@ const MIN_TIER := {
 	T_EMBERITE: 7, T_MAGMA_ROCK: 7,
 	# 8 Emberite
 	T_VOIDSTONE: 8, T_VORTEXIUM: 8, T_VOID_CRYSTAL: 8, T_IMPOSSIBLE: 8,
+	# Ores, gems and deposits (task 14b). Half-tiers are ranks (D14b-3): a x.5
+	# ore needs the integer pickaxe below it, so Mythril (4.5) needs Gold (4).
+	T_METEORITE: 1, T_QUARTZ: 2, T_AMBER: 1,
+	T_MYTHRIL: 4, T_RESONANCE_ORE: 4, T_GHOST_IRON: 4, T_SAPPHIRE: 4,
+	T_TOPAZ: 4, T_MOONSTONE: 4, T_EMERALD: 5,
+	T_ADAMANTITE: 6, T_SULFUR: 6, T_RUBY: 6,
+	T_AETHER: 8, T_SUNSTONE: 8, T_VOIDSTONE_SHARD: 8, T_ONYX: 8,
+	# Hand-mined deposits.
+	T_FOSSIL: 0, T_SALT: 0, T_BONE_BLOCK: 0,
 }
 const TIER_NAMES := [
 	"Hand", "Wooden", "Copper", "Iron", "Gold",
 	"Crystal", "Sporesteel", "Obsidian", "Emberite", "Vortexium",
 ]
+
+
+
+# Map of every tile const name to its id. data/ore_bands.json names tiles by
+# string; OreConfig resolves them here so tile ids live only in Constants (D14b-4).
+const TILE_BY_NAME: Dictionary = {
+	"T_GRASS": 0,
+	"T_DIRT": 1,
+	"T_STONE": 2,
+	"T_SAND": 3,
+	"T_WOOD": 4,
+	"T_LEAVES": 5,
+	"T_WATER": 6,
+	"T_COPPER": 7,
+	"T_IRON": 8,
+	"T_ROCK": 9,
+	"T_SNOW": 10,
+	"T_ROAD": 11,
+	"T_GRAVEL": 12,
+	"T_GOLD": 13,
+	"T_CRYSTAL": 14,
+	"T_OBSIDIAN": 15,
+	"T_BEDROCK": 16,
+	"T_MOSS_STONE": 17,
+	"T_DARK_STONE": 18,
+	"T_DEEP_STONE": 19,
+	"T_CAVE_GRAVEL": 20,
+	"T_GLOW_MUSHROOM": 21,
+	"T_CRYSTAL_FORMATION": 22,
+	"T_LAVA": 23,
+	"T_COPPER_EXPOSED": 24,
+	"T_IRON_EXPOSED": 25,
+	"T_GOLD_EXPOSED": 26,
+	"T_CRYSTAL_EXPOSED": 27,
+	"T_OBSIDIAN_EXPOSED": 28,
+	"T_TORCH": 29,
+	"T_PLANKS": 30,
+	"T_STONE_BRICK": 31,
+	"T_GRANITE": 32,
+	"T_SLATE": 33,
+	"T_LIMESTONE": 34,
+	"T_CRYSTAL_ROCK": 35,
+	"T_FUNGAL_ROCK": 36,
+	"T_ASH_STONE": 37,
+	"T_BASALT": 38,
+	"T_MAGMA_ROCK": 39,
+	"T_VOIDSTONE": 40,
+	"T_COAL": 41,
+	"T_SILVER": 42,
+	"T_DIAMOND": 43,
+	"T_SPORESTEEL": 44,
+	"T_EMBERITE": 45,
+	"T_VORTEXIUM": 46,
+	"T_HONEY": 47,
+	"T_CLAY": 48,
+	"T_MUD": 49,
+	"T_SWAMP_GRASS": 50,
+	"T_DUNE_SAND": 51,
+	"T_HARDENED_SAND": 52,
+	"T_SANDSTONE": 53,
+	"T_ICE": 54,
+	"T_ICE_STONE": 55,
+	"T_MYCELIUM": 56,
+	"T_SPORE_SOIL": 57,
+	"T_FUNGAL_STEM": 58,
+	"T_FUNGAL_CAP": 59,
+	"T_MARBLE": 60,
+	"T_GLOWING_QUARTZ": 61,
+	"T_AMETHYST": 62,
+	"T_GEODE": 63,
+	"T_ASH": 64,
+	"T_OBSIDIAN_BLOCK": 65,
+	"T_VOID_CRYSTAL": 66,
+	"T_IMPOSSIBLE": 67,
+	"T_WELL_STONE": 68,
+	"T_SPORE_BLOCK": 69,
+	"T_METEORITE": 70,
+	"T_MYTHRIL": 71,
+	"T_ADAMANTITE": 72,
+	"T_AETHER": 73,
+	"T_FOSSIL": 74,
+	"T_SALT": 75,
+	"T_QUARTZ": 76,
+	"T_AMBER": 77,
+	"T_RESONANCE_ORE": 78,
+	"T_GHOST_IRON": 79,
+	"T_BONE_BLOCK": 80,
+	"T_SULFUR": 81,
+	"T_SUNSTONE": 82,
+	"T_VOIDSTONE_SHARD": 83,
+	"T_RUBY": 84,
+	"T_SAPPHIRE": 85,
+	"T_EMERALD": 86,
+	"T_TOPAZ": 87,
+	"T_ONYX": 88,
+	"T_MOONSTONE": 89,
+}
+
+static func tile_id(name: String) -> int:
+	return int(TILE_BY_NAME.get(name, -1))
 
 
 static func min_tier(tile: int) -> int:
@@ -520,7 +678,27 @@ static func tile_name(tile: int) -> String:
 		T_IMPOSSIBLE: return "Impossible Geometry"
 		T_WELL_STONE: return "Well Stone"
 		T_SPORE_BLOCK: return "Spore Block"
-	return "Unknown"
+		T_METEORITE: return "Meteorite Ore"
+		T_MYTHRIL: return "Mythril Ore"
+		T_ADAMANTITE: return "Adamantite Ore"
+		T_AETHER: return "Aether Ore"
+		T_FOSSIL: return "Fossil"
+		T_SALT: return "Salt"
+		T_QUARTZ: return "Quartz"
+		T_AMBER: return "Amber"
+		T_RESONANCE_ORE: return "Resonance Ore"
+		T_GHOST_IRON: return "Ghost Iron Ore"
+		T_BONE_BLOCK: return "Bone Block"
+		T_SULFUR: return "Sulfur"
+		T_SUNSTONE: return "Sunstone"
+		T_VOIDSTONE_SHARD: return "Voidstone Shard"
+		T_RUBY: return "Ruby"
+		T_SAPPHIRE: return "Sapphire"
+		T_EMERALD: return "Emerald"
+		T_TOPAZ: return "Topaz"
+		T_ONYX: return "Onyx"
+		T_MOONSTONE: return "Moonstone"
+		_: return "Unknown"
 
 
 # ============================================================

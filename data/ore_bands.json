@@ -1,0 +1,675 @@
+{
+	"version": 1,
+	"layers": {
+		"topsoil": {
+			"depth_min": 0,
+			"depth_max": 120,
+			"host": [
+				"T_STONE"
+			]
+		},
+		"stonebeds": {
+			"depth_min": 120,
+			"depth_max": 600,
+			"host": [
+				"T_STONE",
+				"T_DARK_STONE"
+			]
+		},
+		"crystal": {
+			"depth_min": 600,
+			"depth_max": 1400,
+			"host": [
+				"T_CRYSTAL_ROCK"
+			]
+		},
+		"fungal": {
+			"depth_min": 1400,
+			"depth_max": 2400,
+			"host": [
+				"T_FUNGAL_ROCK"
+			]
+		},
+		"ash": {
+			"depth_min": 2400,
+			"depth_max": 3200,
+			"host": [
+				"T_ASH_STONE"
+			]
+		},
+		"mouth": {
+			"depth_min": 3200,
+			"depth_max": 3592,
+			"host": [
+				"T_VOIDSTONE"
+			]
+		}
+	},
+	"pocket_hosts": [
+		"T_DIRT",
+		"T_STONE"
+	],
+	"ocean_edge_columns": 350,
+	"never_replace": [
+		"T_AIR",
+		"T_SAND",
+		"T_DUNE_SAND",
+		"T_HARDENED_SAND",
+		"T_SNOW",
+		"T_ICE",
+		"T_MUD",
+		"T_WATER",
+		"T_LAVA",
+		"T_HONEY",
+		"T_BEDROCK",
+		"T_WELL_STONE",
+		"T_GRASS"
+	],
+	"max_place_attempts": 12,
+	"passes": {
+		"topsoil_pockets": {
+			"order": 10,
+			"brush": "grow",
+			"notes": "Fossil, Amber, Bone Block, Salt in the first 120 tiles. Host: dirt or stone."
+		},
+		"ore_bands": {
+			"order": 11,
+			"brush": "grow",
+			"notes": "Every metal/utility ore band below the topsoil pockets."
+		},
+		"gems": {
+			"order": 12,
+			"brush": "grow",
+			"max_cluster": 3,
+			"notes": "1-3 tiles, host rock only, never next to ore."
+		},
+		"pocket_rocks": {
+			"order": 25,
+			"brush": "tilerunner",
+			"notes": "After caves. Decorative rock blobs; host rock only, never ore."
+		}
+	},
+	"bands": [
+		{
+			"ore": "coal",
+			"tile_const": "T_COAL",
+			"pass": "ore_bands",
+			"depth_min": 10,
+			"depth_max": 600,
+			"layers": [
+				"topsoil",
+				"stonebeds"
+			],
+			"clusters_per_1000_columns": 120,
+			"cluster_size_min": 4,
+			"cluster_size_max": 10
+		},
+		{
+			"ore": "copper",
+			"tile_const": "T_COPPER",
+			"pass": "ore_bands",
+			"depth_min": 12,
+			"depth_max": 360,
+			"layers": [
+				"topsoil",
+				"stonebeds"
+			],
+			"clusters_per_1000_columns": 110,
+			"cluster_size_min": 4,
+			"cluster_size_max": 9
+		},
+		{
+			"ore": "iron",
+			"tile_const": "T_IRON",
+			"pass": "ore_bands",
+			"depth_min": 130,
+			"depth_max": 600,
+			"layers": [
+				"stonebeds"
+			],
+			"clusters_per_1000_columns": 90,
+			"cluster_size_min": 4,
+			"cluster_size_max": 9
+		},
+		{
+			"ore": "silver",
+			"tile_const": "T_SILVER",
+			"pass": "ore_bands",
+			"depth_min": 220,
+			"depth_max": 720,
+			"layers": [
+				"stonebeds",
+				"crystal"
+			],
+			"clusters_per_1000_columns": 60,
+			"cluster_size_min": 3,
+			"cluster_size_max": 8
+		},
+		{
+			"ore": "gold",
+			"tile_const": "T_GOLD",
+			"pass": "ore_bands",
+			"depth_min": 450,
+			"depth_max": 1100,
+			"layers": [
+				"stonebeds",
+				"crystal"
+			],
+			"clusters_per_1000_columns": 55,
+			"cluster_size_min": 3,
+			"cluster_size_max": 8
+		},
+		{
+			"ore": "crystal",
+			"tile_const": "T_CRYSTAL",
+			"pass": "ore_bands",
+			"depth_min": 700,
+			"depth_max": 1400,
+			"layers": [
+				"crystal"
+			],
+			"clusters_per_1000_columns": 50,
+			"cluster_size_min": 3,
+			"cluster_size_max": 7
+		},
+		{
+			"ore": "diamond",
+			"tile_const": "T_DIAMOND",
+			"pass": "ore_bands",
+			"depth_min": 950,
+			"depth_max": 1400,
+			"layers": [
+				"crystal"
+			],
+			"clusters_per_1000_columns": 22,
+			"cluster_size_min": 2,
+			"cluster_size_max": 5
+		},
+		{
+			"ore": "sporesteel",
+			"tile_const": "T_SPORESTEEL",
+			"pass": "ore_bands",
+			"depth_min": 1450,
+			"depth_max": 1950,
+			"layers": [
+				"fungal"
+			],
+			"clusters_per_1000_columns": 50,
+			"cluster_size_min": 3,
+			"cluster_size_max": 8
+		},
+		{
+			"ore": "obsidian",
+			"tile_const": "T_OBSIDIAN",
+			"pass": "ore_bands",
+			"depth_min": 2420,
+			"depth_max": 3200,
+			"layers": [
+				"ash"
+			],
+			"clusters_per_1000_columns": 50,
+			"cluster_size_min": 3,
+			"cluster_size_max": 8
+		},
+		{
+			"ore": "emberite",
+			"tile_const": "T_EMBERITE",
+			"pass": "ore_bands",
+			"depth_min": 2650,
+			"depth_max": 3200,
+			"layers": [
+				"ash"
+			],
+			"clusters_per_1000_columns": 35,
+			"cluster_size_min": 3,
+			"cluster_size_max": 6
+		},
+		{
+			"ore": "vortexium",
+			"tile_const": "T_VORTEXIUM",
+			"pass": "ore_bands",
+			"depth_min": 3220,
+			"depth_max": 3590,
+			"layers": [
+				"mouth"
+			],
+			"clusters_per_1000_columns": 28,
+			"cluster_size_min": 2,
+			"cluster_size_max": 6
+		},
+		{
+			"ore": "meteorite",
+			"tile_const": "T_METEORITE",
+			"pass": "ore_bands",
+			"depth_min": 160,
+			"depth_max": 360,
+			"layers": [
+				"stonebeds"
+			],
+			"clusters_per_1000_columns": 14,
+			"cluster_size_min": 3,
+			"cluster_size_max": 6
+		},
+		{
+			"ore": "mythril",
+			"tile_const": "T_MYTHRIL",
+			"pass": "ore_bands",
+			"depth_min": 1040,
+			"depth_max": 1360,
+			"layers": [
+				"crystal"
+			],
+			"clusters_per_1000_columns": 34,
+			"cluster_size_min": 3,
+			"cluster_size_max": 8
+		},
+		{
+			"ore": "adamantite",
+			"tile_const": "T_ADAMANTITE",
+			"pass": "ore_bands",
+			"depth_min": 2000,
+			"depth_max": 2320,
+			"layers": [
+				"fungal"
+			],
+			"clusters_per_1000_columns": 30,
+			"cluster_size_min": 3,
+			"cluster_size_max": 7
+		},
+		{
+			"ore": "aether",
+			"tile_const": "T_AETHER",
+			"pass": "ore_bands",
+			"depth_min": 3120,
+			"depth_max": 3440,
+			"layers": [
+				"ash",
+				"mouth"
+			],
+			"clusters_per_1000_columns": 24,
+			"cluster_size_min": 2,
+			"cluster_size_max": 6
+		},
+		{
+			"ore": "fossil",
+			"tile_const": "T_FOSSIL",
+			"pass": "topsoil_pockets",
+			"depth_min": 8,
+			"depth_max": 80,
+			"layers": [
+				"topsoil"
+			],
+			"clusters_per_1000_columns": 3,
+			"cluster_size_min": 3,
+			"cluster_size_max": 6,
+			"chance_per_100_columns": 0.3
+		},
+		{
+			"ore": "salt",
+			"tile_const": "T_SALT",
+			"pass": "topsoil_pockets",
+			"depth_min": 4,
+			"depth_max": 110,
+			"layers": [
+				"topsoil"
+			],
+			"clusters_per_1000_columns": 0,
+			"cluster_size_min": 5,
+			"cluster_size_max": 12,
+			"rule": "ocean_edge",
+			"clusters_per_edge": 14
+		},
+		{
+			"ore": "quartz",
+			"tile_const": "T_QUARTZ",
+			"pass": "ore_bands",
+			"depth_min": 160,
+			"depth_max": 720,
+			"layers": [
+				"stonebeds",
+				"crystal"
+			],
+			"clusters_per_1000_columns": 40,
+			"cluster_size_min": 3,
+			"cluster_size_max": 7
+		},
+		{
+			"ore": "amber",
+			"tile_const": "T_AMBER",
+			"pass": "topsoil_pockets",
+			"depth_min": 40,
+			"depth_max": 119,
+			"layers": [
+				"topsoil"
+			],
+			"clusters_per_1000_columns": 1.5,
+			"cluster_size_min": 2,
+			"cluster_size_max": 4,
+			"chance_per_100_columns": 0.15
+		},
+		{
+			"ore": "amber",
+			"tile_const": "T_AMBER",
+			"pass": "ore_bands",
+			"depth_min": 1400,
+			"depth_max": 1800,
+			"layers": [
+				"fungal"
+			],
+			"clusters_per_1000_columns": 8,
+			"cluster_size_min": 2,
+			"cluster_size_max": 4
+		},
+		{
+			"ore": "resonance",
+			"tile_const": "T_RESONANCE_ORE",
+			"pass": "ore_bands",
+			"depth_min": 640,
+			"depth_max": 1400,
+			"layers": [
+				"crystal"
+			],
+			"clusters_per_1000_columns": 22,
+			"cluster_size_min": 3,
+			"cluster_size_max": 6
+		},
+		{
+			"ore": "ghost_iron",
+			"tile_const": "T_GHOST_IRON",
+			"pass": "ore_bands",
+			"depth_min": 800,
+			"depth_max": 1800,
+			"layers": [
+				"crystal",
+				"fungal"
+			],
+			"clusters_per_1000_columns": 22,
+			"cluster_size_min": 3,
+			"cluster_size_max": 6
+		},
+		{
+			"ore": "bone_block",
+			"tile_const": "T_BONE_BLOCK",
+			"pass": "topsoil_pockets",
+			"depth_min": 10,
+			"depth_max": 119,
+			"layers": [
+				"topsoil"
+			],
+			"clusters_per_1000_columns": 2,
+			"cluster_size_min": 2,
+			"cluster_size_max": 5,
+			"chance_per_100_columns": 0.2
+		},
+		{
+			"ore": "bone_block",
+			"tile_const": "T_BONE_BLOCK",
+			"pass": "ore_bands",
+			"depth_min": 120,
+			"depth_max": 2000,
+			"layers": [
+				"stonebeds",
+				"crystal",
+				"fungal"
+			],
+			"clusters_per_1000_columns": 12,
+			"cluster_size_min": 2,
+			"cluster_size_max": 5
+		},
+		{
+			"ore": "sulfur",
+			"tile_const": "T_SULFUR",
+			"pass": "ore_bands",
+			"depth_min": 2400,
+			"depth_max": 3000,
+			"layers": [
+				"ash"
+			],
+			"clusters_per_1000_columns": 40,
+			"cluster_size_min": 4,
+			"cluster_size_max": 9
+		},
+		{
+			"ore": "voidstone_shard",
+			"tile_const": "T_VOIDSTONE_SHARD",
+			"pass": "ore_bands",
+			"depth_min": 3440,
+			"depth_max": 3590,
+			"layers": [
+				"mouth"
+			],
+			"clusters_per_1000_columns": 26,
+			"cluster_size_min": 2,
+			"cluster_size_max": 5
+		},
+		{
+			"ore": "glowing_quartz",
+			"tile_const": "T_GLOWING_QUARTZ",
+			"pass": "gems",
+			"depth_min": 620,
+			"depth_max": 1400,
+			"layers": [
+				"crystal"
+			],
+			"clusters_per_1000_columns": 14,
+			"cluster_size_min": 1,
+			"cluster_size_max": 3
+		},
+		{
+			"ore": "amethyst",
+			"tile_const": "T_AMETHYST",
+			"pass": "gems",
+			"depth_min": 620,
+			"depth_max": 1400,
+			"layers": [
+				"crystal"
+			],
+			"clusters_per_1000_columns": 14,
+			"cluster_size_min": 1,
+			"cluster_size_max": 3
+		},
+		{
+			"ore": "geode",
+			"tile_const": "T_GEODE",
+			"pass": "gems",
+			"depth_min": 800,
+			"depth_max": 1400,
+			"layers": [
+				"crystal"
+			],
+			"clusters_per_1000_columns": 6,
+			"cluster_size_min": 1,
+			"cluster_size_max": 1
+		},
+		{
+			"ore": "ruby",
+			"tile_const": "T_RUBY",
+			"pass": "gems",
+			"depth_min": 2420,
+			"depth_max": 3180,
+			"layers": [
+				"ash"
+			],
+			"clusters_per_1000_columns": 14,
+			"cluster_size_min": 1,
+			"cluster_size_max": 3
+		},
+		{
+			"ore": "sapphire",
+			"tile_const": "T_SAPPHIRE",
+			"pass": "gems",
+			"depth_min": 620,
+			"depth_max": 1000,
+			"layers": [
+				"crystal"
+			],
+			"clusters_per_1000_columns": 12,
+			"cluster_size_min": 1,
+			"cluster_size_max": 3
+		},
+		{
+			"ore": "emerald",
+			"tile_const": "T_EMERALD",
+			"pass": "gems",
+			"depth_min": 1420,
+			"depth_max": 2380,
+			"layers": [
+				"fungal"
+			],
+			"clusters_per_1000_columns": 12,
+			"cluster_size_min": 1,
+			"cluster_size_max": 3
+		},
+		{
+			"ore": "topaz",
+			"tile_const": "T_TOPAZ",
+			"pass": "gems",
+			"depth_min": 900,
+			"depth_max": 1300,
+			"layers": [
+				"crystal"
+			],
+			"clusters_per_1000_columns": 12,
+			"cluster_size_min": 1,
+			"cluster_size_max": 3
+		},
+		{
+			"ore": "onyx",
+			"tile_const": "T_ONYX",
+			"pass": "gems",
+			"depth_min": 3440,
+			"depth_max": 3590,
+			"layers": [
+				"mouth"
+			],
+			"clusters_per_1000_columns": 12,
+			"cluster_size_min": 1,
+			"cluster_size_max": 3
+		},
+		{
+			"ore": "moonstone",
+			"tile_const": "T_MOONSTONE",
+			"pass": "gems",
+			"depth_min": 1100,
+			"depth_max": 1390,
+			"layers": [
+				"crystal"
+			],
+			"clusters_per_1000_columns": 10,
+			"cluster_size_min": 1,
+			"cluster_size_max": 3
+		}
+	],
+	"pocket_rocks": [
+		{
+			"id": "limestone",
+			"tile_const": "T_LIMESTONE",
+			"depth_min": 40,
+			"depth_max": 500,
+			"layers": [
+				"topsoil",
+				"stonebeds"
+			],
+			"blobs_per_1000_columns": 70,
+			"blob_size_min": 10,
+			"blob_size_max": 40
+		},
+		{
+			"id": "granite",
+			"tile_const": "T_GRANITE",
+			"depth_min": 120,
+			"depth_max": 600,
+			"layers": [
+				"stonebeds"
+			],
+			"blobs_per_1000_columns": 80,
+			"blob_size_min": 10,
+			"blob_size_max": 40
+		},
+		{
+			"id": "slate",
+			"tile_const": "T_SLATE",
+			"depth_min": 300,
+			"depth_max": 900,
+			"layers": [
+				"stonebeds",
+				"crystal"
+			],
+			"blobs_per_1000_columns": 70,
+			"blob_size_min": 10,
+			"blob_size_max": 40
+		},
+		{
+			"id": "marble",
+			"tile_const": "T_MARBLE",
+			"depth_min": 650,
+			"depth_max": 1380,
+			"layers": [
+				"crystal"
+			],
+			"blobs_per_1000_columns": 70,
+			"blob_size_min": 10,
+			"blob_size_max": 40
+		},
+		{
+			"id": "mycelium",
+			"tile_const": "T_MYCELIUM",
+			"depth_min": 1420,
+			"depth_max": 2380,
+			"layers": [
+				"fungal"
+			],
+			"blobs_per_1000_columns": 60,
+			"blob_size_min": 10,
+			"blob_size_max": 40
+		},
+		{
+			"id": "spore_soil",
+			"tile_const": "T_SPORE_SOIL",
+			"depth_min": 1420,
+			"depth_max": 2380,
+			"layers": [
+				"fungal"
+			],
+			"blobs_per_1000_columns": 60,
+			"blob_size_min": 10,
+			"blob_size_max": 40
+		},
+		{
+			"id": "basalt",
+			"tile_const": "T_BASALT",
+			"depth_min": 2420,
+			"depth_max": 3180,
+			"layers": [
+				"ash"
+			],
+			"blobs_per_1000_columns": 80,
+			"blob_size_min": 10,
+			"blob_size_max": 40
+		},
+		{
+			"id": "magma_rock",
+			"tile_const": "T_MAGMA_ROCK",
+			"depth_min": 2600,
+			"depth_max": 3180,
+			"layers": [
+				"ash"
+			],
+			"blobs_per_1000_columns": 50,
+			"blob_size_min": 10,
+			"blob_size_max": 40
+		},
+		{
+			"id": "void_crystal",
+			"tile_const": "T_VOID_CRYSTAL",
+			"depth_min": 3220,
+			"depth_max": 3590,
+			"layers": [
+				"mouth"
+			],
+			"blobs_per_1000_columns": 50,
+			"blob_size_min": 10,
+			"blob_size_max": 40
+		}
+	]
+}

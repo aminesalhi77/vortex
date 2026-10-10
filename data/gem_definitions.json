@@ -1,0 +1,149 @@
+{
+	"version": 1,
+	"notes": [
+		"Socket effects are DATA ONLY in 14b. scripts/combat/ is off-limits for this task, so the socketing",
+		"mechanic (a socket slot on weapons + Combat.hit() reading these numbers) is a later combat task.",
+		"Raw gem items for ruby, sapphire, emerald, topaz and onyx already exist in items_catalog.json and are reused."
+	],
+	"gems": [
+		{
+			"id": "ruby",
+			"item_id": "ruby",
+			"tile_const": "T_RUBY",
+			"element": "fire",
+			"gem_shape": "cluster",
+			"socket_effect": "+20% fire damage; hits set the target Burning for 2s",
+			"socket_stats": {
+				"damage_type": "fire",
+				"bonus_pct": 20,
+				"status": "burn",
+				"status_seconds": 2.0
+			},
+			"layer": "ash",
+			"depth_min": 2420,
+			"depth_max": 3180,
+			"colors": {
+				"highlight": "#ffb0b8",
+				"primary": "#ff4060",
+				"secondary": "#c01838",
+				"shadow": "#600c20"
+			}
+		},
+		{
+			"id": "sapphire",
+			"item_id": "sapphire",
+			"tile_const": "T_SAPPHIRE",
+			"element": "ice",
+			"gem_shape": "crystal",
+			"socket_effect": "+20% water/ice damage; hits Slow the target by 25% for 2s",
+			"socket_stats": {
+				"damage_type": "ice",
+				"bonus_pct": 20,
+				"status": "slow",
+				"status_seconds": 2.0,
+				"slow_pct": 25
+			},
+			"layer": "crystal",
+			"depth_min": 620,
+			"depth_max": 1000,
+			"colors": {
+				"highlight": "#c0e0ff",
+				"primary": "#4080ff",
+				"secondary": "#1c48c0",
+				"shadow": "#0c2060"
+			}
+		},
+		{
+			"id": "emerald",
+			"item_id": "emerald",
+			"tile_const": "T_EMERALD",
+			"element": "poison",
+			"gem_shape": "crystal",
+			"socket_effect": "+15% poison damage; Poisons for 3s; wielder regenerates 1 HP/s",
+			"socket_stats": {
+				"damage_type": "poison",
+				"bonus_pct": 15,
+				"status": "poison",
+				"status_seconds": 3.0,
+				"regen_per_s": 1.0
+			},
+			"layer": "fungal",
+			"depth_min": 1420,
+			"depth_max": 2380,
+			"colors": {
+				"highlight": "#c0ffd8",
+				"primary": "#40e080",
+				"secondary": "#12a050",
+				"shadow": "#085028"
+			}
+		},
+		{
+			"id": "topaz",
+			"item_id": "topaz",
+			"tile_const": "T_TOPAZ",
+			"element": "lightning",
+			"gem_shape": "shard",
+			"socket_effect": "+15% lightning damage; hits chain to 1 enemy within 4 tiles for 50%",
+			"socket_stats": {
+				"damage_type": "lightning",
+				"bonus_pct": 15,
+				"chain_targets": 1,
+				"chain_range_tiles": 4,
+				"chain_pct": 50
+			},
+			"layer": "crystal",
+			"depth_min": 900,
+			"depth_max": 1300,
+			"colors": {
+				"highlight": "#fffcc0",
+				"primary": "#fff060",
+				"secondary": "#e0b010",
+				"shadow": "#7a5a08"
+			}
+		},
+		{
+			"id": "onyx",
+			"item_id": "onyx",
+			"tile_const": "T_ONYX",
+			"element": "void",
+			"gem_shape": "orb",
+			"socket_effect": "+15% void damage; 25% of the hit ignores armor",
+			"socket_stats": {
+				"damage_type": "void",
+				"bonus_pct": 15,
+				"armor_pierce_pct": 25
+			},
+			"layer": "mouth",
+			"depth_min": 3440,
+			"depth_max": 3590,
+			"colors": {
+				"highlight": "#9a88b8",
+				"primary": "#4a3e5c",
+				"secondary": "#2a2238",
+				"shadow": "#0e0a14"
+			}
+		},
+		{
+			"id": "moonstone",
+			"item_id": "moonstone",
+			"tile_const": "T_MOONSTONE",
+			"element": "light",
+			"gem_shape": "orb",
+			"socket_effect": "+15% light damage; reveals hidden blocks and enemies within 6 tiles",
+			"socket_stats": {
+				"damage_type": "light",
+				"bonus_pct": 15,
+				"reveal_radius_tiles": 6
+			},
+			"layer": "crystal",
+			"depth_min": 1100,
+			"depth_max": 1390,
+			"colors": {
+				"highlight": "#ffffff",
+				"primary": "#e8f0ff",
+				"secondary": "#a8b8e0",
+				"shadow": "#6070a0"
+			}
+		}
+	]
+}

@@ -18,6 +18,11 @@ const PASS_SCRIPTS: Array[Script] = [
 	preload("res://scripts/world/gen/passes/p03_layer_lines.gd"),
 	preload("res://scripts/world/gen/passes/p04_fill_columns.gd"),
 	preload("res://scripts/world/gen/passes/p05_bedrock.gd"),
+	# Phase 3 — ores, gems, topsoil pockets (task 14b). Run BEFORE caves so
+	# worms cut through veins and ore shows in cave walls (Terraria order).
+	preload("res://scripts/world/gen/passes/p10_topsoil_pockets.gd"),
+	preload("res://scripts/world/gen/passes/p11_ore_bands.gd"),
+	preload("res://scripts/world/gen/passes/p12_gems.gd"),
 	# Phase 4 — caves (task 14e). The planner runs first; surface_tunnels is a
 	# phase-2 pass by design but reads the cave plan, so it runs after it.
 	preload("res://scripts/world/gen/passes/p13_cave_plan.gd"),
@@ -31,6 +36,8 @@ const PASS_SCRIPTS: Array[Script] = [
 	preload("res://scripts/world/gen/passes/p19_wells.gd"),
 	preload("res://scripts/world/gen/passes/p20_entrances.gd"),
 	preload("res://scripts/world/gen/passes/p09_surface_tunnels.gd"),
+	# Phase 6 — pocket rocks (task 14b). After caves so blobs never refill tunnels.
+	preload("res://scripts/world/gen/passes/p25_pocket_rocks.gd"),
 	# Phase 11 — final (task 14i). Always the last pass.
 	preload("res://scripts/world/gen/passes/p40_finalize.gd"),
 ]

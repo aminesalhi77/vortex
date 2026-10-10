@@ -40,7 +40,7 @@ func _initialize() -> void:
 	_layer_checks(small)
 	_seed_checks(test_a, test_b)
 	_map_checks(test_a, test_b)
-	_cave_checks(small)
+	_cave_checks(small, "small")
 
 	print("\nelapsed: %d ms" % (Time.get_ticks_msec() - t0))
 	print("SKIP=%d (checks for passes not built yet)" % _skip)
@@ -271,7 +271,7 @@ func _map_checks(a: WorldGrid, b: WorldGrid) -> void:
 #	W23-W29e: caves (task 14e)
 # ===========================================================
 
-func _cave_checks(g: WorldGrid) -> void:
+func _cave_checks(g: WorldGrid, size_name: String) -> void:
 	var plan: Dictionary = g.plans.get("cave_plan", {})
 	var h := g.height
 
@@ -529,6 +529,72 @@ func _cave_checks(g: WorldGrid) -> void:
 			walkable, total30, 100.0 * float(walkable) / float(maxi(total30, 1)),
 			WorldGenConfig.CAVE_MIN_TUNNEL_HEIGHT,
 			"" if short_samples.is_empty() else "; short: " + ", ".join(short_samples)])
+
+	# W31: pipeline order (task 14b)
+	var passes_order := g.pass_order
+	var idx_bedrock := passes_order.find("bedrock")
+	var idx_topsoil := passes_order.find("topsoil_pockets")
+	var idx_ore_bands := passes_order.find("ore_bands")
+	var idx_gems := passes_order.find("gems")
+	var idx_cave_plan := passes_order.find("cave_plan")
+	var idx_surface_tunnels := passes_order.find("surface_tunnels")
+	var idx_pocket_rocks := passes_order.find("pocket_rocks")
+	var idx_finalize := passes_order.find("finalize")
+	var order_ok := idx_bedrock >= 0 and idx_topsoil > idx_bedrock and idx_ore_bands > idx_topsoil and idx_gems > idx_ore_bands and idx_cave_plan > idx_gems
+	order_ok = order_ok and idx_surface_tunnels >= 0 and idx_pocket_rocks > idx_surface_tunnels and idx_finalize > idx_pocket_rocks
+	_check("W31", "topsoil_pockets", order_ok,
+		"pipeline order: bedrock < topsoil_pockets < ore_bands < gems < cave_plan, surface_tunnels < pocket_rocks < finalize")
+
+	# W32: GEN_VERSION >= 3
+	_check("W32", "topsoil_pockets", WorldGenConfig.GEN_VERSION >= 3,
+		"GEN_VERSION is %d (>= 3)" % WorldGenConfig.GEN_VERSION)
+
+	# W33: plan_hashes holds all four new planners
+	var has_plans := g.plan_hashes.has("topsoil_pockets") and g.plan_hashes.has("ore_bands") \
+		and g.plan_hashes.has("gems") and g.plan_hashes.has("pocket_rocks")
+	_check("W33", "topsoil_pockets", has_plans,
+		"plan_hashes has topsoil_pockets, ore_bands, gems, pocket_rocks")
+
+	# W34: caves cut through veins: >= 500 ore tiles touch cave air on Small world
+	var ore_tiles := [70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89,
+		7, 8, 13, 14, 15, 41, 42, 43, 44, 45, 46, 61, 62, 63]  # 14b + original ores + gems
+	if size_name == "small":
+		var ore_air_touch := 0
+		var dirs := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+		for cx in range(1, g.width - 1):
+			var base := cx * g.height
+			for z in range(1, g.height - 1):
+				var t := g.tiles[base + z] - 1
+				if ore_tiles.has(t):
+					# Check 4-neighbours for cave air
+					for d: Vector2i in dirs:
+						var nx := cx - g.half_width + d.x
+						var nz := z + d.y
+						if g.in_bounds(nx, nz) and g.get_tile(nx, nz) == Constants.T_AIR and g.cave_category(nx, nz) != Constants.CAVE_NONE:
+							ore_air_touch += 1
+							break
+		_check("W34", "rock_caves", ore_air_touch >= 500,
+			"%d ore tiles touch cave air (>= 500)" % ore_air_touch)
+	else:
+		_check("W34", "rock_caves", true, "W34 only checked on Small world (skipped on %s)" % size_name)
+
+	# W35: every layer from Topsoil to The Mouth holds at least one ore type
+	var layer_has_ore := {}
+	for layer in range(WorldGenConfig.LAYER_TOPSOIL, WorldGenConfig.LAYER_MOUTH + 1):
+		layer_has_ore[layer] = false
+	for cx in range(0, g.width, 10):
+		for z in range(1, g.height - 1):
+			var t := g.tiles[(cx * g.height) + z] - 1
+			if ore_tiles.has(t):
+				var layer := g.layer_at(cx - g.half_width, z)
+				if layer >= WorldGenConfig.LAYER_TOPSOIL and layer <= WorldGenConfig.LAYER_MOUTH:
+					layer_has_ore[layer] = true
+	var missing_layers: Array[String] = []
+	for layer in range(WorldGenConfig.LAYER_TOPSOIL, WorldGenConfig.LAYER_MOUTH + 1):
+		if not layer_has_ore[layer]:
+			missing_layers.append(WorldGenConfig.LAYER_NAMES[layer])
+	_check("W35", "topsoil_pockets", missing_layers.is_empty(),
+		"every layer has at least one ore type (missing: %s)" % str(missing_layers))
 
 
 # ===========================================================

@@ -372,7 +372,7 @@ static func classify(text: String) -> Dictionary:
 		w.merge({"rig": "beam", "class": "mage", "use_time": 0.12, "mana": 2, "dmg_mult": 0.3, "knockback": 1.0, "hold": "book"}, true)
 	elif _any(t, ["nova"]):
 		w.merge({"rig": "nova", "class": "mage", "use_time": 0.6, "mana": 12, "aoe": 72.0, "knockback": 7.0}, true)
-	elif _any(t, ["meteor"]):
+	elif _any(t, [" meteor "]):
 		w.merge({"rig": "cast", "class": "mage", "from_sky": true, "use_time": 0.55, "mana": 12, "proj_speed": 520.0, "explode": 30.0, "size": 1.6, "radius": 6.0}, true)
 	elif _any(t, [" rain", "grimoire"]):
 		w.merge({"rig": "cast", "class": "mage", "from_sky": true, "count": 4, "use_time": 0.5, "mana": 10, "proj_speed": 600.0, "pierce": 2, "dmg_mult": 0.45}, true)

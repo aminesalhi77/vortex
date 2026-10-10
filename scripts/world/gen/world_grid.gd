@@ -54,6 +54,12 @@ var gen_ms: int = 0
 var world_hash: String = ""
 var bad_cells: int = 0			# sampled validation result (pass finalize)
 
+# Ore pass bookkeeping (task 14b): placed counts, host histogram and rejects per
+# ore id. Deliberately NOT part of the world hash — it is a report, not state.
+var ore_stats: Dictionary = {}
+# Every placed ore/gem cell as [x, z, tile] triples, for the ore layout hash.
+var ore_layout: PackedInt32Array = PackedInt32Array()
+
 
 func setup(seed_val: int, size: String) -> void:
 	seed_value = seed_val

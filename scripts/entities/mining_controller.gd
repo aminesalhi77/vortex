@@ -38,6 +38,7 @@ var player_position: Vector2 = Vector2.ZERO
 
 var world: WorldData = null
 var particles: ParticleBurst = null
+var sfx: OreSfx = null
 # Optional: lets the cursor target trees standing in air cells.
 var tree_layer: TreeLayer = null
 
@@ -60,11 +61,13 @@ var holding: bool = false
 
 var _elapsed: float = 0.0
 var _hardness: float = 0.0
+var _hit_timer: float = 0.0
 
 
-func setup(world_ref: WorldData, particles_ref: ParticleBurst) -> void:
+func setup(world_ref: WorldData, particles_ref: ParticleBurst, sfx_ref: OreSfx = null) -> void:
 	world = world_ref
 	particles = particles_ref
+	sfx = sfx_ref
 
 
 # Called every frame with the cell under the cursor and whether the button is
@@ -78,6 +81,7 @@ func update(delta: float, cell: Vector3i, mouse_down: bool) -> bool:
 		progress = 0.0
 		_elapsed = 0.0
 		_hardness = 0.0
+		_hit_timer = 0.0
 		holding = valid and mouse_down
 		queue_redraw()
 		return false
@@ -92,6 +96,14 @@ func update(delta: float, cell: Vector3i, mouse_down: bool) -> bool:
 	if particles != null:
 		var dust: Color = Color(0.45, 0.32, 0.20) if is_tree else _dominant_color(t)
 		particles.tick_dust(delta, cell, dust, true)
+
+	# Hit sound while mining ore/gem (not trees)
+	if sfx != null and not is_tree:
+		_hit_timer += delta
+		if _hit_timer >= OreSfx.HIT_INTERVAL:
+			_hit_timer = 0.0
+			var center: Vector2 = Constants.tile_rect(cell.x, cell.z).get_center()
+			sfx.play_hit(t, center)
 
 	if progress >= 1.0:
 		# The tile is captured as it was before the reset clears the target, and
@@ -203,6 +215,7 @@ func _reset() -> void:
 	progress = 0.0
 	_elapsed = 0.0
 	_hardness = 0.0
+	_hit_timer = 0.0
 	holding = false
 
 

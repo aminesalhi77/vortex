@@ -9,7 +9,7 @@ extends RefCounted
 
 # Bump whenever any pass's output changes on purpose. It is part of a world's
 # identity (seed + size + GEN_VERSION), so cached worlds regenerate.
-const GEN_VERSION := 2
+const GEN_VERSION := 3
 
 # --- Frame ---
 const HEIGHT := 4000
@@ -241,3 +241,15 @@ static func width_for(size_name: String) -> int:
 
 static func is_valid_size(size_name: String) -> bool:
 	return SIZES.has(size_name)
+
+
+# --- Ores, gems and pocket rocks (task 14b) ---
+# Every placement number lives in data/ore_bands.json; these are the global
+# knobs the passes read, plus the paths to the three JSON tables.
+const ORE_DEFINITIONS_PATH := "res://data/ore_definitions.json"
+const ORE_BANDS_PATH := "res://data/ore_bands.json"
+const GEM_DEFINITIONS_PATH := "res://data/gem_definitions.json"
+const ORE_PLACE_ATTEMPTS := 12		# tries per planned cluster before it is dropped
+const ORE_COUNT_TOLERANCE := 0.40	# OR03: placed tiles within +-40% of target
+const ORE_PASS_BUDGET_MS := 1500	# OR29: all four passes together on a Small world
+const OCEAN_EDGE_COLUMNS := 350		# D14b-9: salt spawns within this of a world edge

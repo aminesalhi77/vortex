@@ -91,6 +91,17 @@ const TILE_ITEMS := {
 	Constants.T_VOID_CRYSTAL: "void_crystal",
 	Constants.T_IMPOSSIBLE: "impossible_geometry",
 	Constants.T_SPORE_BLOCK: "spore_block",
+	# Ores, gems and deposits (task 14b). Every breakable new tile drops the
+	# item its catalog entry names; the pocket rocks are reused layer blocks.
+	Constants.T_METEORITE: "meteorite_ore", Constants.T_MYTHRIL: "mythril_ore",
+	Constants.T_ADAMANTITE: "adamantite_ore", Constants.T_AETHER: "aether_ore",
+	Constants.T_FOSSIL: "fossil", Constants.T_SALT: "salt", Constants.T_QUARTZ: "quartz",
+	Constants.T_AMBER: "amber", Constants.T_RESONANCE_ORE: "resonance_ore",
+	Constants.T_GHOST_IRON: "ghost_iron_ore", Constants.T_BONE_BLOCK: "bone_block",
+	Constants.T_SULFUR: "sulfur", Constants.T_SUNSTONE: "sunstone",
+	Constants.T_VOIDSTONE_SHARD: "voidstone_shard", Constants.T_RUBY: "ruby",
+	Constants.T_SAPPHIRE: "sapphire", Constants.T_EMERALD: "emerald",
+	Constants.T_TOPAZ: "topaz", Constants.T_ONYX: "onyx", Constants.T_MOONSTONE: "moonstone",
 	# T_LAVA is deliberately absent: it is unbreakable, so digging never
 	# succeeds and no drop is ever requested. The item def exists for later use.
 }

@@ -48,6 +48,7 @@ var weapon_fx: WeaponFX
 var hover_overlay: HoverOverlay
 var mining: MiningController
 var particles: ParticleBurst
+var ore_sfx: OreSfx
 var sky: SkyLayer
 var inventory_ui: Control
 var crafting_ui: Control
@@ -267,11 +268,15 @@ func _build_hover_overlay() -> void:
 	particles.z_index = 90
 	add_child(particles)
 
+	ore_sfx = OreSfx.new()
+	ore_sfx.name = "OreSfx"
+	add_child(ore_sfx)
+
 	mining = MiningController.new()
 	mining.name = "Mining"
 	mining.z_index = 95
 	add_child(mining)
-	mining.setup(world, particles)
+	mining.setup(world, particles, ore_sfx)
 	mining.tree_layer = tree_layer
 	mining.tile_broken.connect(_on_tile_broken)
 	mining.tree_felled.connect(_on_tree_felled)
@@ -716,6 +721,8 @@ func _on_tile_broken(cell: Vector3i, tile: int) -> void:
 			Constants.tile_rect(cell.x, cell.z).get_center(),
 			Constants.side_color(tile),
 		)
+	if ore_sfx != null:
+		ore_sfx.play_break(tile, Constants.tile_rect(cell.x, cell.z).get_center())
 	var item_id: String = ItemRegistry.item_for_tile(tile)
 	if not item_id.is_empty():
 		_spawn_drop(item_id, cell)

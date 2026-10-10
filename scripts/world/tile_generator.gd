@@ -37,6 +37,15 @@ const EMISSION: Dictionary = {
 	Constants.T_AMETHYST: {"color": Color(0.77, 0.6, 1.0), "radius": 3.0, "strength": 0.6},
 	Constants.T_VOID_CRYSTAL: {"color": Color(0.63, 0.4, 0.94), "radius": 4.0, "strength": 0.6},
 	Constants.T_WELL_STONE: {"color": Color(0.55, 0.36, 0.96), "radius": 5.0, "strength": 0.7},
+	# Ores, gems and deposits (task 14b). Only tiles with glow >= 0.25 light up.
+	Constants.T_METEORITE: {"color": Color(1.00, 0.54, 0.24), "radius": 3.8, "strength": 0.60},
+	Constants.T_AETHER: {"color": Color(1.00, 0.95, 0.75), "radius": 3.5, "strength": 0.50},
+	Constants.T_RESONANCE_ORE: {"color": Color(0.88, 0.44, 1.00), "radius": 2.9, "strength": 0.30},
+	Constants.T_GHOST_IRON: {"color": Color(0.78, 0.94, 0.94), "radius": 2.8, "strength": 0.25},
+	Constants.T_SUNSTONE: {"color": Color(1.00, 0.82, 0.25), "radius": 4.4, "strength": 0.80},
+	Constants.T_VOIDSTONE_SHARD: {"color": Color(0.78, 0.85, 1.00), "radius": 3.5, "strength": 0.50},
+	Constants.T_TOPAZ: {"color": Color(1.00, 0.94, 0.38), "radius": 2.8, "strength": 0.25},
+	Constants.T_MOONSTONE: {"color": Color(0.91, 0.94, 1.00), "radius": 3.0, "strength": 0.35},
 }
 
 
@@ -163,6 +172,18 @@ const MERGE_FAMILY: Dictionary = {
 	Constants.T_VOIDSTONE: "void",
 	Constants.T_IMPOSSIBLE: "void",
 	Constants.T_VOID_CRYSTAL: "void",
+	# Ores, gems and deposits (task 14b): see table 4.1. Sunstone has no family,
+	# so it only ever blends with itself.
+	Constants.T_METEORITE: "stone", Constants.T_MYTHRIL: "stone",
+	Constants.T_QUARTZ: "stone", Constants.T_AMBER: "stone",
+	Constants.T_RESONANCE_ORE: "stone", Constants.T_GHOST_IRON: "stone",
+	Constants.T_BONE_BLOCK: "stone", Constants.T_SAPPHIRE: "stone",
+	Constants.T_TOPAZ: "stone", Constants.T_MOONSTONE: "stone",
+	Constants.T_ADAMANTITE: "fungal", Constants.T_EMERALD: "fungal",
+	Constants.T_FOSSIL: "soil", Constants.T_SALT: "soil",
+	Constants.T_SULFUR: "volcanic", Constants.T_RUBY: "volcanic",
+	Constants.T_AETHER: "void", Constants.T_VOIDSTONE_SHARD: "void",
+	Constants.T_ONYX: "void",
 	Constants.T_SAND: "sand",
 	Constants.T_DUNE_SAND: "sand",
 	Constants.T_HARDENED_SAND: "sand",
@@ -248,6 +269,13 @@ const TYPES := [
 	Constants.T_MARBLE, Constants.T_GLOWING_QUARTZ, Constants.T_AMETHYST, Constants.T_GEODE,
 	Constants.T_ASH, Constants.T_OBSIDIAN_BLOCK, Constants.T_VOID_CRYSTAL, Constants.T_IMPOSSIBLE,
 	Constants.T_WELL_STONE, Constants.T_SPORE_BLOCK,
+	# Ores, gems and deposits (task 14b): ids 70-89.
+	Constants.T_METEORITE, Constants.T_MYTHRIL, Constants.T_ADAMANTITE, Constants.T_AETHER,
+	Constants.T_FOSSIL, Constants.T_SALT, Constants.T_QUARTZ, Constants.T_AMBER,
+	Constants.T_RESONANCE_ORE, Constants.T_GHOST_IRON, Constants.T_BONE_BLOCK,
+	Constants.T_SULFUR, Constants.T_SUNSTONE, Constants.T_VOIDSTONE_SHARD,
+	Constants.T_RUBY, Constants.T_SAPPHIRE, Constants.T_EMERALD, Constants.T_TOPAZ,
+	Constants.T_ONYX, Constants.T_MOONSTONE,
 ]
 
 # Tiles that fill their whole square with one material, so they get no lit
@@ -348,6 +376,27 @@ const IMAGE_TILES := {
 	Constants.T_IMPOSSIBLE: "impossible_geometry_16x16.png",
 	Constants.T_WELL_STONE: "well_stone_16x16.png",
 	Constants.T_SPORE_BLOCK: "spore_block_16x16.png",
+	# Ores, gems and deposits (task 14b): ids 70-89, from assets/tiles/vortex/.
+	Constants.T_METEORITE: "meteorite_ore_16x16.png",
+	Constants.T_MYTHRIL: "mythril_ore_16x16.png",
+	Constants.T_ADAMANTITE: "adamantite_ore_16x16.png",
+	Constants.T_AETHER: "aether_ore_16x16.png",
+	Constants.T_FOSSIL: "fossil_deposit_16x16.png",
+	Constants.T_SALT: "salt_deposit_16x16.png",
+	Constants.T_QUARTZ: "quartz_ore_16x16.png",
+	Constants.T_AMBER: "amber_deposit_16x16.png",
+	Constants.T_RESONANCE_ORE: "resonance_ore_16x16.png",
+	Constants.T_GHOST_IRON: "ghost_iron_ore_16x16.png",
+	Constants.T_BONE_BLOCK: "bone_block_16x16.png",
+	Constants.T_SULFUR: "sulfur_deposit_16x16.png",
+	Constants.T_SUNSTONE: "sunstone_ore_16x16.png",
+	Constants.T_VOIDSTONE_SHARD: "voidstone_shard_ore_16x16.png",
+	Constants.T_RUBY: "ruby_gem_16x16.png",
+	Constants.T_SAPPHIRE: "sapphire_gem_16x16.png",
+	Constants.T_EMERALD: "emerald_gem_16x16.png",
+	Constants.T_TOPAZ: "topaz_gem_16x16.png",
+	Constants.T_ONYX: "onyx_gem_16x16.png",
+	Constants.T_MOONSTONE: "moonstone_gem_16x16.png",
 }
 
 # filename -> texture, loaded once. Absent files are simply missing from this.
