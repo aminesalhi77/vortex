@@ -109,13 +109,13 @@
   },
   "light_radius": {
    "base": 1.0,
-   "unit": "x WorldRenderer.LIGHT_RADIUS (24)",
+   "unit": "x WorldRenderer.LIGHT_RADIUS (8)",
    "kind": "mult",
    "hook": "hook, 15f"
   },
   "dark_floor": {
-   "base": 0.5,
-   "unit": "player's LIGHT_MIN",
+   "base": 0.0,
+   "unit": "player's LIGHT_MIN — additive floor on the whole radial term, so any value > 0 lifts the ENTIRE screen and discards the propagated light map",
    "kind": "add",
    "hook": "hook, 15f"
   },

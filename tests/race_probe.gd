@@ -142,7 +142,7 @@ func _run(race: String) -> void:
 	if race == "hushed":
 		_check(surf and is_equal_approx(st.value("damage"), 0.9) and is_equal_approx(st.value("life_regen"), 0.0),
 			"Sunshy: Hushed on the surface -10% damage, no regen")
-		_check(is_equal_approx(st.value("dark_floor"), 0.70) and is_equal_approx(st.value("notice_range"), 0.70), "Nightsight 0.70, Quiet Step 70%")
+		_check(is_equal_approx(st.value("dark_floor"), 0.20) and is_equal_approx(st.value("notice_range"), 0.70), "Nightsight 0.20, Quiet Step 70%")
 	# crawling ctx
 	PlayerMotion.set_crawl(player, true)
 	rt.tick(DT)

@@ -168,8 +168,8 @@ func _pipeline() -> void:
 	_check(_near(hu["damage"], 1.0) and _near(hu["life_regen"], 1.0), "Sunshy off underground")
 	_check(_near(PlayerStats.compute(_ch("hushed"))["values"]["damage"], 1.0), "empty ctx is neutral (no surface rule)")
 	_check(_near(_move_px("human", "", {"crawling": true}), 75.0, 0.01), "crawling halves move speed")
-	_check(_near(PlayerStats.compute(_ch("hushed"))["values"]["dark_floor"], 0.70)
-		and _near(PlayerStats.compute(_ch("hushed"))["values"]["notice_range"], 0.70), "Nightsight dark floor 0.70, Quiet Step 70% notice")
+	_check(_near(PlayerStats.compute(_ch("hushed"))["values"]["dark_floor"], 0.20)
+		and _near(PlayerStats.compute(_ch("hushed"))["values"]["notice_range"], 0.70), "Nightsight dark floor 0.20, Quiet Step 70% notice")
 	# light hook fallback (doc §1.4)
 	var noh: Dictionary = PlayerStats.compute(_ch("vessari"), {"light_hook": false})["values"]
 	_check(_near(noh["light_radius"], 1.0) and _near(noh["max_mana"], 160.0) and _near(noh["crit"], 0.08),

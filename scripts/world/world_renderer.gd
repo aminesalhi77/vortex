@@ -236,10 +236,22 @@ const LIGHT_RADIUS := 8.0
 # Floor for tiles outside the radius. 0.0 so the player's light fades cleanly
 # to zero at the radius edge and hands over smoothly to the grid light.
 const LIGHT_MIN := 0.0
+# Highest value player_light_min may take. light_min is ADDITIVE across the
+# whole radial term in TILE_SHADER_CODE (mul = light_min + (1 - light_min) * t * t),
+# so it is a floor on EVERY pixel on screen, not just the ones outside the
+# radius — and `light = max(vec3(mul), lamp)` then throws away every grid value
+# below it. At 0.5 the propagated map is invisible and the underground never
+# goes dark; that was bug B2. A race trait is allowed a modest nightsight, so
+# the setter clamps here rather than refusing.
+const PLAYER_LIGHT_MIN_MAX := 0.35
 # Task 15f light hook (doc §1.4): the player's own light radius and dark floor
 # (Vessari Inner Light, Hushed Nightsight...). Read-only; the light grid is unchanged.
-var player_light_radius: float = LIGHT_RADIUS
-var player_light_min: float = LIGHT_MIN
+var player_light_radius: float = LIGHT_RADIUS:
+	set(value):
+		player_light_radius = clampf(value, 1.0, 64.0)
+var player_light_min: float = LIGHT_MIN:
+	set(value):
+		player_light_min = clampf(value, 0.0, PLAYER_LIGHT_MIN_MAX)
 
 # Per-pixel lighting. The two light terms the CPU used to bake into vertex
 # colours (the player's falloff and the tile light grid) are done here instead,
