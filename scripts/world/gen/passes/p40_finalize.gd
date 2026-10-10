@@ -1,13 +1,15 @@
 extends GenPass
 
 # Pass 40 · Phase 11 · finalize
-# Last pass of every world:
+# The last VALIDATION pass of every world (task 44c's p41_walls runs after this,
+# because walls read grid.top_solid, which this pass produces):
 #   - grid.top_solid: the highest non-air tile of each column (cave entrances
 #     and ravines open the surface, so it is not always the surface tile)
 #   - a sampled validation: every 16th column keeps its bedrock floor and
 #     holds only tile ids that have a palette. A failure is pushed as an error
 #     with the seed, so a bad world is caught the moment it is made.
-# The world hash itself is computed by WorldGenerator after this pass.
+# The world hash itself is computed by WorldGenerator after every pass, so the
+# walls p41 writes land in it too.
 
 func _init() -> void:
 	super("finalize", 11)

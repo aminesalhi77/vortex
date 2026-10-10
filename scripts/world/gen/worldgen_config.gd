@@ -9,7 +9,7 @@ extends RefCounted
 
 # Bump whenever any pass's output changes on purpose. It is part of a world's
 # identity (seed + size + GEN_VERSION), so cached worlds regenerate.
-const GEN_VERSION := 3
+const GEN_VERSION := 4
 
 # --- Frame ---
 const HEIGHT := 4000
@@ -83,6 +83,17 @@ const LINE_SHORT_SHARE := 0.35
 const LINE_BLEND := 20				# dithered band, centred on the line
 const STONEBEDS_SPLIT_DEPTH := 360	# upper stone / lower dark stone
 const STONEBEDS_SPLIT_BLEND := 30
+
+# --- Background walls (pass p41_walls, task 44c) ---
+# Tiles below the surface line where no wall is placed, so sunlight still leaks
+# into the topsoil and a freshly dug hole is not instantly dark.
+const WALL_TOP_GAP := 2
+# An air cell gets a wall only if rock is this close on BOTH sides: a narrow
+# carved tunnel reads as "rock was removed here"; a wide cavern stays open.
+# Horizontal-only enclosure (a floor-only test would smear every cavern floor).
+const WALL_ENCLOSE_RADIUS := 4
+# Nothing below this gets a wall; bedrock is never dug.
+const WALL_FLOOR_Z := BEDROCK_TOP + 1
 
 
 # --- Caves (task 14e) ---

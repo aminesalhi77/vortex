@@ -163,16 +163,35 @@ var _light_px: PackedByteArray = PackedByteArray()
 var _light_tex: ImageTexture = null
 # Set when a tile changed: the map has to be recomputed, not just re-uploaded.
 var _light_dirty: bool = true
-# Rebuild cost is ~29ms on a 76x39 region. At 60fps the rebuild frame
-# itself blows the 16.7ms budget, so the only way to pass perf_walk's p99
-# threshold is to fire it rarely enough that fewer than 1% of walk frames
-# contain a rebuild. 120 frames left p99 at 17.35ms (5 rebuilds + 2 other
-# slow frames = 7 over budget). 240 frames = ~2 rebuilds, so total over
-# drops to 4-5 and p99 lands under 16.7ms. Lag is ~4 s (roughly 40 tiles
-# at walk speed). Acceptable until the rebuild is spread across frames as
-# a follow-up task.
-var _light_frame: int = 0
-const LIGHT_THROTTLE := 240
+
+# --- Amortized light sweep (task 44c) ---
+# A full rebuild is spread across LIGHT_CHUNKS frames instead of blocking one
+# frame for ~29 ms. LIGHT_THROTTLE is retired: there is nothing left to throttle
+# once the work is amortized (it would only add a stale window on top of the
+# 6-frame one). The phases get a fixed share of the frames from the table below.
+const LIGHT_CHUNKS := 6
+const LIGHT_MIN_INTERVAL := 6	# min frames between two rebuilds started by a region move
+# Frames each phase gets. Must sum to LIGHT_CHUNKS.
+#   SCAN solid mask · SEED sky+emitters · FORWARD vertical column-strips ·
+#   BACKWARD horizontal row-strips. The two sweeps are order-dependent (BACKWARD
+#   reads FORWARD's output), but each sweep's strips are independent, so the
+#   amortized result is bit-identical to the single-shot one (probe check A3).
+const LIGHT_PHASE_FRAMES: Array[int] = [1, 1, 2, 2]		# SCAN, SEED, FORWARD, BACKWARD
+
+enum LightPhase { IDLE, SCAN, SEED, FORWARD, BACKWARD }
+
+var _light_phase: int = LightPhase.IDLE
+var _light_step: int = 0			# strips of the current phase already done
+# The in-flight rebuild builds here; _light_buf keeps the last COMPLETE map.
+var _light_work: PackedFloat32Array = PackedFloat32Array()
+# The rect the in-flight rebuild is for. _light_region stays the rect the
+# PRESENTED map is for until the swap.
+var _light_work_region: Rect2i = Rect2i()
+var _light_frames_since_start: int = 0	# for LIGHT_MIN_INTERVAL
+var _light_work_usec: int = 0			# accumulated across the in-flight frames
+# Stats for the debug overlay and the probe.
+var light_frame_ms: float = 0.0
+var light_rebuilds: int = 0
 
 # Size of the region the light map was last built for. The tiles themselves are
 # no longer copied here: a block's tile buffer already holds them, and
@@ -200,6 +219,12 @@ var _warming_buf: Dictionary = {}
 # How much of WorldData's edit overlay has already been turned into block
 # invalidations. WorldData only ever adds keys, so a count is enough.
 var _edits_seen: int = 0
+# Background-wall meshes (task 44c): Vector2i(block_x, block_z) -> wall ArrayMesh,
+# or null for a block with no walls. Same BLOCK x BLOCK tiling and the same keys
+# as _blocks; walls draw in their own pass BEHIND the blocks.
+var _wall_blocks: Dictionary = {}
+# How much of WorldData.wall_edits has already been turned into invalidations.
+var _wall_edits_seen: int = 0
 # Block streaming stats for the debug overlay.
 var blocks_built_total: int = 0
 var last_build_ms: float = 0.0
@@ -298,6 +323,7 @@ func redraw_all() -> void:
 	_tile_blocks.clear()
 	_warming.clear()
 	_warming_buf.clear()
+	_wall_blocks.clear()
 	_light_dirty = true
 	queue_redraw()
 
@@ -349,6 +375,7 @@ func _process(_delta: float) -> void:
 		return
 	last_drawn_version = chunk_manager.get_version()
 	_poll_edits()
+	_poll_wall_edits()
 	_stream_blocks()
 	_update_light()
 	_update_uniforms()
@@ -763,6 +790,7 @@ func _stream_blocks() -> void:
 			if not _blocks.has(key):
 				_fill_block_tiles(key)
 				_blocks[key] = _build_block(key)
+				_wall_blocks[key] = _build_wall_block(key)
 				built += 1
 	# Just off screen: fill the tile buffers a row at a time within a time
 	# budget, then build, so a block is ready before it scrolls into view.
@@ -777,6 +805,7 @@ func _stream_blocks() -> void:
 				continue
 			if _warm_block(key2, deadline):
 				_blocks[key2] = _build_block(key2)
+				_wall_blocks[key2] = _build_wall_block(key2)
 				built += 1
 	if built > 0:
 		blocks_built_total += built
@@ -855,6 +884,11 @@ func _evict_far_blocks(screen: Rect2i) -> void:
 		if not keep.has_point(key3):
 			_warming.erase(key3)
 			_warming_buf.erase(key3)
+	# Wall meshes live and die with the block meshes behind them.
+	for key_v4: Variant in _wall_blocks.keys():
+		var key4: Vector2i = key_v4
+		if not keep.has_point(key4):
+			_wall_blocks.erase(key4)
 
 
 # A tile changed at a known cell: drop the blocks that show it. main.gd calls
@@ -896,8 +930,29 @@ func _poll_edits() -> void:
 	_light_dirty = true
 
 
+# Wall edits (task 44c): same shape as _poll_edits() over wall_edits. Clears
+# _wall_blocks wholesale when the overlay shrank, invalidates per new key, and
+# sets _light_dirty — a wall edit changes the sun seed.
+func _poll_wall_edits() -> void:
+	var n: int = world.wall_edits.size()
+	if n == _wall_edits_seen:
+		return
+	if n < _wall_edits_seen:
+		_wall_blocks.clear()
+	var keys: Array = world.wall_edits.keys()
+	var i: int = mini(_wall_edits_seen, keys.size())
+	while i < n:
+		var key: Vector3i = keys[i]
+		_invalidate_around(key.x, key.z)
+		i += 1
+	_wall_edits_seen = n
+	_light_dirty = true
+
+
 # A tile changed: drop the block holding it plus the eight around it, whose
-# autotile masks read across the border. They rebuild on the next frame.
+# autotile masks read across the border. They rebuild on the next frame. One wall
+# mesh and one block mesh are dropped together, which is correct and costs
+# nothing extra.
 func _invalidate_around(x: int, z: int) -> void:
 	var b: Vector2i = _block_of(x, z)
 	for dz in range(-1, 2):
@@ -907,6 +962,7 @@ func _invalidate_around(x: int, z: int) -> void:
 			_tile_blocks.erase(key)
 			_warming.erase(key)
 			_warming_buf.erase(key)
+			_wall_blocks.erase(key)
 
 
 # ============================================================
@@ -943,25 +999,115 @@ func _light_rect() -> Rect2i:
 	return Rect2i(x0, z0, x1 - x0 + 1, z1 - z0 + 1)
 
 
-# Recomputes the light map only when the rect it covers moved or a tile changed.
-# A recompute is a scan of buffered tiles plus one splat per source; the
-# expensive part, asking the world generator, is already answered by the block
-# tile buffers.
+# Drives the amortized sweep (task 44c). A rebuild started by an edit or the
+# first frame of a session is honored immediately; one started by a region move
+# waits LIGHT_MIN_INTERVAL frames. Each frame advances one strip. The buffer and
+# the texture are only swapped/uploads at BACKWARD -> IDLE (see _light_finish),
+# so light_at() and the shader always see a complete map — never half-swept.
 func _update_light() -> void:
+	_light_frames_since_start += 1
 	var rect: Rect2i = _light_rect()
-	var moved: bool = rect != _light_region
-	if _light_dirty:
-		_light_frame = 0
-	elif moved:
-		_light_frame += 1
-		if _light_frame < LIGHT_THROTTLE:
-			return
-		_light_frame = 0
-	else:
+
+	# First frame of a session: lit immediately rather than black for a few frames.
+	if not _light_valid:
+		_light_begin(rect)
+		rebuild_light_sync(rect)
 		return
-	_light_dirty = false
-	rebuild_light(rect)
+
+	if _light_phase != LightPhase.IDLE:
+		# An edit landed mid-flight: throw the in-flight work away and restart
+		# from SCAN. _light_buf keeps the last complete map until the swap.
+		if _light_dirty:
+			_light_dirty = false
+			_light_begin(rect)
+		_light_advance()
+		return
+
+	if _light_dirty:
+		# Edit: start immediately, no interval.
+		_light_dirty = false
+		_light_begin(rect)
+		_light_advance()
+		return
+
+	if rect != _light_region and _light_frames_since_start >= LIGHT_MIN_INTERVAL:
+		_light_begin(rect)
+		_light_advance()
+
+
+# Starts a new in-flight rebuild. Only touches the work buffer and the in-flight
+# state; never _light_buf, _light_region, _light_tex or any shader uniform.
+func _light_begin(region: Rect2i) -> void:
+	var need: int = region.size.x * region.size.y * 3
+	if _light_work.size() != need:
+		_light_work.resize(need)
+	_light_work.fill(0.0)
+	_light_work_region = region
+	_light_phase = LightPhase.SCAN
+	_light_step = 0
+	_light_frames_since_start = 0
+	_light_work_usec = 0
+
+
+# Executes exactly one strip of the current phase, folds its cost into the
+# per-frame stat, and advances the phase when its frame share is spent. The last
+# BACKWARD strip calls _light_finish(), which is the only swap/upload point.
+func _light_advance() -> void:
+	var t0: int = Time.get_ticks_usec()
+	var w: int = _region_size.x
+	var h: int = _region_size.y
+	var frames: int = LIGHT_PHASE_FRAMES[_light_phase - LightPhase.SCAN]
+	match _light_phase:
+		LightPhase.SCAN:
+			_scan_region(_light_work_region)
+			w = _region_size.x
+			h = _region_size.y
+		LightPhase.SEED:
+			_seed_region()
+		LightPhase.FORWARD:
+			var s: Vector2i = _light_strip(w, frames, _light_step)
+			_sweep_forward(s.x, s.y)
+		LightPhase.BACKWARD:
+			var s2: Vector2i = _light_strip(h, frames, _light_step)
+			_sweep_backward(s2.x, s2.y)
+	light_frame_ms = float(Time.get_ticks_usec() - t0) / 1000.0
+	_light_work_usec += Time.get_ticks_usec() - t0
+	_light_step += 1
+	if _light_step >= frames:
+		_light_step = 0
+		if _light_phase >= LightPhase.BACKWARD:
+			_light_finish()
+		else:
+			_light_phase += 1
+
+
+# The only place the presented map changes: swap the completed work buffer into
+# _light_buf, publish the region, mark valid, record the rebuild cost, and upload.
+func _light_finish() -> void:
+	var tmp: PackedFloat32Array = _light_buf
+	_light_buf = _light_work
+	_light_work = tmp
+	_light_region = _light_work_region
+	_light_valid = true
+	light_rebuild_ms = float(_light_work_usec) / 1000.0
+	light_rebuilds += 1
+	_light_phase = LightPhase.IDLE
 	_upload_light()
+
+
+# Half-open [lo, hi) range this strip covers; the last strip absorbs the
+# remainder so no row or column is skipped or done twice.
+func _light_strip(total: int, frames: int, step: int) -> Vector2i:
+	var base: int = total / frames
+	var lo: int = base * step
+	var hi: int = base * (step + 1)
+	if step == frames - 1:
+		hi = total
+	return Vector2i(lo, hi)
+
+
+func light_in_flight() -> bool:
+	return _light_phase != LightPhase.IDLE
 
 
 func _build_block(key: Vector2i) -> ArrayMesh:
@@ -989,6 +1135,83 @@ func _build_block(key: Vector2i) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
+
+
+# Wall mesh for one block (task 44c). Same BLOCK x BLOCK loop and _push_quad() as
+# _build_block, but plain quads only: the smooth-block path rounds a foreground
+# silhouette and at wall brightness behind the blocks it buys nothing and doubles
+# the mesh cost, so it is deliberately not run here. Returns null when empty.
+func _build_wall_block(key: Vector2i) -> ArrayMesh:
+	var verts := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	var colors := PackedColorArray()
+	var indices := PackedInt32Array()
+	var x0: int = key.x * BLOCK
+	var z0: int = key.y * BLOCK
+	for z in range(z0, z0 + BLOCK):
+		if z < 0 or z >= world.depth:
+			continue
+		for x in range(x0, x0 + BLOCK):
+			_push_wall(x, z, verts, uvs, colors, indices)
+	if indices.is_empty():
+		return null
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_COLOR] = colors
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
+
+
+# Pushes the wall quad for one cell. The id comes from WorldData.get_wall and is
+# already a T_*_WALL id with its own atlas cells, so the UV lookup is the ordinary
+# _cell_uv path — no remapping. Colour is the depth shade via _wall_color.
+func _push_wall(
+	x: int, z: int,
+	verts: PackedVector2Array, uvs: PackedVector2Array,
+	colors: PackedColorArray, indices: PackedInt32Array
+) -> void:
+	var wall: int = world.get_wall(x, 0, z)
+	if wall == Constants.WALL_NONE:
+		return
+	var variant: int = _variant_for(wall, x, z)
+	var mask: int = _wall_mask_for(x, z, wall)
+	var uv: Variant = _cell_uv.get(_cell_key(wall, mask, variant))
+	if uv == null:
+		return
+	var uv_rect: Rect2 = uv
+	_push_quad(Constants.tile_rect(x, z), uv_rect, _wall_color(x, z), verts, uvs, colors, indices)
+
+
+# The 4-bit cardinal merge mask against the WALL grid, not the block grid: a wall
+# merges with its neighbouring walls, never with the blocks in front of it.
+func _wall_mask_for(x: int, z: int, wall: int) -> int:
+	var m: int = 0
+	if TileGenerator.connects(wall, world.get_wall(x, 0, z + 1)):
+		m |= TileGenerator.MASK_N
+	if TileGenerator.connects(wall, world.get_wall(x + 1, 0, z)):
+		m |= TileGenerator.MASK_E
+	if TileGenerator.connects(wall, world.get_wall(x, 0, z - 1)):
+		m |= TileGenerator.MASK_S
+	if TileGenerator.connects(wall, world.get_wall(x - 1, 0, z)):
+		m |= TileGenerator.MASK_W
+	return m
+
+
+# Wall vertex colour. With the shader: the plain wall depth shade (the light grid
+# and player falloff are the shader's job, same as blocks). Headless / no-shader
+# fallback: the CPU shade multiplied by WALL_SHADE (a real multiply, so the knob
+# stays live even at its default 1.0).
+func _wall_color(x: int, z: int) -> Color:
+	if _material != null:
+		var shade: Color = Constants.wall_shade(z)
+		shade.a = 1.0
+		return shade
+	var f: Color = _shade_for(x, z)
+	return Color(f.r * Constants.WALL_SHADE, f.g * Constants.WALL_SHADE, f.b * Constants.WALL_SHADE, 1.0)
 
 
 # Marks which of a block's 256 cells are INTERIOR: the cell and all 8 neighbours
@@ -1251,32 +1474,44 @@ func _scan_region(region: Rect2i) -> void:
 	var n: int = w * h
 	if _solid_mask.size() != n:
 		_solid_mask.resize(n)
-	if _light_buf.size() != n * 3:
-		_light_buf.resize(n * 3)
-	_light_buf.fill(0.0)
 	_solid_mask.fill(0)
 	_top_solid_col.clear()
-	light_sources = 0
 	for z in h:
 		var wz: int = region.position.y + z
 		for x in w:
 			var wx: int = region.position.x + x
+			var tile: int = _tile_cached(wx, wz)
+			_solid_mask[z * w + x] = 1 if Constants.is_solid(tile) else 0
+			if not _top_solid_col.has(wx):
+				_top_solid_col[wx] = world.get_top_solid_z(wx, 0)
+
+
+# Sky seed + every emitter splat into _light_work (the in-flight buffer). The
+# solid mask and top_solid cache were filled by the SCAN phase just before this.
+func _seed_region() -> void:
+	var w: int = _region_size.x
+	var h: int = _region_size.y
+	var reg: Rect2i = _light_work_region
+	light_sources = 0
+	for z in h:
+		var wz: int = reg.position.y + z
+		for x in w:
+			var wx: int = reg.position.x + x
 			var i: int = z * w + x
 			var tile: int = _tile_cached(wx, wz)
-			var solid: bool = Constants.is_solid(tile)
-			_solid_mask[i] = 1 if solid else 0
 			var r: float = 0.0
 			var g: float = 0.0
 			var b: float = 0.0
-			# Sky: the topmost solid tile of the column and every air tile
-			# above it get sunlight. Uses get_top_solid_z (memoised), which
-			# tracks player digs so a shaft leaks sky.
-			if not _top_solid_col.has(wx):
-				_top_solid_col[wx] = world.get_top_solid_z(wx, 0)
+			# Sky: the rock surface and the open air above it get sunlight. A
+			# backdrop wall behind an air cell stops the sun (task 44c B5), so a
+			# freshly dug niche never leaks daylight through the wall that was
+			# already behind it. Uses get_top_solid_z (memoised), which tracks
+			# player digs so a shaft leaks sky — but only where there is no wall.
 			if wz >= int(_top_solid_col[wx]):
-				r = SUN_LEVEL
-				g = SUN_LEVEL
-				b = SUN_LEVEL
+				if _solid_mask[i] == 1 or world.get_wall(wx, 0, wz) == Constants.WALL_NONE:
+					r = SUN_LEVEL
+					g = SUN_LEVEL
+					b = SUN_LEVEL
 			# Emitters stack on top of sky, taking the brighter.
 			if TileGenerator.emits(tile):
 				var c: Color = TileGenerator.emission_color(tile)
@@ -1286,9 +1521,54 @@ func _scan_region(region: Rect2i) -> void:
 				b = maxf(b, c.b * s)
 				light_sources += 1
 			var base: int = i * 3
-			_light_buf[base] = r
-			_light_buf[base + 1] = g
-			_light_buf[base + 2] = b
+			_light_work[base] = r
+			_light_work[base + 1] = g
+			_light_work[base + 2] = b
+
+
+# Vertical propagation for the columns in [x0, x1): each column drains downward
+# then upward. Columns are independent, so the state machine can split them
+# across frames without changing the result.
+func _sweep_forward(x0: int, x1: int) -> void:
+	var w: int = _region_size.x
+	var h: int = _region_size.y
+	for x in range(x0, x1):
+		for z in range(1, h):
+			_pull_into(_light_work, z * w + x, (z - 1) * w + x)
+		for z in range(h - 2, -1, -1):
+			_pull_into(_light_work, z * w + x, (z + 1) * w + x)
+
+
+# Horizontal propagation for the rows in [z0, z1): each row drains left then
+# right, reading what _sweep_forward wrote. Runs only after FORWARD completes.
+func _sweep_backward(z0: int, z1: int) -> void:
+	var w: int = _region_size.x
+	for z in range(z0, z1):
+		var row: int = z * w
+		for x in range(1, w):
+			_pull_into(_light_work, row + x, row + x - 1)
+		for x in range(w - 2, -1, -1):
+			_pull_into(_light_work, row + x, row + x + 1)
+
+
+# One propagation step in `buf`: pull light from `from` into `i` with the cell's
+# falloff. Full-bright cells short-circuit (sky dominates, so this skips most of
+# the sweep in the common case).
+func _pull_into(buf: PackedFloat32Array, i: int, from: int) -> void:
+	var bi: int = i * 3
+	if buf[bi] >= 0.99 and buf[bi + 1] >= 0.99 and buf[bi + 2] >= 0.99:
+		return
+	var k: float = SOLID_FALLOFF if _solid_mask[i] == 1 else AIR_FALLOFF
+	var bf: int = from * 3
+	var r: float = buf[bf] * k
+	var g: float = buf[bf + 1] * k
+	var b: float = buf[bf + 2] * k
+	if r > buf[bi]:
+		buf[bi] = r
+	if g > buf[bi + 1]:
+		buf[bi + 1] = g
+	if b > buf[bi + 2]:
+		buf[bi + 2] = b
 
 
 # A tile's id, from the block tile buffer that owns it — every block keeps a
@@ -1335,61 +1615,26 @@ func _upload_light() -> void:
 	_material.set_shader_parameter("light_size", Vector2(w, h))
 
 
-# Refills the light map for a region. Called from _update_light() whenever the
-# region moves or a tile changes, never per frame: the player light is a shader
-# uniform and needs no map at all.
+# Refills the light map for a region in one shot. Called by _update_light() for
+# the first frame of a session (so it is lit, not black for a few frames) and by
+# tests; kept as a thin wrapper over rebuild_light_sync so nothing external to
+# this file breaks.
 func rebuild_light(region: Rect2i) -> void:
-	var started: int = Time.get_ticks_usec()
-	_light_region = region
-	_scan_region(region)
-	_sweep()
-	_sweep()
-	_light_valid = true
-	light_rebuild_ms = float(Time.get_ticks_usec() - started) / 1000.0
+	rebuild_light_sync(region)
 
 
-# One propagation sweep across the buffer, four directions. Called twice
-# per rebuild so corners get light the first pass could not reach.
-func _sweep() -> void:
-	var w: int = _region_size.x
-	var h: int = _region_size.y
-	if w <= 0 or h <= 0:
-		return
-	# Horizontal
-	for z in h:
-		var row: int = z * w
-		for x in range(1, w):
-			_pull(row + x, row + x - 1)
-		for x in range(w - 2, -1, -1):
-			_pull(row + x, row + x + 1)
-	# Vertical
-	for x in w:
-		for z in range(1, h):
-			_pull(z * w + x, (z - 1) * w + x)
-		for z in range(h - 2, -1, -1):
-			_pull(z * w + x, (z + 1) * w + x)
-
-
-func _pull(i: int, from: int) -> void:
-	var bi: int = i * 3
-	# If the target is already full-bright, nothing can improve it.
-	# Sky-lit tiles dominate the region, so this skips most of the
-	# sweep's work in the common case.
-	if _light_buf[bi] >= 0.99 \
-			and _light_buf[bi + 1] >= 0.99 \
-			and _light_buf[bi + 2] >= 0.99:
-		return
-	var k: float = SOLID_FALLOFF if _solid_mask[i] == 1 else AIR_FALLOFF
-	var bf: int = from * 3
-	var r: float = _light_buf[bf] * k
-	var g: float = _light_buf[bf + 1] * k
-	var b: float = _light_buf[bf + 2] * k
-	if r > _light_buf[bi]:
-		_light_buf[bi] = r
-	if g > _light_buf[bi + 1]:
-		_light_buf[bi + 1] = g
-	if b > _light_buf[bi + 2]:
-		_light_buf[bi + 2] = b
+# Runs all four phases back to back into _light_work and finishes. This is the
+# single-shot reference the amortized state machine is compared against (probe
+# check A3), and the edge-case path (first frame, wall edit before a region).
+func rebuild_light_sync(region: Rect2i) -> void:
+	_light_begin(region)
+	var guard: int = 0
+	while _light_phase != LightPhase.IDLE:
+		_light_advance()
+		guard += 1
+		if guard > 4096:
+			_light_finish()
+			break
 
 
 func _push_quad(
@@ -1425,9 +1670,19 @@ func _draw() -> void:
 	if _atlas == null:
 		return
 	var screen: Rect2i = _block_range(_screen_tiles(), 0)
+	# Walls first, over the same block range: they are the backdrop behind the
+	# blocks. Two separate loops, not one loop per block — within a single
+	# _draw() the painter's order is call order, so interleaving would let block
+	# (0,0) be overpainted by wall (1,0). No z_index: these are draw calls inside
+	# one CanvasItem.
 	for bz in range(screen.position.y, screen.end.y):
 		for bx in range(screen.position.x, screen.end.x):
-			var mesh: Variant = _blocks.get(Vector2i(bx, bz))
+			var wall: Variant = _wall_blocks.get(Vector2i(bx, bz))
+			if wall != null:
+				draw_mesh(wall as ArrayMesh, _atlas)
+	for bz2 in range(screen.position.y, screen.end.y):
+		for bx2 in range(screen.position.x, screen.end.x):
+			var mesh: Variant = _blocks.get(Vector2i(bx2, bz2))
 			if mesh != null:
 				draw_mesh(mesh as ArrayMesh, _atlas)
 

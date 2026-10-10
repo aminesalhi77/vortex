@@ -38,8 +38,11 @@ const PASS_SCRIPTS: Array[Script] = [
 	preload("res://scripts/world/gen/passes/p09_surface_tunnels.gd"),
 	# Phase 6 — pocket rocks (task 14b). After caves so blobs never refill tunnels.
 	preload("res://scripts/world/gen/passes/p25_pocket_rocks.gd"),
-	# Phase 11 — final (task 14i). Always the last pass.
+	# Phase 11 — final validation (task 14i). Last validation pass, not the last
+	# pass overall: p41_walls runs after it because walls read grid.top_solid.
 	preload("res://scripts/world/gen/passes/p40_finalize.gd"),
+	# Phase 11 — walls (task 44c). After finalize: it reads grid.top_solid.
+	preload("res://scripts/world/gen/passes/p41_walls.gd"),
 ]
 
 # Pass names to skip (debugging and the determinism tests).

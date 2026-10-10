@@ -29,6 +29,9 @@ var max_x: int = 0				# rightmost column (inclusive)
 
 var tiles: PackedByteArray = PackedByteArray()
 var meta: PackedByteArray = PackedByteArray()
+# Background walls (task 44c): one byte per cell, same column-major index and
+# same +1 encoding as tiles. 0 = WALL_NONE (no wall). Filled by p41_walls.
+var walls: PackedByteArray = PackedByteArray()
 
 # Frame, indexed by column index (x + half_width).
 var surface: PackedInt32Array = PackedInt32Array()
@@ -101,6 +104,21 @@ func set_tile(x: int, z: int, tile: int) -> void:
 	tiles[(x + half_width) * height + z] = tile + 1
 
 
+# Wall id at (x, z), or Constants.WALL_NONE when out of range. Mirrors
+# get_tile() exactly, same +1 encoding (0 -> WALL_NONE). Walls are backdrop and
+# never collide; this is a separate layer from tiles.
+func get_wall(x: int, z: int) -> int:
+	if not in_bounds(x, z):
+		return Constants.WALL_NONE
+	return walls[(x + half_width) * height + z] - 1
+
+
+func set_wall(x: int, z: int, wall: int) -> void:
+	if not in_bounds(x, z):
+		return
+	walls[(x + half_width) * height + z] = wall + 1
+
+
 func get_meta_bits(x: int, z: int) -> int:
 	if not in_bounds(x, z):
 		return 0
@@ -150,6 +168,7 @@ func compute_hash() -> String:
 	ctx.start(HashingContext.HASH_SHA256)
 	ctx.update(tiles)
 	ctx.update(meta)
+	ctx.update(walls)
 	ctx.update(surface.to_byte_array())
 	ctx.update(biome)
 	ctx.update(rock_line.to_byte_array())

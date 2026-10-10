@@ -276,6 +276,11 @@ const TYPES := [
 	Constants.T_SULFUR, Constants.T_SUNSTONE, Constants.T_VOIDSTONE_SHARD,
 	Constants.T_RUBY, Constants.T_SAPPHIRE, Constants.T_EMERALD, Constants.T_TOPAZ,
 	Constants.T_ONYX, Constants.T_MOONSTONE,
+	# Background walls (task 44c): ids 90-96. Never placed in WorldGrid.tiles;
+	# they live only in WorldGrid.walls and draw in the wall mesh pass.
+	Constants.T_DIRT_WALL, Constants.T_STONE_WALL, Constants.T_DARK_STONE_WALL,
+	Constants.T_CRYSTAL_WALL, Constants.T_FUNGAL_WALL, Constants.T_ASH_WALL,
+	Constants.T_VOID_WALL,
 ]
 
 # Tiles that fill their whole square with one material, so they get no lit
@@ -397,6 +402,14 @@ const IMAGE_TILES := {
 	Constants.T_TOPAZ: "topaz_gem_16x16.png",
 	Constants.T_ONYX: "onyx_gem_16x16.png",
 	Constants.T_MOONSTONE: "moonstone_gem_16x16.png",
+	# Background walls (task 44c): ids 90-96, art from make_wall_tiles.py.
+	Constants.T_DIRT_WALL: "dirt_wall_16x16.png",
+	Constants.T_STONE_WALL: "stone_wall_16x16.png",
+	Constants.T_DARK_STONE_WALL: "dark_stone_wall_16x16.png",
+	Constants.T_CRYSTAL_WALL: "crystal_wall_16x16.png",
+	Constants.T_FUNGAL_WALL: "fungal_wall_16x16.png",
+	Constants.T_ASH_WALL: "ash_wall_16x16.png",
+	Constants.T_VOID_WALL: "void_wall_16x16.png",
 }
 
 # filename -> texture, loaded once. Absent files are simply missing from this.

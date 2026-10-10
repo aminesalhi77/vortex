@@ -276,8 +276,8 @@ func _measure_palette() -> void:
 		"pickaxe chain: gold needs iron (3), voidstone needs emberite (8)")
 	_assert(Constants.TIER_NAMES.size() == 10, "ten pickaxe tiers are named, Hand to Vortexium")
 
-	_assert(TileGenerator.TYPES.size() == 89,
-		"89 tile types generated, got %d" % TileGenerator.TYPES.size())
+	_assert(TileGenerator.TYPES.size() == 96,
+		"96 tile types generated, got %d" % TileGenerator.TYPES.size())
 
 
 func _buried_ore_of(exposed: int) -> int:

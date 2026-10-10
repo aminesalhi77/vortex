@@ -26,6 +26,8 @@ var grid: WorldGrid
 # Copies of the grid fields get_tile() touches, so the hot path is a couple of
 # comparisons and one array read.
 var _tiles: PackedByteArray
+# Cached copy of grid.walls (task 44c), same shape and +1 encoding as _tiles.
+var _walls: PackedByteArray = PackedByteArray()
 var _half_width: int = 0
 var min_x: int = 0
 var max_x: int = 0
@@ -41,6 +43,12 @@ var edit_bounds_cache: Dictionary = {}	# Vector2i → bool (column has any edit 
 # Key = Vector3i(x, y, z), Value = tile id.
 var edits: Dictionary = {}
 
+# Background wall overlay (task 44c): the player's wall delta, keyed exactly
+# like edits. A wall never changes top_z_cache, so wall functions must not call
+# _invalidate_column(). Task 44c places walls at generation only and does not yet
+# create wall edits; the model is complete so B4/B5 read through one API.
+var wall_edits: Dictionary = {}
+
 # Object state (a chest's opened flag, and later any other placed object) lives
 # beside the tile overlay rather than inside it: get_tile() hands an `edits`
 # value straight back as a tile id, so a non-tile sentinel stored there would
@@ -50,6 +58,10 @@ var object_state: Dictionary = {}
 # Emitted after dig() or place() changes a tile, so the renderer can rebuild
 # only the block that changed instead of the whole screen.
 signal tile_changed(x: int, y: int, z: int)
+
+# Emitted after dig_wall() or place_wall() changes a wall (task 44c), so the
+# renderer rebuilds the wall mesh and the light map re-seeds the sun.
+signal wall_changed(x: int, y: int, z: int)
 
 
 # A pre-generated grid can be passed in (the loading screen generates on a
@@ -63,6 +75,7 @@ func _init(seed_val: int, size: String = WorldGenConfig.DEFAULT_SIZE, pre_genera
 	else:
 		grid = WorldGenerator.new().generate(seed_value, size_name)
 	_tiles = grid.tiles
+	_walls = grid.walls
 	_half_width = grid.half_width
 	min_x = grid.min_x
 	max_x = grid.max_x
@@ -235,6 +248,52 @@ func get_edit_bounds(x: int, y: int) -> Vector2i:
 		int(min_edit_z_cache.get(key, DEPTH)),
 		int(max_edit_z_cache.get(key, -1))
 	)
+
+
+# ============================================================
+#	Background walls (task 44c)
+# ============================================================
+
+# Wall id at (x, y, z), or Constants.WALL_NONE out of bounds. Mirrors get_tile()
+# with the wall overlay and wall grid. Unlike get_tile(), an out-of-range X is
+# WALL_NONE, not bedrock: the edge wall is a block, not a backdrop. Walls never
+# collide, so this is never consulted for the surface line.
+func get_wall(x: int, y: int, z: int) -> int:
+	var ekey := Vector3i(x, y, z)
+	if wall_edits.has(ekey):
+		return wall_edits[ekey]
+	if z < 0 or z >= DEPTH:
+		return Constants.WALL_NONE
+	if x < min_x or x > max_x:
+		return Constants.WALL_NONE
+	return _walls[(x + _half_width) * DEPTH + z] - 1
+
+
+# Removes the wall at a cell. Returns false when there is no wall there. Emits
+# wall_changed; deliberately does NOT touch top_z_cache (a wall is not solid).
+func dig_wall(x: int, y: int, z: int) -> bool:
+	if get_wall(x, y, z) == Constants.WALL_NONE:
+		return false
+	wall_edits[Vector3i(x, y, z)] = Constants.WALL_NONE
+	wall_changed.emit(x, y, z)
+	return true
+
+
+# Places a wall in an empty wall cell. Returns false when a wall is already
+# there. Emits wall_changed; does not touch the block grid or its caches.
+func place_wall(x: int, y: int, z: int, wall_id: int) -> bool:
+	if get_wall(x, y, z) != Constants.WALL_NONE:
+		return false
+	wall_edits[Vector3i(x, y, z)] = wall_id
+	wall_changed.emit(x, y, z)
+	return true
+
+
+# Restores a saved wall overlay in one go, exactly like load_edits(): bulk
+# assign, emit nothing. Task 44c does not persist wall_edits yet (a walls.bin
+# sidecar is the follow-up), so nothing currently calls this with data.
+func load_wall_edits(saved: Dictionary) -> void:
+	wall_edits = saved.duplicate()
 
 
 func has_edits(x: int, y: int) -> bool:

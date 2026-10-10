@@ -149,6 +149,24 @@ const T_TOPAZ := 87
 const T_ONYX := 88
 const T_MOONSTONE := 89
 
+# --- Background walls (task 44c). ids 90-96, append-only. ---
+# Backdrop-only: these live only in WorldGrid.walls and draw in the wall mesh
+# pass BEHIND the block grid. They never appear in WorldGrid.tiles, never
+# collide (Constants.is_solid() returns false for each), have no item, no drop
+# and no pickaxe tier. One wall per depth band; dark_stone_wall is Stonebeds
+# below the STONEBEDS_SPLIT, matching p04_fill_columns' stone/dark_stone split.
+const T_DIRT_WALL := 90
+const T_STONE_WALL := 91
+const T_DARK_STONE_WALL := 92
+const T_CRYSTAL_WALL := 93
+const T_FUNGAL_WALL := 94
+const T_ASH_WALL := 95
+const T_VOID_WALL := 96
+
+# A wall cell holds a T_*_WALL id. WALL_NONE encodes into WorldGrid.walls as 0,
+# exactly as T_AIR does in tiles.
+const WALL_NONE := T_AIR
+
 # Every id world generation can place that is not one of the original 31.
 const WORLD_LAYER_TILES: Array[int] = [
 	T_GRANITE, T_SLATE, T_LIMESTONE, T_CRYSTAL_ROCK, T_FUNGAL_ROCK, T_ASH_STONE,
@@ -293,6 +311,18 @@ const PALETTES := {
 	T_TOPAZ:		{ "top": Color(0.212, 0.232, 0.352), "side": Color(0.131, 0.144, 0.218) },
 	T_ONYX:			{ "top": Color(0.222, 0.143, 0.373), "side": Color(0.138, 0.088, 0.231) },
 	T_MOONSTONE:	{ "top": Color(0.220, 0.249, 0.407), "side": Color(0.136, 0.155, 0.252) },
+	# Background walls (task 44c). top and side are deliberately distinct: the art
+	# is what draws (assets/tiles/vortex/*_wall_16x16*.png), and this palette is
+	# the procedural fallback and the debug exporter's colour table. p40_finalize
+	# builds its known[] validation table from PALETTES.keys(), so a wall id must
+	# appear here even though walls never land in grid.tiles.
+	T_DIRT_WALL:		{ "top": Color(0.300, 0.205, 0.135), "side": Color(0.180, 0.123, 0.081) },
+	T_STONE_WALL:		{ "top": Color(0.268, 0.268, 0.281), "side": Color(0.161, 0.161, 0.169) },
+	T_DARK_STONE_WALL:	{ "top": Color(0.169, 0.173, 0.195), "side": Color(0.101, 0.104, 0.117) },
+	T_CRYSTAL_WALL:		{ "top": Color(0.234, 0.270, 0.357), "side": Color(0.140, 0.162, 0.214) },
+	T_FUNGAL_WALL:		{ "top": Color(0.220, 0.200, 0.150), "side": Color(0.132, 0.120, 0.090) },
+	T_ASH_WALL:		{ "top": Color(0.200, 0.170, 0.165), "side": Color(0.120, 0.102, 0.099) },
+	T_VOID_WALL:		{ "top": Color(0.450, 0.330, 0.560), "side": Color(0.270, 0.198, 0.336) },
 }
 
 # --- Naming ---
@@ -592,6 +622,15 @@ static func is_solid(tile: int) -> bool:
 	# through it and it never becomes load-bearing terrain.
 	if tile == T_TORCH:
 		return false
+	# Background walls (task 44c) are never load-bearing. They only ever live in
+	# WorldGrid.walls, so correct code never asks is_solid() about one — which is
+	# exactly why the guard is worth a line: a future mis-wire that leaks a wall
+	# id into tiles then fails visibly instead of quietly growing collidable
+	# backdrop.
+	if tile == T_DIRT_WALL or tile == T_STONE_WALL or tile == T_DARK_STONE_WALL \
+			or tile == T_CRYSTAL_WALL or tile == T_FUNGAL_WALL or tile == T_ASH_WALL \
+			or tile == T_VOID_WALL:
+		return false
 	return true
 
 
@@ -698,6 +737,13 @@ static func tile_name(tile: int) -> String:
 		T_TOPAZ: return "Topaz"
 		T_ONYX: return "Onyx"
 		T_MOONSTONE: return "Moonstone"
+		T_DIRT_WALL: return "Dirt Wall"
+		T_STONE_WALL: return "Stone Wall"
+		T_DARK_STONE_WALL: return "Dark Stone Wall"
+		T_CRYSTAL_WALL: return "Crystal Wall"
+		T_FUNGAL_WALL: return "Fungal Wall"
+		T_ASH_WALL: return "Ash Wall"
+		T_VOID_WALL: return "Void Wall"
 		_: return "Unknown"
 
 
@@ -777,6 +823,19 @@ static func apply_top_sun(color: Color, _z: int, _neighbor_z_up_left: int) -> Co
 static func tile_shade(z: int) -> Color:
 	var depth := depth_darken(z)
 	return Color(depth, depth, depth)
+
+
+# Backdrop wall shade (task 44c). The dimmed read lives in the wall ART
+# (cline_tasks/art_tools/make_wall_tiles.py), which already lands at ~0.60 of
+# its block's luminance. This is a tuning knob only: raising it above 1.0
+# brightens walls, lowering it darkens them further. Do NOT set it to 0.60 and
+# double-darken — measured wall art x 0.60 lands near 0.36 and reads black.
+const WALL_SHADE := 1.0
+
+
+static func wall_shade(z: int) -> Color:
+	var c := tile_shade(z)
+	return Color(c.r * WALL_SHADE, c.g * WALL_SHADE, c.b * WALL_SHADE, c.a)
 
 
 static func apply_side_sun(color: Color, z: int) -> Color:
