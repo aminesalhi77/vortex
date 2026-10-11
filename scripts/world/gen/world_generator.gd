@@ -41,10 +41,15 @@ const PASS_SCRIPTS: Array[Script] = [
 	# Phase 6 — exposed ore. After every carve (exposure depends on the final
 	# cave shape), before finalize (so its ids are validated).
 	preload("res://scripts/world/gen/passes/p26_exposed_ore.gd"),
-	# Phase 11 — final validation (task 14i). Last validation pass, not the last
-	# pass overall: p41_walls runs after it because walls read grid.top_solid.
+	# Phase 11 — final validation (task 14i). Last VALIDATION pass of the world
+	# gen pipeline (p41_walls runs after it so that grid.walls is part of the
+	# world hash WorldGenerator computes once every pass has run). p41 does NOT
+	# depend on anything p40 produces and is not keyed off grid.top_solid — it
+	# reads grid.surface, grid.rock_line, grid.layer_lines and grid.tiles, all
+	# of which exist from phase 1. p41 runs last so grid.walls lands in the
+	# world hash, nothing else.
 	preload("res://scripts/world/gen/passes/p40_finalize.gd"),
-	# Phase 11 — walls (task 44c). After finalize: it reads grid.top_solid.
+	# Phase 11 — walls (task 44c). Runs last; not a dependency of p40_finalize.
 	preload("res://scripts/world/gen/passes/p41_walls.gd"),
 ]
 

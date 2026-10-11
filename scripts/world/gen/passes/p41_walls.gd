@@ -1,13 +1,14 @@
 extends GenPass
 
 # Pass 41 · Phase 11 · walls
-# Background-wall layer (task 44c). Runs AFTER p40_finalize because it reads
-# grid.top_solid / grid.surface. Fills grid.walls, one byte per cell, +1 encoded
-# (0 = WALL_NONE), same column-major index as tiles.
-#
-# A wall is a BEHIND-the-block backdrop and is placed behind SOLID blocks as
-# well as behind air — so a dug block always reveals the wall that was already
-# behind it, and a dug tunnel never punches daylight through solid rock.
+# Background-wall layer (task 44c). Runs last so grid.walls is part of the
+# world hash WorldGenerator computes after every pass. Does NOT depend on
+# p40_finalize and does NOT read grid.top_solid: p41 keys off the procedural
+# surface line grid.surface (task 44c requires it — top_solid is the highest
+# non-air tile, dragged far below the real surface by ravines and cave
+# entrances, so using it would leave ravine walls open all the way down to
+# their floor). p41 reads grid.surface, grid.rock_line, grid.layer_lines and
+# grid.tiles only.
 #
 # Deterministic by construction: this pass uses NO randomness at all — no rng,
 # no GenRng.hash3(). super("walls", 11) still runs so prepare() seeds rng for
