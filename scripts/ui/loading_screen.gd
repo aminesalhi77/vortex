@@ -4,8 +4,7 @@ extends Control
 # The minimum display time only exists so the lore tip is readable when the
 # scene loads in a single frame.
 
-const FONT_TITLE := 40
-const FONT_BODY := 20
+const FONT_BODY := 18
 const FONT_SMALL := 16
 const BAR_SIZE := Vector2(760.0, 26.0)
 const BUTTON_SIZE := Vector2(200.0, 44.0)
@@ -23,10 +22,6 @@ const LORE_TIPS: Array[String] = [
 	"The ores are compressed grief. The crystals are frozen voices.",
 ]
 
-var _accent: Color = Constants.top_color(Constants.T_GOLD)
-var _muted: Color = Constants.AMBIENT_TINT
-var _outline: Color = Color(0.06, 0.06, 0.12)
-var _fail_color: Color = Color(0.95, 0.45, 0.40)
 var _progress_bar: ProgressBar
 var _percent_label: Label
 var _tip_label: Label
@@ -125,8 +120,14 @@ func _next_tip() -> void:
 # ============================================================
 
 func _build() -> void:
+	# .clinerules: every UI sets the kit on its root.
+	theme = UITheme.theme()
+
 	var bg := ColorRect.new()
-	bg.color = Constants.SKY_COLOR
+	bg.name = "Background"
+	# The same flat near-black as character creation and world creation, so the
+	# three screens the player sees back to back do not shift colour.
+	bg.color = Color("0b0b18")
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
@@ -139,12 +140,12 @@ func _build() -> void:
 	column.add_theme_constant_override("separation", 12)
 	center.add_child(column)
 
-	column.add_child(_make_label("Entering %s" % GameSession.world_name(), FONT_TITLE, Color(1, 1, 1)))
+	column.add_child(UITheme.make_title("Entering %s" % GameSession.world_name(), 24))
 	if GameSession.has_drafts():
 		column.add_child(_make_label("%s the %s  ·  %s  ·  seed %d" % [
 			GameSession.character_name(), GameSession.character_class(),
 			GameSession.difficulty(), GameSession.seed_value(),
-		], FONT_SMALL, _muted))
+		], FONT_SMALL, UITheme.TEXT_MUTED))
 	column.add_child(_make_spacer(16))
 
 	_progress_bar = ProgressBar.new()
@@ -154,22 +155,20 @@ func _build() -> void:
 	_progress_bar.value = 0.0
 	_progress_bar.show_percentage = false
 	_progress_bar.custom_minimum_size = BAR_SIZE
-	_progress_bar.add_theme_stylebox_override("background", _stylebox(Constants.SKY_COLOR.darkened(0.35), _outline))
-	_progress_bar.add_theme_stylebox_override("fill", _stylebox(_accent, _accent.lightened(0.30)))
 	column.add_child(_progress_bar)
 
-	_percent_label = _make_label("0%", FONT_SMALL, _muted)
+	_percent_label = _make_label("0%", FONT_SMALL, UITheme.TEXT_MUTED)
 	column.add_child(_percent_label)
 	column.add_child(_make_spacer(18))
 
 	_tip_index = randi() % LORE_TIPS.size()
-	_tip_label = _make_label(LORE_TIPS[_tip_index], FONT_BODY, _muted)
+	_tip_label = _make_label(LORE_TIPS[_tip_index], FONT_BODY, UITheme.TEXT_MUTED)
 	_tip_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_tip_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_tip_label.custom_minimum_size = Vector2(BAR_SIZE.x, 0.0)
 	column.add_child(_tip_label)
 
-	_status_label = _make_label("", FONT_BODY, _fail_color)
+	_status_label = _make_label("", FONT_BODY, UITheme.BAD)
 	_status_label.visible = false
 	column.add_child(_status_label)
 
@@ -191,38 +190,14 @@ func _build() -> void:
 func _make_button(text: String) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.add_theme_font_size_override("font_size", FONT_BODY)
-	b.add_theme_color_override("font_color", Color(0.97, 0.97, 1.0))
-	b.add_theme_color_override("font_hover_color", Color(0.10, 0.10, 0.16))
-	b.add_theme_color_override("font_pressed_color", Color(0.10, 0.10, 0.16))
-	b.add_theme_stylebox_override("normal", _stylebox(Constants.SKY_COLOR.lightened(0.12), _accent))
-	b.add_theme_stylebox_override("hover", _stylebox(_accent, _accent.lightened(0.30)))
-	b.add_theme_stylebox_override("pressed", _stylebox(_accent.darkened(0.25), _accent.darkened(0.40)))
-	b.add_theme_stylebox_override("focus", _stylebox(Constants.SKY_COLOR.lightened(0.18), _accent.lightened(0.35)))
+	UITheme.style_button(b, FONT_BODY)
+	b.add_theme_stylebox_override("focus", UITheme.box("button_hover"))
 	return b
 
 
-func _stylebox(bg: Color, border: Color) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = bg
-	sb.border_color = border
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(4)
-	sb.content_margin_left = 14.0
-	sb.content_margin_right = 14.0
-	sb.content_margin_top = 8.0
-	sb.content_margin_bottom = 8.0
-	return sb
-
-
-func _make_label(text: String, size: int, color: Color, centered: bool = true) -> Label:
-	var l := Label.new()
-	l.text = text
+func _make_label(text: String, size: int, color: Color = UITheme.TEXT, centered: bool = true) -> Label:
+	var l := UITheme.make_label(text, size, color)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	l.add_theme_font_size_override("font_size", size)
-	l.add_theme_color_override("font_color", color)
-	l.add_theme_color_override("font_outline_color", _outline)
-	l.add_theme_constant_override("outline_size", 4)
 	if centered:
 		l.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	return l
