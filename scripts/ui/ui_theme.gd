@@ -35,6 +35,7 @@ const MARGINS := {
 	"panel": 16, "inset": 6, "slot": 8, "slot_hover": 8, "slot_selected": 8, "slot_empty": 8,
 	"button": 6, "button_hover": 6, "button_pressed": 6, "button_disabled": 6,
 	"tab": 6, "tab_active": 6, "tooltip": 8, "plate": 14, "bar_frame": 8,
+	"bar_health": 8, "bar_mana": 8, "bar_stress": 8,
 	"scroll_grabber": 4, "scroll_grabber_hover": 4, "scroll_track": 4,
 }
 
@@ -219,6 +220,15 @@ static func theme() -> Theme:
 	t.set_stylebox("panel", "Panel", box("panel"))
 	t.set_stylebox("panel", "TooltipPanel", box("tooltip"))
 	t.set_color("font_color", "TooltipLabel", TEXT)
+
+	# ProgressBar: the recessed inset as the track, the violet mana bar art as
+	# the fill. Nothing in the kit styled one, so every screen with a bar
+	# hand-rolled a StyleBoxFlat (.clinerules forbids that).
+	t.set_stylebox("background", "ProgressBar", box("inset", 0.0))
+	t.set_stylebox("fill", "ProgressBar", box("bar_mana", 0.0))
+	t.set_color("font_color", "ProgressBar", TEXT)
+	t.set_color("font_outline_color", "ProgressBar", OUTLINE)
+	t.set_constant("outline_size", "ProgressBar", 4)
 
 	var line := StyleBoxLine.new()
 	line.color = Color(GOLD_DARK, 0.9)

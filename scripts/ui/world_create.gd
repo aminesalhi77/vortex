@@ -7,17 +7,21 @@ extends Control
 # A blank seed draws a random number and writes it into the seed text, so every
 # world has a seed the player can see and share.
 
-const FONT_TITLE := 44
-const FONT_LABEL := 18
-const FONT_BODY := 20
+# Sizes match the other screens: a UITheme.make_title plate at 24 like
+# character_creation's, body text at 16 (the theme's default_font_size), muted
+# field labels at 14 like main_menu's FONT_SMALL, buttons at 18 like
+# main_menu's load-panel buttons, toggle tabs at 14 like character_creation's.
+const FONT_TITLE := 24
+const FONT_LABEL := 14
+const FONT_BODY := 16
+const FONT_BUTTON := 18
+const FONT_TAB := 14
 const FIELD_SIZE := Vector2(440.0, 40.0)
 const BUTTON_SIZE := Vector2(190.0, 44.0)
+const PANEL_MARGIN := 18
 
 const DIFFICULTIES: Array[String] = ["Peaceful", "Normal", "Hardcore"]
 
-var _accent: Color = Constants.top_color(Constants.T_GOLD)
-var _muted: Color = Constants.AMBIENT_TINT
-var _outline: Color = Color(0.06, 0.06, 0.12)
 var _name_edit: LineEdit
 var _seed_edit: LineEdit
 var _seed_value_label: Label
@@ -68,8 +72,16 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _build() -> void:
+	# .clinerules: every UI sets the kit on its root. This is what gives the
+	# screen PixelifySans and the themed LineEdit, Button and PanelContainer.
+	theme = UITheme.theme()
+
 	var bg := ColorRect.new()
-	bg.color = Constants.SKY_COLOR
+	bg.name = "Background"
+	# The same flat near-black as character_creation, which is the screen this
+	# one is entered from. SKY_COLOR is a mid blue-grey and read as a different
+	# game next to it.
+	bg.color = Color("0b0b18")
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
@@ -79,14 +91,25 @@ func _build() -> void:
 	add_child(center)
 
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", _stylebox(Constants.SKY_COLOR.darkened(0.30), _accent))
+	panel.name = "Panel"
+	panel.add_theme_stylebox_override("panel", UITheme.box("panel"))
 	center.add_child(panel)
+
+	# Inner margin, as inventory, crafting and the keybind menu all do: the
+	# 9-slice frame's own border is art, not padding.
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", PANEL_MARGIN)
+	margin.add_theme_constant_override("margin_right", PANEL_MARGIN)
+	margin.add_theme_constant_override("margin_top", PANEL_MARGIN)
+	margin.add_theme_constant_override("margin_bottom", PANEL_MARGIN)
+	panel.add_child(margin)
 
 	var outer := VBoxContainer.new()
 	outer.add_theme_constant_override("separation", 8)
-	panel.add_child(outer)
-	outer.add_child(_make_label("World Creation", FONT_TITLE, Color(1, 1, 1)))
-	outer.add_child(_make_spacer(14))
+	margin.add_child(outer)
+	outer.add_child(UITheme.make_title("World Creation", FONT_TITLE))
+	outer.add_child(HSeparator.new())
+	outer.add_child(_make_spacer(6))
 
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 28)
@@ -97,12 +120,12 @@ func _build() -> void:
 	columns.add_child(column)
 	columns.add_child(_build_preview_column())
 
-	column.add_child(_make_label("World name", FONT_LABEL, _muted, false))
+	column.add_child(_make_label("World name", FONT_LABEL, UITheme.TEXT_MUTED, false))
 	_name_edit = _make_field(GameSession.world_name())
 	column.add_child(_name_edit)
 	column.add_child(_make_spacer(10))
 
-	column.add_child(_make_label("Seed", FONT_LABEL, _muted, false))
+	column.add_child(_make_label("Seed", FONT_LABEL, UITheme.TEXT_MUTED, false))
 	var seed_row := HBoxContainer.new()
 	seed_row.add_theme_constant_override("separation", 10)
 	column.add_child(seed_row)
@@ -117,28 +140,28 @@ func _build() -> void:
 	randomize_button.pressed.connect(_on_randomize_pressed)
 	seed_row.add_child(randomize_button)
 
-	_seed_value_label = _make_label("", FONT_LABEL, _muted, false)
+	_seed_value_label = _make_label("", FONT_LABEL, UITheme.TEXT_MUTED, false)
 	column.add_child(_seed_value_label)
 	column.add_child(_make_spacer(10))
 
-	column.add_child(_make_label("World size", FONT_LABEL, _muted, false))
+	column.add_child(_make_label("World size", FONT_LABEL, UITheme.TEXT_MUTED, false))
 	var size_row := HBoxContainer.new()
 	size_row.add_theme_constant_override("separation", 10)
 	column.add_child(size_row)
 	_size = GameSession.world_size()
 	for value in WorldGenConfig.SIZE_ORDER:
 		size_row.add_child(_make_size_button(value))
-	column.add_child(_make_label("Every size is 4,000 tiles deep. Same seed + same size = same world.", FONT_LABEL, _muted, false))
+	column.add_child(_make_label("Every size is 4,000 tiles deep. Same seed + same size = same world.", FONT_LABEL, UITheme.TEXT_MUTED, false))
 	column.add_child(_make_spacer(10))
 
-	column.add_child(_make_label("Difficulty", FONT_LABEL, _muted, false))
+	column.add_child(_make_label("Difficulty", FONT_LABEL, UITheme.TEXT_MUTED, false))
 	var difficulty_row := HBoxContainer.new()
 	difficulty_row.add_theme_constant_override("separation", 10)
 	column.add_child(difficulty_row)
 	for value in DIFFICULTIES:
 		difficulty_row.add_child(_make_difficulty_button(value))
 
-	column.add_child(_make_label("Difficulty tuning lands with the combat and survival systems.", FONT_LABEL, _muted, false))
+	column.add_child(_make_label("Difficulty tuning lands with the combat and survival systems.", FONT_LABEL, UITheme.TEXT_MUTED, false))
 	column.add_child(_make_spacer(20))
 
 	var actions := HBoxContainer.new()
@@ -164,20 +187,27 @@ func _build() -> void:
 func _make_button(text: String) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.add_theme_font_size_override("font_size", FONT_BODY)
-	b.add_theme_color_override("font_color", Color(0.97, 0.97, 1.0))
-	b.add_theme_color_override("font_hover_color", Color(0.10, 0.10, 0.16))
-	b.add_theme_color_override("font_pressed_color", Color(0.10, 0.10, 0.16))
-	b.add_theme_stylebox_override("normal", _stylebox(Constants.SKY_COLOR.lightened(0.12), _accent))
-	b.add_theme_stylebox_override("hover", _stylebox(_accent, _accent.lightened(0.30)))
-	b.add_theme_stylebox_override("pressed", _stylebox(_accent.darkened(0.25), _accent.darkened(0.40)))
-	b.add_theme_stylebox_override("focus", _stylebox(Constants.SKY_COLOR.lightened(0.18), _accent.lightened(0.35)))
+	UITheme.style_button(b, FONT_BUTTON)
+	# Every other screen kills the focus ring in favour of the hover frame, so a
+	# keyboard-focused button reads the same as a hovered one.
+	b.add_theme_stylebox_override("focus", UITheme.box("button_hover"))
+	return b
+
+
+# A toggle in a ButtonGroup: tab.png normal and hovered, tab_active.png pressed,
+# so the chosen size / difficulty reads as chosen. character_creation's race and
+# class pickers use the same frames.
+func _make_toggle(text: String) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.toggle_mode = true
+	UITheme.style_tab(b, FONT_TAB)
+	b.add_theme_stylebox_override("focus", UITheme.box("tab"))
 	return b
 
 
 func _make_difficulty_button(value: String) -> Button:
-	var b := _make_button(value)
-	b.toggle_mode = true
+	var b := _make_toggle(value)
 	b.button_group = _difficulty_group
 	b.button_pressed = value == _difficulty
 	b.custom_minimum_size = Vector2(160.0, 42.0)
@@ -186,8 +216,7 @@ func _make_difficulty_button(value: String) -> Button:
 
 
 func _make_size_button(value: String) -> Button:
-	var b := _make_button("%s\n%s wide" % [value.capitalize(), _thousands(WorldGenConfig.width_for(value))])
-	b.toggle_mode = true
+	var b := _make_toggle("%s\n%s wide" % [value.capitalize(), _thousands(WorldGenConfig.width_for(value))])
 	b.button_group = _size_group
 	b.button_pressed = value == _size
 	b.custom_minimum_size = Vector2(120.0, 58.0)
@@ -210,27 +239,9 @@ func _make_field(text: String) -> LineEdit:
 	return e
 
 
-func _stylebox(bg: Color, border: Color) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = bg
-	sb.border_color = border
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(4)
-	sb.content_margin_left = 14.0
-	sb.content_margin_right = 14.0
-	sb.content_margin_top = 8.0
-	sb.content_margin_bottom = 8.0
-	return sb
-
-
-func _make_label(text: String, size: int, color: Color, centered: bool = true) -> Label:
-	var l := Label.new()
-	l.text = text
+func _make_label(text: String, size: int, color: Color = UITheme.TEXT, centered: bool = true) -> Label:
+	var l := UITheme.make_label(text, size, color)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	l.add_theme_font_size_override("font_size", size)
-	l.add_theme_color_override("font_color", color)
-	l.add_theme_color_override("font_outline_color", _outline)
-	l.add_theme_constant_override("outline_size", 4)
 	if centered:
 		l.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	return l
@@ -271,10 +282,13 @@ func _refresh_seed_label(text: String) -> void:
 func _build_preview_column() -> VBoxContainer:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 8)
-	col.add_child(_make_label("World map  (yellow mark = where you start)", FONT_LABEL, _muted, false))
+	col.add_child(_make_label("World map  (yellow mark = where you start)", FONT_LABEL, UITheme.TEXT_MUTED, false))
 
+	# The inset frame the kit uses for a recessed field — the same one the theme
+	# puts behind a LineEdit — instead of a hand-made flat box.
 	var frame := PanelContainer.new()
-	frame.add_theme_stylebox_override("panel", _stylebox(Color(0.03, 0.03, 0.06), _accent.darkened(0.35)))
+	frame.name = "PreviewFrame"
+	frame.add_theme_stylebox_override("panel", UITheme.box("inset", 4.0))
 	col.add_child(frame)
 	_preview_rect = TextureRect.new()
 	_preview_rect.custom_minimum_size = PREVIEW_SIZE
@@ -290,11 +304,11 @@ func _build_preview_column() -> VBoxContainer:
 	_preview_bar.custom_minimum_size = Vector2(PREVIEW_SIZE.x, 8.0)
 	col.add_child(_preview_bar)
 
-	_preview_status = _make_label("", FONT_LABEL, _muted, false)
+	_preview_status = _make_label("", FONT_LABEL, UITheme.TEXT_MUTED, false)
 	_preview_status.custom_minimum_size = Vector2(PREVIEW_SIZE.x, 0.0)
 	_preview_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(_preview_status)
-	col.add_child(_make_label("The whole world, sky to bedrock. Create uses this exact world.", FONT_LABEL, _muted, false))
+	col.add_child(_make_label("The whole world, sky to bedrock. Create uses this exact world.", FONT_LABEL, UITheme.TEXT_MUTED, false))
 
 	_preview_timer = Timer.new()
 	_preview_timer.one_shot = true
