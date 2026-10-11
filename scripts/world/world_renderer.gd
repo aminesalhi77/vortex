@@ -47,9 +47,13 @@ const EVICT_MARGIN := 4
 # with them, under "Amortized light sweep" below.
 
 # Atlas layout: one atlas slot per tile type x 16 merge masks x 3 jitters, each a
-# single 16x16 cell. The type count is read from TileGenerator rather than
-# repeated here, so adding a tile type needs no edit to this file.
-const ATLAS_COLS := 32
+# single 16x16 cell. Columns are chosen in _build_atlas() from the width the
+# atlas ends up with — the piece sheets can force it far wider than 32 cells,
+# and laying terrain out at a fixed 32 wide left three quarters of the image
+# transparent while still paying for it in VRAM. A static var rather than a
+# const because it is decided at build time; nothing reads it before
+# _build_atlas() has run.
+static var ATLAS_COLS: int = 32
 const VARIANT_COUNT := 3
 const MASK_COUNT := TileGenerator.MASK_COUNT
 const CELLS_PER_TILE := MASK_COUNT * VARIANT_COUNT
@@ -499,10 +503,12 @@ func _build_atlas() -> void:
 	var cell := TILE_W
 	var slots: int = TILE_COUNT + EXTRA_TILES.size()
 	var total: int = slots * CELLS_PER_TILE
-	var rows: int = int(ceil(float(total) / float(ATLAS_COLS)))
 	var sheets: Dictionary = _load_piece_sheets() if SMOOTH_BLOCKS else {}
 	var sheet_rows: int = int(ceil(float(sheets.size()) / float(PIECE_SHEETS_PER_ROW)))
-	var atlas_w: int = maxi(cell * ATLAS_COLS, PIECE_SHEET.x * mini(sheets.size(), PIECE_SHEETS_PER_ROW))
+	var atlas_w: int = maxi(cell * 32, PIECE_SHEET.x * mini(sheets.size(), PIECE_SHEETS_PER_ROW))
+	# Terrain cells fill the whole width the piece sheets already forced on us.
+	ATLAS_COLS = atlas_w / cell
+	var rows: int = int(ceil(float(total) / float(ATLAS_COLS)))
 	var img := Image.create(atlas_w, cell * rows + PIECE_SHEET.y * sheet_rows, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0, 0, 0, 0))
 	_atlas_size = img.get_size()
@@ -544,14 +550,15 @@ func _build_atlas() -> void:
 		_cell_uv[_cell_key(prop2, 0, 0)] = _uv_of(prop2, 0, 0)
 	_atlas = ImageTexture.create_from_image(img)
 	var ms: float = float(Time.get_ticks_usec() - started) / 1000.0
-	# The atlas is the whole autotile cache, so its byte size is the number worth
-	# reporting: width * height * 4 for RGBA8.
+	# The atlas is the whole autotile cache plus the smooth-block piece sheets,
+	# so its byte size is the number worth reporting: width * height * 4 for
+	# RGBA8. Terrain cells are ATLAS_COLS wide, derived from the width above.
 	var mb: float = float(_atlas_size.x * _atlas_size.y * 4) / (1024.0 * 1024.0)
 	autotile_build_ms = ms
 	autotile_atlas_mb = mb
 	autotile_cells = total
-	print("[Vortex] autotile atlas: %d cells (%dx%d) %.1f MB in %.1f ms" % [
-		total, _atlas_size.x, _atlas_size.y, mb, ms,
+	print("[Vortex] autotile atlas: %d cells in %d cols (%dx%d) %.1f MB in %.1f ms" % [
+		total, ATLAS_COLS, _atlas_size.x, _atlas_size.y, mb, ms,
 	])
 
 
@@ -712,16 +719,21 @@ func _load_piece_sheets() -> Dictionary:
 	return out
 
 
-# UV of a rect inside a block's piece sheet, pulled in by a hair so nearest
-# sampling at a fractional zoom never picks up the neighbouring piece.
+# Texels pulled in on every side of an atlas cell's UV rect. Nearest sampling at
+# a fractional camera zoom (the game ships around 1.3) puts a quad's outermost
+# sample within half a texel of the cell boundary, where it rounds into the
+# NEXT cell — a different merge mask, a different jitter, or at every
+# ATLAS_COLS'th cell a different tile type entirely. That reads as a one-pixel
+# fringe of foreign art along every tile edge. _piece_uv() has always done this;
+# the terrain path did not.
+const UV_INSET := 0.02
 func _piece_uv(bid: String, r: Rect2i) -> Rect2:
 	var o: Vector2i = _piece_origin[bid]
-	var inset := 0.02
 	return Rect2(
-		(float(o.x + r.position.x) + inset) / float(_atlas_size.x),
-		(float(o.y + r.position.y) + inset) / float(_atlas_size.y),
-		(float(r.size.x) - 2.0 * inset) / float(_atlas_size.x),
-		(float(r.size.y) - 2.0 * inset) / float(_atlas_size.y),
+		(float(o.x + r.position.x) + UV_INSET) / float(_atlas_size.x),
+		(float(o.y + r.position.y) + UV_INSET) / float(_atlas_size.y),
+		(float(r.size.x) - 2.0 * UV_INSET) / float(_atlas_size.x),
+		(float(r.size.y) - 2.0 * UV_INSET) / float(_atlas_size.y),
 	)
 
 
@@ -759,10 +771,10 @@ func _cell_origin(tile: int, mask: int, variant: int) -> Vector2i:
 func _uv_of(tile: int, mask: int, variant: int) -> Rect2:
 	var origin: Vector2i = _cell_origin(tile, mask, variant)
 	return Rect2(
-		float(origin.x) / float(_atlas_size.x),
-		float(origin.y) / float(_atlas_size.y),
-		float(TILE_W) / float(_atlas_size.x),
-		float(TILE_H) / float(_atlas_size.y),
+		(float(origin.x) + UV_INSET) / float(_atlas_size.x),
+		(float(origin.y) + UV_INSET) / float(_atlas_size.y),
+		(float(TILE_W) - 2.0 * UV_INSET) / float(_atlas_size.x),
+		(float(TILE_H) - 2.0 * UV_INSET) / float(_atlas_size.y),
 	)
 
 
