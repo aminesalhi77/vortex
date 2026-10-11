@@ -271,7 +271,14 @@ func get_wall(x: int, y: int, z: int) -> int:
 		return Constants.WALL_NONE
 	if x < min_x or x > max_x:
 		return Constants.WALL_NONE
-	return _walls[(x + _half_width) * DEPTH + z] - 1
+	# Same guard as WorldGrid.get_wall(): a grid generated with p41_walls
+	# disabled, or cancelled before it ran, has a short walls array. The
+	# renderer reads this once per cell of every wall mesh, so an unguarded
+	# index here is thousands of errors per frame rather than one.
+	var i: int = (x + _half_width) * DEPTH + z
+	if i >= _walls.size():
+		return Constants.WALL_NONE
+	return _walls[i] - 1
 
 
 # Removes the wall at a cell. Returns false when there is no wall there. Emits

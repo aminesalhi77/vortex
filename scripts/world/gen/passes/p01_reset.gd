@@ -14,6 +14,12 @@ func run(grid: WorldGrid) -> void:
 	grid.tiles.resize(cells)		# zero-filled = air
 	grid.meta = PackedByteArray()
 	grid.meta.resize(cells)
+	# Background walls (task 44c). Allocated here with tiles and meta rather
+	# than only at the end of p41_walls, so get_wall() is safe to call from any
+	# pass, from a disabled-pass test run, and from a generation cancelled at a
+	# pass boundary. Zero-filled = WALL_NONE.
+	grid.walls = PackedByteArray()
+	grid.walls.resize(cells)
 	grid.surface = PackedInt32Array()
 	grid.surface.resize(grid.width)
 	grid.surface.fill(WorldGenConfig.SEA_LEVEL)

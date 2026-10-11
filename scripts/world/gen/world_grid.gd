@@ -110,13 +110,23 @@ func set_tile(x: int, z: int, tile: int) -> void:
 func get_wall(x: int, z: int) -> int:
 	if not in_bounds(x, z):
 		return Constants.WALL_NONE
-	return walls[(x + half_width) * height + z] - 1
+	# walls is allocated by p01_reset and replaced by p41_walls, but a grid that
+	# was cancelled mid-generation or had p41 disabled by name can still reach
+	# here with a short array. A missing backdrop is correct behaviour; an
+	# out-of-bounds index is not.
+	var i: int = (x + half_width) * height + z
+	if i >= walls.size():
+		return Constants.WALL_NONE
+	return walls[i] - 1
 
 
 func set_wall(x: int, z: int, wall: int) -> void:
 	if not in_bounds(x, z):
 		return
-	walls[(x + half_width) * height + z] = wall + 1
+	var i: int = (x + half_width) * height + z
+	if i >= walls.size():
+		return
+	walls[i] = wall + 1
 
 
 func get_meta_bits(x: int, z: int) -> int:

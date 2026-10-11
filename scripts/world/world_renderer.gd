@@ -361,6 +361,11 @@ func redraw_all() -> void:
 	_warming.clear()
 	_warming_buf.clear()
 	_wall_blocks.clear()
+	# Every mesh is gone, so every edit has to be re-applied to the caches that
+	# replace them. Leaving the watermarks ahead of a replaced (shrunken)
+	# overlay would skip exactly the edits the rebuild needs.
+	_edits_seen = 0
+	_wall_edits_seen = 0
 	_light_dirty = true
 	queue_redraw()
 
@@ -829,6 +834,13 @@ func _stream_blocks() -> void:
 				_blocks[key] = _build_block(key)
 				_wall_blocks[key] = _build_wall_block(key)
 				built += 1
+			elif not _wall_blocks.has(key):
+				# The wall cache can be dropped on its own — _poll_wall_edits()
+				# clears it wholesale when the wall overlay shrinks. Gating only
+				# on _blocks meant those wall meshes were never rebuilt and the
+				# backdrop vanished for good.
+				_wall_blocks[key] = _build_wall_block(key)
+				built += 1
 	# Just off screen: fill the tile buffers a row at a time within a time
 	# budget, then build, so a block is ready before it scrolls into view.
 	var deadline: int = t0 + int(PREBUILD_BUDGET_MS * 1000.0)
@@ -839,6 +851,9 @@ func _stream_blocks() -> void:
 				break
 			var key2 := Vector2i(bx2, bz2)
 			if _blocks.has(key2):
+				if not _wall_blocks.has(key2):
+					_wall_blocks[key2] = _build_wall_block(key2)
+					built += 1
 				continue
 			if _warm_block(key2, deadline):
 				_blocks[key2] = _build_block(key2)
@@ -963,6 +978,11 @@ func _poll_edits() -> void:
 		_tile_blocks.clear()
 		_warming.clear()
 		_warming_buf.clear()
+		# A block mesh and its wall mesh are always dropped together
+		# elsewhere (_invalidate_around, _evict_far_blocks, redraw_all);
+		# leaving the wall half of the cache behind here was the one
+		# exception.
+		_wall_blocks.clear()
 	var keys: Array = world.edits.keys()
 	var i: int = mini(_edits_seen, keys.size())
 	var found: int = 0
