@@ -35,7 +35,7 @@ TESTS="cave_probe:125:01/14a
 worldgen_probe:34:14a/i/e
 ore_probe:29:14b
 gameplay_probe:28:02/14a
-ui_probe:26:02b
+ui_probe:29:02b
 tiles_probe:7:02c
 weapons_probe:13:10A
 combat_probe_a:27:11A
