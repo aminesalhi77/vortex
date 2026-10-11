@@ -38,6 +38,9 @@ const PASS_SCRIPTS: Array[Script] = [
 	preload("res://scripts/world/gen/passes/p09_surface_tunnels.gd"),
 	# Phase 6 — pocket rocks (task 14b). After caves so blobs never refill tunnels.
 	preload("res://scripts/world/gen/passes/p25_pocket_rocks.gd"),
+	# Phase 6 — exposed ore. After every carve (exposure depends on the final
+	# cave shape), before finalize (so its ids are validated).
+	preload("res://scripts/world/gen/passes/p26_exposed_ore.gd"),
 	# Phase 11 — final validation (task 14i). Last validation pass, not the last
 	# pass overall: p41_walls runs after it because walls read grid.top_solid.
 	preload("res://scripts/world/gen/passes/p40_finalize.gd"),
@@ -116,6 +119,16 @@ func generate(world_seed: int, size_name: String) -> WorldGrid:
 		print("[WorldGen] %s world (%d x %d), seed %d: %d ms, hash %s" % [
 			size, grid.width, grid.height, world_seed, grid.gen_ms, grid.world_hash.substr(0, 16),
 		])
+		# The ore passes' own report (task 14b). Filled by
+		# OreConfig.record_ore_stat() and otherwise never surfaced, so a world
+		# with no ore looked identical to a world with ore in every log.
+		var ore_cells: int = grid.ore_layout.size() / 3
+		print("[WorldGen] ore/gem cells placed: %d across %d ore ids" % [
+			ore_cells, grid.ore_stats.size()])
+		var ore_ids: Array = grid.ore_stats.keys()
+		ore_ids.sort()
+		for ore_id: Variant in ore_ids:
+			print("[WorldGen]   %-18s %s" % [str(ore_id), str(grid.ore_stats[ore_id])])
 	return grid
 
 
