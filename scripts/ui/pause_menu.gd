@@ -106,26 +106,6 @@ func _make_button(text: String, handler: Callable) -> Button:
 	return b
 
 
-func _button_style(bg: Color) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = bg
-	sb.border_color = ACCENT
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(5)
-	sb.content_margin_top = 8.0
-	sb.content_margin_bottom = 8.0
-	return sb
-
-
-func _panel_style() -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.07, 0.08, 0.14, 0.98)
-	sb.border_color = ACCENT
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(7)
-	return sb
-
-
 func open() -> void:
 	visible = true
 	var panel: PanelContainer = _find_panel()

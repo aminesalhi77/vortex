@@ -6,8 +6,6 @@ extends RefCounted
 # ============================================================
 
 # --- World size ---
-const MAP_W := 48
-const MAP_H := 48
 # Total Z extent: 4,000 for every world size (task 14a). The average surface
 # (SEA_LEVEL_Z) leaves 400 tiles of sky above it and 3,600 of underground below.
 # WorldData.DEPTH derives from this; the generator's copy is
@@ -19,17 +17,11 @@ const SEA_LEVEL_Z := 3600
 # Hills +-25, rare mountains to +170, rare valleys to -45 around SEA_LEVEL_Z.
 const MIN_SURFACE_Z := 3555
 const MAX_SURFACE_Z := 3770
-const BEDROCK_Z := 0
 
 # --- Tile dimensions (flat 2D side-view: squares, no isometric math) ---
 # 16px to match the hand-made tiles in assets/tiles/custom/.
 const TILE_W := 16
 const TILE_H := 16
-
-# DEPRECATED: screen pixels per Z level under the old isometric projection. In
-# 2D a Z step is a full TILE_H, so no code multiplies by this any more. Kept so
-# stale references still resolve instead of failing to parse.
-const TILE_ELEV := 14
 
 # --- Chunk settings ---
 # Chunks double in tile count because each tile is now half the width, so a
@@ -39,7 +31,6 @@ const CHUNK_Y := 64	   # columns per chunk in Y
 const CHUNK_Z := 32	   # tile rows per chunk in depth
 const LOAD_RADIUS_X := 3
 const LOAD_RADIUS_Y := 2
-const VIEW_MARGIN := 3	# extra tiles around the screen edges
 
 # --- Tile type IDs ---
 const T_AIR := -1
@@ -73,11 +64,11 @@ const T_GOLD_EXPOSED := 26
 const T_CRYSTAL_EXPOSED := 27
 const T_OBSIDIAN_EXPOSED := 28
 
-# A placeable light source. Deliberately NOT in TileGenerator.TYPES: cave_probe
-# asserts that list holds exactly 31 types, and a torch is a prop drawn on top
-# of the world mesh rather than a block of terrain, so it gets its own atlas
-# cell instead (see WorldRenderer). Ids are appended and never renumbered, so
-# the building blocks below start after it instead of reusing 29.
+# A placeable light source. Deliberately NOT in TileGenerator.TYPES: a torch is
+# a prop drawn on top of the world mesh rather than a block of terrain, so it
+# gets a single atlas cell (see WorldRenderer.EXTRA_TILES) instead of the 16
+# masks x 3 variants every terrain type carries. Ids are appended and never
+# renumbered, so the building blocks below start after it instead of reusing 29.
 const T_TORCH := 29
 
 # --- Player-built blocks ---
@@ -178,12 +169,9 @@ const WORLD_LAYER_TILES: Array[int] = [
 ]
 
 # --- Sun / lighting ---
-const SUN_DIR := Vector2(-0.5524, -0.8336)
 const SUN_COLOR := Color(1.0, 0.96, 0.88)
-const SUN_INTENSITY := 0.35
 const AMBIENT_TINT := Color(0.72, 0.78, 0.92)
 const SKY_COLOR := Color(0.16, 0.22, 0.34)
-const CAVE_DARKEN := 0.55	# multiply factor for tiles deep underground
 
 # Underground backdrop. Blended by view Z between BG_FADE_TOP_Z and
 # BG_FADE_BOTTOM_Z so a cave shows a void instead of sky-blue clear color.
@@ -774,17 +762,6 @@ static func tile_rect(x: int, z: int) -> Rect2:
 	return Rect2(tile_to_screen(x, z), Vector2(float(TILE_W), float(TILE_H)))
 
 
-# DEPRECATED — kept so leftover isometric call sites still compile. Returns
-# Vector2.ZERO rather than a projection; nothing in the 2D path calls it.
-static func iso_to_screen(_x: int, _y: int, _z: int) -> Vector2:
-	return Vector2.ZERO
-
-
-# DEPRECATED — see iso_to_screen(). Kept as a stub for the same reason.
-static func screen_to_iso(_screen: Vector2) -> Vector2:
-	return Vector2.ZERO
-
-
 # Multiplier for how dark a tile should be based on its depth.
 # Surface is fully lit, bedrock is 15% brightness. The curve is a power law so
 # the first few hundred tiles below the surface darken fast, then it flattens
@@ -810,13 +787,6 @@ static func background_color_for_z(z: int) -> Color:
 	return CAVE_BG_DEEP.lerp(CAVE_BG_MID, minf(t * 2.0, 1.0)).lerp(SKY_COLOR, maxf((t - 0.5) * 2.0, 0.0))
 
 
-# DEPRECATED — the isometric top-face sun term. In a flat 2D side-view there is
-# no top face to catch light, so this passes the colour through untouched. Kept
-# as a stub so leftover call sites still compile; use tile_shade() instead.
-static func apply_top_sun(color: Color, _z: int, _neighbor_z_up_left: int) -> Color:
-	return color
-
-
 # Modulate for one flat tile face. Depth darkening is the only light term: a
 # 2D tile has a single visible face, so there is no neighbour-relative sun
 # difference to compute.
@@ -836,10 +806,3 @@ const WALL_SHADE := 1.0
 static func wall_shade(z: int) -> Color:
 	var c := tile_shade(z)
 	return Color(c.r * WALL_SHADE, c.g * WALL_SHADE, c.b * WALL_SHADE, c.a)
-
-
-static func apply_side_sun(color: Color, z: int) -> Color:
-	var depth_mul := depth_darken(z)
-	var shade := 0.62 * depth_mul
-	var tinted := color.lerp(AMBIENT_TINT, 0.30)
-	return Color(tinted.r * shade, tinted.g * shade, tinted.b * shade, color.a)

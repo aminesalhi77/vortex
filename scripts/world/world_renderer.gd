@@ -63,19 +63,21 @@ const CELLS_PER_TILE := MASK_COUNT * VARIANT_COUNT
 static var TILE_COUNT: int = TileGenerator.TYPES.size()
 
 # --- Underground visibility cull ---
-# How much of the column is drawn around the player. Near the surface the whole
-# column is visible so the sky reads; a few tiles down the surface is culled
-# away; deep down only a tight ceiling is kept overhead.
-const CULL_NEAR_DEPTH := 6
-const CULL_DEEP_DEPTH := 20
-const CULL_SURFACE_HEADROOM := 60
-const CULL_MID_HEADROOM := 60
-const CULL_DEEP_HEADROOM := 60
+# The band is a pair of shader uniforms: everything outside it is discarded per
+# pixel in TILE_SHADER_CODE. The top of the band follows the camera (so the sky
+# and the landscape above stop being drawn once the player is properly
+# underground) and the bottom is a fixed headroom below the player.
+#
+# CULL_NEAR_DEPTH, CULL_DEEP_DEPTH, CULL_DEEP_HEADROOM and a separate
+# surface/mid headroom pair all existed for a three-tier version of this cull
+# that was never built: cull_top_for() took maxi(CULL_SURFACE_HEADROOM,
+# CULL_MID_HEADROOM) of two constants that were both 60, and the other three
+# had no references at all.
+const CULL_HEADROOM := 60
 const CULL_BELOW := 60
 
 # The column the cull is measured against, set from the player's position.
 var player_x: int = 0
-var _surface_z: int = 0
 
 var world: WorldData
 var chunk_manager: ChunkManager
@@ -149,7 +151,7 @@ var light_rebuild_ms: float = 0.0
 var light_sources: int = 0
 # One byte per tile: 1 = solid, 0 = air. Drives per-tile falloff in _sweep().
 var _solid_mask: PackedByteArray = PackedByteArray()
-# top_solid per visible column, filled once per rebuild_light and reused
+# top_solid per visible column, filled once per rebuild_light_sync and reused
 # for every tile in that column. get_top_solid_z is memoised but a fresh
 # column still costs one scan, so one call per column per rebuild.
 var _top_solid_col: Dictionary = {}
@@ -173,9 +175,9 @@ var _light_dirty: bool = true
 
 # --- Amortized light sweep (task 44c) ---
 # A full rebuild is spread across LIGHT_CHUNKS frames instead of blocking one
-# frame for ~29 ms. LIGHT_THROTTLE is retired: there is nothing left to throttle
-# once the work is amortized (it would only add a stale window on top of the
-# 6-frame one). The phases get a fixed share of the frames from the table below.
+# frame for ~29 ms. There is nothing left to throttle once the work is amortized
+# — a throttle would only add a stale window on top of the LIGHT_CHUNKS-frame
+# one. The phases get a fixed share of the frames from the table below.
 const LIGHT_CHUNKS := 6
 const LIGHT_MIN_INTERVAL := 6	# min frames between two rebuilds started by a region move
 # Tiles of light map kept outside the screen, so a torch just off camera lights
@@ -228,7 +230,10 @@ var light_rebuilds: int = 0
 var _region_size: Vector2i = Vector2i.ZERO
 
 # Extra atlas cells beyond TYPES: props drawn on their own, not terrain. The
-# torch is here because cave_probe asserts an exact TYPES.size().
+# torch is here rather than in TileGenerator.TYPES because it is a prop standing
+# in a tile square, not a block of terrain: it must never autotile with the wall
+# behind it, it is not solid, and it gets a single atlas cell instead of 16
+# masks x 3 variants.
 const EXTRA_TILES: Array = [Constants.T_TORCH]
 
 var _material: ShaderMaterial = null
@@ -375,12 +380,10 @@ func redraw_all() -> void:
 
 
 func set_view_z(player_z: int, _underground: bool = false) -> void:
-	# The band is a property of the player's own depth, not of the world: the
-	# camera lags, and a band derived from it would leave the screen empty. The
-	# top of the band is culled against the local surface so the sky and the
-	# landscape above stop being drawn once the player is properly underground.
-	_surface_z = world.get_surface_z(player_x, 0)
-	var new_max: int = cull_top_for(_surface_z, player_z)
+	# The band is a property of the player's own depth and the camera, not of
+	# the world: the camera lags, and a band derived from it alone would leave
+	# the screen empty mid-fall.
+	var new_max: int = cull_top_for(player_z)
 	var new_min: int = cull_bottom_for(player_z)
 	new_max = mini(new_max, world.depth - 1)
 	new_min = maxi(new_min, 0)
@@ -393,15 +396,13 @@ func set_view_z(player_z: int, _underground: bool = false) -> void:
 		# no block is invalidated and nothing is rebuilt.
 
 
-# Topmost level drawn for a player standing at player_z.
-#
-# Near the surface the whole column is visible, sky included. Once the player is
-# a few tiles down the surface is no longer drawn at all, and past the deep
-# threshold only a tight ceiling remains — so digging down does not leave a
-# window of daylight hanging overhead.
-func cull_top_for(surface_z: int, player_z: int) -> int:
-	var headroom: int = maxi(CULL_SURFACE_HEADROOM, CULL_MID_HEADROOM)
-	var result: int = player_z + headroom
+# Topmost level drawn for a player standing at player_z: a fixed headroom above
+# them, or the top of the camera's own view, whichever is higher. The local
+# surface is deliberately NOT consulted — the previous signature took a
+# surface_z and never read it, and WorldData.get_surface_z() was being called
+# every frame to feed a dead parameter.
+func cull_top_for(player_z: int) -> int:
+	var result: int = player_z + CULL_HEADROOM
 	var cam := _camera()
 	if cam != null:
 		var half: float = get_viewport_rect().size.y * 0.5 / cam.zoom.y
@@ -1720,10 +1721,9 @@ func _upload_light() -> void:
 	_material.set_shader_parameter("light_size", Vector2(w, h))
 
 
-# Refills the light map for a region in one shot. Called by _update_light() for
-# the first frame of a session (so it is lit, not black for a few frames) and by
-# tests; kept as a thin wrapper over rebuild_light_sync so nothing external to
-# this file breaks.
+# Thin one-shot entry point over rebuild_light_sync, kept for external callers
+# (tests/lighting_probe.gd calls it by name). Internal code uses
+# rebuild_light_sync directly.
 func rebuild_light(region: Rect2i) -> void:
 	rebuild_light_sync(region)
 
@@ -1773,6 +1773,13 @@ func _push_quad(
 # ============================================================
 #	Draw
 # ============================================================
+# No backdrop is painted here. It used to fill the underground canvas with
+# Constants.CAVE_BG_DEEP, and because that happened in the default canvas layer
+# at z_index -10 while SkyLayer's plates sit on CanvasLayer -50, it painted OVER
+# every painterly background: cave air showed a flat dark blue box instead of
+# the biome plate. SkyLayer owns the backdrop now — its BackgroundLayer carries
+# an opaque UNDERGROUND_VOID ColorRect under the plates. Do not reintroduce a
+# backdrop fill here.
 
 func _draw() -> void:
 	if _atlas == null:
@@ -1793,23 +1800,6 @@ func _draw() -> void:
 			var mesh: Variant = _blocks.get(Vector2i(bx2, bz2))
 			if mesh != null:
 				draw_mesh(mesh as ArrayMesh, _atlas)
-
-
-# No backdrop is painted here any more.
-#
-# This used to fill the whole underground canvas with Constants.CAVE_BG_DEEP so
-# the sky-blue clear colour could never show through a tile the band shader
-# discarded. It did exactly that — and, being in the default canvas layer at
-# z_index -10 while SkyLayer's plates sit on CanvasLayer -50, it also painted
-# OVER every painterly background. Cave air showed a flat dark blue box instead
-# of the biome plate, which is the bug this function used to cause.
-#
-# SkyLayer now owns the backdrop: its BackgroundLayer (layer -50) carries an
-# opaque UNDERGROUND_VOID ColorRect under the biome plates, so nothing shows
-# through mid-crossfade, and the plates themselves are free to be seen in cave
-# air.
-func _draw_background() -> void:
-	return
 
 
 # ============================================================

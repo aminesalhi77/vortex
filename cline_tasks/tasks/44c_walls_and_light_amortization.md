@@ -1,5 +1,16 @@
 # TASK 44c — Amortized light sweep + world walls
 
+> **CORRECTION (post-ship).** This file was written before task 14b landed.
+> Three numbers in it are stale and the shipped code is right:
+> - The seven `T_*_WALL` ids are **90-96**, not 70-76 — 14b took 70-89 first.
+>   See `scripts/core/constants.gd:158-164`.
+> - "Next free id is 70" was true when this was written. It is not now.
+> - `TileGenerator.TYPES.size()` is **96**, not 76: 29 originals + 2 built
+>   blocks + 38 layer blocks (14a) + 20 ores and gems (14b) + 7 walls (44c).
+>   Any probe assertion on that number should read 96.
+>
+> `GEN_VERSION` is also past this file's "2 -> 3": it is 4 in the shipped tree.
+
 Two features in one task. They are combined because they interact: walls change
 the sky-seed condition of the light sweep (a walled air tile stops receiving
 sun), and the amortized sweep is what makes that extra work cheap enough to run
