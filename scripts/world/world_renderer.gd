@@ -159,7 +159,14 @@ var _top_solid_col: Dictionary = {}
 # task converts this to a tweening var.
 const SUN_LEVEL := 1.0
 # Falloff per tile-step, multiplied into each channel during the sweep.
-const AIR_FALLOFF := 0.88
+# PART C3 / Terraria: air keeps ~0.91 per step, which puts a torch's useful
+# reach at 15-20 tiles (0.91^15 = 0.24, 0.91^20 = 0.15). At 0.88 a torch was
+# down to 0.15 by 15 tiles and read as a 10-12 tile light.
+const AIR_FALLOFF := 0.91
+# Solid keeps 0.40, NOT the ~0.60 of PART C3: PART B2 asks for 0.40 explicitly
+# and PART C6's "near-black by 4 rows" needs it — 0.40^4 = 0.026, where
+# 0.60^4 = 0.130 is still clearly visible. Do not raise this to 0.60 without
+# re-reading both parts of the brief; they disagree with each other.
 const SOLID_FALLOFF := 0.4
 
 # The same grid staged for the GPU: RGB8, one texel per tile, nearest filtered.
@@ -178,7 +185,7 @@ var _light_dirty: bool = true
 # frame for ~29 ms. There is nothing left to throttle once the work is amortized
 # — a throttle would only add a stale window on top of the LIGHT_CHUNKS-frame
 # one. The phases get a fixed share of the frames from the table below.
-const LIGHT_CHUNKS := 6
+const LIGHT_CHUNKS := 10
 const LIGHT_MIN_INTERVAL := 6	# min frames between two rebuilds started by a region move
 # Tiles of light map kept outside the screen, so a torch just off camera lights
 # the visible edge instead of popping in the moment it is stepped on — and, more
@@ -194,12 +201,18 @@ const LIGHT_TILES_PER_SEC := 10.0
 const LIGHT_MARGIN := int(ceil(LIGHT_TILES_PER_SEC * float(LIGHT_LAG_FRAMES) / 60.0)) + 2
 # Frames each phase gets. Must sum to LIGHT_CHUNKS.
 #   SCAN solid mask · SEED sky+emitters · FORWARD vertical column-strips ·
-#   BACKWARD horizontal row-strips. The two sweeps are order-dependent (BACKWARD
-#   reads FORWARD's output), but each sweep's strips are independent, so the
-#   amortized result is bit-identical to the single-shot one (probe check A3).
-const LIGHT_PHASE_FRAMES: Array[int] = [1, 1, 2, 2]		# SCAN, SEED, FORWARD, BACKWARD
+#   BACKWARD horizontal row-strips · FORWARD2 · BACKWARD2.
+# PART C3: "once each, or twice each for corner coverage". Once each makes a
+# cell's value k^(|dx| + |dz|) — the MANHATTAN distance — so a torch is a
+# diamond with flat diagonals, and sun that entered a cave mouth and spread
+# along the ceiling never descends to the floor because nothing runs after the
+# horizontal pass. A second pair converges on the Euclidean shape and lets
+# horizontally-spread light fall. The sweeps are order-dependent (each reads the
+# previous one's output); the strips WITHIN a sweep are not, so the amortized
+# result is still bit-identical to the single-shot one (probe check A3).
+const LIGHT_PHASE_FRAMES: Array[int] = [1, 1, 2, 2, 2, 2]	# SCAN, SEED, FORWARD, BACKWARD, FORWARD2, BACKWARD2
 
-enum LightPhase { IDLE, SCAN, SEED, FORWARD, BACKWARD }
+enum LightPhase { IDLE, SCAN, SEED, FORWARD, BACKWARD, FORWARD2, BACKWARD2 }
 
 var _light_phase: int = LightPhase.IDLE
 var _light_step: int = 0			# strips of the current phase already done
@@ -1168,12 +1181,18 @@ func _light_advance() -> void:
 		LightPhase.BACKWARD:
 			var s2: Vector2i = _light_strip(h, frames, _light_step)
 			_sweep_backward(s2.x, s2.y)
+		LightPhase.FORWARD2:
+			var s3: Vector2i = _light_strip(w, frames, _light_step)
+			_sweep_forward(s3.x, s3.y)
+		LightPhase.BACKWARD2:
+			var s4: Vector2i = _light_strip(h, frames, _light_step)
+			_sweep_backward(s4.x, s4.y)
 	light_frame_ms = float(Time.get_ticks_usec() - t0) / 1000.0
 	_light_work_usec += Time.get_ticks_usec() - t0
 	_light_step += 1
 	if _light_step >= frames:
 		_light_step = 0
-		if _light_phase >= LightPhase.BACKWARD:
+		if _light_phase >= LightPhase.BACKWARD2:
 			_light_finish()
 		else:
 			_light_phase += 1
