@@ -13,6 +13,9 @@ extends Node
 const SLIME_COLORS := [Color(0.45, 0.85, 0.35), Color(0.3, 0.62, 1.0), Color(0.72, 0.4, 1.0), Color(1.0, 0.45, 0.25)]
 ## Depth in tiles below the local surface where each slime band starts.
 const BANDS := [-9999, 25, 140, 320]
+const BRAWLER_IDS := ["fungal_grunt", "burrow_rat"]
+const CHARGER_IDS := ["web_lurker", "lost_delver"]
+const RANGED_IDS := ["bone_thrower"]
 
 var enabled: bool = true
 var _t: float = 3.0
@@ -31,12 +34,18 @@ func _process(delta: float) -> void:
 	var cell: Variant = find_spawn_cell(pc.global_position)
 	if cell != null:
 		var c: Vector2i = cell
-		# Phase 1: slimelings belong to Topsoil Caves only, so the cell itself has
-		# to sit inside that layer — a flat spot on the surface or a ledge in
-		# Stonebeds is not a spawn. Other layers return here until Phase 3.
 		if not _cell_in_topsoil(c.x, c.y):
 			return
-		spawn_slimeling(Vector2((c.x + 0.5) * Combat.TILE, (c.y + 1) * Combat.TILE))
+		var r: float = Combat.rng.randf()
+		var spawn_at: Vector2 = Vector2((c.x + 0.5) * Combat.TILE, (c.y + 1) * Combat.TILE)
+		if r < 0.25:
+			spawn_slimeling(spawn_at)
+		elif r < 0.5:
+			spawn_brawler(spawn_at)
+		elif r < 0.75:
+			spawn_charger(spawn_at)
+		else:
+			spawn_ranged(spawn_at)
 
 
 ## True when a screen-tile cell (tx, ty) sits inside the Topsoil layer, the band
@@ -61,6 +70,54 @@ func spawn_slimeling(at: Vector2) -> Node2D:
 	Combat.root().add_child(s)
 	s.global_position = at
 	return s
+
+
+func spawn_brawler(at: Vector2) -> Node2D:
+	var idx: int = Combat.rng.randi_range(0, BRAWLER_IDS.size() - 1)
+	var id: String = BRAWLER_IDS[idx]
+	if not EnemySpriteFrames.has_enemy(id):
+		push_error("[EnemySpawner] no sheet for '%s' — is the enemy pack installed?" % id)
+		return null
+	var b: Node2D = Brawler.new()
+	b.enemy_id = id
+	Combat.root().add_child(b)
+	b.global_position = at
+	return b
+
+
+func spawn_charger(at: Vector2) -> Node2D:
+	var idx: int = Combat.rng.randi_range(0, CHARGER_IDS.size() - 1)
+	var id: String = CHARGER_IDS[idx]
+	if not EnemySpriteFrames.has_enemy(id):
+		push_error("[EnemySpawner] no sheet for '%s' — is the enemy pack installed?" % id)
+		return null
+	var c: Node2D = Charger.new()
+	c.enemy_id = id
+	var tx: int = floori(at.x / Combat.TILE)
+	var ty: int = floori(at.y / Combat.TILE)
+	if Combat.is_solid_tile(tx, ty - 1):
+		c.hang = true
+		# Position the origin CELL pixels below the ceiling's bottom edge.
+		c.global_position = Vector2((tx + 0.5) * Combat.TILE, ty * Combat.TILE + Combat.CELL)
+	else:
+		c.hang = false
+		# Place on ground: same as slimeling.
+		c.global_position = Vector2((tx + 0.5) * Combat.TILE, (ty + 1) * Combat.TILE)
+	Combat.root().add_child(c)
+	return c
+
+
+func spawn_ranged(at: Vector2) -> Node2D:
+	var idx: int = Combat.rng.randi_range(0, RANGED_IDS.size() - 1)
+	var id: String = RANGED_IDS[idx]
+	if not EnemySpriteFrames.has_enemy(id):
+		push_error("[EnemySpawner] no sheet for '%s' — is the enemy pack installed?" % id)
+		return null
+	var r: Node2D = Ranged.new()
+	r.enemy_id = id
+	Combat.root().add_child(r)
+	r.global_position = at
+	return r
 
 
 ## A screen-tile cell (tx, ty) that is open, has open air above and solid ground
