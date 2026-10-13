@@ -184,7 +184,7 @@ func _build_entities() -> void:
 	decor_layer = DecorLayer.new_with(world, chunk_manager, entities_root, world_seed, "DecorLayer")
 	add_child(decor_layer)
 
-	var spawner: Node = preload("res://scripts/combat/enemy_spawner.gd").new()
+	var spawner: Node = load("res://scripts/combat/enemy_spawner.gd").new()
 	spawner.name = "EnemySpawner"
 	add_child(spawner)
 	Combat.enemy_killed.connect(_on_enemy_killed)

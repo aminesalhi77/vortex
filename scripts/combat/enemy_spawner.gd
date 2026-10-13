@@ -1,6 +1,9 @@
 extends Node
-## Spawns slimes just off-screen around the player. main.gd adds it as "EnemySpawner".
-## Slime colour and strength depend on depth below the local surface.
+## Spawns enemies just off-screen around the player. main.gd adds it as "EnemySpawner".
+## Phase 1: sprite-backed Slimelings, in the Topsoil layer only — the surface
+## spawns nothing, so you have to dig down into the caves to meet one. Slime
+## (code-drawn, banded by depth) stays reachable through spawn_slime(), which the
+## probes and the F9 debug key call directly with a position of their choosing.
 
 @export var max_enemies: int = 6
 @export var interval: float = 3.5
@@ -28,7 +31,36 @@ func _process(delta: float) -> void:
 	var cell: Variant = find_spawn_cell(pc.global_position)
 	if cell != null:
 		var c: Vector2i = cell
-		spawn_slime(Vector2((c.x + 0.5) * Combat.TILE, (c.y + 1) * Combat.TILE))
+		# Phase 1: slimelings belong to Topsoil Caves only, so the cell itself has
+		# to sit inside that layer — a flat spot on the surface or a ledge in
+		# Stonebeds is not a spawn. Other layers return here until Phase 3.
+		if not _cell_in_topsoil(c.x, c.y):
+			return
+		spawn_slimeling(Vector2((c.x + 0.5) * Combat.TILE, (c.y + 1) * Combat.TILE))
+
+
+## True when a screen-tile cell (tx, ty) sits inside the Topsoil layer, the band
+## between the local surface and the topsoil floor line ~120 tiles below it.
+## Standing on grass reports sky, so an enemy never appears next to an undug
+## player: you have to go down into the caves first.
+func _cell_in_topsoil(tx: int, ty: int) -> bool:
+	var world: WorldData = Combat.world
+	if world == null:
+		return false
+	return world.layer_at(tx, -ty) == WorldGenConfig.LAYER_TOPSOIL
+
+
+## The real Topsoil enemy: a sprite-backed Slimeling built from the installed
+## EnemySpriteFrames sheet. Returns null on a missing pack, which pushes an error
+## and leaves the slot empty rather than silently spawning nothing.
+func spawn_slimeling(at: Vector2) -> Node2D:
+	if not EnemySpriteFrames.has_enemy(Slimeling.ENEMY_ID):
+		push_error("[EnemySpawner] no sheet for '%s' — is the enemy pack installed?" % Slimeling.ENEMY_ID)
+		return null
+	var s: Node2D = Slimeling.new()
+	Combat.root().add_child(s)
+	s.global_position = at
+	return s
 
 
 ## A screen-tile cell (tx, ty) that is open, has open air above and solid ground
