@@ -111,6 +111,26 @@ const PLACEABLE := {
 	"torch": Constants.T_TORCH,
 }
 
+# Wall id -> wall item id. Mining a wall drops the item here; placing the item
+# writes the wall id back. Only the seven wall types that exist in the tree
+# (Constants T_DIRT_WALL..T_VOID_WALL, 90-96). Read from Step 0.2, not assumed.
+const WALL_ITEMS := {
+	Constants.T_DIRT_WALL: "dirt_wall_item",
+	Constants.T_STONE_WALL: "stone_wall_item",
+	Constants.T_DARK_STONE_WALL: "dark_stone_wall_item",
+	Constants.T_CRYSTAL_WALL: "crystal_wall_item",
+	Constants.T_FUNGAL_WALL: "fungal_wall_item",
+	Constants.T_ASH_WALL: "ash_wall_item",
+	Constants.T_VOID_WALL: "void_wall_item",
+}
+
+
+# The item a mined wall id drops, or "" when that wall has no item.
+static func item_for_wall(wall_id: int) -> String:
+	var found: Variant = WALL_ITEMS.get(wall_id, "")
+	return str(found)
+
+
 static var _items: Dictionary = {}
 static var _icons: Dictionary = {}
 
@@ -126,6 +146,20 @@ static func get_item(id: String) -> ItemDef:
 
 static func has_item(id: String) -> bool:
 	return get_item(id) != null
+
+
+# Item id -> wall id, the reverse of WALL_ITEMS. Placement resolves through
+# this so a wall item never falls through to the block path.
+static var _wall_items: Dictionary = {}
+
+
+static func wall_for_item(item_id: String) -> int:
+	_ensure_loaded()
+	if _wall_items.is_empty():
+		for wall_v: Variant in WALL_ITEMS.keys():
+			_wall_items[str(WALL_ITEMS[wall_v])] = int(wall_v)
+	var found: Variant = _wall_items.get(item_id, Constants.WALL_NONE)
+	return int(found)
 
 
 static func item_for_tile(tile: int) -> String:

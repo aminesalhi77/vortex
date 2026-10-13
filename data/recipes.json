@@ -2411,6 +2411,111 @@
       ],
       "station": "hand",
       "unlocked_by_default": true
+    },
+    {
+      "id": "dirt_wall_item",
+      "output": {
+        "item_id": "dirt_wall_item",
+        "count": 4
+      },
+      "inputs": [
+        {
+          "item_id": "dirt",
+          "count": 1
+        }
+      ],
+      "station": "workbench",
+      "unlocked_by_default": true
+    },
+    {
+      "id": "stone_wall_item",
+      "output": {
+        "item_id": "stone_wall_item",
+        "count": 4
+      },
+      "inputs": [
+        {
+          "item_id": "stone",
+          "count": 1
+        }
+      ],
+      "station": "workbench",
+      "unlocked_by_default": true
+    },
+    {
+      "id": "dark_stone_wall_item",
+      "output": {
+        "item_id": "dark_stone_wall_item",
+        "count": 4
+      },
+      "inputs": [
+        {
+          "item_id": "dark_stone",
+          "count": 1
+        }
+      ],
+      "station": "workbench",
+      "unlocked_by_default": true
+    },
+    {
+      "id": "crystal_wall_item",
+      "output": {
+        "item_id": "crystal_wall_item",
+        "count": 4
+      },
+      "inputs": [
+        {
+          "item_id": "crystal_rock",
+          "count": 1
+        }
+      ],
+      "station": "workbench",
+      "unlocked_by_default": true
+    },
+    {
+      "id": "fungal_wall_item",
+      "output": {
+        "item_id": "fungal_wall_item",
+        "count": 4
+      },
+      "inputs": [
+        {
+          "item_id": "fungal_rock",
+          "count": 1
+        }
+      ],
+      "station": "workbench",
+      "unlocked_by_default": true
+    },
+    {
+      "id": "ash_wall_item",
+      "output": {
+        "item_id": "ash_wall_item",
+        "count": 4
+      },
+      "inputs": [
+        {
+          "item_id": "ash_stone",
+          "count": 1
+        }
+      ],
+      "station": "workbench",
+      "unlocked_by_default": true
+    },
+    {
+      "id": "void_wall_item",
+      "output": {
+        "item_id": "void_wall_item",
+        "count": 4
+      },
+      "inputs": [
+        {
+          "item_id": "voidstone",
+          "count": 1
+        }
+      ],
+      "station": "workbench",
+      "unlocked_by_default": true
     }
   ]
 }

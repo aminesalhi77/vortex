@@ -23,7 +23,7 @@ extends Node
 
 const BASE_HP_REGEN := 1.0          # 11A hp_regen per second at 100%
 const BASE_MANA_REGEN := 12.0       # 11A mana_regen per second at 100%
-const BASE_LIGHT_RADIUS := 8.0     # WorldRenderer.LIGHT_RADIUS
+const BASE_LIGHT_RADIUS := 0.0      # no free glow: torches and lamps light the way
 const EMBER_FLASK_LIGHT := 0.35     # held Ember Flask: +35% light radius, underwater too
 
 var player: Node2D = null
@@ -124,7 +124,7 @@ func _push(v: Dictionary, delta: float) -> void:
 				(mining as Object).set("reach_tiles", float(v.get("reach", 5.0)))
 		var r: Variant = m.get("world_renderer")
 		if r is Object and "player_light_radius" in (r as Object):
-			(r as Object).set("player_light_radius", BASE_LIGHT_RADIUS * float(v.get("light_radius", 1.0)))
+			(r as Object).set("player_light_radius", BASE_LIGHT_RADIUS + float(v.get("light_radius", 0.0)))
 			(r as Object).set("player_light_min", float(v.get("dark_floor", 0.5)))
 	# task 11A, when present: PlayerCombat (max_hp, max_mana, hp_regen, mana_regen) and Health.defense
 	var combat: Variant = player.get("combat")

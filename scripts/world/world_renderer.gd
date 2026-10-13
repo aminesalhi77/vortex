@@ -295,7 +295,7 @@ const PLAYER_LIGHT_MIN_MAX := 0.35
 # (Vessari Inner Light, Hushed Nightsight...). Read-only; the light grid is unchanged.
 var player_light_radius: float = LIGHT_RADIUS:
 	set(value):
-		player_light_radius = clampf(value, 1.0, 64.0)
+		player_light_radius = clampf(value, 0.0, 64.0)
 var player_light_min: float = LIGHT_MIN:
 	set(value):
 		player_light_min = clampf(value, 0.0, PLAYER_LIGHT_MIN_MAX)

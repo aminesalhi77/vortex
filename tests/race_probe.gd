@@ -113,7 +113,7 @@ func _run(race: String) -> void:
 	# light hook
 	var wr: WorldRenderer = _main.get("world_renderer")
 	rt.tick(DT)
-	_check(is_equal_approx(wr.player_light_radius, 8.0 * st.value("light_radius")) and is_equal_approx(wr.player_light_min, st.value("dark_floor")),
+	_check(is_equal_approx(wr.player_light_radius, st.value("light_radius")) and is_equal_approx(wr.player_light_min, st.value("dark_floor")),
 		"%s: light radius %.1f, dark floor %.2f reach the renderer (doc §1.4 hook)" % [race, wr.player_light_radius, wr.player_light_min])
 	# situational: water
 	_flat(world, x0, base, true)

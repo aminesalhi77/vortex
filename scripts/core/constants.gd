@@ -345,6 +345,11 @@ static func exposed_variant(ore: int) -> int:
 # stone and obsidian are slow enough to make ore worth prospecting for.
 # INF marks a tile that never breaks.
 const INF := -1.0
+# How long a wall takes to knock down by hand (a hammer divides this by its
+# wall_power). Matches dirt: walls should feel quick once the right tool is
+# equipped, not like a second mining grind.
+const WALL_HARDNESS := 0.35
+
 
 const HARDNESS := {
 	T_GRASS: 0.30,

@@ -10,6 +10,8 @@ extends Node2D
 # and drop the item.
 
 signal tile_broken(cell: Vector3i, tile: int)
+# A wall was knocked down with a hammer. `wall` is the wall id that was there.
+signal wall_broken(cell: Vector3i, wall: int)
 # A tree was chopped down. `cell` is any cell of the tree that was targeted.
 signal tree_felled(cell: Vector3i)
 
@@ -43,10 +45,11 @@ var sfx: OreSfx = null
 var tree_layer: TreeLayer = null
 
 # The tool in the selected hotbar slot, pushed in by main.gd every frame.
-# Hand = no kind, power 1, tier 0.
+# Hand = no kind, power 1, tier 0. Hammers carry wall_power for walls.
 var tool_kind: String = ""
 var tool_power: float = 1.0
 var tool_tier: int = 0
+var wall_power: float = 1.0
 # Task 15f: from PlayerStats every tick (Grainsense +30%: break time / 1.3; reach in tiles).
 var mining_speed: float = 1.0
 var reach_tiles: float = 5.0
@@ -87,8 +90,10 @@ func update(delta: float, cell: Vector3i, mouse_down: bool) -> bool:
 		return false
 
 	holding = true
+	var wall_target: bool = _is_wall_target(cell)
 	var t: int = _tile_at(cell)
-	var is_tree: bool = _is_tree_target(cell, t)
+	var is_tree: bool = _is_tree_target(cell, t) if not wall_target else false
+	var kind: String = "hammer" if wall_target else ("axe" if is_tree else Constants.tool_kind_for(t))
 	_hardness = break_time(cell)
 	_elapsed += delta
 	progress = 1.0 if _hardness <= 0.0 else clampf(_elapsed / _hardness, 0.0, 1.0)
@@ -110,6 +115,8 @@ func update(delta: float, cell: Vector3i, mouse_down: bool) -> bool:
 		# the signal is emitted here — main.gd owns the actual world edit.
 		if is_tree:
 			tree_felled.emit(cell)
+		elif wall_target:
+			wall_broken.emit(cell, world.get_wall(cell.x, 0, cell.z))
 		else:
 			tile_broken.emit(cell, t)
 		_reset()
@@ -126,6 +133,19 @@ func _is_valid_target(cell: Vector3i) -> bool:
 	var t: int = _tile_at(cell)
 	if _is_tree_target(cell, t):
 		return is_in_reach(cell, player_position)
+	# A hammer mines walls; a pickaxe mines blocks. Second-class tool kind.
+	# A hammer cannot mine blocks. A pickaxe cannot mine walls.
+	# A wall target is valid only for a hammer on an air cell with a wall. A
+	# bare hand cannot knock a wall down: it has no wall_power.
+	if tool_kind == "hammer":
+		if t != Constants.T_AIR or world.get_wall(cell.x, 0, cell.z) == Constants.WALL_NONE:
+			return false
+		if not is_in_reach(cell, player_position):
+			blocked_reason = "Too far away"
+			return false
+		return true
+	if _is_wall_target(cell):
+		return false
 	# Air cannot be mined, and bedrock/lava/water report unbreakable.
 	if not Constants.is_breakable(t):
 		return false
@@ -138,11 +158,24 @@ func _is_valid_target(cell: Vector3i) -> bool:
 	if gate != "":
 		blocked_reason = gate
 		return false
+	if tool_kind == "pickaxe":
+		var need: int = Constants.min_tier(t)
+		if tool_tier < need or (need > 0 and tool_kind != "pickaxe"):
+			blocked_reason = "Needs a %s pickaxe" % Constants.TIER_NAMES[need]
+			return false
+		return true
+	# Any other tool: current behaviour (hand/axe/other).
 	var need: int = Constants.min_tier(t)
-	if tool_tier < need or (need > 0 and tool_kind != "pickaxe"):
-		blocked_reason = "Needs a %s pickaxe" % Constants.TIER_NAMES[need]
+	if tool_tier < need:
+		blocked_reason = "Needs a %s tier tool" % Constants.TIER_NAMES[need]
 		return false
 	return true
+
+
+# True when the cell is air backed by a wall, the hammer's target.
+func _is_wall_target(cell: Vector3i) -> bool:
+	return world != null and _tile_at(cell) == Constants.T_AIR \
+		and world.get_wall(cell.x, 0, cell.z) != Constants.WALL_NONE
 
 
 # True when the cell is air but a tree stands in it.
@@ -151,8 +184,15 @@ func _is_tree_target(cell: Vector3i, tile: int) -> bool:
 
 
 # Seconds the current tool needs to break this cell. A matching tool kind
-# divides the time by its power; anything else mines at hand speed.
+# divides the time by its power; anything else mines at hand speed. Walls
+# break on wall_power only: a hammer divides WALL_HARDNESS by it, anything
+# else reports -1 (unbreakable).
 func break_time(cell: Vector3i) -> float:
+	if _is_wall_target(cell):
+		if tool_kind != "hammer":
+			return -1.0
+		var speed: float = (1.0 + _renown_bonus("mining_speed")) * maxf(mining_speed, 0.1)
+		return Constants.WALL_HARDNESS / maxf(wall_power, 0.01) / speed
 	var t: int = _tile_at(cell)
 	var base: float = TREE_HARDNESS if _is_tree_target(cell, t) else Constants.hardness(t)
 	var kind: String = "axe" if _is_tree_target(cell, t) else Constants.tool_kind_for(t)
@@ -169,10 +209,12 @@ func set_tool(def: ItemDef) -> void:
 		tool_kind = ""
 		tool_power = 1.0
 		tool_tier = 0
+		wall_power = 1.0
 		return
 	tool_kind = def.tool_kind
 	tool_power = def.tool_power
 	tool_tier = def.tool_tier
+	wall_power = def.wall_power
 
 
 # Whether a tile is close enough to the player to mine. Measured as a square
