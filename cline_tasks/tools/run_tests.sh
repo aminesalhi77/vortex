@@ -58,7 +58,8 @@ voice_probe:40:15g
 speech_probe:40:15h
 armor_probe:88:36
 armor_equip_probe:47:37
-lighting_probe:18:43"
+lighting_probe:18:43
+enemy_anim_probe:2116:17"
 
 FAILED=0
 printf "\n%-18s %-6s %-22s %s\n" "TEST" "TASK" "RESULT" "EXPECTED"

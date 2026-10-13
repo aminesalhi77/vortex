@@ -1,0 +1,12197 @@
+{
+ "roadside_bandit": {
+  "sheet": "res://assets/sprites/enemies/verdant_hills/roadside_bandit.png",
+  "archetype": "brawler",
+  "size_class": "M",
+  "cell": [
+   48,
+   48
+  ],
+  "pivot": [
+   24,
+   47
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "windup",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "strike",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.06,
+     0.06,
+     0.06
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "recover",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "blightback_boar": {
+  "sheet": "res://assets/sprites/enemies/verdant_hills/blightback_boar.png",
+  "archetype": "charger",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "run",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "telegraph",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "dash",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.06,
+     0.06,
+     0.06
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "skid",
+    "row": 4,
+    "frames": 3,
+    "durations": [
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "hollow_farmer": {
+  "sheet": "res://assets/sprites/enemies/verdant_hills/hollow_farmer.png",
+  "archetype": "brawler",
+  "size_class": "M",
+  "cell": [
+   48,
+   48
+  ],
+  "pivot": [
+   24,
+   47
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "windup",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "strike",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.06,
+     0.06,
+     0.06
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "recover",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "hedge_hermit": {
+  "sheet": "res://assets/sprites/enemies/verdant_hills/hedge_hermit.png",
+  "archetype": "ranged",
+  "size_class": "M",
+  "cell": [
+   48,
+   48
+  ],
+  "pivot": [
+   24,
+   47
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "aim",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "release",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 5,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "blink",
+    "row": 6,
+    "frames": 4,
+    "durations": [
+     0.07,
+     0.07,
+     0.07,
+     0.07
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "moss_hood": {
+  "sheet": "res://assets/sprites/enemies/verdant_hills/moss_hood.png",
+  "archetype": "ranged",
+  "size_class": "M",
+  "cell": [
+   48,
+   48
+  ],
+  "pivot": [
+   24,
+   47
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "aim",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "release",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 5,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "bramble_archer": {
+  "sheet": "res://assets/sprites/enemies/verdant_hills/bramble_archer.png",
+  "archetype": "ranged",
+  "size_class": "M",
+  "cell": [
+   48,
+   48
+  ],
+  "pivot": [
+   24,
+   47
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "aim",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "release",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 5,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "waylayer": {
+  "sheet": "res://assets/sprites/enemies/verdant_hills/waylayer.png",
+  "archetype": "ranged",
+  "size_class": "M",
+  "cell": [
+   48,
+   48
+  ],
+  "pivot": [
+   24,
+   47
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "aim",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "release",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 5,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "dusk_cutthroat": {
+  "sheet": "res://assets/sprites/enemies/verdant_hills/dusk_cutthroat.png",
+  "archetype": "charger",
+  "size_class": "M",
+  "cell": [
+   48,
+   48
+  ],
+  "pivot": [
+   24,
+   47
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "run",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "telegraph",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "dash",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.06,
+     0.06,
+     0.06
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "skid",
+    "row": 4,
+    "frames": 3,
+    "durations": [
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "satchel_fox": {
+  "sheet": "res://assets/sprites/enemies/verdant_hills/satchel_fox.png",
+  "archetype": "charger",
+  "size_class": "S",
+  "cell": [
+   32,
+   32
+  ],
+  "pivot": [
+   16,
+   31
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "run",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "telegraph",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "dash",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.06,
+     0.06,
+     0.06
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "skid",
+    "row": 4,
+    "frames": 3,
+    "durations": [
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "hill_wolf": {
+  "sheet": "res://assets/sprites/enemies/verdant_hills/hill_wolf.png",
+  "archetype": "charger",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "run",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "telegraph",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "dash",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.06,
+     0.06,
+     0.06
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "skid",
+    "row": 4,
+    "frames": 3,
+    "durations": [
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "thornbee_swarm": {
+  "sheet": "res://assets/sprites/enemies/verdant_hills/thornbee_swarm.png",
+  "archetype": "flyer",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "fly",
+    "row": 0,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "telegraph",
+    "row": 1,
+    "frames": 2,
+    "durations": [
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "swoop",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.07,
+     0.07,
+     0.07
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 4,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "hollow_sheep": {
+  "sheet": "res://assets/sprites/enemies/verdant_hills/hollow_sheep.png",
+  "archetype": "charger",
+  "size_class": "S",
+  "cell": [
+   32,
+   32
+  ],
+  "pivot": [
+   16,
+   31
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "run",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "telegraph",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "dash",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.06,
+     0.06,
+     0.06
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "skid",
+    "row": 4,
+    "frames": 3,
+    "durations": [
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "hollow_shepherd": {
+  "sheet": "res://assets/sprites/enemies/verdant_hills/hollow_shepherd.png",
+  "archetype": "summoner",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "channel",
+    "row": 2,
+    "frames": 4,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "release",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "panic",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "alpha_wolf": {
+  "sheet": "res://assets/sprites/enemies/verdant_hills/alpha_wolf.png",
+  "archetype": "charger",
+  "size_class": "XL",
+  "cell": [
+   96,
+   96
+  ],
+  "pivot": [
+   48,
+   95
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "run",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "telegraph",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "dash",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.06,
+     0.06,
+     0.06
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "skid",
+    "row": 4,
+    "frames": 3,
+    "durations": [
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "bandit_chief": {
+  "sheet": "res://assets/sprites/enemies/verdant_hills/bandit_chief.png",
+  "archetype": "brute",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "windup",
+    "row": 2,
+    "frames": 4,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "slam",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.07,
+     0.07,
+     0.07
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "recover",
+    "row": 4,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "flinch",
+    "row": 5,
+    "frames": 1,
+    "durations": [
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 8,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "roar",
+    "row": 7,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "wandering_mage": {
+  "sheet": "res://assets/sprites/enemies/verdant_hills/wandering_mage.png",
+  "archetype": "ranged",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "aim",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "release",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 5,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "blink",
+    "row": 6,
+    "frames": 4,
+    "durations": [
+     0.07,
+     0.07,
+     0.07,
+     0.07
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "druid_of_the_rot": {
+  "sheet": "res://assets/sprites/enemies/verdant_hills/druid_of_the_rot.png",
+  "archetype": "summoner",
+  "size_class": "BOSS",
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   127
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "channel",
+    "row": 2,
+    "frames": 4,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "release",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "panic",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "intro",
+    "row": 7,
+    "frames": 8,
+    "durations": [
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "phase",
+    "row": 8,
+    "frames": 8,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "special",
+    "row": 9,
+    "frames": 14,
+    "durations": [
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "cave_troll": {
+  "sheet": "res://assets/sprites/enemies/topsoil_caves/cave_troll.png",
+  "archetype": "brute",
+  "size_class": "XL",
+  "cell": [
+   96,
+   96
+  ],
+  "pivot": [
+   48,
+   95
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "windup",
+    "row": 2,
+    "frames": 4,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "slam",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.07,
+     0.07,
+     0.07
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "recover",
+    "row": 4,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "flinch",
+    "row": 5,
+    "frames": 1,
+    "durations": [
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 8,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "roar",
+    "row": 7,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "fungal_grunt": {
+  "sheet": "res://assets/sprites/enemies/topsoil_caves/fungal_grunt.png",
+  "archetype": "brawler",
+  "size_class": "M",
+  "cell": [
+   48,
+   48
+  ],
+  "pivot": [
+   24,
+   47
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "windup",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "strike",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.06,
+     0.06,
+     0.06
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "recover",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "blind_prophet": {
+  "sheet": "res://assets/sprites/enemies/topsoil_caves/blind_prophet.png",
+  "archetype": "ranged",
+  "size_class": "M",
+  "cell": [
+   48,
+   48
+  ],
+  "pivot": [
+   24,
+   47
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "aim",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "release",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 5,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "spore_caller": {
+  "sheet": "res://assets/sprites/enemies/topsoil_caves/spore_caller.png",
+  "archetype": "summoner",
+  "size_class": "M",
+  "cell": [
+   48,
+   48
+  ],
+  "pivot": [
+   24,
+   47
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "channel",
+    "row": 2,
+    "frames": 4,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "release",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "panic",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "bone_thrower": {
+  "sheet": "res://assets/sprites/enemies/topsoil_caves/bone_thrower.png",
+  "archetype": "ranged",
+  "size_class": "M",
+  "cell": [
+   48,
+   48
+  ],
+  "pivot": [
+   24,
+   47
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "aim",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "release",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 5,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "tunnel_scout": {
+  "sheet": "res://assets/sprites/enemies/topsoil_caves/tunnel_scout.png",
+  "archetype": "ranged",
+  "size_class": "M",
+  "cell": [
+   48,
+   48
+  ],
+  "pivot": [
+   24,
+   47
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "aim",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "release",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 5,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "rat_lord": {
+  "sheet": "res://assets/sprites/enemies/topsoil_caves/rat_lord.png",
+  "archetype": "summoner",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "channel",
+    "row": 2,
+    "frames": 4,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "release",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "panic",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "mother_slime": {
+  "sheet": "res://assets/sprites/enemies/topsoil_caves/mother_slime.png",
+  "archetype": "slime",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.2,
+     0.2,
+     0.2,
+     0.2
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "crouch",
+    "row": 1,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.25
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "hop",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.06,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "land",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.06,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.05,
+     0.15
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 5,
+    "frames": 6,
+    "durations": [
+     0.08,
+     0.08,
+     0.06,
+     0.1,
+     0.3,
+     0.3
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "spawn",
+    "row": 6,
+    "frames": 3,
+    "durations": [
+     0.08,
+     0.08,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "web_lurker": {
+  "sheet": "res://assets/sprites/enemies/topsoil_caves/web_lurker.png",
+  "archetype": "charger",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "run",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "telegraph",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "dash",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.06,
+     0.06,
+     0.06
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "skid",
+    "row": 4,
+    "frames": 3,
+    "durations": [
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hang",
+    "row": 7,
+    "frames": 2,
+    "durations": [
+     0.3,
+     0.3
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "drop",
+    "row": 8,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "lost_delver": {
+  "sheet": "res://assets/sprites/enemies/topsoil_caves/lost_delver.png",
+  "archetype": "charger",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "run",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "telegraph",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "dash",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.06,
+     0.06,
+     0.06
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "skid",
+    "row": 4,
+    "frames": 3,
+    "durations": [
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hang",
+    "row": 7,
+    "frames": 2,
+    "durations": [
+     0.3,
+     0.3
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "drop",
+    "row": 8,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "rootbat_swarm": {
+  "sheet": "res://assets/sprites/enemies/topsoil_caves/rootbat_swarm.png",
+  "archetype": "flyer",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "fly",
+    "row": 0,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "telegraph",
+    "row": 1,
+    "frames": 2,
+    "durations": [
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "swoop",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.07,
+     0.07,
+     0.07
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 4,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "lamp_mole": {
+  "sheet": "res://assets/sprites/enemies/topsoil_caves/lamp_mole.png",
+  "archetype": "burrower",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "emerge",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.09,
+     0.09,
+     0.09,
+     0.09
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "exposed",
+    "row": 1,
+    "frames": 4,
+    "durations": [
+     0.15,
+     0.15,
+     0.15,
+     0.15
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "bite",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.07,
+     0.07,
+     0.07
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "submerge",
+    "row": 3,
+    "frames": 4,
+    "durations": [
+     0.09,
+     0.09,
+     0.09,
+     0.09
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "mound",
+    "row": 4,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "rumble",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 6,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 7,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "slimeling": {
+  "sheet": "res://assets/sprites/enemies/topsoil_caves/slimeling.png",
+  "archetype": "slime",
+  "size_class": "S",
+  "cell": [
+   32,
+   32
+  ],
+  "pivot": [
+   16,
+   31
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.2,
+     0.2,
+     0.2,
+     0.2
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "crouch",
+    "row": 1,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.25
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "hop",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.06,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "land",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.06,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.05,
+     0.15
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 5,
+    "frames": 6,
+    "durations": [
+     0.08,
+     0.08,
+     0.06,
+     0.1,
+     0.3,
+     0.3
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "spawn",
+    "row": 6,
+    "frames": 3,
+    "durations": [
+     0.08,
+     0.08,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "burrow_rat": {
+  "sheet": "res://assets/sprites/enemies/topsoil_caves/burrow_rat.png",
+  "archetype": "brawler",
+  "size_class": "S",
+  "cell": [
+   32,
+   32
+  ],
+  "pivot": [
+   16,
+   31
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "windup",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "strike",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.06,
+     0.06,
+     0.06
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "recover",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "ghost_rat": {
+  "sheet": "res://assets/sprites/enemies/topsoil_caves/ghost_rat.png",
+  "archetype": "flyer",
+  "size_class": "S",
+  "cell": [
+   32,
+   32
+  ],
+  "pivot": [
+   16,
+   31
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "fly",
+    "row": 0,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "telegraph",
+    "row": 1,
+    "frames": 2,
+    "durations": [
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "swoop",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.07,
+     0.07,
+     0.07
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 4,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "bramble_shaman": {
+  "sheet": "res://assets/sprites/enemies/topsoil_caves/bramble_shaman.png",
+  "archetype": "ranged",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "aim",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "release",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 5,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "crowned_gnawer": {
+  "sheet": "res://assets/sprites/enemies/topsoil_caves/crowned_gnawer.png",
+  "archetype": "summoner",
+  "size_class": "BOSS",
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   127
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "channel",
+    "row": 2,
+    "frames": 4,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "release",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "panic",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "intro",
+    "row": 7,
+    "frames": 8,
+    "durations": [
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "phase",
+    "row": 8,
+    "frames": 8,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "special",
+    "row": 9,
+    "frames": 14,
+    "durations": [
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "web_matron": {
+  "sheet": "res://assets/sprites/enemies/topsoil_caves/web_matron.png",
+  "archetype": "summoner",
+  "size_class": "BOSS",
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   127
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "channel",
+    "row": 2,
+    "frames": 4,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "release",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "panic",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "intro",
+    "row": 7,
+    "frames": 8,
+    "durations": [
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "phase",
+    "row": 8,
+    "frames": 8,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "special",
+    "row": 9,
+    "frames": 14,
+    "durations": [
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "moldmask_crone": {
+  "sheet": "res://assets/sprites/enemies/topsoil_caves/moldmask_crone.png",
+  "archetype": "ranged",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "aim",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "release",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 5,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "rock_golem": {
+  "sheet": "res://assets/sprites/enemies/stonebeds/rock_golem.png",
+  "archetype": "brute",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "windup",
+    "row": 2,
+    "frames": 4,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "slam",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.07,
+     0.07,
+     0.07
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "recover",
+    "row": 4,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "flinch",
+    "row": 5,
+    "frames": 1,
+    "durations": [
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 8,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "roar",
+    "row": 7,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "stone_mimic": {
+  "sheet": "res://assets/sprites/enemies/stonebeds/stone_mimic.png",
+  "archetype": "sentinel",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "dormant",
+    "row": 0,
+    "frames": 2,
+    "durations": [
+     0.5,
+     0.5
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "wake",
+    "row": 1,
+    "frames": 4,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "watch",
+    "row": 2,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "telegraph",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "attack",
+    "row": 4,
+    "frames": 3,
+    "durations": [
+     0.08,
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "disguise",
+    "row": 7,
+    "frames": 2,
+    "durations": [
+     0.15,
+     0.15
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "iron_sentinel": {
+  "sheet": "res://assets/sprites/enemies/stonebeds/iron_sentinel.png",
+  "archetype": "sentinel",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "dormant",
+    "row": 0,
+    "frames": 2,
+    "durations": [
+     0.5,
+     0.5
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "wake",
+    "row": 1,
+    "frames": 4,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "watch",
+    "row": 2,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "telegraph",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "attack",
+    "row": 4,
+    "frames": 3,
+    "durations": [
+     0.08,
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "disguise",
+    "row": 7,
+    "frames": 2,
+    "durations": [
+     0.15,
+     0.15
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "dust_wraith": {
+  "sheet": "res://assets/sprites/enemies/stonebeds/dust_wraith.png",
+  "archetype": "flyer",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "fly",
+    "row": 0,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "telegraph",
+    "row": 1,
+    "frames": 2,
+    "durations": [
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "swoop",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.07,
+     0.07,
+     0.07
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 4,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "geomancer": {
+  "sheet": "res://assets/sprites/enemies/stonebeds/geomancer.png",
+  "archetype": "ranged",
+  "size_class": "M",
+  "cell": [
+   48,
+   48
+  ],
+  "pivot": [
+   24,
+   47
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "aim",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "release",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 5,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "boulder_thrower": {
+  "sheet": "res://assets/sprites/enemies/stonebeds/boulder_thrower.png",
+  "archetype": "ranged",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "aim",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "release",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 5,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "quake_archer": {
+  "sheet": "res://assets/sprites/enemies/stonebeds/quake_archer.png",
+  "archetype": "ranged",
+  "size_class": "M",
+  "cell": [
+   48,
+   48
+  ],
+  "pivot": [
+   24,
+   47
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "aim",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "release",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 5,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "shard_master": {
+  "sheet": "res://assets/sprites/enemies/stonebeds/shard_master.png",
+  "archetype": "ranged",
+  "size_class": "M",
+  "cell": [
+   48,
+   48
+  ],
+  "pivot": [
+   24,
+   47
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "aim",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "release",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 5,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "golem_binder": {
+  "sheet": "res://assets/sprites/enemies/stonebeds/golem_binder.png",
+  "archetype": "summoner",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "channel",
+    "row": 2,
+    "frames": 4,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "release",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "panic",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "cave_assassin": {
+  "sheet": "res://assets/sprites/enemies/stonebeds/cave_assassin.png",
+  "archetype": "charger",
+  "size_class": "M",
+  "cell": [
+   48,
+   48
+  ],
+  "pivot": [
+   24,
+   47
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "run",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "telegraph",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "dash",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.06,
+     0.06,
+     0.06
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "skid",
+    "row": 4,
+    "frames": 3,
+    "durations": [
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "stone_stalker": {
+  "sheet": "res://assets/sprites/enemies/stonebeds/stone_stalker.png",
+  "archetype": "charger",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "run",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "telegraph",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "dash",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.06,
+     0.06,
+     0.06
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "skid",
+    "row": 4,
+    "frames": 3,
+    "durations": [
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hang",
+    "row": 7,
+    "frames": 2,
+    "durations": [
+     0.3,
+     0.3
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "drop",
+    "row": 8,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "deep_worm": {
+  "sheet": "res://assets/sprites/enemies/stonebeds/deep_worm.png",
+  "archetype": "burrower",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "emerge",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.09,
+     0.09,
+     0.09,
+     0.09
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "exposed",
+    "row": 1,
+    "frames": 4,
+    "durations": [
+     0.15,
+     0.15,
+     0.15,
+     0.15
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "bite",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.07,
+     0.07,
+     0.07
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "submerge",
+    "row": 3,
+    "frames": 4,
+    "durations": [
+     0.09,
+     0.09,
+     0.09,
+     0.09
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "mound",
+    "row": 4,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "rumble",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 6,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 7,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "pebble_crab": {
+  "sheet": "res://assets/sprites/enemies/stonebeds/pebble_crab.png",
+  "archetype": "bomber",
+  "size_class": "S",
+  "cell": [
+   32,
+   32
+  ],
+  "pivot": [
+   16,
+   31
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "move",
+    "row": 0,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "arm",
+    "row": 1,
+    "frames": 4,
+    "durations": [
+     0.22,
+     0.22,
+     0.22,
+     0.22
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "fizzle",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "ironclad_golem": {
+  "sheet": "res://assets/sprites/enemies/stonebeds/ironclad_golem.png",
+  "archetype": "brute",
+  "size_class": "XL",
+  "cell": [
+   96,
+   96
+  ],
+  "pivot": [
+   48,
+   95
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "windup",
+    "row": 2,
+    "frames": 4,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "slam",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.07,
+     0.07,
+     0.07
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "recover",
+    "row": 4,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "flinch",
+    "row": 5,
+    "frames": 1,
+    "durations": [
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 8,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "roar",
+    "row": 7,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "mimic_mother": {
+  "sheet": "res://assets/sprites/enemies/stonebeds/mimic_mother.png",
+  "archetype": "sentinel",
+  "size_class": "BOSS",
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   127
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "dormant",
+    "row": 0,
+    "frames": 2,
+    "durations": [
+     0.5,
+     0.5
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "wake",
+    "row": 1,
+    "frames": 4,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "watch",
+    "row": 2,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "telegraph",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "attack",
+    "row": 4,
+    "frames": 3,
+    "durations": [
+     0.08,
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "disguise",
+    "row": 7,
+    "frames": 2,
+    "durations": [
+     0.15,
+     0.15
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "intro",
+    "row": 8,
+    "frames": 8,
+    "durations": [
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "phase",
+    "row": 9,
+    "frames": 8,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "special",
+    "row": 10,
+    "frames": 14,
+    "durations": [
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "dust_lord": {
+  "sheet": "res://assets/sprites/enemies/stonebeds/dust_lord.png",
+  "archetype": "ranged",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "aim",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "release",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 5,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "shard_princess": {
+  "sheet": "res://assets/sprites/enemies/stonebeds/shard_princess.png",
+  "archetype": "brawler",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "windup",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "strike",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.06,
+     0.06,
+     0.06
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "recover",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "tunnel_tyrant": {
+  "sheet": "res://assets/sprites/enemies/stonebeds/tunnel_tyrant.png",
+  "archetype": "burrower",
+  "size_class": "BOSS",
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   127
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "emerge",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.09,
+     0.09,
+     0.09,
+     0.09
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "exposed",
+    "row": 1,
+    "frames": 4,
+    "durations": [
+     0.15,
+     0.15,
+     0.15,
+     0.15
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "bite",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.07,
+     0.07,
+     0.07
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "submerge",
+    "row": 3,
+    "frames": 4,
+    "durations": [
+     0.09,
+     0.09,
+     0.09,
+     0.09
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "mound",
+    "row": 4,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "rumble",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 6,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 7,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "intro",
+    "row": 8,
+    "frames": 8,
+    "durations": [
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "phase",
+    "row": 9,
+    "frames": 8,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "special",
+    "row": 10,
+    "frames": 14,
+    "durations": [
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "prism_golem": {
+  "sheet": "res://assets/sprites/enemies/crystal_caverns/prism_golem.png",
+  "archetype": "brute",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "windup",
+    "row": 2,
+    "frames": 4,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "slam",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.07,
+     0.07,
+     0.07
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "recover",
+    "row": 4,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "flinch",
+    "row": 5,
+    "frames": 1,
+    "durations": [
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 8,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "roar",
+    "row": 7,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "crystal_brute": {
+  "sheet": "res://assets/sprites/enemies/crystal_caverns/crystal_brute.png",
+  "archetype": "brute",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "windup",
+    "row": 2,
+    "frames": 4,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "slam",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.07,
+     0.07,
+     0.07
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "recover",
+    "row": 4,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "flinch",
+    "row": 5,
+    "frames": 1,
+    "durations": [
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 8,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "roar",
+    "row": 7,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "choral_wisp": {
+  "sheet": "res://assets/sprites/enemies/crystal_caverns/choral_wisp.png",
+  "archetype": "flyer",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "fly",
+    "row": 0,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "telegraph",
+    "row": 1,
+    "frames": 2,
+    "durations": [
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "swoop",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.07,
+     0.07,
+     0.07
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 4,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "crystal_mage": {
+  "sheet": "res://assets/sprites/enemies/crystal_caverns/crystal_mage.png",
+  "archetype": "ranged",
+  "size_class": "M",
+  "cell": [
+   48,
+   48
+  ],
+  "pivot": [
+   24,
+   47
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "aim",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "release",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 5,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "blink",
+    "row": 6,
+    "frames": 4,
+    "durations": [
+     0.07,
+     0.07,
+     0.07,
+     0.07
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "refraction": {
+  "sheet": "res://assets/sprites/enemies/crystal_caverns/refraction.png",
+  "archetype": "bomber",
+  "size_class": "S",
+  "cell": [
+   32,
+   32
+  ],
+  "pivot": [
+   16,
+   31
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "move",
+    "row": 0,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "arm",
+    "row": 1,
+    "frames": 4,
+    "durations": [
+     0.22,
+     0.22,
+     0.22,
+     0.22
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "fizzle",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "shard_thrower": {
+  "sheet": "res://assets/sprites/enemies/crystal_caverns/shard_thrower.png",
+  "archetype": "ranged",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "aim",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "release",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 5,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "prism_caller": {
+  "sheet": "res://assets/sprites/enemies/crystal_caverns/prism_caller.png",
+  "archetype": "summoner",
+  "size_class": "M",
+  "cell": [
+   48,
+   48
+  ],
+  "pivot": [
+   24,
+   47
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "channel",
+    "row": 2,
+    "frames": 4,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "release",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "panic",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "crystal_queen": {
+  "sheet": "res://assets/sprites/enemies/crystal_caverns/crystal_queen.png",
+  "archetype": "sentinel",
+  "size_class": "XL",
+  "cell": [
+   96,
+   96
+  ],
+  "pivot": [
+   48,
+   95
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "dormant",
+    "row": 0,
+    "frames": 2,
+    "durations": [
+     0.5,
+     0.5
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "wake",
+    "row": 1,
+    "frames": 4,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "watch",
+    "row": 2,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "telegraph",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "attack",
+    "row": 4,
+    "frames": 3,
+    "durations": [
+     0.08,
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "disguise",
+    "row": 7,
+    "frames": 2,
+    "durations": [
+     0.15,
+     0.15
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "crystal_spider": {
+  "sheet": "res://assets/sprites/enemies/crystal_caverns/crystal_spider.png",
+  "archetype": "charger",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "run",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "telegraph",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "dash",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.06,
+     0.06,
+     0.06
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "skid",
+    "row": 4,
+    "frames": 3,
+    "durations": [
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hang",
+    "row": 7,
+    "frames": 2,
+    "durations": [
+     0.3,
+     0.3
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "drop",
+    "row": 8,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "reflection": {
+  "sheet": "res://assets/sprites/enemies/crystal_caverns/reflection.png",
+  "archetype": "brawler",
+  "size_class": "M",
+  "cell": [
+   48,
+   48
+  ],
+  "pivot": [
+   24,
+   47
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "windup",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "strike",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.06,
+     0.06,
+     0.06
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "recover",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "crystal_larva_swarm": {
+  "sheet": "res://assets/sprites/enemies/crystal_caverns/crystal_larva_swarm.png",
+  "archetype": "slime",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.2,
+     0.2,
+     0.2,
+     0.2
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "crouch",
+    "row": 1,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.25
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "hop",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.06,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "land",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.06,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.05,
+     0.15
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 5,
+    "frames": 6,
+    "durations": [
+     0.08,
+     0.08,
+     0.06,
+     0.1,
+     0.3,
+     0.3
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "spawn",
+    "row": 6,
+    "frames": 3,
+    "durations": [
+     0.08,
+     0.08,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "prism_bat": {
+  "sheet": "res://assets/sprites/enemies/crystal_caverns/prism_bat.png",
+  "archetype": "flyer",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "fly",
+    "row": 0,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "telegraph",
+    "row": 1,
+    "frames": 2,
+    "durations": [
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "swoop",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.07,
+     0.07,
+     0.07
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 4,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "prismatic_reflection": {
+  "sheet": "res://assets/sprites/enemies/crystal_caverns/prismatic_reflection.png",
+  "archetype": "brawler",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "windup",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "strike",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.06,
+     0.06,
+     0.06
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "recover",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "wisp_choir": {
+  "sheet": "res://assets/sprites/enemies/crystal_caverns/wisp_choir.png",
+  "archetype": "flyer",
+  "size_class": "BOSS",
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   127
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "fly",
+    "row": 0,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "telegraph",
+    "row": 1,
+    "frames": 2,
+    "durations": [
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "swoop",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.07,
+     0.07,
+     0.07
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 4,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "intro",
+    "row": 5,
+    "frames": 8,
+    "durations": [
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "phase",
+    "row": 6,
+    "frames": 8,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "special",
+    "row": 7,
+    "frames": 14,
+    "durations": [
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "crystal_countess": {
+  "sheet": "res://assets/sprites/enemies/crystal_caverns/crystal_countess.png",
+  "archetype": "ranged",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "aim",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "release",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 5,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "forgotten_king_of_crystal": {
+  "sheet": "res://assets/sprites/enemies/crystal_caverns/forgotten_king_of_crystal.png",
+  "archetype": "brute",
+  "size_class": "BOSS",
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   127
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "windup",
+    "row": 2,
+    "frames": 4,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "slam",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.07,
+     0.07,
+     0.07
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "recover",
+    "row": 4,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "flinch",
+    "row": 5,
+    "frames": 1,
+    "durations": [
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 8,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "roar",
+    "row": 7,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "intro",
+    "row": 8,
+    "frames": 8,
+    "durations": [
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "phase",
+    "row": 9,
+    "frames": 8,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "special",
+    "row": 10,
+    "frames": 14,
+    "durations": [
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "mirror_twin": {
+  "sheet": "res://assets/sprites/enemies/crystal_caverns/mirror_twin.png",
+  "archetype": "brawler",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "windup",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "strike",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.06,
+     0.06,
+     0.06
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "recover",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "mushroom_knight": {
+  "sheet": "res://assets/sprites/enemies/fungal_deeps/mushroom_knight.png",
+  "archetype": "brawler",
+  "size_class": "M",
+  "cell": [
+   48,
+   48
+  ],
+  "pivot": [
+   24,
+   47
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "windup",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "strike",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.06,
+     0.06,
+     0.06
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "recover",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "block",
+    "row": 7,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "rot_troll": {
+  "sheet": "res://assets/sprites/enemies/fungal_deeps/rot_troll.png",
+  "archetype": "brute",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "windup",
+    "row": 2,
+    "frames": 4,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "slam",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.07,
+     0.07,
+     0.07
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "recover",
+    "row": 4,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "flinch",
+    "row": 5,
+    "frames": 1,
+    "durations": [
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 8,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "roar",
+    "row": 7,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "spore_priest": {
+  "sheet": "res://assets/sprites/enemies/fungal_deeps/spore_priest.png",
+  "archetype": "ranged",
+  "size_class": "M",
+  "cell": [
+   48,
+   48
+  ],
+  "pivot": [
+   24,
+   47
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "aim",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "release",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 5,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "mycelium_mage": {
+  "sheet": "res://assets/sprites/enemies/fungal_deeps/mycelium_mage.png",
+  "archetype": "ranged",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "aim",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "release",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 5,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "spore_thrower": {
+  "sheet": "res://assets/sprites/enemies/fungal_deeps/spore_thrower.png",
+  "archetype": "ranged",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "aim",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "release",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 5,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "cap_sniper": {
+  "sheet": "res://assets/sprites/enemies/fungal_deeps/cap_sniper.png",
+  "archetype": "ranged",
+  "size_class": "M",
+  "cell": [
+   48,
+   48
+  ],
+  "pivot": [
+   24,
+   47
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "aim",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "release",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 5,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "rotmother_cultist": {
+  "sheet": "res://assets/sprites/enemies/fungal_deeps/rotmother_cultist.png",
+  "archetype": "summoner",
+  "size_class": "M",
+  "cell": [
+   48,
+   48
+  ],
+  "pivot": [
+   24,
+   47
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "channel",
+    "row": 2,
+    "frames": 4,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "release",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "panic",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "fungal_queen": {
+  "sheet": "res://assets/sprites/enemies/fungal_deeps/fungal_queen.png",
+  "archetype": "sentinel",
+  "size_class": "BOSS",
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   127
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "dormant",
+    "row": 0,
+    "frames": 2,
+    "durations": [
+     0.5,
+     0.5
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "wake",
+    "row": 1,
+    "frames": 4,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "watch",
+    "row": 2,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "telegraph",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "attack",
+    "row": 4,
+    "frames": 3,
+    "durations": [
+     0.08,
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "disguise",
+    "row": 7,
+    "frames": 2,
+    "durations": [
+     0.15,
+     0.15
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "intro",
+    "row": 8,
+    "frames": 8,
+    "durations": [
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "phase",
+    "row": 9,
+    "frames": 8,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "special",
+    "row": 10,
+    "frames": 14,
+    "durations": [
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "rot_hound": {
+  "sheet": "res://assets/sprites/enemies/fungal_deeps/rot_hound.png",
+  "archetype": "charger",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "run",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "telegraph",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "dash",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.06,
+     0.06,
+     0.06
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "skid",
+    "row": 4,
+    "frames": 3,
+    "durations": [
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "cap_crawler": {
+  "sheet": "res://assets/sprites/enemies/fungal_deeps/cap_crawler.png",
+  "archetype": "charger",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "run",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "telegraph",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "dash",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.06,
+     0.06,
+     0.06
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "skid",
+    "row": 4,
+    "frames": 3,
+    "durations": [
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hang",
+    "row": 7,
+    "frames": 2,
+    "durations": [
+     0.3,
+     0.3
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "drop",
+    "row": 8,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "spore_wyrm": {
+  "sheet": "res://assets/sprites/enemies/fungal_deeps/spore_wyrm.png",
+  "archetype": "burrower",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "emerge",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.09,
+     0.09,
+     0.09,
+     0.09
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "exposed",
+    "row": 1,
+    "frames": 4,
+    "durations": [
+     0.15,
+     0.15,
+     0.15,
+     0.15
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "bite",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.07,
+     0.07,
+     0.07
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "submerge",
+    "row": 3,
+    "frames": 4,
+    "durations": [
+     0.09,
+     0.09,
+     0.09,
+     0.09
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "mound",
+    "row": 4,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "rumble",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 6,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 7,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "poison_cloud": {
+  "sheet": "res://assets/sprites/enemies/fungal_deeps/poison_cloud.png",
+  "archetype": "bomber",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "move",
+    "row": 0,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "arm",
+    "row": 1,
+    "frames": 4,
+    "durations": [
+     0.22,
+     0.22,
+     0.22,
+     0.22
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "fizzle",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "rotfather": {
+  "sheet": "res://assets/sprites/enemies/fungal_deeps/rotfather.png",
+  "archetype": "charger",
+  "size_class": "XL",
+  "cell": [
+   96,
+   96
+  ],
+  "pivot": [
+   48,
+   95
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "run",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "telegraph",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "dash",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.06,
+     0.06,
+     0.06
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "skid",
+    "row": 4,
+    "frames": 3,
+    "durations": [
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "great_sporeling": {
+  "sheet": "res://assets/sprites/enemies/fungal_deeps/great_sporeling.png",
+  "archetype": "slime",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.2,
+     0.2,
+     0.2,
+     0.2
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "crouch",
+    "row": 1,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.25
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "hop",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.06,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "land",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.06,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.05,
+     0.15
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 5,
+    "frames": 6,
+    "durations": [
+     0.08,
+     0.08,
+     0.06,
+     0.1,
+     0.3,
+     0.3
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "spawn",
+    "row": 6,
+    "frames": 3,
+    "durations": [
+     0.08,
+     0.08,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "mushroom_warlord": {
+  "sheet": "res://assets/sprites/enemies/fungal_deeps/mushroom_warlord.png",
+  "archetype": "brawler",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "windup",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "strike",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.06,
+     0.06,
+     0.06
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "recover",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "mycelium_prophet": {
+  "sheet": "res://assets/sprites/enemies/fungal_deeps/mycelium_prophet.png",
+  "archetype": "ranged",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "aim",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "release",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 5,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "rotmothers_hand": {
+  "sheet": "res://assets/sprites/enemies/fungal_deeps/rotmothers_hand.png",
+  "archetype": "charger",
+  "size_class": "BOSS",
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   127
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "run",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "telegraph",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "dash",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.06,
+     0.06,
+     0.06
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "skid",
+    "row": 4,
+    "frames": 3,
+    "durations": [
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hang",
+    "row": 7,
+    "frames": 2,
+    "durations": [
+     0.3,
+     0.3
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "drop",
+    "row": 8,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "intro",
+    "row": 9,
+    "frames": 8,
+    "durations": [
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "phase",
+    "row": 10,
+    "frames": 8,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "special",
+    "row": 11,
+    "frames": 14,
+    "durations": [
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "cinder_knight": {
+  "sheet": "res://assets/sprites/enemies/ash_halls/cinder_knight.png",
+  "archetype": "brawler",
+  "size_class": "M",
+  "cell": [
+   48,
+   48
+  ],
+  "pivot": [
+   24,
+   47
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "windup",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "strike",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.06,
+     0.06,
+     0.06
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "recover",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "slag_golem": {
+  "sheet": "res://assets/sprites/enemies/ash_halls/slag_golem.png",
+  "archetype": "brute",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "windup",
+    "row": 2,
+    "frames": 4,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "slam",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.07,
+     0.07,
+     0.07
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "recover",
+    "row": 4,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "flinch",
+    "row": 5,
+    "frames": 1,
+    "durations": [
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 8,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "roar",
+    "row": 7,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "ashen_ogre": {
+  "sheet": "res://assets/sprites/enemies/ash_halls/ashen_ogre.png",
+  "archetype": "brute",
+  "size_class": "XL",
+  "cell": [
+   96,
+   96
+  ],
+  "pivot": [
+   48,
+   95
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "windup",
+    "row": 2,
+    "frames": 4,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "slam",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.07,
+     0.07,
+     0.07
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "recover",
+    "row": 4,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "flinch",
+    "row": 5,
+    "frames": 1,
+    "durations": [
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 8,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "roar",
+    "row": 7,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "ember_wisp": {
+  "sheet": "res://assets/sprites/enemies/ash_halls/ember_wisp.png",
+  "archetype": "bomber",
+  "size_class": "S",
+  "cell": [
+   32,
+   32
+  ],
+  "pivot": [
+   16,
+   31
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "move",
+    "row": 0,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "arm",
+    "row": 1,
+    "frames": 4,
+    "durations": [
+     0.22,
+     0.22,
+     0.22,
+     0.22
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "fizzle",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "ash_pilgrim": {
+  "sheet": "res://assets/sprites/enemies/ash_halls/ash_pilgrim.png",
+  "archetype": "ranged",
+  "size_class": "M",
+  "cell": [
+   48,
+   48
+  ],
+  "pivot": [
+   24,
+   47
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "aim",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "release",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 5,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "soot_stalker": {
+  "sheet": "res://assets/sprites/enemies/ash_halls/soot_stalker.png",
+  "archetype": "ranged",
+  "size_class": "M",
+  "cell": [
+   48,
+   48
+  ],
+  "pivot": [
+   24,
+   47
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "aim",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "release",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 5,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "molten_archer": {
+  "sheet": "res://assets/sprites/enemies/ash_halls/molten_archer.png",
+  "archetype": "ranged",
+  "size_class": "M",
+  "cell": [
+   48,
+   48
+  ],
+  "pivot": [
+   24,
+   47
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "aim",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "release",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 5,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "firewhirl_adept": {
+  "sheet": "res://assets/sprites/enemies/ash_halls/firewhirl_adept.png",
+  "archetype": "ranged",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "aim",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "release",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 5,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "ember_cultist": {
+  "sheet": "res://assets/sprites/enemies/ash_halls/ember_cultist.png",
+  "archetype": "summoner",
+  "size_class": "M",
+  "cell": [
+   48,
+   48
+  ],
+  "pivot": [
+   24,
+   47
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "channel",
+    "row": 2,
+    "frames": 4,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "release",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "panic",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "smoke_shade": {
+  "sheet": "res://assets/sprites/enemies/ash_halls/smoke_shade.png",
+  "archetype": "flyer",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "fly",
+    "row": 0,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "telegraph",
+    "row": 1,
+    "frames": 2,
+    "durations": [
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "swoop",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.07,
+     0.07,
+     0.07
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 4,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "magma_hound": {
+  "sheet": "res://assets/sprites/enemies/ash_halls/magma_hound.png",
+  "archetype": "charger",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "run",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "telegraph",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "dash",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.06,
+     0.06,
+     0.06
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "skid",
+    "row": 4,
+    "frames": 3,
+    "durations": [
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "magma_worm": {
+  "sheet": "res://assets/sprites/enemies/ash_halls/magma_worm.png",
+  "archetype": "burrower",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "emerge",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.09,
+     0.09,
+     0.09,
+     0.09
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "exposed",
+    "row": 1,
+    "frames": 4,
+    "durations": [
+     0.15,
+     0.15,
+     0.15,
+     0.15
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "bite",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.07,
+     0.07,
+     0.07
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "submerge",
+    "row": 3,
+    "frames": 4,
+    "durations": [
+     0.09,
+     0.09,
+     0.09,
+     0.09
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "mound",
+    "row": 4,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "rumble",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 6,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 7,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "molten_knight": {
+  "sheet": "res://assets/sprites/enemies/ash_halls/molten_knight.png",
+  "archetype": "brawler",
+  "size_class": "XL",
+  "cell": [
+   96,
+   96
+  ],
+  "pivot": [
+   48,
+   95
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "windup",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "strike",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.06,
+     0.06,
+     0.06
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "recover",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "fire_lord": {
+  "sheet": "res://assets/sprites/enemies/ash_halls/fire_lord.png",
+  "archetype": "ranged",
+  "size_class": "XL",
+  "cell": [
+   96,
+   96
+  ],
+  "pivot": [
+   48,
+   95
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "aim",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "release",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 5,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "blink",
+    "row": 6,
+    "frames": 4,
+    "durations": [
+     0.07,
+     0.07,
+     0.07,
+     0.07
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "obsidian_king": {
+  "sheet": "res://assets/sprites/enemies/ash_halls/obsidian_king.png",
+  "archetype": "brute",
+  "size_class": "BOSS",
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   127
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "windup",
+    "row": 2,
+    "frames": 4,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "slam",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.07,
+     0.07,
+     0.07
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "recover",
+    "row": 4,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "flinch",
+    "row": 5,
+    "frames": 1,
+    "durations": [
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 8,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "roar",
+    "row": 7,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "intro",
+    "row": 8,
+    "frames": 8,
+    "durations": [
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "phase",
+    "row": 9,
+    "frames": 8,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "special",
+    "row": 10,
+    "frames": 14,
+    "durations": [
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "ash_wraith_lord": {
+  "sheet": "res://assets/sprites/enemies/ash_halls/ash_wraith_lord.png",
+  "archetype": "flyer",
+  "size_class": "XL",
+  "cell": [
+   96,
+   96
+  ],
+  "pivot": [
+   48,
+   95
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "fly",
+    "row": 0,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "telegraph",
+    "row": 1,
+    "frames": 2,
+    "durations": [
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "swoop",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.07,
+     0.07,
+     0.07
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 4,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "the_smoldering": {
+  "sheet": "res://assets/sprites/enemies/ash_halls/the_smoldering.png",
+  "archetype": "brute",
+  "size_class": "BOSS",
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   127
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "windup",
+    "row": 2,
+    "frames": 4,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "slam",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.07,
+     0.07,
+     0.07
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "recover",
+    "row": 4,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "flinch",
+    "row": 5,
+    "frames": 1,
+    "durations": [
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 8,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "roar",
+    "row": 7,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "intro",
+    "row": 8,
+    "frames": 8,
+    "durations": [
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14,
+     0.14
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "phase",
+    "row": 9,
+    "frames": 8,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "special",
+    "row": 10,
+    "frames": 14,
+    "durations": [
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "pale_echo": {
+  "sheet": "res://assets/sprites/enemies/the_mouth/pale_echo.png",
+  "archetype": "flyer",
+  "size_class": "M",
+  "cell": [
+   48,
+   48
+  ],
+  "pivot": [
+   24,
+   47
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "fly",
+    "row": 0,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "telegraph",
+    "row": 1,
+    "frames": 2,
+    "durations": [
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "swoop",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.07,
+     0.07,
+     0.07
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 4,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "unmade_man": {
+  "sheet": "res://assets/sprites/enemies/the_mouth/unmade_man.png",
+  "archetype": "brawler",
+  "size_class": "M",
+  "cell": [
+   48,
+   48
+  ],
+  "pivot": [
+   24,
+   47
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "windup",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "strike",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.06,
+     0.06,
+     0.06
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "recover",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "afterimage": {
+  "sheet": "res://assets/sprites/enemies/the_mouth/afterimage.png",
+  "archetype": "flyer",
+  "size_class": "M",
+  "cell": [
+   48,
+   48
+  ],
+  "pivot": [
+   24,
+   47
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "fly",
+    "row": 0,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "telegraph",
+    "row": 1,
+    "frames": 2,
+    "durations": [
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "swoop",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.07,
+     0.07,
+     0.07
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 4,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "smiling_sheet": {
+  "sheet": "res://assets/sprites/enemies/the_mouth/smiling_sheet.png",
+  "archetype": "flyer",
+  "size_class": "M",
+  "cell": [
+   48,
+   48
+  ],
+  "pivot": [
+   24,
+   47
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "fly",
+    "row": 0,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "telegraph",
+    "row": 1,
+    "frames": 2,
+    "durations": [
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "swoop",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.07,
+     0.07,
+     0.07
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 4,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "voidwarden": {
+  "sheet": "res://assets/sprites/enemies/the_mouth/voidwarden.png",
+  "archetype": "brawler",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "windup",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "strike",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.06,
+     0.06,
+     0.06
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "recover",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "silent_archivist": {
+  "sheet": "res://assets/sprites/enemies/the_mouth/silent_archivist.png",
+  "archetype": "ranged",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "aim",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "release",
+    "row": 3,
+    "frames": 2,
+    "durations": [
+     0.08,
+     0.08
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 5,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "blink",
+    "row": 6,
+    "frames": 4,
+    "durations": [
+     0.07,
+     0.07,
+     0.07,
+     0.07
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "hollow_paladin": {
+  "sheet": "res://assets/sprites/enemies/the_mouth/hollow_paladin.png",
+  "archetype": "brute",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "windup",
+    "row": 2,
+    "frames": 4,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "slam",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.07,
+     0.07,
+     0.07
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "recover",
+    "row": 4,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "flinch",
+    "row": 5,
+    "frames": 1,
+    "durations": [
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 8,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "roar",
+    "row": 7,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ },
+ "shattered_expeditioner": {
+  "sheet": "res://assets/sprites/enemies/the_mouth/shattered_expeditioner.png",
+  "archetype": "brawler",
+  "size_class": "L",
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   63
+  ],
+  "facing": "right",
+  "rows": [
+   {
+    "name": "idle",
+    "row": 0,
+    "frames": 4,
+    "durations": [
+     0.18,
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "walk",
+    "row": 1,
+    "frames": 6,
+    "durations": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "loop": true,
+    "hold_last": false
+   },
+   {
+    "name": "windup",
+    "row": 2,
+    "frames": 3,
+    "durations": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": true
+   },
+   {
+    "name": "strike",
+    "row": 3,
+    "frames": 3,
+    "durations": [
+     0.06,
+     0.06,
+     0.06
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "recover",
+    "row": 4,
+    "frames": 2,
+    "durations": [
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "hurt",
+    "row": 5,
+    "frames": 2,
+    "durations": [
+     0.1,
+     0.1
+    ],
+    "loop": false,
+    "hold_last": false
+   },
+   {
+    "name": "die",
+    "row": 6,
+    "frames": 6,
+    "durations": [
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12,
+     0.12
+    ],
+    "loop": false,
+    "hold_last": false
+   }
+  ]
+ }
+}
