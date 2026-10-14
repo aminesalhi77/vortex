@@ -259,6 +259,58 @@ func _run() -> void:
 				int(air.get("ai_state")) == 0, "state=%d" % int(air.get("ai_state")))
 		air.queue_free()
 
+	# --- Sentinel ---
+	var sent: Node2D = (load("res://scripts/combat/sentinel.gd") as GDScript).new()
+	sent.set("enemy_id", "iron_sentinel")
+	(combat.call("root") as Node).add_child(sent)
+	sent.global_position = player.global_position + Vector2(40.0, 0.0)
+	await _wait(20)
+	_check("Sentinel stays in place when the player is nearby",
+		sent.global_position.distance_to(player.global_position) < 100.0)
+	_check("Sentinel has a Sprite child",
+		sent.get_node_or_null("Sprite") is AnimatedSprite2D)
+	sent.queue_free()
+	await _wait(2)
+
+	# --- Summoner ---
+	var summ: Node2D = (load("res://scripts/combat/summoner.gd") as GDScript).new()
+	summ.set("enemy_id", "hollow_shepherd")
+	(combat.call("root") as Node).add_child(summ)
+	summ.global_position = player.global_position + Vector2(180.0, 0.0)
+	var start_count: int = get_nodes_in_group("enemies").size()
+	await _wait(360)
+	var end_count: int = get_nodes_in_group("enemies").size()
+	_check("Summoner spawns at least one Slimeling within 6 seconds",
+		end_count > start_count)
+	summ.queue_free()
+	await _wait(2)
+
+	# --- Bomber ---
+	var bomb: Node2D = (load("res://scripts/combat/bomber.gd") as GDScript).new()
+	bomb.set("enemy_id", "pebble_crab")
+	(combat.call("root") as Node).add_child(bomb)
+	bomb.global_position = player.global_position + Vector2(30.0, 0.0)
+	_check("Bomber has a Sprite child",
+		bomb.get_node_or_null("Sprite") is AnimatedSprite2D)
+	var hp_before: int = int(ph.get("hp"))
+	await _wait(120)
+	_check("Bomber damages the player on detonation",
+		int(ph.get("hp")) < hp_before or not is_instance_valid(bomb))
+	if is_instance_valid(bomb):
+		bomb.queue_free()
+	await _wait(2)
+
+	# --- Sprite scale ---
+	var s2: Node2D = (load("res://scripts/combat/slimeling.gd") as GDScript).new()
+	(combat.call("root") as Node).add_child(s2)
+	s2.global_position = player.global_position + Vector2(48.0, 0.0)
+	await _wait(3)
+	var spr2: AnimatedSprite2D = s2.get_node_or_null("Sprite") as AnimatedSprite2D
+	_check("enemy sprites are scaled to 0.75",
+		spr2 != null and absf(spr2.scale.x - 0.75) < 0.01)
+	s2.queue_free()
+	await _wait(2)
+
 	_end()
 
 

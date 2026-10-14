@@ -67,6 +67,7 @@ func _ready() -> void:
 	_sprite.name = "Sprite"
 	_sprite.sprite_frames = EnemySpriteFrames.build(ENEMY_ID)
 	_sprite.offset = EnemySpriteFrames.offset_for(ENEMY_ID)
+	_sprite.scale = Vector2(0.75, 0.75)
 	add_child(_sprite)
 	_play("idle")
 

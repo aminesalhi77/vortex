@@ -14,12 +14,11 @@ const BANDS := [-9999, 25, 140, 320]
 
 const BIOME_POOLS := {
 	"topsoil_caves":  ["slimeling", "fungal_grunt", "burrow_rat",
-					   "web_lurker", "lost_delver", "bone_thrower",
-					   "burrower_id", "flyer_id"],
+					   "web_lurker", "lost_delver", "bone_thrower"],
 	"verdant_hills":  ["hill_wolf", "alpha_wolf", "satchel_fox",
 					   "roadside_bandit", "bramble_archer"],
 	"stonebeds":      ["rock_golem", "iron_sentinel", "stone_stalker",
-					   "boulder_thrower", "deep_worm", "burrower_id",
+					   "boulder_thrower", "deep_worm",
 					   "sentinel_id"],
 	"crystal_caverns":["crystal_spider", "prism_bat", "crystal_brute",
 					   "shard_thrower", "summoner_id"],
@@ -31,14 +30,11 @@ const BIOME_POOLS := {
 					   "unmade_man"],
 }
 
-## Replace sentinel_id, summoner_id, bomber_id, burrower_id, flyer_id with
-## the actual ids picked in Step 0. The brute/flyer/burrower ids are not yet
-## in the sheets; they remain as placeholders for future archetypes.
+## Replace sentinel_id, summoner_id, bomber_id with
+## the actual ids picked in Step 0.
 const SENTINEL_ID := "iron_sentinel"
 const SUMMONER_ID := "hollow_shepherd"
 const BOMBER_ID := "pebble_crab"
-const BURROWER_ID := "burrower_id"
-const FLYER_ID := "flyer_id"
 
 var enabled: bool = true
 var _t: float = 3.0
@@ -95,10 +91,6 @@ func _resolve_placeholder(id: String) -> String:
 			return SUMMONER_ID
 		"bomber_id":
 			return BOMBER_ID
-		"burrower_id":
-			return BURROWER_ID
-		"flyer_id":
-			return FLYER_ID
 		_:
 			return id
 
