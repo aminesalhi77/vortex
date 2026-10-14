@@ -31,7 +31,7 @@ enum State { SURFACE, IDLE, DIG_DOWN, TRAVEL, EMERGE, WINDUP, STRIKE, RETREAT, H
 var hit_damage: int = 14
 var walk_speed: float = 180.0
 
-var ai_state: int = State.SURFACE
+var ai_state: int = State.IDLE
 
 var _sprite: AnimatedSprite2D = null
 var _state_t: float = 0.0
@@ -95,9 +95,9 @@ func _ai(delta: float) -> void:
 	_sprite.flip_h = facing < 0
 	match ai_state:
 		State.SURFACE:
-			_surface_ai()
+			_surface_ai(delta)
 		State.IDLE:
-			_idle_ai()
+			_idle_ai(delta)
 		State.DIG_DOWN:
 			_dig_down_ai()
 		State.TRAVEL:
@@ -114,7 +114,7 @@ func _ai(delta: float) -> void:
 			_hurt_ai()
 
 
-func _surface_ai() -> void:
+func _surface_ai(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, 0.0, 900.0 * delta)
 	if not _player_near():
 		return
@@ -123,7 +123,7 @@ func _surface_ai() -> void:
 	_play("dig")
 
 
-func _idle_ai() -> void:
+func _idle_ai(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, 0.0, 900.0 * delta)
 	if not _player_near():
 		return

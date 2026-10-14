@@ -22,6 +22,7 @@ const DIVE_TRIGGER := 150.0
 const DIVE_SPEED := 400.0
 const DIVE_TIME := 0.5
 const RETURN_SPEED := 200.0
+const SPOT_TIME := 0.4
 const HURT_TIME := 0.2
 const DIE_FALLBACK := 1.0
 

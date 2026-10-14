@@ -311,6 +311,51 @@ func _run() -> void:
 	s2.queue_free()
 	await _wait(2)
 
+	# --- Brute ---
+	var brute: Node2D = (load("res://scripts/combat/brute.gd") as GDScript).new()
+	brute.set("enemy_id", "rock_golem")
+	(combat.call("root") as Node).add_child(brute)
+	brute.global_position = player.global_position + Vector2(60.0, 0.0)
+	await _wait(20)
+	_check("Brute has a Sprite child",
+		brute.get_node_or_null("Sprite") is AnimatedSprite2D)
+	_check("Brute left IDLE when the player is near",
+		int(brute.get("ai_state")) != 0)
+	_check("Brute sprite is scaled to 0.75",
+		absf((brute.get_node("Sprite") as AnimatedSprite2D).scale.x - 0.75) < 0.01)
+	brute.queue_free()
+	await _wait(2)
+
+	# --- Flyer ---
+	var flyer: Node2D = (load("res://scripts/combat/flyer.gd") as GDScript).new()
+	flyer.set("enemy_id", "prism_bat")
+	(combat.call("root") as Node).add_child(flyer)
+	flyer.global_position = player.global_position + Vector2(100.0, -100.0)
+	await _wait(20)
+	_check("Flyer has a Sprite child",
+		flyer.get_node_or_null("Sprite") is AnimatedSprite2D)
+	_check("Flyer gravity is 0",
+		absf(float(flyer.get("gravity"))) < 0.01)
+	var y_before: float = flyer.global_position.y
+	await _wait(60)
+	_check("Flyer hovers at roughly constant height",
+		absf(flyer.global_position.y - y_before) < 50.0)
+	flyer.queue_free()
+	await _wait(2)
+
+	# --- Burrower ---
+	var burrow: Node2D = (load("res://scripts/combat/burrower.gd") as GDScript).new()
+	burrow.set("enemy_id", "deep_worm")
+	(combat.call("root") as Node).add_child(burrow)
+	burrow.global_position = player.global_position + Vector2(80.0, 0.0)
+	await _wait(20)
+	_check("Burrower has a Sprite child",
+		burrow.get_node_or_null("Sprite") is AnimatedSprite2D)
+	_check("Burrower left IDLE when the player is near",
+		int(burrow.get("ai_state")) != 0)
+	burrow.queue_free()
+	await _wait(2)
+
 	_end()
 
 

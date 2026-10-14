@@ -16,6 +16,23 @@ extends Node2D
 ## [{"id": "gel", "min": 1, "max": 3, "chance": 1.0}]
 var drops: Array = []
 
+static var _DROP_TABLES: Dictionary = {}
+
+static func _load_drop_tables() -> void:
+	if not _DROP_TABLES.is_empty():
+		return
+	if not FileAccess.file_exists("res://data/drop_tables.json"):
+		return
+	var f: FileAccess = FileAccess.open("res://data/drop_tables.json", FileAccess.READ)
+	var parsed: Variant = JSON.parse_string(f.get_as_text())
+	if parsed is Dictionary:
+		_DROP_TABLES = parsed
+
+func _enemy_id_for_drops() -> String:
+	if "enemy_id" in self:
+		return String(get("enemy_id"))
+	return ""
+
 var health: Health
 var velocity: Vector2 = Vector2.ZERO
 var on_floor: bool = false
@@ -35,6 +52,10 @@ func _ready() -> void:
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
 	Combat.register(self)
+	_load_drop_tables()
+	var id: String = _enemy_id_for_drops()
+	if _DROP_TABLES.has(id):
+		drops = _DROP_TABLES[id]
 
 
 func _exit_tree() -> void:
@@ -95,6 +116,15 @@ func _on_damaged(_info: DamageInfo, _dealt: int) -> void:
 func _on_died(_info: DamageInfo) -> void:
 	Combat.spawn_burst(global_position + Vector2(0.0, -box_size.y * 0.5), blood_color, 18, 120.0)
 	Combat.enemy_killed.emit(self, _roll_drops())
+	# Award renown for the kill
+	var renown: Node = get_node_or_null("/root/Renown")
+	if renown != null and renown.has_method("on_enemy_killed"):
+		var depth: int = 0
+		var world: Object = Combat.world
+		if world != null and world.has_method("get_surface_z"):
+			var tx: int = int(global_position.x / 16.0)
+			depth = world.call("get_surface_z", tx, 0) - int(global_position.y / 16.0)
+		renown.call("on_enemy_killed", max_hp, depth)
 	queue_free()
 
 

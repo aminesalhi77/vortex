@@ -1,0 +1,1560 @@
+{
+  "roadside_bandit": [
+    {
+      "id": "gel",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "bone",
+      "chance": 0.3,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "blightback_boar": [
+    {
+      "id": "bone",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "leather",
+      "chance": 0.25,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "hollow_farmer": [
+    {
+      "id": "gel",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "bone",
+      "chance": 0.3,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "hedge_hermit": [
+    {
+      "id": "bone",
+      "chance": 0.35,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "feather",
+      "chance": 0.2,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "moss_hood": [
+    {
+      "id": "bone",
+      "chance": 0.35,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "feather",
+      "chance": 0.2,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "bramble_archer": [
+    {
+      "id": "bone",
+      "chance": 0.35,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "feather",
+      "chance": 0.2,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "waylayer": [
+    {
+      "id": "bone",
+      "chance": 0.35,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "feather",
+      "chance": 0.2,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "dusk_cutthroat": [
+    {
+      "id": "bone",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "leather",
+      "chance": 0.25,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "satchel_fox": [
+    {
+      "id": "bone",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "leather",
+      "chance": 0.25,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "hill_wolf": [
+    {
+      "id": "bone",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "leather",
+      "chance": 0.25,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "thornbee_swarm": [
+    {
+      "id": "feather",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "silk",
+      "chance": 0.2,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "hollow_sheep": [
+    {
+      "id": "bone",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "leather",
+      "chance": 0.25,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "hollow_shepherd": [
+    {
+      "id": "silk",
+      "chance": 0.4,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "id": "bone",
+      "chance": 0.3,
+      "min": 1,
+      "max": 2
+    }
+  ],
+  "alpha_wolf": [
+    {
+      "id": "bone",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "leather",
+      "chance": 0.25,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "bandit_chief": [
+    {
+      "id": "iron_bar",
+      "chance": 0.35,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "bone",
+      "chance": 0.3,
+      "min": 1,
+      "max": 2
+    }
+  ],
+  "wandering_mage": [
+    {
+      "id": "bone",
+      "chance": 0.35,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "feather",
+      "chance": 0.2,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "druid_of_the_rot": [
+    {
+      "id": "silk",
+      "chance": 0.3,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "id": "spore_pod",
+      "chance": 0.25,
+      "min": 1,
+      "max": 2
+    }
+  ],
+  "cave_troll": [
+    {
+      "id": "iron_bar",
+      "chance": 0.35,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "bone",
+      "chance": 0.3,
+      "min": 1,
+      "max": 2
+    }
+  ],
+  "fungal_grunt": [
+    {
+      "id": "spore_pod",
+      "chance": 0.4,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "id": "gel",
+      "chance": 0.3,
+      "min": 1,
+      "max": 2
+    }
+  ],
+  "blind_prophet": [
+    {
+      "id": "bone",
+      "chance": 0.35,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "feather",
+      "chance": 0.2,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "spore_caller": [
+    {
+      "id": "silk",
+      "chance": 0.3,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "id": "spore_pod",
+      "chance": 0.25,
+      "min": 1,
+      "max": 2
+    }
+  ],
+  "bone_thrower": [
+    {
+      "id": "bone",
+      "chance": 0.5,
+      "min": 2,
+      "max": 4
+    },
+    {
+      "id": "skull",
+      "chance": 0.1,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "tunnel_scout": [
+    {
+      "id": "bone",
+      "chance": 0.35,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "feather",
+      "chance": 0.2,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "rat_lord": [
+    {
+      "id": "silk",
+      "chance": 0.3,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "id": "spore_pod",
+      "chance": 0.25,
+      "min": 1,
+      "max": 2
+    }
+  ],
+  "mother_slime": [
+    {
+      "id": "gel",
+      "chance": 1.0,
+      "min": 1,
+      "max": 3
+    }
+  ],
+  "web_lurker": [
+    {
+      "id": "silk",
+      "chance": 0.4,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "id": "bone",
+      "chance": 0.25,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "lost_delver": [
+    {
+      "id": "bone",
+      "chance": 0.35,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "leather",
+      "chance": 0.2,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "rootbat_swarm": [
+    {
+      "id": "feather",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "silk",
+      "chance": 0.2,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "lamp_mole": [
+    {
+      "id": "grub_chitin",
+      "chance": 0.35,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "id": "bone",
+      "chance": 0.3,
+      "min": 1,
+      "max": 2
+    }
+  ],
+  "slimeling": [
+    {
+      "id": "gel",
+      "chance": 1.0,
+      "min": 1,
+      "max": 3
+    }
+  ],
+  "burrow_rat": [
+    {
+      "id": "gel",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "bone",
+      "chance": 0.3,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "ghost_rat": [
+    {
+      "id": "feather",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "silk",
+      "chance": 0.2,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "bramble_shaman": [
+    {
+      "id": "bone",
+      "chance": 0.35,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "feather",
+      "chance": 0.2,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "crowned_gnawer": [
+    {
+      "id": "silk",
+      "chance": 0.3,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "id": "spore_pod",
+      "chance": 0.25,
+      "min": 1,
+      "max": 2
+    }
+  ],
+  "web_matron": [
+    {
+      "id": "silk",
+      "chance": 0.3,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "id": "spore_pod",
+      "chance": 0.25,
+      "min": 1,
+      "max": 2
+    }
+  ],
+  "moldmask_crone": [
+    {
+      "id": "bone",
+      "chance": 0.35,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "feather",
+      "chance": 0.2,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "rock_golem": [
+    {
+      "id": "stone",
+      "chance": 0.5,
+      "min": 2,
+      "max": 4
+    },
+    {
+      "id": "iron_bar",
+      "chance": 0.2,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "stone_mimic": [
+    {
+      "id": "iron_bar",
+      "chance": 0.3,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "id": "coal",
+      "chance": 0.4,
+      "min": 1,
+      "max": 3
+    }
+  ],
+  "iron_sentinel": [
+    {
+      "id": "iron_bar",
+      "chance": 0.5,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "coal",
+      "chance": 0.3,
+      "min": 1,
+      "max": 2
+    }
+  ],
+  "dust_wraith": [
+    {
+      "id": "feather",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "silk",
+      "chance": 0.2,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "geomancer": [
+    {
+      "id": "bone",
+      "chance": 0.35,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "feather",
+      "chance": 0.2,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "boulder_thrower": [
+    {
+      "id": "bone",
+      "chance": 0.35,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "feather",
+      "chance": 0.2,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "quake_archer": [
+    {
+      "id": "bone",
+      "chance": 0.35,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "feather",
+      "chance": 0.2,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "shard_master": [
+    {
+      "id": "bone",
+      "chance": 0.35,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "feather",
+      "chance": 0.2,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "golem_binder": [
+    {
+      "id": "silk",
+      "chance": 0.3,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "id": "spore_pod",
+      "chance": 0.25,
+      "min": 1,
+      "max": 2
+    }
+  ],
+  "cave_assassin": [
+    {
+      "id": "bone",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "leather",
+      "chance": 0.25,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "stone_stalker": [
+    {
+      "id": "bone",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "leather",
+      "chance": 0.25,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "deep_worm": [
+    {
+      "id": "grub_chitin",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "bone",
+      "chance": 0.3,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "pebble_crab": [
+    {
+      "id": "sulfur",
+      "chance": 0.5,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "gunpowder",
+      "chance": 0.3,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "ironclad_golem": [
+    {
+      "id": "iron_bar",
+      "chance": 0.35,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "bone",
+      "chance": 0.3,
+      "min": 1,
+      "max": 2
+    }
+  ],
+  "mimic_mother": [
+    {
+      "id": "iron_bar",
+      "chance": 0.3,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "id": "coal",
+      "chance": 0.4,
+      "min": 1,
+      "max": 3
+    }
+  ],
+  "dust_lord": [
+    {
+      "id": "bone",
+      "chance": 0.35,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "feather",
+      "chance": 0.2,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "shard_princess": [
+    {
+      "id": "gel",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "bone",
+      "chance": 0.3,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "tunnel_tyrant": [
+    {
+      "id": "grub_chitin",
+      "chance": 0.35,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "id": "bone",
+      "chance": 0.3,
+      "min": 1,
+      "max": 2
+    }
+  ],
+  "prism_golem": [
+    {
+      "id": "iron_bar",
+      "chance": 0.35,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "bone",
+      "chance": 0.3,
+      "min": 1,
+      "max": 2
+    }
+  ],
+  "crystal_brute": [
+    {
+      "id": "iron_bar",
+      "chance": 0.35,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "bone",
+      "chance": 0.3,
+      "min": 1,
+      "max": 2
+    }
+  ],
+  "choral_wisp": [
+    {
+      "id": "feather",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "silk",
+      "chance": 0.2,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "crystal_mage": [
+    {
+      "id": "bone",
+      "chance": 0.35,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "feather",
+      "chance": 0.2,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "refraction": [
+    {
+      "id": "sulfur",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "gunpowder",
+      "chance": 0.25,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "shard_thrower": [
+    {
+      "id": "bone",
+      "chance": 0.35,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "feather",
+      "chance": 0.2,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "prism_caller": [
+    {
+      "id": "silk",
+      "chance": 0.3,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "id": "spore_pod",
+      "chance": 0.25,
+      "min": 1,
+      "max": 2
+    }
+  ],
+  "crystal_queen": [
+    {
+      "id": "iron_bar",
+      "chance": 0.3,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "id": "coal",
+      "chance": 0.4,
+      "min": 1,
+      "max": 3
+    }
+  ],
+  "crystal_spider": [
+    {
+      "id": "bone",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "leather",
+      "chance": 0.25,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "reflection": [
+    {
+      "id": "gel",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "bone",
+      "chance": 0.3,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "crystal_larva_swarm": [
+    {
+      "id": "gel",
+      "chance": 1.0,
+      "min": 1,
+      "max": 3
+    }
+  ],
+  "prism_bat": [
+    {
+      "id": "crystal_shard",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "feather",
+      "chance": 0.3,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "prismatic_reflection": [
+    {
+      "id": "gel",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "bone",
+      "chance": 0.3,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "wisp_choir": [
+    {
+      "id": "feather",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "silk",
+      "chance": 0.2,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "crystal_countess": [
+    {
+      "id": "bone",
+      "chance": 0.35,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "feather",
+      "chance": 0.2,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "forgotten_king_of_crystal": [
+    {
+      "id": "iron_bar",
+      "chance": 0.35,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "bone",
+      "chance": 0.3,
+      "min": 1,
+      "max": 2
+    }
+  ],
+  "mirror_twin": [
+    {
+      "id": "gel",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "bone",
+      "chance": 0.3,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "mushroom_knight": [
+    {
+      "id": "gel",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "bone",
+      "chance": 0.3,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "rot_troll": [
+    {
+      "id": "iron_bar",
+      "chance": 0.35,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "bone",
+      "chance": 0.3,
+      "min": 1,
+      "max": 2
+    }
+  ],
+  "spore_priest": [
+    {
+      "id": "bone",
+      "chance": 0.35,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "feather",
+      "chance": 0.2,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "mycelium_mage": [
+    {
+      "id": "bone",
+      "chance": 0.35,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "feather",
+      "chance": 0.2,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "spore_thrower": [
+    {
+      "id": "bone",
+      "chance": 0.35,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "feather",
+      "chance": 0.2,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "cap_sniper": [
+    {
+      "id": "bone",
+      "chance": 0.35,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "feather",
+      "chance": 0.2,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "rotmother_cultist": [
+    {
+      "id": "silk",
+      "chance": 0.3,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "id": "spore_pod",
+      "chance": 0.25,
+      "min": 1,
+      "max": 2
+    }
+  ],
+  "fungal_queen": [
+    {
+      "id": "iron_bar",
+      "chance": 0.3,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "id": "coal",
+      "chance": 0.4,
+      "min": 1,
+      "max": 3
+    }
+  ],
+  "rot_hound": [
+    {
+      "id": "bone",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "leather",
+      "chance": 0.25,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "cap_crawler": [
+    {
+      "id": "bone",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "leather",
+      "chance": 0.25,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "spore_wyrm": [
+    {
+      "id": "grub_chitin",
+      "chance": 0.35,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "id": "bone",
+      "chance": 0.3,
+      "min": 1,
+      "max": 2
+    }
+  ],
+  "poison_cloud": [
+    {
+      "id": "sulfur",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "gunpowder",
+      "chance": 0.25,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "rotfather": [
+    {
+      "id": "bone",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "leather",
+      "chance": 0.25,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "great_sporeling": [
+    {
+      "id": "gel",
+      "chance": 1.0,
+      "min": 1,
+      "max": 3
+    }
+  ],
+  "mushroom_warlord": [
+    {
+      "id": "gel",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "bone",
+      "chance": 0.3,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "mycelium_prophet": [
+    {
+      "id": "bone",
+      "chance": 0.35,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "feather",
+      "chance": 0.2,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "rotmothers_hand": [
+    {
+      "id": "bone",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "leather",
+      "chance": 0.25,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "cinder_knight": [
+    {
+      "id": "gel",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "bone",
+      "chance": 0.3,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "slag_golem": [
+    {
+      "id": "iron_bar",
+      "chance": 0.35,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "bone",
+      "chance": 0.3,
+      "min": 1,
+      "max": 2
+    }
+  ],
+  "ashen_ogre": [
+    {
+      "id": "iron_bar",
+      "chance": 0.35,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "bone",
+      "chance": 0.3,
+      "min": 1,
+      "max": 2
+    }
+  ],
+  "ember_wisp": [
+    {
+      "id": "sulfur",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "gunpowder",
+      "chance": 0.25,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "ash_pilgrim": [
+    {
+      "id": "bone",
+      "chance": 0.35,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "feather",
+      "chance": 0.2,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "soot_stalker": [
+    {
+      "id": "bone",
+      "chance": 0.35,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "feather",
+      "chance": 0.2,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "molten_archer": [
+    {
+      "id": "bone",
+      "chance": 0.35,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "feather",
+      "chance": 0.2,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "firewhirl_adept": [
+    {
+      "id": "bone",
+      "chance": 0.35,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "feather",
+      "chance": 0.2,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "ember_cultist": [
+    {
+      "id": "silk",
+      "chance": 0.3,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "id": "spore_pod",
+      "chance": 0.25,
+      "min": 1,
+      "max": 2
+    }
+  ],
+  "smoke_shade": [
+    {
+      "id": "feather",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "silk",
+      "chance": 0.2,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "magma_hound": [
+    {
+      "id": "bone",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "leather",
+      "chance": 0.25,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "magma_worm": [
+    {
+      "id": "grub_chitin",
+      "chance": 0.35,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "id": "bone",
+      "chance": 0.3,
+      "min": 1,
+      "max": 2
+    }
+  ],
+  "molten_knight": [
+    {
+      "id": "gel",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "bone",
+      "chance": 0.3,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "fire_lord": [
+    {
+      "id": "bone",
+      "chance": 0.35,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "feather",
+      "chance": 0.2,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "obsidian_king": [
+    {
+      "id": "iron_bar",
+      "chance": 0.35,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "bone",
+      "chance": 0.3,
+      "min": 1,
+      "max": 2
+    }
+  ],
+  "ash_wraith_lord": [
+    {
+      "id": "feather",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "silk",
+      "chance": 0.2,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "the_smoldering": [
+    {
+      "id": "iron_bar",
+      "chance": 0.35,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "bone",
+      "chance": 0.3,
+      "min": 1,
+      "max": 2
+    }
+  ],
+  "pale_echo": [
+    {
+      "id": "feather",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "silk",
+      "chance": 0.2,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "unmade_man": [
+    {
+      "id": "gel",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "bone",
+      "chance": 0.3,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "afterimage": [
+    {
+      "id": "feather",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "silk",
+      "chance": 0.2,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "smiling_sheet": [
+    {
+      "id": "feather",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "silk",
+      "chance": 0.2,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "voidwarden": [
+    {
+      "id": "gel",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "bone",
+      "chance": 0.3,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "silent_archivist": [
+    {
+      "id": "bone",
+      "chance": 0.35,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "feather",
+      "chance": 0.2,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "hollow_paladin": [
+    {
+      "id": "iron_bar",
+      "chance": 0.35,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "bone",
+      "chance": 0.3,
+      "min": 1,
+      "max": 2
+    }
+  ],
+  "shattered_expeditioner": [
+    {
+      "id": "gel",
+      "chance": 0.4,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "bone",
+      "chance": 0.3,
+      "min": 1,
+      "max": 1
+    }
+  ]
+}
