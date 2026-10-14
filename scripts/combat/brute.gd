@@ -13,7 +13,9 @@ const IDS: Dictionary = {
 	"rock_golem": {"hp": 120, "damage": 22, "defense": 8, "box": Vector2(40.0, 56.0), "speed": 45.0, "reach": 60.0},
 }
 
-const AGGRO_RANGE := 300.0
+const AGGRO_RANGE := 700.0
+## Give-up range (1.6x notice): once aggroed, enemy chases until player is this far.
+const LOSE_RANGE := AGGRO_RANGE * 1.6
 const SPOT_TIME := 0.4
 const WINDUP_TIME := 0.5
 const SLAM_TIME := 0.25
@@ -122,7 +124,7 @@ func _spot_ai() -> void:
 
 
 func _chase_ai(delta: float) -> void:
-	if not _player_near():
+	if _player_far():
 		ai_state = State.IDLE
 		_state_t = 0.0
 		velocity.x = 0.0
@@ -174,7 +176,7 @@ func _hurt_ai() -> void:
 	velocity.x = 0.0
 	if _state_t < HURT_TIME:
 		return
-	if _player_near():
+	if not _player_far():
 		ai_state = State.CHASE
 		_play("walk")
 	else:
@@ -195,6 +197,13 @@ func _player_near() -> bool:
 	if pc == null:
 		return false
 	return pc.global_position.distance_to(global_position) <= AGGRO_RANGE
+
+
+func _player_far() -> bool:
+	var pc: Node2D = _player()
+	if pc == null:
+		return true
+	return pc.global_position.distance_to(global_position) > LOSE_RANGE
 
 
 func _face_player() -> void:

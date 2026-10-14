@@ -19,7 +19,9 @@ const IDS: Dictionary = {
 	"bone_thrower": {"hp": 30, "damage": 10, "defense": 0, "box": Vector2(26.0, 30.0), "speed": 50.0, "reach": 0.0},
 }
 
-const AGGRO_RANGE := 340.0
+const AGGRO_RANGE := 800.0
+## Give-up range (1.6x notice): once aggroed, enemy chases until player is this far.
+const LOSE_RANGE := AGGRO_RANGE * 1.6
 ## Shared 0.4 s "!" pause before the first attack (ENEMY_DESIGN §1).
 const SPOT_TIME := 0.4
 const PACE_MIN := 100.0
@@ -168,6 +170,13 @@ func _pace_ai(delta: float) -> void:
 	else:
 		velocity.x = 0.0
 		_play("idle")
+	# Give up if player is too far.
+	if _player_far():
+		ai_state = State.IDLE
+		_state_t = 0.0
+		velocity.x = 0.0
+		_play("idle")
+		return
 	# Check fire cooldown.
 	_state_t += delta
 	if _state_t >= FIRE_COOLDOWN:
@@ -226,7 +235,7 @@ func _hurt_ai() -> void:
 	velocity.x = 0.0
 	if _state_t < HURT_TIME:
 		return
-	if _player_near():
+	if not _player_far():
 		ai_state = State.PACE
 		_play("walk")
 	else:
@@ -247,6 +256,13 @@ func _player_near() -> bool:
 	if pc == null:
 		return false
 	return pc.global_position.distance_to(global_position) <= AGGRO_RANGE
+
+
+func _player_far() -> bool:
+	var pc: Node2D = _player()
+	if pc == null:
+		return true
+	return pc.global_position.distance_to(global_position) > LOSE_RANGE
 
 
 func _face_player() -> void:

@@ -19,7 +19,9 @@ const ENEMY_ID := "slimeling"
 const BOX := Vector2(28.0, 28.0)
 
 ## Aggro radius in pixels: a player this close starts the next hop early.
-const AGGRO_RANGE := 260.0
+const AGGRO_RANGE := 700.0
+## Give-up range (1.6x notice): once aggroed, enemy chases until player is this far.
+const LOSE_RANGE := AGGRO_RANGE * 1.6
 ## How long the crouch wind-up plays before the hop launches (seconds).
 const CROUCH_TIME := 0.25
 ## How long the landing squash plays before the next idle (seconds).
@@ -177,6 +179,13 @@ func _player_close() -> bool:
 	if pc == null or bool(pc.get("dead")):
 		return false
 	return pc.global_position.distance_to(global_position) <= AGGRO_RANGE
+
+
+func _player_far() -> bool:
+	var pc: Node2D = Combat.player_combat
+	if pc == null or bool(pc.get("dead")):
+		return true
+	return pc.global_position.distance_to(global_position) > LOSE_RANGE
 
 
 func _on_damaged(info: DamageInfo, dealt: int) -> void:

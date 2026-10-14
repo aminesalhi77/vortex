@@ -51,27 +51,6 @@ func run(grid: WorldGrid) -> void:
 		z = _run(col, z, surf - WC.WALL_TOP_GAP, Constants.T_DIRT_WALL)	# [rock, surf - gap) Topsoil
 		z = _run(col, z, h, Constants.WALL_NONE)				# [surf - gap, h) open to the sky
 		out.append_array(col)
-
-	# Phase 2 — clear the wall behind open air (carved caves, ravines), found
-	# with grid.tiles.find() so the GDScript loop runs once per air cell below
-	# the surface only, never once per cell of the world. find() skips every
-	# solid run at memcpy speed.
-	var floor_z := WC.WALL_FLOOR_Z
-	var gap := WC.WALL_TOP_GAP
-	for cx2 in grid.width:
-		var base := cx2 * h
-		var surf2: int = grid.surface[cx2]
-		var cursor := base + floor_z
-		var limit := base + surf2 - gap
-		while true:
-			var i: int = grid.tiles.find(0, cursor)
-			if i < 0 or i >= limit:
-				break
-			var z2 := i - base
-			var x2 := cx2 - grid.half_width
-			if not _enclosed(grid, x2, z2):
-				out[i] = 0
-			cursor = i + 1
 	grid.walls = out
 
 
@@ -88,21 +67,3 @@ func _run(col: PackedByteArray, z: int, until: int, wall: int) -> int:
 	var src2: PackedByteArray = _runs[wall]
 	col.append_array(src2.slice(0, until - z))
 	return until
-
-
-# True when a solid tile sits within WALL_ENCLOSE_RADIUS columns on BOTH the
-# left and the right at the same z. Horizontal-only: a two-sided test, so open
-# caves and ravine middles stay wall-free while narrow carved tunnels get a wall.
-func _enclosed(grid: WorldGrid, x: int, z: int) -> bool:
-	var r := WC.WALL_ENCLOSE_RADIUS
-	var left := false
-	for i in range(1, r + 1):
-		if Constants.is_solid(grid.get_tile(x - i, z)):
-			left = true
-			break
-	if not left:
-		return false
-	for i in range(1, r + 1):
-		if Constants.is_solid(grid.get_tile(x + i, z)):
-			return true
-	return false

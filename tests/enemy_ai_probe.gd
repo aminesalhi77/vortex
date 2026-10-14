@@ -169,7 +169,7 @@ func _run() -> void:
 		int(near.get("ai_state")) == 1, "state=%d" % int(near.get("ai_state")))
 	near.queue_free()
 
-	var far: Node2D = _spawn(player.global_position + Vector2(600.0, 0.0), true)
+	var far: Node2D = _spawn(player.global_position + Vector2(1200.0, 0.0), true)
 	await _wait(4)
 	var far_state: int = int(far.get("ai_state"))
 	await _wait(120)

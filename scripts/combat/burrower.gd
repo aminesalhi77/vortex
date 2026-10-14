@@ -13,7 +13,9 @@ const IDS: Dictionary = {
 	"deep_worm": {"hp": 50, "damage": 14, "defense": 2, "box": Vector2(40.0, 20.0), "speed": 180.0},
 }
 
-const AGGRO_RANGE := 320.0
+const AGGRO_RANGE := 700.0
+## Give-up range (1.6x notice): once aggroed, enemy chases until player is this far.
+const LOSE_RANGE := AGGRO_RANGE * 1.6
 const TRAVEL_SPEED := 180.0
 const WINDUP_TIME := 0.3
 const STRIKE_TIME := 0.15
@@ -196,7 +198,7 @@ func _hurt_ai() -> void:
 	velocity = Vector2.ZERO
 	if _state_t < HURT_TIME:
 		return
-	if _player_near():
+	if not _player_far():
 		ai_state = State.DIG_DOWN
 		_play("dig")
 	else:
@@ -232,6 +234,13 @@ func _player_near() -> bool:
 	if pc == null:
 		return false
 	return pc.global_position.distance_to(global_position) <= AGGRO_RANGE
+
+
+func _player_far() -> bool:
+	var pc: Node2D = _player()
+	if pc == null:
+		return true
+	return pc.global_position.distance_to(global_position) > LOSE_RANGE
 
 
 func _face_player() -> void:

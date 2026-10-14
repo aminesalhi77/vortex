@@ -13,7 +13,9 @@ const IDS: Dictionary = {
 	"prism_bat": {"hp": 30, "damage": 12, "defense": 0, "box": Vector2(26.0, 20.0), "speed": 120.0},
 }
 
-const AGGRO_RANGE := 300.0
+const AGGRO_RANGE := 800.0
+## Give-up range (1.6x notice): once aggroed, enemy chases until player is this far.
+const LOSE_RANGE := AGGRO_RANGE * 1.6
 const HOVER_HEIGHT := 90.0
 const HOVER_SPEED := 120.0
 const DIVE_TRIGGER := 150.0
@@ -168,7 +170,7 @@ func _hurt_ai() -> void:
 	if _state_t < HURT_TIME:
 		return
 	var pc: Node2D = _player()
-	if pc != null and _player_near():
+	if pc != null and not _player_far():
 		ai_state = State.HOVER
 		_play("fly")
 	else:
@@ -189,6 +191,13 @@ func _player_near() -> bool:
 	if pc == null:
 		return false
 	return pc.global_position.distance_to(global_position) <= AGGRO_RANGE
+
+
+func _player_far() -> bool:
+	var pc: Node2D = _player()
+	if pc == null:
+		return true
+	return pc.global_position.distance_to(global_position) > LOSE_RANGE
 
 
 func _face_player() -> void:
