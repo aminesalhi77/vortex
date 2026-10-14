@@ -14,7 +14,8 @@ const BANDS := [-9999, 25, 140, 320]
 
 const BIOME_POOLS := {
 	"topsoil_caves":  ["slimeling", "fungal_grunt", "burrow_rat",
-					   "web_lurker", "lost_delver", "bone_thrower"],
+					   "web_lurker", "lost_delver", "bone_thrower",
+					   "prism_bat", "deep_worm"],
 	"verdant_hills":  ["hill_wolf", "alpha_wolf", "satchel_fox",
 					   "roadside_bandit", "bramble_archer"],
 	"stonebeds":      ["rock_golem", "iron_sentinel", "stone_stalker",
@@ -23,11 +24,11 @@ const BIOME_POOLS := {
 	"crystal_caverns":["crystal_spider", "prism_bat", "crystal_brute",
 					   "shard_thrower", "summoner_id"],
 	"fungal_deeps":   ["mushroom_knight", "cap_crawler", "rot_hound",
-					   "spore_thrower", "bomber_id"],
+					   "spore_thrower", "bomber_id", "rock_golem"],
 	"ash_halls":      ["magma_hound", "ember_wisp", "cinder_knight",
-					   "molten_archer", "slag_golem"],
+					   "molten_archer", "slag_golem", "rock_golem", "prism_bat"],
 	"the_mouth":      ["pale_echo", "voidwarden", "afterimage",
-					   "unmade_man"],
+					   "unmade_man", "deep_worm"],
 }
 
 ## Replace sentinel_id, summoner_id, bomber_id with
@@ -35,6 +36,9 @@ const BIOME_POOLS := {
 const SENTINEL_ID := "iron_sentinel"
 const SUMMONER_ID := "hollow_shepherd"
 const BOMBER_ID := "pebble_crab"
+const BRUTE_ID := "rock_golem"
+const FLYER_ID := "prism_bat"
+const BURROWER_ID := "deep_worm"
 
 var enabled: bool = true
 var _t: float = 3.0
@@ -79,6 +83,12 @@ func _process(delta: float) -> void:
 				spawn_summoner(id, spawn_at)
 			"bomber":
 				spawn_bomber(id, spawn_at)
+			"brute":
+				spawn_brute(id, spawn_at)
+			"flyer":
+				spawn_flyer(id, spawn_at)
+			"burrower":
+				spawn_burrower(id, spawn_at)
 			_:
 				push_error("[EnemySpawner] unknown archetype '%s' for id '%s'" % [archetype, id])
 
@@ -205,6 +215,39 @@ func spawn_bomber(id: String, at: Vector2) -> Node2D:
 	Combat.root().add_child(b)
 	b.global_position = at
 	return b
+
+
+func spawn_brute(id: String, at: Vector2) -> Node2D:
+	if not EnemySpriteFrames.has_enemy(id):
+		push_error("[EnemySpawner] no sheet for '%s' — is the enemy pack installed?" % id)
+		return null
+	var n: Node2D = (load("res://scripts/combat/brute.gd") as GDScript).new()
+	n.enemy_id = id
+	Combat.root().add_child(n)
+	n.global_position = at
+	return n
+
+
+func spawn_flyer(id: String, at: Vector2) -> Node2D:
+	if not EnemySpriteFrames.has_enemy(id):
+		push_error("[EnemySpawner] no sheet for '%s' — is the enemy pack installed?" % id)
+		return null
+	var n: Node2D = (load("res://scripts/combat/flyer.gd") as GDScript).new()
+	n.enemy_id = id
+	Combat.root().add_child(n)
+	n.global_position = at
+	return n
+
+
+func spawn_burrower(id: String, at: Vector2) -> Node2D:
+	if not EnemySpriteFrames.has_enemy(id):
+		push_error("[EnemySpawner] no sheet for '%s' — is the enemy pack installed?" % id)
+		return null
+	var n: Node2D = (load("res://scripts/combat/burrower.gd") as GDScript).new()
+	n.enemy_id = id
+	Combat.root().add_child(n)
+	n.global_position = at
+	return n
 
 
 func find_spawn_cell(around: Vector2) -> Variant:
