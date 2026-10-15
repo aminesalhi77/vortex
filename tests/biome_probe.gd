@@ -529,6 +529,7 @@ func _budget_and_map(g: WorldGrid) -> void:
 	_region_checks(g)
 	_bias_checks(g)
 	_arena_checks()
+	_b19_check(g)
 	_map_checks(g)
 
 
@@ -846,3 +847,10 @@ func _underground_checks(g: WorldGrid) -> void:
 	_set_piece_checks(g)
 	_rift_checks(g)
 	_ore_checks(g)
+
+func _b19_check(g: WorldGrid) -> void:
+	var total := 0
+	for p: String in g.pass_order:
+		if p.begins_with("biome") or p == "heightmap" or p == "sky_islands" or p == "underground_regions" or p == "layer_pockets" or p == "set_pieces" or p == "hum_rifts" or p == "biome_convert" or p == "biome_roots":
+			total += int(g.pass_times_ms.get(p, 0))
+	_check("B19", "biome_layout", total < BUDGET_MS, "biome passes together < %d ms on Medium (measured %.0f ms)" % [BUDGET_MS, float(total)])
