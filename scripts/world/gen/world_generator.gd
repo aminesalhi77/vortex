@@ -19,6 +19,8 @@ const PASS_SCRIPTS: Array[Script] = [
 	preload("res://scripts/world/gen/passes/p06_biome_layout.gd"),
 	preload("res://scripts/world/gen/passes/p02_heightmap.gd"),
 	preload("res://scripts/world/gen/passes/p03_layer_lines.gd"),
+	# Task 14c: the 4 x 4 biome grid, from the frame only (before any tiles).
+	preload("res://scripts/world/gen/passes/p07_biome_grid.gd"),
 	preload("res://scripts/world/gen/passes/p04_fill_columns.gd"),
 	preload("res://scripts/world/gen/passes/p05_bedrock.gd"),
 	# Phase 3 — ores, gems, topsoil pockets (task 14b). Run BEFORE caves so

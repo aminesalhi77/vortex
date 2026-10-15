@@ -102,6 +102,22 @@ func layer_name_at(x: int, z: int) -> String:
 	return WorldGenConfig.LAYER_NAMES[grid.layer_at(x, z)]
 
 
+# Biome num at a tile (data/biomes.json "num", task 14c), O(1) from the 4 x 4
+# biome grid. WorldGenConfig.BIOME_NONE where nothing is painted (below the
+# topsoil until task 14d). Music, backgrounds, enemy pools, weather and the
+# runtime effects of task 14l read this.
+func biome_at(x: int, z: int) -> int:
+	return grid.biome_at(x, z)
+
+
+# The biome's string id ("frostreach"), or "" for BIOME_NONE.
+func biome_id_at(x: int, z: int) -> String:
+	var n := biome_at(x, z)
+	if n == WorldGenConfig.BIOME_NONE:
+		return ""
+	return BiomeData.id_of(n)
+
+
 # Surface biome id of a column. Until task 14c every column is 0 (verdant).
 func surface_biome_at(x: int) -> int:
 	return int(grid.biome[clampi(x, min_x, max_x) + _half_width])

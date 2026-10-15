@@ -41,6 +41,15 @@ var top_solid: PackedInt32Array = PackedInt32Array()		# highest non-air tile (pa
 var carve_limits: PackedInt32Array = PackedInt32Array()	# CaveCarver.top_limits() cache
 var layer_lines: Array[PackedInt32Array] = []				# 5 arrays of boundary Z
 
+# Biome grid (tasks 14c/14d): one byte per BIOME_CELL x BIOME_CELL block of
+# tiles, value = biome num (data/biomes.json), BIOME_NONE where no biome has
+# been painted. Column-major like tiles: index = cx * cell_h + cz, with
+# cx = (x - min_x) / CELL and cz = z / CELL. Rebuilt with the world from the
+# seed; never saved. `biome` (above) stays the per-COLUMN surface biome.
+var biome_cells: PackedByteArray = PackedByteArray()
+var cell_w: int = 0
+var cell_h: int = 0
+
 # Plans and records (filled by later tasks).
 var plans: Dictionary = {}			# pass name -> plan data
 var plan_hashes: Dictionary = {}	# pass name -> sha256 hex
@@ -133,6 +142,14 @@ func get_meta_bits(x: int, z: int) -> int:
 	if not in_bounds(x, z):
 		return 0
 	return meta[(x + half_width) * height + z]
+
+
+# Biome num at a tile, from the grid; BIOME_NONE when nothing is painted there
+# (or the grid has not been built, e.g. a run with biome_grid switched off).
+func biome_at(x: int, z: int) -> int:
+	if biome_cells.is_empty() or not in_bounds(x, z):
+		return WorldGenConfig.BIOME_NONE
+	return biome_cells[((x - min_x) / WorldGenConfig.BIOME_CELL) * cell_h + z / WorldGenConfig.BIOME_CELL]
 
 
 func cave_category(x: int, z: int) -> int:
