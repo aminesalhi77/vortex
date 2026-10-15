@@ -5,6 +5,17 @@ const PI := 3.14159
 # Surface Z per column: rolling hills (+-25), rare mountains (up to +170) and
 # valleys (down to -45), and a flat 13-tile spawn at x = 0 that eases into the
 # hills. 1D noise, sampled once per column.
+#
+# Task 14c: when biome_layout has run, each column's height comes from its
+# surface biome's terrain shape in data/biomes.json ("hills", "flat", "dunes",
+# "ridged" = Greyspire Crags, "coast" = the sea floor), and two neighbouring
+# biomes blend over BIOME_HEIGHT_BLEND columns, so a Crag rises out of the hills
+# instead of standing like a wall. The Crags replace 14a's random mountains;
+# valleys stay, but only wholly inside a Verdant span. Crag and Coast spans are
+# recorded in plan.features exactly like 14a's mountains, because W4 holds every
+# other column within +-HILL_AMPLITUDE. With biome_layout switched off this pass
+# is exactly the 14a heightmap.
+
 
 
 
@@ -12,9 +23,13 @@ func _init() -> void:
 	super("heightmap", 1)
 
 
+func prepare(world_seed: int) -> void:
+	seed = GenRng.pass_seed(world_seed, "heightmap")
+
+
 func run(grid: WorldGrid) -> void:
-	var hills := make_noise(1, WorldGenConfig.HILL_PERIOD, 3)
-	var bumps := make_noise(2, WorldGenConfig.HILL_DETAIL_PERIOD, 2)
+	var hills := make_noise(1, WorldGenConfig.HILL_PERIOD)
+	var bumps := make_noise(2, WorldGenConfig.HILL_DETAIL_PERIOD)
 	var crags := make_noise(3, 24.0, 2)
 
 	var height := PackedFloat32Array()
@@ -26,8 +41,13 @@ func run(grid: WorldGrid) -> void:
 		height[cx] = h * WorldGenConfig.HILL_AMPLITUDE
 
 	var features: Array = []
-	_add_features(grid, height, crags, true, features)
-	_add_features(grid, height, crags, false, features)
+	var layout: Dictionary = grid.plans.get("biome_layout", {})
+	if layout.is_empty():
+		_add_features(grid, height, crags, true, features)
+		_add_features(grid, height, crags, false, features)
+	else:
+		_biome_heights(grid, height, hills, bumps, crags, layout["spans"], features)
+		_add_features(grid, height, crags, false, features, BiomeData.num_of(WorldGenConfig.BIOME_VALLEY_HOST))
 
 	# Flat spawn: x -6..+6 share the height at x = 0, then ease back into the
 	# hills over SPAWN_BLEND tiles on each side.
@@ -45,12 +65,12 @@ func run(grid: WorldGrid) -> void:
 		grid.surface[cx] = clampi(WorldGenConfig.SEA_LEVEL + roundi(height[cx]), WorldGenConfig.SURFACE_MIN, WorldGenConfig.SURFACE_MAX)
 
 	# features: [centre x, half width, height (+ mountain / - valley)]
-	grid.plans["heightmap"] = {"flat_z": WorldGenConfig.SEA_LEVEL + int(flat), "features": features}
+	grid.plans["heightmap"] = {"flat_z": WorldGenConfig.SEA_LEVEL + int(flat), "features": features, "biomes": not layout.is_empty()}
 
 
 # Mountains (up) or valleys (down). Feature i uses its own sub-seed, so the
 # count can change without moving the others. Kept away from spawn.
-func _add_features(grid: WorldGrid, height: PackedFloat32Array, crags: FastNoiseLite, mountains: bool, features: Array) -> void:
+func _add_features(grid: WorldGrid, height: PackedFloat32Array, crags: FastNoiseLite, mountains: bool, features: Array, only_biome: int = -1) -> void:
 	var per_1000: float = WorldGenConfig.MOUNTAINS_PER_1000 if mountains else WorldGenConfig.VALLEYS_PER_1000
 	var count := roundi(float(grid.width) / 1000.0 * per_1000)
 	var salt := 100 if mountains else 200
@@ -68,86 +88,99 @@ func _add_features(grid: WorldGrid, height: PackedFloat32Array, crags: FastNoise
 		var half := w / 2
 		var lo := grid.min_x + half + 1
 		var hi := grid.max_x - half - 1
-		var cx_feat := 0
+		if lo >= hi:
+			continue
+		var cx_feat: int = 0
 		var placed := false
 		for attempt in 8:
 			cx_feat = r.randi_range(lo, hi)
-			if absi(cx_feat) - half > WorldGenConfig.SPAWN_FEATURE_GUARD:
+			if absi(cx_feat) - half > WorldGenConfig.SPAWN_FEATURE_GUARD \
+					and (only_biome < 0 or _all_biome(grid, cx_feat - half, cx_feat + half, only_biome)):
 				placed = true
 				break
 		if not placed:
 			continue
-		features.append([cx_feat, half, int(amount)])
-		for x in range(cx_feat - half, cx_feat + half + 1):
-			var t := float(x - cx_feat) / float(half)
-			var bump := (1.0 - t * t)
+		var cx0 := cx_feat - half
+		var cx1 := cx_feat + half
+		for x in range(cx0, cx1 + 1):
+			var t := clampf(float(x - cx0) / float(w), 0.0, 1.0)
+			var bump := 1.0 - t * t
 			bump *= bump
 			var shape := amount * bump
 			if mountains:
 				# Crags only near the top, so slopes stay walkable.
 				shape += crags.get_noise_1d(float(x)) * 10.0 * bump * bump
 			height[x + grid.half_width] += shape
+		features.append([cx_feat, half, roundi(amount)])
 
 
-# Per-column height from surface biome, with 120-tile cross-blends.
-func _biome_heights(grid: WorldGrid, height: PackedFloat32Array, hills: FastNoiseLite, bumps: FastNoiseLite, crags: FastNoiseLite, spans: Array, features: Array) -> void:
-	var blend := WorldGenConfig.BIOME_HEIGHT_BLEND
-	var prev_n := -1
-	var prev_base := 0.0
-	var prev_amp := 1.0
-	var prev_shape := ""
-	var prev_end := grid.min_x - 1
-	for s: Array in spans:
-		var n := int(s[0])
-		var x0 := int(s[1])
-		var x1 := int(s[2])
-		var e := BiomeData.by_num(n)
-		var t: Dictionary = e["terrain"]
-		var base := float(t["base"])
-		var amp := float(t["amp"])
-		var shape := str(t["shape"])
-		if prev_n >= 0:
-			var mid := prev_end + blend
-			var taper := blend * 2
-			for x in range(prev_end + 1, x1 + 1):
-				if x >= mid + taper:
-					break
-				var tfrac := clampf(float(x - mid) / float(taper), 0.0, 1.0) if taper > 0 else 1.0
-				var w := 0.5 - 0.5 * cos(PI * tfrac)
-				var h_b := _shape(grid, x, hills, bumps, crags, prev_base, prev_amp, prev_shape)
-				var h_n := _shape(grid, x, hills, bumps, crags, base, amp, shape)
-				var cx := x + grid.half_width
-				if cx >= 0 and cx < grid.width:
-					height[cx] = lerpf(h_b, h_n, w)
-			prev_end = mid
-		var start := prev_end + 1
-		for x in range(start, x1 + 1):
-			var cx := x + grid.half_width
-			if cx >= 0 and cx < grid.width:
-				height[cx] = _shape(grid, x, hills, bumps, crags, base, amp, shape)
-		if shape == "coast" or shape == "ridged":
-			var half_w := (x1 - x0) / 2 + 20
-			features.append([x0 + half_w, half_w, base])
-		prev_n = n
-		prev_base = base
-		prev_amp = amp
-		prev_shape = shape
-		prev_end = x1
+static func _all_biome(grid: WorldGrid, x0: int, x1: int, num: int) -> bool:
+	for x in range(x0, x1 + 1):
+		if not grid.in_x(x) or int(grid.biome[x + grid.half_width]) != num:
+			return false
+	return true
 
 
-static func _shape(grid: WorldGrid, x: int, hills: FastNoiseLite, bumps: FastNoiseLite, crags: FastNoiseLite, base: float, amp: float, shape: String) -> float:
-	var n := hills.get_noise_1d(float(x) * WorldGenConfig.HILL_PERIOD)
+func _biome_heights(grid: WorldGrid, height: PackedFloat32Array, hills: FastNoiseLite, bumps: FastNoiseLite,
+		crags: FastNoiseLite, spans: Array, features: Array) -> void:
+	var hb := WorldGenConfig.BIOME_HEIGHT_BLEND / 2
+	for i in spans.size():
+		var s: Array = spans[i]
+		var e := BiomeData.by_num(int(s[0]))
+		for x in range(int(s[1]), int(s[2]) + 1):
+			height[x + grid.half_width] = _shape(e, x, int(s[1]), int(s[2]), grid, hills, bumps, crags)
+	for i in range(spans.size() - 1):
+		var a: Array = spans[i]
+		var b: Array = spans[i + 1]
+		var ea := BiomeData.by_num(int(a[0]))
+		var eb := BiomeData.by_num(int(b[0]))
+		var xb := int(b[1])
+		for x in range(maxi(xb - hb, grid.min_x), mini(xb + hb, grid.max_x + 1)):
+			var t := smoothstep(float(xb - hb), float(xb + hb), float(x))
+			var ha := _shape(ea, x, int(a[1]), int(a[2]), grid, hills, bumps, crags)
+			var hbv := _shape(eb, x, int(b[1]), int(b[2]), grid, hills, bumps, crags)
+			height[x + grid.half_width] = lerpf(ha, hbv, t)
+	for s2: Array in spans:
+		var e2 := BiomeData.by_num(int(s2[0]))
+		var ter: Dictionary = e2["terrain"]
+		if not WorldGenConfig.BIOME_FEATURE_SHAPES.has(str(ter["shape"])):
+			continue
+		var lo := 1 << 30
+		var hi := -(1 << 30)
+		for x in range(maxi(int(s2[1]) - hb, grid.min_x), mini(int(s2[2]) + hb, grid.max_x) + 1):
+			if absf(height[x + grid.half_width]) > WorldGenConfig.HILL_AMPLITUDE:
+				lo = mini(lo, x)
+				hi = maxi(hi, x)
+		if hi >= lo:
+			features.append([(lo + hi) / 2, (hi - lo + 1) / 2 + 1, roundi(float(ter["base"]))])
+
+
+func _shape(e: Dictionary, x: int, x0: int, x1: int, grid: WorldGrid,
+		hills: FastNoiseLite, bumps: FastNoiseLite, crags: FastNoiseLite) -> float:
+	var ter: Dictionary = e["terrain"]
+	var shape := str(ter["shape"])
+	var base := float(ter["base"])
+	var amp := float(ter["amp"])
+	var period := maxf(float(ter.get("period", WorldGenConfig.HILL_PERIOD)), 1.0)
+	var k := WorldGenConfig.HILL_PERIOD / period
+	var fx := float(x) * k
+	var n := hills.get_noise_1d(fx) * (1.0 - WorldGenConfig.HILL_DETAIL_SHARE) \
+		+ bumps.get_noise_1d(fx) * WorldGenConfig.HILL_DETAIL_SHARE
+	var amp_cap := WorldGenConfig.HILL_AMPLITUDE
 	match shape:
+		"flat", "hills":
+			return clampf(base + amp * n, -amp_cap, amp_cap)
 		"dunes":
-			n = absi(n)
+			return clampf(base + amp * (0.6 - absf(n) * 1.2), -amp_cap, amp_cap)
 		"ridged":
-			n = pow(maxf(0.0, n), 1.25)
-		"flat":
-			n *= 0.18
-		_:
-			pass
-	var b := bumps.get_noise_1d(float(x) * WorldGenConfig.HILL_DETAIL_PERIOD) * WorldGenConfig.HILL_DETAIL_SHARE
-	var r := 0.0
-	if shape == "ridged":
-		r = crags.get_noise_1d(float(x)) * 10.0
-	return base + (n + b + r) * amp
+			var t := clampf(float(x - x0) / float(maxi(x1 - x0, 1)), 0.0, 1.0)
+			var env := pow(sin(PI * t), 0.6)
+			var r := 1.0 - absf(hills.get_noise_1d(fx * 0.55 + 7919.0))
+			r *= r
+			return (base + amp * r) * env + crags.get_noise_1d(float(x)) * 10.0 * env * env
+		"coast":
+			var w := float(maxi(x1 - x0, 1))
+			var t2 := float(x1 - x) / w if x0 <= grid.min_x else float(x - x0) / w
+			t2 = clampf(t2, 0.0, 1.0)
+			return base * smoothstep(0.0, 0.6, t2) + bumps.get_noise_1d(float(x)) * 2.0
+	return base + amp * n
