@@ -34,6 +34,22 @@ const UNDERGROUND_VOID := Color(0.020, 0.020, 0.031)  # #050508
 const FADE_SPEED := 2.5  # per second, ≈0.4s to traverse
 const CROSSFADE_TIME := 0.6
 
+## Fallback colours when a biome backdrop is missing. Keyed by
+## WorldGenConfig layer index, plus -1 for "above the surface" (sky).
+const LAYER_FALLBACK := {
+	-1: Color(0.45, 0.65, 0.90),   # sky (surface + above)
+	0:  Color(0.34, 0.24, 0.16),   # Topsoil (brown dirt)
+	1:  Color(0.22, 0.21, 0.24),   # Stonebeds (grey stone)
+	2:  Color(0.28, 0.22, 0.38),   # Crystal (purple)
+	3:  Color(0.30, 0.20, 0.30),   # Fungal (dark magenta)
+	4:  Color(0.28, 0.14, 0.10),   # Ash (dark red)
+	5:  Color(0.05, 0.03, 0.10),   # Mouth (near black),
+}
+
+## Look up the fallback colour for a given world layer.
+static func _fallback_for_layer(layer: int) -> Color:
+	return LAYER_FALLBACK.get(layer, LAYER_FALLBACK[-1])
+
 # Horizontal scroll rate as a fraction of CAMERA movement — and camera movement
 # only. It is deliberately not a function of player.facing, player.scale or any
 # movement direction: standing still and turning must never shift the backdrop.
@@ -458,9 +474,45 @@ func paint_procedural(into: Control) -> void:
 		return
 	_width = into.size.x
 	_height = into.size.y
+	# If the current biome has no art loaded, we're in fallback mode.
+	# Underground: use layer-appropriate solid colour instead of sky gradient.
+	# Above ground: keep the procedural sky (gradient + sun + clouds).
+	var has_art: bool = _textures.has(_current_biome)
+	if not has_art:
+		var depth: int = 0
+		if _player != null and _world != null:
+			var tile: Vector2 = _player.get_tile_pos()
+			var px: int = int(floor(tile.x))
+			var pz: int = int(_player.current_z)
+			depth = int(_world.get_surface_z(px, 0)) - pz
+		# Depth < 6 is surface band (sky). Depth >= 6 is underground.
+		if depth >= 6:
+			# Underground: determine layer from depth and use fallback colour.
+			var layer: int = _layer_from_depth(depth)
+			var fallback: Color = _fallback_for_layer(layer)
+			into.draw_rect(Rect2(0.0, 0.0, _width, _height), fallback, false, _proc_alpha)
+			return
+	# Surface or has art: draw the procedural sky as before.
 	_draw_gradient(into)
 	_draw_sun(into)
 	_draw_clouds(into)
+
+
+# Determine the world layer from depth (tiles below surface).
+# Matches DEPTH_BANDS: [6, 120, 600, 1400, 2400, 3200]
+func _layer_from_depth(depth: int) -> int:
+	if depth < 120:
+		return 0  # Topsoil
+	elif depth < 600:
+		return 1  # Stonebeds
+	elif depth < 1400:
+		return 2  # Crystal
+	elif depth < 2400:
+		return 3  # Fungal
+	elif depth < 3200:
+		return 4  # Ash
+	else:
+		return 5  # Mouth
 
 
 # Vertical band across the top of the screen: deep blue overhead easing into a
