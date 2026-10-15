@@ -154,6 +154,50 @@ const T_FUNGAL_WALL := 94
 const T_ASH_WALL := 95
 const T_VOID_WALL := 96
 
+# --- Biome blocks (tasks 14c/14d). ids 97-106, append-only. ---
+# Every one already has art in assets/tiles/vortex/ and a smooth piece sheet in
+# assets/tiles/smooth/ (the 121-block catalog); 14c only gives them tile ids so
+# world generation can place them.
+#
+# BLOCK ID CEILING: WorldRenderer packs nine block ids into one int for the
+# smooth-block memo, 7 bits each (SMOOTH_KEY_BITS), so a block id must stay
+# <= 126 (127 is what T_AIR masks to). 107-126 are left free for future
+# blocks. Walls never enter that path, so wall ids start at 127.
+const T_FLOWER_GRASS := 97
+const T_CRACKED_STONE := 98
+const T_COBBLESTONE := 99
+const T_AETHER_GRASS := 100
+const T_AETHER_SOIL := 101
+const T_SKYSTONE := 102
+const T_SKYSTONE_BRICK := 103
+const T_STARBRASS_PLATE := 104
+const T_SUNGLASS := 105
+const T_RAIN_CLOUD := 106
+const MAX_BLOCK_ID := 126
+
+# --- Biome walls (tasks 14c/14d). ids 127-146, append-only. ---
+# Backdrop-only, exactly like 90-96. Art: cline_tasks/art_tools/make_biome_tiles.py.
+const T_SANDSTONE_WALL := 127
+const T_HARDENED_SAND_WALL := 128
+const T_SNOW_WALL := 129
+const T_ICE_WALL := 130
+const T_ICE_STONE_WALL := 131
+const T_SLATE_WALL := 132
+const T_GRANITE_WALL := 133
+const T_LIMESTONE_WALL := 134
+const T_MARBLE_WALL := 135
+const T_BASALT_WALL := 136
+const T_OBSIDIAN_WALL := 137
+const T_MUD_WALL := 138
+const T_CLAY_WALL := 139
+const T_CRACKED_STONE_WALL := 140
+const T_COBBLESTONE_WALL := 141
+const T_MOSS_STONE_WALL := 142
+const T_AETHER_SOIL_WALL := 143
+const T_SKYSTONE_WALL := 144
+const T_SKYSTONE_BRICK_WALL := 145
+const T_STARBRASS_WALL := 146
+
 # A wall cell holds a T_*_WALL id. WALL_NONE encodes into WorldGrid.walls as 0,
 # exactly as T_AIR does in tiles.
 const WALL_NONE := T_AIR
@@ -166,6 +210,24 @@ const WORLD_LAYER_TILES: Array[int] = [
 	T_HARDENED_SAND, T_SANDSTONE, T_ICE, T_ICE_STONE, T_MYCELIUM, T_SPORE_SOIL,
 	T_FUNGAL_STEM, T_FUNGAL_CAP, T_MARBLE, T_GLOWING_QUARTZ, T_AMETHYST, T_GEODE,
 	T_ASH, T_OBSIDIAN_BLOCK, T_VOID_CRYSTAL, T_IMPOSSIBLE, T_WELL_STONE, T_SPORE_BLOCK,
+]
+
+# Blocks the biome passes place (14c/14d). Kept apart from WORLD_LAYER_TILES,
+# which cave_probe pins at exactly 38 entries (ids 32-69).
+const BIOME_TILES: Array[int] = [
+	T_FLOWER_GRASS, T_CRACKED_STONE, T_COBBLESTONE, T_AETHER_GRASS, T_AETHER_SOIL,
+	T_SKYSTONE, T_SKYSTONE_BRICK, T_STARBRASS_PLATE, T_SUNGLASS, T_RAIN_CLOUD,
+]
+
+# Every background wall id (90-96, then 127+). is_wall() reads this.
+const WALL_IDS: Array[int] = [
+	T_DIRT_WALL, T_STONE_WALL, T_DARK_STONE_WALL, T_CRYSTAL_WALL, T_FUNGAL_WALL,
+	T_ASH_WALL, T_VOID_WALL,
+	T_SANDSTONE_WALL, T_HARDENED_SAND_WALL, T_SNOW_WALL, T_ICE_WALL, T_ICE_STONE_WALL,
+	T_SLATE_WALL, T_GRANITE_WALL, T_LIMESTONE_WALL, T_MARBLE_WALL, T_BASALT_WALL,
+	T_OBSIDIAN_WALL, T_MUD_WALL, T_CLAY_WALL, T_CRACKED_STONE_WALL, T_COBBLESTONE_WALL,
+	T_MOSS_STONE_WALL, T_AETHER_SOIL_WALL, T_SKYSTONE_WALL, T_SKYSTONE_BRICK_WALL,
+	T_STARBRASS_WALL,
 ]
 
 # --- Sun / lighting ---
@@ -311,6 +373,38 @@ const PALETTES := {
 	T_FUNGAL_WALL:		{ "top": Color(0.220, 0.200, 0.150), "side": Color(0.132, 0.120, 0.090) },
 	T_ASH_WALL:		{ "top": Color(0.200, 0.170, 0.165), "side": Color(0.120, 0.102, 0.099) },
 	T_VOID_WALL:		{ "top": Color(0.450, 0.330, 0.560), "side": Color(0.270, 0.198, 0.336) },
+	# Biome blocks (14c/14d): the average colour of each tile's art.
+	T_FLOWER_GRASS:	{ "top": Color(0.373, 0.398, 0.183), "side": Color(0.231, 0.247, 0.113) },
+	T_CRACKED_STONE:	{ "top": Color(0.370, 0.370, 0.430), "side": Color(0.229, 0.229, 0.267) },
+	T_COBBLESTONE:	{ "top": Color(0.341, 0.341, 0.397), "side": Color(0.211, 0.211, 0.246) },
+	T_AETHER_GRASS:	{ "top": Color(0.326, 0.517, 0.575), "side": Color(0.202, 0.321, 0.357) },
+	T_AETHER_SOIL:	{ "top": Color(0.409, 0.469, 0.590), "side": Color(0.254, 0.291, 0.366) },
+	T_SKYSTONE:	{ "top": Color(0.362, 0.442, 0.573), "side": Color(0.225, 0.274, 0.355) },
+	T_SKYSTONE_BRICK:	{ "top": Color(0.351, 0.433, 0.565), "side": Color(0.218, 0.268, 0.350) },
+	T_STARBRASS_PLATE:	{ "top": Color(0.730, 0.559, 0.200), "side": Color(0.452, 0.346, 0.124) },
+	T_SUNGLASS:	{ "top": Color(0.835, 0.648, 0.222), "side": Color(0.518, 0.402, 0.138) },
+	T_RAIN_CLOUD:	{ "top": Color(0.503, 0.554, 0.650), "side": Color(0.312, 0.344, 0.403) },
+	# Biome walls (14c/14d): the average colour of each wall's art (make_biome_tiles.py --palettes).
+	T_SANDSTONE_WALL:	{ "top": Color(0.419, 0.323, 0.202), "side": Color(0.252, 0.194, 0.121) },
+	T_HARDENED_SAND_WALL:	{ "top": Color(0.499, 0.399, 0.250), "side": Color(0.299, 0.239, 0.150) },
+	T_SNOW_WALL:	{ "top": Color(0.481, 0.514, 0.572), "side": Color(0.288, 0.308, 0.343) },
+	T_ICE_WALL:	{ "top": Color(0.410, 0.525, 0.582), "side": Color(0.246, 0.315, 0.349) },
+	T_ICE_STONE_WALL:	{ "top": Color(0.214, 0.214, 0.254), "side": Color(0.128, 0.128, 0.152) },
+	T_SLATE_WALL:	{ "top": Color(0.159, 0.170, 0.195), "side": Color(0.095, 0.102, 0.117) },
+	T_GRANITE_WALL:	{ "top": Color(0.338, 0.269, 0.273), "side": Color(0.203, 0.161, 0.164) },
+	T_LIMESTONE_WALL:	{ "top": Color(0.382, 0.351, 0.294), "side": Color(0.229, 0.211, 0.176) },
+	T_MARBLE_WALL:	{ "top": Color(0.471, 0.471, 0.503), "side": Color(0.283, 0.283, 0.302) },
+	T_BASALT_WALL:	{ "top": Color(0.156, 0.156, 0.183), "side": Color(0.094, 0.094, 0.110) },
+	T_OBSIDIAN_WALL:	{ "top": Color(0.101, 0.075, 0.185), "side": Color(0.061, 0.045, 0.111) },
+	T_MUD_WALL:	{ "top": Color(0.181, 0.134, 0.092), "side": Color(0.109, 0.080, 0.055) },
+	T_CLAY_WALL:	{ "top": Color(0.402, 0.281, 0.229), "side": Color(0.241, 0.168, 0.138) },
+	T_CRACKED_STONE_WALL:	{ "top": Color(0.221, 0.221, 0.260), "side": Color(0.133, 0.133, 0.156) },
+	T_COBBLESTONE_WALL:	{ "top": Color(0.204, 0.204, 0.241), "side": Color(0.123, 0.123, 0.144) },
+	T_MOSS_STONE_WALL:	{ "top": Color(0.189, 0.208, 0.217), "side": Color(0.114, 0.125, 0.130) },
+	T_AETHER_SOIL_WALL:	{ "top": Color(0.244, 0.282, 0.359), "side": Color(0.147, 0.169, 0.215) },
+	T_SKYSTONE_WALL:	{ "top": Color(0.209, 0.265, 0.364), "side": Color(0.125, 0.159, 0.218) },
+	T_SKYSTONE_BRICK_WALL:	{ "top": Color(0.205, 0.260, 0.355), "side": Color(0.123, 0.156, 0.213) },
+	T_STARBRASS_WALL:	{ "top": Color(0.449, 0.332, 0.106), "side": Color(0.269, 0.199, 0.063) },
 }
 
 # --- Naming ---
@@ -428,6 +522,10 @@ const HARDNESS := {
 	T_RESONANCE_ORE: 1.50, T_GHOST_IRON: 1.50, T_BONE_BLOCK: 0.60, T_SULFUR: 1.00,
 	T_SUNSTONE: 1.80, T_VOIDSTONE_SHARD: 2.40, T_RUBY: 1.80, T_SAPPHIRE: 1.50,
 	T_EMERALD: 1.60, T_TOPAZ: 1.50, T_ONYX: 2.40, T_MOONSTONE: 1.50,
+	# Biome blocks (14c/14d), from data/blocks_catalog.json.
+	T_FLOWER_GRASS: 0.30, T_CRACKED_STONE: 0.70, T_COBBLESTONE: 0.90,
+	T_AETHER_GRASS: 0.40, T_AETHER_SOIL: 0.40, T_SKYSTONE: 1.20, T_SKYSTONE_BRICK: 1.20,
+	T_STARBRASS_PLATE: 1.50, T_SUNGLASS: 0.30, T_RAIN_CLOUD: 0.30,
 }
 
 
@@ -464,6 +562,8 @@ const MIN_TIER := {
 	T_AETHER: 8, T_SUNSTONE: 8, T_VOIDSTONE_SHARD: 8, T_ONYX: 8,
 	# Hand-mined deposits.
 	T_FOSSIL: 0, T_SALT: 0, T_BONE_BLOCK: 0,
+	# Biome blocks (14c/14d): the catalog's tier.
+	T_SKYSTONE: 1, T_SKYSTONE_BRICK: 1, T_STARBRASS_PLATE: 2,
 }
 const TIER_NAMES := [
 	"Hand", "Wooden", "Copper", "Iron", "Gold",
@@ -565,6 +665,43 @@ const TILE_BY_NAME: Dictionary = {
 	"T_TOPAZ": 87,
 	"T_ONYX": 88,
 	"T_MOONSTONE": 89,
+	"T_DIRT_WALL": 90,
+	"T_STONE_WALL": 91,
+	"T_DARK_STONE_WALL": 92,
+	"T_CRYSTAL_WALL": 93,
+	"T_FUNGAL_WALL": 94,
+	"T_ASH_WALL": 95,
+	"T_VOID_WALL": 96,
+	"T_FLOWER_GRASS": 97,
+	"T_CRACKED_STONE": 98,
+	"T_COBBLESTONE": 99,
+	"T_AETHER_GRASS": 100,
+	"T_AETHER_SOIL": 101,
+	"T_SKYSTONE": 102,
+	"T_SKYSTONE_BRICK": 103,
+	"T_STARBRASS_PLATE": 104,
+	"T_SUNGLASS": 105,
+	"T_RAIN_CLOUD": 106,
+	"T_SANDSTONE_WALL": 127,
+	"T_HARDENED_SAND_WALL": 128,
+	"T_SNOW_WALL": 129,
+	"T_ICE_WALL": 130,
+	"T_ICE_STONE_WALL": 131,
+	"T_SLATE_WALL": 132,
+	"T_GRANITE_WALL": 133,
+	"T_LIMESTONE_WALL": 134,
+	"T_MARBLE_WALL": 135,
+	"T_BASALT_WALL": 136,
+	"T_OBSIDIAN_WALL": 137,
+	"T_MUD_WALL": 138,
+	"T_CLAY_WALL": 139,
+	"T_CRACKED_STONE_WALL": 140,
+	"T_COBBLESTONE_WALL": 141,
+	"T_MOSS_STONE_WALL": 142,
+	"T_AETHER_SOIL_WALL": 143,
+	"T_SKYSTONE_WALL": 144,
+	"T_SKYSTONE_BRICK_WALL": 145,
+	"T_STARBRASS_WALL": 146,
 }
 
 static func tile_id(name: String) -> int:
@@ -620,11 +757,15 @@ static func is_solid(tile: int) -> bool:
 	# exactly why the guard is worth a line: a future mis-wire that leaks a wall
 	# id into tiles then fails visibly instead of quietly growing collidable
 	# backdrop.
-	if tile == T_DIRT_WALL or tile == T_STONE_WALL or tile == T_DARK_STONE_WALL \
-			or tile == T_CRYSTAL_WALL or tile == T_FUNGAL_WALL or tile == T_ASH_WALL \
-			or tile == T_VOID_WALL:
+	if is_wall(tile):
 		return false
 	return true
+
+
+# True for every background wall id (90-96 and 127+). Walls only ever live in
+# WorldGrid.walls; is_solid() uses this so a mis-wired wall id fails visibly.
+static func is_wall(tile: int) -> bool:
+	return WALL_IDS.has(tile)
 
 
 static func is_breakable(tile: int) -> bool:
@@ -737,6 +878,36 @@ static func tile_name(tile: int) -> String:
 		T_FUNGAL_WALL: return "Fungal Wall"
 		T_ASH_WALL: return "Ash Wall"
 		T_VOID_WALL: return "Void Wall"
+		T_FLOWER_GRASS: return "Flowering Grass"
+		T_CRACKED_STONE: return "Cracked Stone"
+		T_COBBLESTONE: return "Cobblestone"
+		T_AETHER_GRASS: return "Aether Grass"
+		T_AETHER_SOIL: return "Aether Soil"
+		T_SKYSTONE: return "Skystone"
+		T_SKYSTONE_BRICK: return "Skystone Brick"
+		T_STARBRASS_PLATE: return "Starbrass Plate"
+		T_SUNGLASS: return "Sunglass"
+		T_RAIN_CLOUD: return "Rain Cloud"
+		T_SANDSTONE_WALL: return "Sandstone Wall"
+		T_HARDENED_SAND_WALL: return "Hardened Sand Wall"
+		T_SNOW_WALL: return "Snow Wall"
+		T_ICE_WALL: return "Ice Wall"
+		T_ICE_STONE_WALL: return "Ice Stone Wall"
+		T_SLATE_WALL: return "Slate Wall"
+		T_GRANITE_WALL: return "Granite Wall"
+		T_LIMESTONE_WALL: return "Limestone Wall"
+		T_MARBLE_WALL: return "Marble Wall"
+		T_BASALT_WALL: return "Basalt Wall"
+		T_OBSIDIAN_WALL: return "Obsidian Wall"
+		T_MUD_WALL: return "Mud Wall"
+		T_CLAY_WALL: return "Clay Wall"
+		T_CRACKED_STONE_WALL: return "Cracked Stone Wall"
+		T_COBBLESTONE_WALL: return "Cobblestone Wall"
+		T_MOSS_STONE_WALL: return "Moss Stone Wall"
+		T_AETHER_SOIL_WALL: return "Aether Soil Wall"
+		T_SKYSTONE_WALL: return "Skystone Wall"
+		T_SKYSTONE_BRICK_WALL: return "Skystone Brick Wall"
+		T_STARBRASS_WALL: return "Starbrass Wall"
 		_: return "Unknown"
 
 

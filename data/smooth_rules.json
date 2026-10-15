@@ -423,7 +423,17 @@
   "66": "void_crystal",
   "67": "impossible_geometry",
   "68": "well_stone",
-  "69": "spore_block"
+  "69": "spore_block",
+  "97": "flower_grass",
+  "98": "cracked_stone",
+  "99": "cobblestone",
+  "100": "aether_grass",
+  "101": "aether_soil",
+  "102": "skystone",
+  "103": "skystone_brick",
+  "104": "starbrass_plate",
+  "105": "sunglass",
+  "106": "rain_cloud"
  },
  "profile_hash": "h32(edge_x, edge_z, 1 for a vertical edge between left/right cells, 2 for a horizontal one) % 4"
 }

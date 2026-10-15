@@ -259,6 +259,58 @@ static func is_valid_size(size_name: String) -> bool:
 	return SIZES.has(size_name)
 
 
+# --- Biomes (tasks 14c/14d) ---
+# Per-biome numbers (widths, counts, terrain, strata, roots, regions...) live in
+# data/biomes.json, loaded by BiomeData, the same split 14b made for ores
+# (D14b-4). These are the global knobs the biome passes share.
+const BIOMES_PATH := "res://data/biomes.json"
+const BIOME_REF_WIDTH := 13000.0		# biome widths in biomes.json are Medium tiles; scaled by width / this
+const BIOME_SPAWN_HALF := 400			# spawn Verdant covers x -400..399 (800 wide)
+const BIOME_FILLER_MIN := 200			# Verdant fillers between special biomes, Medium tiles (scaled)
+const BIOME_LAYOUT_TRIES := 200			# deterministic shuffles tried per side before taking the best order
+const BIOME_HEIGHT_BLEND := 120			# surface heights ease between two biomes over this many columns
+const BIOME_BORDER_WOBBLE := 24.0		# strata borders: x = border + noise(z) * this (never a straight line)
+const BIOME_BORDER_PERIOD := 70.0		# period (tiles of z) of that wobble
+const BIOME_BLEND := 24				# dithered blend zone, centred on the wobbling border
+const BIOME_CELL := 4					# biome grid cell edge, tiles (WorldGrid.biome_cells)
+const BIOME_NONE := 255				# "no biome here" in the biome grid
+# W4 (worldgen_probe) holds every non-feature column within +-HILL_AMPLITUDE, so
+# a biome whose shape can leave that band (Crags, the Coast) is recorded as a
+# heightmap feature, the way 14a's mountains were.
+const BIOME_FEATURE_SHAPES: Array[String] = ["ridged", "coast"]
+# Valleys (14a) are kept, but only where they fit wholly inside a Verdant span.
+const BIOME_VALLEY_HOST := "verdant"
+# The sea: Coast and Mirefen columns whose surface is below SEA_LEVEL are filled
+# with still water up to SEA_LEVEL by the strata pass (14f adds flowing water).
+# The coast floor stays at or above SURFACE_MIN (sea floor -44, not the design's
+# -70: W3 holds every surface inside SURFACE_MIN..SURFACE_MAX).
+const SEA_FILL_TILE := Constants.T_WATER
+# Underground regions (14d, section 4.1): upper/lower band split and borders.
+const REGION_SPLIT_WOBBLE := 45.0		# band split = layer mid-depth +- this
+const REGION_SPLIT_PERIOD := 300.0
+const REGION_BORDER_WOBBLE := 40.0		# region border x = base + noise(z) * this
+const REGION_BORDER_PERIOD := 90.0
+# Roots (14d, section 3): edge wobble period (tiles of depth).
+const ROOT_WOBBLE_PERIOD := 80.0
+# Set pieces (14d, section 4.4): the host region is pulled this far around an
+# arena (x, z), so a boss always fights in its own biome.
+const SET_PIECE_HALO := Vector2i(120, 40)
+# Pockets (14d, section 4.3): tries per pocket before it is dropped, and how far
+# a pocket keeps from the edges of its layer.
+const POCKET_TRIES := 40
+const POCKET_LAYER_MARGIN := 12
+# Hum Rifts (14d): they start this far below a Well's bottom and the wobble
+# eases in over this many tiles, so a rift leaves the Well straight down.
+const RIFT_START_GAP := 6
+const RIFT_EASE := 150.0
+# Ore bias (14d): extra clusters a biome's ore_bias asks for land within this
+# many tiles (x, z) of the cluster that triggered them.
+const ORE_BIAS_SPREAD := Vector2i(60, 30)
+# Sky islands and space (14c). Z bands come from biomes.json (sky_islands.z,
+# space.z_min); this is only the rock the islands may never overlap.
+const SKY_ISLAND_CLEARANCE := 40		# island bottom at least this far above the highest ground under it
+
+
 # --- Ores, gems and pocket rocks (task 14b) ---
 # Every placement number lives in data/ore_bands.json; these are the global
 # knobs the passes read, plus the paths to the three JSON tables.

@@ -1,0 +1,3570 @@
+{
+	"version": 1,
+	"_comment": "Every biome of tasks 14c/14d (design: 14_biomes_UPDATED.md). 'num' is the id stored in WorldGrid.biome and WorldGrid.biome_cells: append-only, never renumber. Tile names are Constants const names (resolved with Constants.tile_id). Ore names are data/ore_bands.json 'ore' ids. music/ambience are data/audio_catalog.json keys, background is a SkyLayer.BIOME_FILES key, enemy_pool is an EnemySpawner.BIOME_POOLS key.",
+	"none": 255,
+	"reserved_nums": [
+		58,
+		63
+	],
+	"_reserved_comment": "nums 58-63 are kept free for a later pack; biomes there will set spreads/converts/weakness.",
+	"cell": 4,
+	"convertible": [
+		"T_DIRT",
+		"T_STONE",
+		"T_DARK_STONE",
+		"T_DEEP_STONE",
+		"T_CAVE_GRAVEL",
+		"T_GRAVEL",
+		"T_CLAY",
+		"T_MOSS_STONE",
+		"T_CRYSTAL_ROCK",
+		"T_FUNGAL_ROCK",
+		"T_ASH_STONE",
+		"T_VOIDSTONE",
+		"T_LIMESTONE",
+		"T_GRANITE",
+		"T_SLATE",
+		"T_MARBLE",
+		"T_MYCELIUM",
+		"T_SPORE_SOIL",
+		"T_BASALT",
+		"T_MAGMA_ROCK"
+	],
+	"_convertible_comment": "Biome conversion (strata, roots, regions, pockets, rifts) only ever replaces these: the layer host rocks, plain soil and the pocket rocks of 14b. Ores, gems, deposits, liquids, well_stone, bedrock and air are never touched (WORLDGEN_PIPELINE.md D6).",
+	"cave_styles": {
+		"_comment": "Multipliers on the EXISTING worm carver (CaveCarver.worm), applied per worm by the biome at its start cell. No new carver.",
+		"none": {
+			"radius": 1.0,
+			"vertical": 1.0,
+			"length": 1.0,
+			"branch": 1.0
+		},
+		"standard": {
+			"radius": 1.0,
+			"vertical": 1.0,
+			"length": 1.0,
+			"branch": 1.0
+		},
+		"worm_twist": {
+			"radius": 0.85,
+			"vertical": 1.2,
+			"length": 1.15,
+			"branch": 2.0
+		},
+		"vertical_shafts": {
+			"radius": 1.0,
+			"vertical": 1.8,
+			"length": 0.9,
+			"branch": 0.5
+		},
+		"wide_chambers": {
+			"radius": 1.3,
+			"vertical": 0.9,
+			"length": 0.85,
+			"branch": 1.0
+		},
+		"long_flat": {
+			"radius": 1.05,
+			"vertical": 0.35,
+			"length": 1.3,
+			"branch": 0.8
+		},
+		"angular": {
+			"radius": 1.1,
+			"vertical": 1.0,
+			"length": 0.9,
+			"branch": 1.5
+		},
+		"straight_shafts": {
+			"radius": 0.9,
+			"vertical": 0.25,
+			"length": 1.4,
+			"branch": 0.5
+		},
+		"many_small": {
+			"radius": 0.75,
+			"vertical": 1.0,
+			"length": 0.7,
+			"branch": 2.5
+		},
+		"sunken_pits": {
+			"radius": 1.15,
+			"vertical": 1.4,
+			"length": 0.8,
+			"branch": 1.0
+		},
+		"vertical_chasms": {
+			"radius": 1.0,
+			"vertical": 2.0,
+			"length": 1.0,
+			"branch": 0.6
+		},
+		"round_chambers": {
+			"radius": 1.25,
+			"vertical": 1.0,
+			"length": 0.75,
+			"branch": 1.0
+		},
+		"wide_flat": {
+			"radius": 1.2,
+			"vertical": 0.4,
+			"length": 1.1,
+			"branch": 1.0
+		},
+		"tall_vaults": {
+			"radius": 1.2,
+			"vertical": 1.5,
+			"length": 0.9,
+			"branch": 1.0
+		},
+		"tall_open": {
+			"radius": 1.3,
+			"vertical": 1.2,
+			"length": 1.0,
+			"branch": 1.0
+		},
+		"low_flooded": {
+			"radius": 0.9,
+			"vertical": 0.4,
+			"length": 1.2,
+			"branch": 1.2
+		},
+		"honeycomb": {
+			"radius": 0.8,
+			"vertical": 1.0,
+			"length": 0.6,
+			"branch": 3.0
+		}
+	},
+	"biomes": [
+		{
+			"id": "verdant",
+			"num": 0,
+			"kind": "surface",
+			"name": "Verdant Hills",
+			"map_color": "#6fae4f",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"lore": "Where every Vael city stood in the sun. Spawn is here.",
+			"layout": {
+				"width": [
+					200,
+					800
+				],
+				"count": {
+					"test": 0,
+					"small": 0,
+					"medium": 0,
+					"large": 0,
+					"massive": 0
+				},
+				"role": "spawn_and_filler"
+			},
+			"terrain": {
+				"shape": "hills",
+				"base": 0,
+				"amp": 18.0,
+				"period": 320.0
+			},
+			"strata": {
+				"top": [
+					[
+						"T_GRASS",
+						0.85
+					],
+					[
+						"T_FLOWER_GRASS",
+						0.15
+					]
+				],
+				"soil_depth": 10,
+				"soil": [
+					[
+						"T_DIRT",
+						1.0
+					]
+				],
+				"subsoil": [
+					[
+						"T_DIRT",
+						1.0
+					]
+				],
+				"stone": [
+					[
+						"T_STONE",
+						1.0
+					]
+				],
+				"pockets": {
+					"band": "subsoil",
+					"share": 0.1,
+					"tiles": [
+						[
+							"T_CLAY",
+							0.6
+						],
+						[
+							"T_GRAVEL",
+							0.25
+						],
+						[
+							"T_ROCK",
+							0.15
+						]
+					]
+				},
+				"cave_skin": [
+					[
+						"T_MOSS_STONE",
+						0.5
+					]
+				]
+			},
+			"walls": {
+				"soil": "T_DIRT_WALL",
+				"stone": "T_STONE_WALL"
+			},
+			"liquids": {
+				"sea_fill": false,
+				"ponds": "water"
+			},
+			"trees": {
+				"type": "oak",
+				"chance": 0.06
+			},
+			"root": "rootways",
+			"ore_bias": {},
+			"cave_style": "standard",
+			"music": "verdant",
+			"ambience": "verdant_day",
+			"background": "verdant_hills",
+			"enemy_pool": "verdant_hills",
+			"light": "sun",
+			"hazards": [],
+			"rewards": [
+				"starter wood",
+				"herbs",
+				"first chests"
+			],
+			"effects": {}
+		},
+		{
+			"id": "wildwood",
+			"num": 1,
+			"kind": "surface",
+			"name": "Wildwood",
+			"map_color": "#2f7a3a",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"lore": "Old forests that grew over the roads after the Silence.",
+			"layout": {
+				"width": [
+					500,
+					900
+				],
+				"count": {
+					"test": 0,
+					"small": 1,
+					"medium": 2,
+					"large": 3,
+					"massive": 4
+				},
+				"role": "special"
+			},
+			"terrain": {
+				"shape": "hills",
+				"base": 0,
+				"amp": 22.0,
+				"period": 220.0
+			},
+			"strata": {
+				"top": [
+					[
+						"T_GRASS",
+						1.0
+					]
+				],
+				"soil_depth": 12,
+				"soil": [
+					[
+						"T_DIRT",
+						1.0
+					]
+				],
+				"subsoil": [
+					[
+						"T_DIRT",
+						1.0
+					]
+				],
+				"stone": [
+					[
+						"T_STONE",
+						0.85
+					],
+					[
+						"T_MOSS_STONE",
+						0.15
+					]
+				],
+				"pockets": {
+					"band": "subsoil",
+					"share": 0.12,
+					"tiles": [
+						[
+							"T_MUD",
+							0.7
+						],
+						[
+							"T_GRAVEL",
+							0.3
+						]
+					]
+				},
+				"cave_skin": [
+					[
+						"T_MOSS_STONE",
+						0.6
+					]
+				]
+			},
+			"walls": {
+				"soil": "T_DIRT_WALL",
+				"stone": "T_MOSS_STONE_WALL"
+			},
+			"liquids": {
+				"sea_fill": false,
+				"ponds": "water"
+			},
+			"trees": {
+				"type": "pine_autumn",
+				"chance": 0.12
+			},
+			"root": "hollow_roots",
+			"ore_bias": {},
+			"cave_style": "standard",
+			"music": "wildwood",
+			"ambience": "wildwood",
+			"background": "forest",
+			"enemy_pool": "verdant_hills",
+			"light": "dim canopy",
+			"hazards": [
+				"dark under the canopy"
+			],
+			"rewards": [
+				"lots of wood"
+			],
+			"effects": {}
+		},
+		{
+			"id": "dunes",
+			"num": 2,
+			"kind": "surface",
+			"name": "Sunwrack Dunes",
+			"map_color": "#e2b25c",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"lore": "A city-state that the sand swallowed in one season.",
+			"layout": {
+				"width": [
+					700,
+					1100
+				],
+				"count": {
+					"test": 0,
+					"small": 1,
+					"medium": 2,
+					"large": 2,
+					"massive": 3
+				},
+				"role": "special"
+			},
+			"terrain": {
+				"shape": "dunes",
+				"base": 0,
+				"amp": 14.0,
+				"period": 160.0
+			},
+			"strata": {
+				"top": [
+					[
+						"T_DUNE_SAND",
+						1.0
+					]
+				],
+				"soil_depth": 12,
+				"soil": [
+					[
+						"T_SAND",
+						1.0
+					]
+				],
+				"subsoil": [
+					[
+						"T_SANDSTONE",
+						1.0
+					]
+				],
+				"stone": [
+					[
+						"T_HARDENED_SAND",
+						1.0
+					]
+				],
+				"pockets": {
+					"band": "subsoil",
+					"share": 0.15,
+					"tiles": [
+						[
+							"T_SAND",
+							1.0
+						]
+					]
+				},
+				"cave_skin": []
+			},
+			"walls": {
+				"soil": "T_SANDSTONE_WALL",
+				"stone": "T_HARDENED_SAND_WALL"
+			},
+			"liquids": {
+				"sea_fill": false,
+				"ponds": ""
+			},
+			"trees": {
+				"type": "cactus",
+				"chance": 0.03
+			},
+			"root": "buried_halls",
+			"ore_bias": {
+				"gold": 1.5
+			},
+			"cave_style": "standard",
+			"music": "dunes",
+			"ambience": "dunes_wind",
+			"background": "desert",
+			"enemy_pool": "verdant_hills",
+			"light": "sun",
+			"hazards": [
+				"heat (later)",
+				"sand pits"
+			],
+			"rewards": [
+				"gold"
+			],
+			"effects": {}
+		},
+		{
+			"id": "frostreach",
+			"num": 3,
+			"kind": "surface",
+			"name": "Frostreach",
+			"map_color": "#e1f0fa",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"lore": "The cold came down from the north the year the Wells closed and never left.",
+			"layout": {
+				"width": [
+					900,
+					1300
+				],
+				"count": {
+					"test": 1,
+					"small": 1,
+					"medium": 1,
+					"large": 1,
+					"massive": 1
+				},
+				"role": "big"
+			},
+			"terrain": {
+				"shape": "hills",
+				"base": 8,
+				"amp": 17.0,
+				"period": 140.0
+			},
+			"strata": {
+				"top": [
+					[
+						"T_SNOW",
+						1.0
+					]
+				],
+				"soil_depth": 6,
+				"soil": [
+					[
+						"T_SNOW",
+						1.0
+					]
+				],
+				"subsoil": [
+					[
+						"T_ICE",
+						0.6
+					],
+					[
+						"T_SNOW",
+						0.4
+					]
+				],
+				"stone": [
+					[
+						"T_ICE_STONE",
+						0.7
+					],
+					[
+						"T_SLATE",
+						0.3
+					]
+				],
+				"pockets": {
+					"band": "stone",
+					"share": 0.08,
+					"tiles": [
+						[
+							"T_ICE",
+							1.0
+						]
+					]
+				},
+				"cave_skin": []
+			},
+			"walls": {
+				"soil": "T_SNOW_WALL",
+				"stone": "T_ICE_STONE_WALL"
+			},
+			"liquids": {
+				"sea_fill": false,
+				"ponds": "ice"
+			},
+			"trees": {
+				"type": "snowy_pine",
+				"chance": 0.06
+			},
+			"root": "rime_caverns",
+			"ore_bias": {
+				"silver": 1.5,
+				"iron": 1.2
+			},
+			"cave_style": "standard",
+			"music": "frostreach",
+			"ambience": "frost_wind",
+			"background": "tundra",
+			"enemy_pool": "verdant_hills",
+			"light": "sun",
+			"hazards": [
+				"ice slides"
+			],
+			"rewards": [
+				"silver"
+			],
+			"effects": {
+				"floor_friction": {
+					"T_ICE": 0.15,
+					"T_ICE_STONE": 0.15
+				},
+				"accel": {
+					"T_ICE": 0.4,
+					"T_ICE_STONE": 0.4
+				}
+			}
+		},
+		{
+			"id": "mirefen",
+			"num": 4,
+			"kind": "surface",
+			"name": "Mirefen",
+			"map_color": "#5b6b3a",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"lore": "Flooded lowlands where a city's canals broke.",
+			"layout": {
+				"width": [
+					1000,
+					1400
+				],
+				"count": {
+					"test": 1,
+					"small": 1,
+					"medium": 1,
+					"large": 1,
+					"massive": 1
+				},
+				"role": "big"
+			},
+			"terrain": {
+				"shape": "flat",
+				"base": -2,
+				"amp": 4.0,
+				"period": 90.0
+			},
+			"strata": {
+				"top": [
+					[
+						"T_SWAMP_GRASS",
+						1.0
+					]
+				],
+				"soil_depth": 10,
+				"soil": [
+					[
+						"T_MUD",
+						1.0
+					]
+				],
+				"subsoil": [
+					[
+						"T_CLAY",
+						1.0
+					]
+				],
+				"stone": [
+					[
+						"T_SLATE",
+						0.6
+					],
+					[
+						"T_STONE",
+						0.4
+					]
+				],
+				"pockets": {
+					"band": "soil",
+					"share": 0.05,
+					"tiles": [
+						[
+							"T_WATER",
+							1.0
+						]
+					]
+				},
+				"cave_skin": []
+			},
+			"walls": {
+				"soil": "T_MUD_WALL",
+				"stone": "T_SLATE_WALL"
+			},
+			"liquids": {
+				"sea_fill": true,
+				"ponds": "water"
+			},
+			"trees": {
+				"type": "willow",
+				"chance": 0.05
+			},
+			"root": "drowned_hollows",
+			"ore_bias": {},
+			"cave_style": "standard",
+			"music": "mirefen",
+			"ambience": "mirefen",
+			"background": "forest",
+			"enemy_pool": "verdant_hills",
+			"light": "sun",
+			"hazards": [
+				"mud slows"
+			],
+			"rewards": [
+				"clay",
+				"swamp herbs"
+			],
+			"effects": {
+				"move_mult": {
+					"T_MUD": 0.75,
+					"T_SWAMP_GRASS": 0.75
+				}
+			}
+		},
+		{
+			"id": "crag",
+			"num": 5,
+			"kind": "surface",
+			"name": "Greyspire Crags",
+			"map_color": "#8b8f99",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"lore": "Quarry mountains; the Hollin's ancestors cut stone here.",
+			"layout": {
+				"width": [
+					300,
+					600
+				],
+				"count": {
+					"test": 0,
+					"small": 1,
+					"medium": 2,
+					"large": 3,
+					"massive": 4
+				},
+				"role": "special"
+			},
+			"terrain": {
+				"shape": "ridged",
+				"base": 60,
+				"amp": 110.0,
+				"period": 180.0,
+				"snow_cap": 90
+			},
+			"strata": {
+				"top": [
+					[
+						"T_ROCK",
+						1.0
+					]
+				],
+				"soil_depth": 4,
+				"soil": [
+					[
+						"T_GRAVEL",
+						1.0
+					]
+				],
+				"subsoil": [
+					[
+						"T_ROCK",
+						1.0
+					]
+				],
+				"stone": [
+					[
+						"T_GRANITE",
+						0.65
+					],
+					[
+						"T_STONE",
+						0.35
+					]
+				],
+				"pockets": {
+					"band": "stone",
+					"share": 0.1,
+					"tiles": [
+						[
+							"T_CRACKED_STONE",
+							0.6
+						],
+						[
+							"T_MARBLE",
+							0.4
+						]
+					]
+				},
+				"cave_skin": []
+			},
+			"walls": {
+				"soil": "T_GRANITE_WALL",
+				"stone": "T_GRANITE_WALL"
+			},
+			"liquids": {
+				"sea_fill": false,
+				"ponds": ""
+			},
+			"trees": {
+				"type": "pine",
+				"chance": 0.03
+			},
+			"root": "granite_deeps",
+			"ore_bias": {
+				"iron": 1.3,
+				"silver": 1.3,
+				"gold": 1.3
+			},
+			"cave_style": "standard",
+			"music": "crag",
+			"ambience": "crag_wind",
+			"background": "verdant_hills",
+			"enemy_pool": "verdant_hills",
+			"light": "sun",
+			"hazards": [
+				"cliffs",
+				"long falls"
+			],
+			"rewards": [
+				"iron",
+				"silver",
+				"gold",
+				"granite",
+				"marble"
+			],
+			"effects": {}
+		},
+		{
+			"id": "ocean",
+			"num": 6,
+			"kind": "surface",
+			"name": "Saltmarch Coast",
+			"map_color": "#2d6fb3",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"lore": "The edge of the world.",
+			"layout": {
+				"width": [
+					300,
+					300
+				],
+				"count": {
+					"test": 2,
+					"small": 2,
+					"medium": 2,
+					"large": 2,
+					"massive": 2
+				},
+				"role": "edges"
+			},
+			"terrain": {
+				"shape": "coast",
+				"base": -44,
+				"amp": 0.0,
+				"period": 0.0
+			},
+			"strata": {
+				"top": [
+					[
+						"T_SAND",
+						1.0
+					]
+				],
+				"soil_depth": 20,
+				"soil": [
+					[
+						"T_SAND",
+						1.0
+					]
+				],
+				"subsoil": [
+					[
+						"T_SANDSTONE",
+						1.0
+					]
+				],
+				"stone": [
+					[
+						"T_STONE",
+						0.7
+					],
+					[
+						"T_LIMESTONE",
+						0.3
+					]
+				],
+				"pockets": {
+					"band": "subsoil",
+					"share": 0.08,
+					"tiles": [
+						[
+							"T_GRAVEL",
+							1.0
+						]
+					]
+				},
+				"cave_skin": []
+			},
+			"walls": {
+				"soil": "T_SANDSTONE_WALL",
+				"stone": "T_LIMESTONE_WALL"
+			},
+			"liquids": {
+				"sea_fill": true,
+				"ponds": "water"
+			},
+			"trees": {
+				"type": "",
+				"chance": 0.0
+			},
+			"root": "tidecaves",
+			"ore_bias": {},
+			"cave_style": "standard",
+			"music": "ocean",
+			"ambience": "ocean_waves",
+			"background": "verdant_hills",
+			"enemy_pool": "verdant_hills",
+			"light": "sun",
+			"hazards": [
+				"deep water"
+			],
+			"rewards": [
+				"sand",
+				"shells (later)"
+			],
+			"effects": {}
+		},
+		{
+			"id": "sky_islands",
+			"num": 7,
+			"kind": "sky",
+			"name": "Sky Islands",
+			"map_color": "#a8d8f0",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"lore": "Pieces of the old cities that the Vortex threw upward and never let fall.",
+			"sky": {
+				"z": [
+					3700,
+					3840
+				],
+				"count": {
+					"test": 2,
+					"small": 5,
+					"medium": 8,
+					"large": 11,
+					"massive": 15
+				},
+				"width": [
+					40,
+					90
+				],
+				"thickness": [
+					10,
+					22
+				],
+				"min_gap": 150,
+				"jitter": 200,
+				"ground_clearance": 40,
+				"edge_margin": 360,
+				"shrine_every": 3,
+				"pool_chance": 0.4,
+				"blocks": {
+					"top": "T_AETHER_GRASS",
+					"soil": "T_AETHER_SOIL",
+					"core": "T_SKYSTONE",
+					"shrine": "T_SKYSTONE_BRICK",
+					"trim": "T_STARBRASS_PLATE",
+					"lamp": "T_SUNGLASS",
+					"pool": "T_RAIN_CLOUD"
+				}
+			},
+			"walls": {
+				"soil": "",
+				"stone": ""
+			},
+			"ore_bias": {},
+			"cave_style": "none",
+			"music": "sky",
+			"ambience": "sky_wind",
+			"background": "verdant_hills",
+			"enemy_pool": "verdant_hills",
+			"light": "sun",
+			"hazards": [
+				"long falls"
+			],
+			"rewards": [
+				"aether soil",
+				"skystone",
+				"shrine chests (14j)"
+			],
+			"effects": {}
+		},
+		{
+			"id": "space",
+			"num": 8,
+			"kind": "sky",
+			"name": "Space",
+			"map_color": "#0b0d1e",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"lore": "Above the islands the sky gives out. The stars are close.",
+			"sky": {
+				"z_min": 3880,
+				"shards_per_1000": 0.6,
+				"shard_size": [
+					3,
+					8
+				],
+				"block": "T_SKYSTONE",
+				"edge_margin": 200
+			},
+			"walls": {
+				"soil": "",
+				"stone": ""
+			},
+			"ore_bias": {},
+			"cave_style": "none",
+			"music": "sky",
+			"ambience": "space",
+			"background": "verdant_hills",
+			"enemy_pool": "verdant_hills",
+			"light": "stars",
+			"hazards": [
+				"low gravity"
+			],
+			"rewards": [],
+			"effects": {
+				"gravity_mult": 0.4,
+				"max_fall_mult": 0.6
+			}
+		},
+		{
+			"id": "rootways",
+			"num": 9,
+			"kind": "root",
+			"name": "Rootways",
+			"map_color": "#7d6a45",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"root": {
+				"parent": "verdant",
+				"shape": "topsoil",
+				"width_mult": 1.0,
+				"wobble": 0.12,
+				"bottom": 0,
+				"taper": 0,
+				"start": "strata",
+				"blocks": []
+			},
+			"walls": {
+				"root": ""
+			},
+			"cave_style": "standard",
+			"lore": "Verdant's underground is the plain Topsoil: dirt, stone, old cellars.",
+			"ore_bias": {
+				"copper": 1.0
+			},
+			"music": "verdant",
+			"ambience": "cave_drips",
+			"background": "topsoil",
+			"enemy_pool": "topsoil_caves",
+			"light": "dark",
+			"hazards": [],
+			"rewards": [
+				"copper",
+				"iron"
+			],
+			"effects": {}
+		},
+		{
+			"id": "hollow_roots",
+			"num": 10,
+			"kind": "root",
+			"name": "Hollow Roots",
+			"map_color": "#3d5a2e",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"root": {
+				"parent": "wildwood",
+				"shape": "column",
+				"width_mult": 1.0,
+				"wobble": 0.12,
+				"bottom": 420,
+				"taper": 560,
+				"start": "strata",
+				"blocks": [
+					[
+						"T_DIRT",
+						0.3
+					],
+					[
+						"T_MOSS_STONE",
+						0.45
+					],
+					[
+						"T_MUD",
+						0.25
+					]
+				]
+			},
+			"walls": {
+				"root": "T_MOSS_STONE_WALL"
+			},
+			"cave_style": "worm_twist",
+			"lore": "Woodcutter halls tangled in giant roots.",
+			"ore_bias": {},
+			"music": "wildwood",
+			"ambience": "cave_drips",
+			"background": "topsoil",
+			"enemy_pool": "topsoil_caves",
+			"light": "dim",
+			"hazards": [
+				"tight, branching"
+			],
+			"rewards": [
+				"rootbound chests: climbing item (14j)"
+			],
+			"effects": {}
+		},
+		{
+			"id": "buried_halls",
+			"num": 11,
+			"kind": "root",
+			"name": "Buried Halls",
+			"map_color": "#c79a52",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"root": {
+				"parent": "dunes",
+				"shape": "ellipse",
+				"width_mult": 0.8,
+				"wobble": 0.12,
+				"bottom": 560,
+				"taper": 620,
+				"start": "strata",
+				"blocks": [
+					[
+						"T_HARDENED_SAND",
+						0.55
+					],
+					[
+						"T_SANDSTONE",
+						0.35
+					],
+					[
+						"T_SAND",
+						0.1
+					]
+				],
+				"center_depth": 330,
+				"height": 460,
+				"extra_width": 60
+			},
+			"walls": {
+				"root": "T_SANDSTONE_WALL"
+			},
+			"cave_style": "vertical_shafts",
+			"lore": "A buried city-state under the dunes (ruins in 14j).",
+			"ore_bias": {
+				"gold": 2.0
+			},
+			"music": "dunes",
+			"ambience": "dunes_wind",
+			"background": "desert",
+			"enemy_pool": "topsoil_caves",
+			"light": "none",
+			"hazards": [
+				"sand pits (falling sand later)"
+			],
+			"rewards": [
+				"gold",
+				"relic chests (14j)"
+			],
+			"effects": {}
+		},
+		{
+			"id": "rime_caverns",
+			"num": 12,
+			"kind": "root",
+			"name": "Rime Caverns",
+			"map_color": "#9fd0ea",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"root": {
+				"parent": "frostreach",
+				"shape": "column",
+				"width_mult": 1.25,
+				"wobble": 0.12,
+				"bottom": 600,
+				"taper": 900,
+				"start": "strata",
+				"blocks": [
+					[
+						"T_ICE_STONE",
+						0.5
+					],
+					[
+						"T_ICE",
+						0.2
+					],
+					[
+						"T_SLATE",
+						0.2
+					],
+					[
+						"T_SNOW",
+						0.1
+					]
+				]
+			},
+			"walls": {
+				"root": "T_ICE_STONE_WALL"
+			},
+			"cave_style": "wide_chambers",
+			"lore": "A frozen expedition camp (14j); the Frozen Vigil's hall.",
+			"ore_bias": {
+				"silver": 2.0
+			},
+			"music": "frostreach",
+			"ambience": "frost_wind",
+			"background": "tundra",
+			"enemy_pool": "stonebeds",
+			"light": "ice reflects (+1)",
+			"hazards": [
+				"ice slides"
+			],
+			"rewards": [
+				"silver",
+				"frost chests: grip boots (14j)"
+			],
+			"effects": {
+				"floor_friction": {
+					"T_ICE": 0.15,
+					"T_ICE_STONE": 0.15
+				},
+				"accel": {
+					"T_ICE": 0.4,
+					"T_ICE_STONE": 0.4
+				}
+			}
+		},
+		{
+			"id": "drowned_hollows",
+			"num": 13,
+			"kind": "root",
+			"name": "Drowned Hollows",
+			"map_color": "#41583a",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"root": {
+				"parent": "mirefen",
+				"shape": "column",
+				"width_mult": 1.35,
+				"wobble": 0.12,
+				"bottom": 700,
+				"taper": 1050,
+				"start": "strata",
+				"blocks": [
+					[
+						"T_MUD",
+						0.45
+					],
+					[
+						"T_CLAY",
+						0.25
+					],
+					[
+						"T_MOSS_STONE",
+						0.15
+					],
+					[
+						"T_SLATE",
+						0.15
+					]
+				]
+			},
+			"walls": {
+				"root": "T_MUD_WALL"
+			},
+			"cave_style": "long_flat",
+			"lore": "A drowned city-state: canals and flooded halls.",
+			"ore_bias": {},
+			"music": "mirefen",
+			"ambience": "cave_drips",
+			"background": "topsoil",
+			"enemy_pool": "stonebeds",
+			"light": "glow reeds (14g)",
+			"hazards": [
+				"mud drag",
+				"deep water"
+			],
+			"rewards": [
+				"water-breathing item (14j)",
+				"swamp herbs"
+			],
+			"effects": {
+				"move_mult": {
+					"T_MUD": 0.75
+				}
+			}
+		},
+		{
+			"id": "granite_deeps",
+			"num": 14,
+			"kind": "root",
+			"name": "Granite Deeps",
+			"map_color": "#7a6a6c",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"root": {
+				"parent": "crag",
+				"shape": "column",
+				"width_mult": 1.1,
+				"wobble": 0.12,
+				"bottom": 520,
+				"taper": 650,
+				"start": "strata",
+				"blocks": [
+					[
+						"T_GRANITE",
+						0.6
+					],
+					[
+						"T_SLATE",
+						0.2
+					],
+					[
+						"T_CRACKED_STONE",
+						0.1
+					],
+					[
+						"T_MARBLE",
+						0.1
+					]
+				]
+			},
+			"walls": {
+				"root": "T_GRANITE_WALL"
+			},
+			"cave_style": "angular",
+			"lore": "Hollin quarry halls.",
+			"ore_bias": {
+				"iron": 1.5,
+				"silver": 1.5,
+				"gold": 1.5
+			},
+			"music": "crag",
+			"ambience": "stonebeds_pulse",
+			"background": "stonebeds",
+			"enemy_pool": "stonebeds",
+			"light": "mineral glints",
+			"hazards": [
+				"falls"
+			],
+			"rewards": [
+				"iron",
+				"silver",
+				"gold"
+			],
+			"effects": {}
+		},
+		{
+			"id": "tidecaves",
+			"num": 15,
+			"kind": "root",
+			"name": "Tidecaves",
+			"map_color": "#3f7d8c",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"root": {
+				"parent": "ocean",
+				"shape": "shore",
+				"width_mult": 0.5,
+				"wobble": 0.12,
+				"bottom": 140,
+				"taper": 200,
+				"start": "strata",
+				"blocks": [
+					[
+						"T_SANDSTONE",
+						0.5
+					],
+					[
+						"T_LIMESTONE",
+						0.35
+					],
+					[
+						"T_GRAVEL",
+						0.15
+					]
+				]
+			},
+			"walls": {
+				"root": "T_LIMESTONE_WALL"
+			},
+			"cave_style": "standard",
+			"lore": "Sea grottos and wrecks.",
+			"ore_bias": {},
+			"music": "ocean",
+			"ambience": "ocean_waves",
+			"background": "topsoil",
+			"enemy_pool": "topsoil_caves",
+			"light": "dim",
+			"hazards": [
+				"drowning"
+			],
+			"rewards": [
+				"diving gear (later)"
+			],
+			"effects": {}
+		},
+		{
+			"id": "stoneworks",
+			"num": 16,
+			"kind": "region",
+			"name": "Stoneworks",
+			"map_color": "#8a8a92",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"region": {
+				"layer": "stonebeds",
+				"weight": 3.0,
+				"width": [
+					500,
+					1100
+				],
+				"default": true,
+				"features": [
+					{
+						"type": "blobs",
+						"tile": "T_SLATE",
+						"per_100k": 6,
+						"radius": [
+							4,
+							9
+						]
+					},
+					{
+						"type": "blobs",
+						"tile": "T_COBBLESTONE",
+						"per_100k": 4,
+						"radius": [
+							3,
+							6
+						]
+					},
+					{
+						"type": "blobs",
+						"tile": "T_CAVE_GRAVEL",
+						"per_100k": 5,
+						"radius": [
+							3,
+							6
+						]
+					},
+					{
+						"type": "blobs",
+						"tile": "T_CRACKED_STONE",
+						"per_100k": 5,
+						"radius": [
+							3,
+							7
+						]
+					}
+				]
+			},
+			"walls": {
+				"region": ""
+			},
+			"cave_style": "standard",
+			"lore": "",
+			"ore_bias": {
+				"copper": 1.0,
+				"iron": 1.0,
+				"coal": 1.0
+			},
+			"music": "stonebeds",
+			"ambience": "stonebeds_pulse",
+			"background": "stonebeds",
+			"enemy_pool": "stonebeds",
+			"light": "dark",
+			"hazards": [],
+			"rewards": [
+				"copper",
+				"iron",
+				"coal"
+			],
+			"effects": {}
+		},
+		{
+			"id": "old_mines",
+			"num": 17,
+			"kind": "region",
+			"name": "Old Mines",
+			"map_color": "#6e5a3e",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"region": {
+				"layer": "stonebeds",
+				"weight": 2.0,
+				"width": [
+					400,
+					800
+				],
+				"default": false,
+				"features": [
+					{
+						"type": "blobs",
+						"tile": "T_COBBLESTONE",
+						"per_100k": 10,
+						"radius": [
+							4,
+							8
+						]
+					},
+					{
+						"type": "blobs",
+						"tile": "T_CAVE_GRAVEL",
+						"per_100k": 8,
+						"radius": [
+							3,
+							6
+						]
+					}
+				]
+			},
+			"walls": {
+				"region": "T_COBBLESTONE_WALL"
+			},
+			"cave_style": "straight_shafts",
+			"lore": "The nine cities' pre-Silence mines (supports, carts and lanterns in 14g/14j).",
+			"ore_bias": {
+				"coal": 2.0,
+				"iron": 2.0
+			},
+			"music": "stonebeds",
+			"ambience": "old_mines",
+			"background": "stonebeds",
+			"enemy_pool": "stonebeds",
+			"light": "dark; dead lanterns",
+			"hazards": [
+				"collapsing supports (later)"
+			],
+			"rewards": [
+				"coal",
+				"iron",
+				"miner chests (14j)"
+			],
+			"effects": {}
+		},
+		{
+			"id": "silkveil_nests",
+			"num": 18,
+			"kind": "region",
+			"name": "Silkveil Nests",
+			"map_color": "#4a4a5a",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"region": {
+				"layer": "stonebeds",
+				"weight": 1.5,
+				"width": [
+					300,
+					600
+				],
+				"default": false,
+				"features": [
+					{
+						"type": "blobs",
+						"tile": "T_DARK_STONE",
+						"per_100k": 14,
+						"radius": [
+							5,
+							10
+						]
+					},
+					{
+						"type": "blobs",
+						"tile": "T_SLATE",
+						"per_100k": 6,
+						"radius": [
+							3,
+							7
+						]
+					}
+				]
+			},
+			"walls": {
+				"region": "T_SLATE_WALL"
+			},
+			"cave_style": "many_small",
+			"lore": "",
+			"ore_bias": {},
+			"music": "stonebeds",
+			"ambience": "silkveil",
+			"background": "stonebeds",
+			"enemy_pool": "stonebeds",
+			"light": "very dark",
+			"hazards": [
+				"webs slow you (14l, decor 14g)"
+			],
+			"rewards": [
+				"silk",
+				"spider loot"
+			],
+			"effects": {}
+		},
+		{
+			"id": "bone_pits",
+			"num": 19,
+			"kind": "region",
+			"name": "Bone Pits",
+			"map_color": "#b9ad8f",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"region": {
+				"layer": "stonebeds",
+				"weight": 1.0,
+				"width": [
+					250,
+					500
+				],
+				"default": false,
+				"features": [
+					{
+						"type": "blobs",
+						"tile": "T_LIMESTONE",
+						"per_100k": 12,
+						"radius": [
+							5,
+							10
+						]
+					},
+					{
+						"type": "blobs",
+						"tile": "T_CRACKED_STONE",
+						"per_100k": 8,
+						"radius": [
+							3,
+							7
+						]
+					}
+				]
+			},
+			"walls": {
+				"region": "T_LIMESTONE_WALL"
+			},
+			"cave_style": "sunken_pits",
+			"lore": "Where the first expeditions buried their dead (ossuaries in 14j).",
+			"ore_bias": {
+				"bone_block": 2.5,
+				"fossil": 1.0
+			},
+			"music": "stonebeds",
+			"ambience": "cave_drips",
+			"background": "stonebeds",
+			"enemy_pool": "stonebeds",
+			"light": "dry, dim",
+			"hazards": [
+				"undead-type enemies"
+			],
+			"rewards": [
+				"lore tablets",
+				"old expedition gear"
+			],
+			"effects": {}
+		},
+		{
+			"id": "echo_chasms",
+			"num": 20,
+			"kind": "region",
+			"name": "Echo Chasms",
+			"map_color": "#5c6270",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"region": {
+				"layer": "stonebeds",
+				"weight": 1.0,
+				"width": [
+					250,
+					450
+				],
+				"default": false,
+				"features": [
+					{
+						"type": "blobs",
+						"tile": "T_SLATE",
+						"per_100k": 12,
+						"radius": [
+							5,
+							11
+						]
+					},
+					{
+						"type": "blobs",
+						"tile": "T_GRANITE",
+						"per_100k": 8,
+						"radius": [
+							4,
+							9
+						]
+					}
+				]
+			},
+			"walls": {
+				"region": "T_SLATE_WALL"
+			},
+			"cave_style": "vertical_chasms",
+			"lore": "",
+			"ore_bias": {
+				"iron": 1.3,
+				"silver": 1.3
+			},
+			"music": "stonebeds",
+			"ambience": "cave_drips",
+			"background": "stonebeds",
+			"enemy_pool": "stonebeds",
+			"light": "dark; waterfalls (14f)",
+			"hazards": [
+				"long falls"
+			],
+			"rewards": [
+				"fast way down",
+				"exposed ore walls"
+			],
+			"effects": {}
+		},
+		{
+			"id": "shardfields",
+			"num": 21,
+			"kind": "region",
+			"name": "Shardfields",
+			"map_color": "#3a4a8a",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"region": {
+				"layer": "crystal",
+				"weight": 3.0,
+				"width": [
+					500,
+					1100
+				],
+				"default": true,
+				"features": [
+					{
+						"type": "blobs",
+						"tile": "T_DARK_STONE",
+						"per_100k": 4,
+						"radius": [
+							3,
+							7
+						]
+					}
+				]
+			},
+			"walls": {
+				"region": ""
+			},
+			"cave_style": "standard",
+			"lore": "",
+			"ore_bias": {
+				"crystal": 1.0,
+				"gold": 1.0
+			},
+			"music": "crystal",
+			"ambience": "crystal_resonance",
+			"background": "crystal",
+			"enemy_pool": "crystal_caverns",
+			"light": "crystal glow",
+			"hazards": [],
+			"rewards": [
+				"crystal ore",
+				"gold"
+			],
+			"effects": {}
+		},
+		{
+			"id": "amethyst_deeps",
+			"num": 22,
+			"kind": "region",
+			"name": "Amethyst Deeps",
+			"map_color": "#8a4fc0",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"region": {
+				"layer": "crystal",
+				"weight": 2.0,
+				"width": [
+					400,
+					900
+				],
+				"default": false,
+				"features": [
+					{
+						"type": "geodes",
+						"tile": "T_GEODE",
+						"core": "T_AMETHYST",
+						"per_100k": 6,
+						"radius": [
+							5,
+							10
+						]
+					}
+				]
+			},
+			"walls": {
+				"region": ""
+			},
+			"cave_style": "round_chambers",
+			"lore": "",
+			"ore_bias": {
+				"amethyst": 2.5,
+				"geode": 2.0
+			},
+			"music": "crystal",
+			"ambience": "crystal_resonance",
+			"background": "crystal",
+			"enemy_pool": "crystal_caverns",
+			"light": "magenta glow",
+			"hazards": [],
+			"rewards": [
+				"amethyst",
+				"geodes"
+			],
+			"effects": {}
+		},
+		{
+			"id": "prism_lakes",
+			"num": 23,
+			"kind": "region",
+			"name": "Prism Lakes",
+			"map_color": "#6fc3e0",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"region": {
+				"layer": "crystal",
+				"weight": 1.5,
+				"width": [
+					400,
+					800
+				],
+				"default": false,
+				"features": [
+					{
+						"type": "blobs",
+						"tile": "T_GLOWING_QUARTZ",
+						"per_100k": 4,
+						"radius": [
+							2,
+							5
+						]
+					}
+				]
+			},
+			"walls": {
+				"region": ""
+			},
+			"cave_style": "wide_flat",
+			"lore": "",
+			"ore_bias": {
+				"diamond": 1.5
+			},
+			"music": "crystal",
+			"ambience": "crystal_resonance",
+			"background": "crystal",
+			"enemy_pool": "crystal_caverns",
+			"light": "water; light refracts (14l)",
+			"hazards": [
+				"deep water"
+			],
+			"rewards": [
+				"diamond near shores"
+			],
+			"effects": {}
+		},
+		{
+			"id": "singing_hollows",
+			"num": 24,
+			"kind": "region",
+			"name": "Singing Hollows",
+			"map_color": "#b8c4ff",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"region": {
+				"layer": "crystal",
+				"weight": 1.5,
+				"width": [
+					400,
+					800
+				],
+				"default": false,
+				"features": [
+					{
+						"type": "blobs",
+						"tile": "T_GLOWING_QUARTZ",
+						"per_100k": 6,
+						"radius": [
+							3,
+							6
+						]
+					}
+				]
+			},
+			"walls": {
+				"region": ""
+			},
+			"cave_style": "tall_vaults",
+			"lore": "The crystals are frozen voices; the singers' city (ruins in 14j).",
+			"ore_bias": {
+				"resonance": 2.0
+			},
+			"music": "crystal",
+			"ambience": "crystal_resonance",
+			"background": "crystal",
+			"enemy_pool": "crystal_caverns",
+			"light": "resonance hum (audio)",
+			"hazards": [],
+			"rewards": [
+				"lore"
+			],
+			"effects": {}
+		},
+		{
+			"id": "mycelial_wastes",
+			"num": 25,
+			"kind": "region",
+			"name": "Mycelial Wastes",
+			"map_color": "#5a4a6a",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"region": {
+				"layer": "fungal",
+				"weight": 3.0,
+				"width": [
+					500,
+					1100
+				],
+				"default": true,
+				"features": [
+					{
+						"type": "blobs",
+						"tile": "T_SPORE_SOIL",
+						"per_100k": 4,
+						"radius": [
+							4,
+							8
+						]
+					},
+					{
+						"type": "blobs",
+						"tile": "T_MYCELIUM",
+						"per_100k": 3,
+						"radius": [
+							3,
+							6
+						]
+					},
+					{
+						"type": "blobs",
+						"tile": "T_DEEP_STONE",
+						"per_100k": 3,
+						"radius": [
+							4,
+							8
+						]
+					}
+				]
+			},
+			"walls": {
+				"region": ""
+			},
+			"cave_style": "standard",
+			"lore": "",
+			"ore_bias": {
+				"sporesteel": 1.0
+			},
+			"music": "fungal",
+			"ambience": "fungal_wet",
+			"background": "fungal",
+			"enemy_pool": "fungal_deeps",
+			"light": "dim",
+			"hazards": [
+				"spores (weather)"
+			],
+			"rewards": [
+				"sporesteel"
+			],
+			"effects": {}
+		},
+		{
+			"id": "glowcap_forest",
+			"num": 26,
+			"kind": "region",
+			"name": "Glowcap Forest",
+			"map_color": "#e8a870",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"region": {
+				"layer": "fungal",
+				"weight": 2.0,
+				"width": [
+					500,
+					1000
+				],
+				"default": false,
+				"features": [
+					{
+						"type": "blobs",
+						"tile": "T_SPORE_SOIL",
+						"per_100k": 10,
+						"radius": [
+							5,
+							10
+						]
+					},
+					{
+						"type": "blobs",
+						"tile": "T_GLOW_MUSHROOM",
+						"per_100k": 3,
+						"radius": [
+							1,
+							2
+						]
+					}
+				]
+			},
+			"walls": {
+				"region": ""
+			},
+			"cave_style": "tall_open",
+			"lore": "The Murrow's home (giant mushrooms in 14g).",
+			"ore_bias": {},
+			"music": "fungal",
+			"ambience": "glowcap",
+			"background": "fungal",
+			"enemy_pool": "fungal_deeps",
+			"light": "bright orange bioluminescence",
+			"hazards": [],
+			"rewards": [
+				"glowcaps",
+				"mushroom wood"
+			],
+			"effects": {}
+		},
+		{
+			"id": "rot_marsh",
+			"num": 27,
+			"kind": "region",
+			"name": "Rot Marsh",
+			"map_color": "#5d6b2e",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"region": {
+				"layer": "fungal",
+				"weight": 1.5,
+				"width": [
+					400,
+					800
+				],
+				"default": false,
+				"features": [
+					{
+						"type": "blobs",
+						"tile": "T_MUD",
+						"per_100k": 12,
+						"radius": [
+							5,
+							10
+						]
+					},
+					{
+						"type": "blobs",
+						"tile": "T_SPORE_SOIL",
+						"per_100k": 6,
+						"radius": [
+							4,
+							8
+						]
+					},
+					{
+						"type": "blobs",
+						"tile": "T_MYCELIUM",
+						"per_100k": 4,
+						"radius": [
+							3,
+							6
+						]
+					}
+				]
+			},
+			"walls": {
+				"region": "T_MUD_WALL"
+			},
+			"cave_style": "low_flooded",
+			"lore": "",
+			"ore_bias": {},
+			"music": "fungal",
+			"ambience": "fungal_wet",
+			"background": "fungal",
+			"enemy_pool": "fungal_deeps",
+			"light": "dim; sludge pools (14f)",
+			"hazards": [
+				"poison"
+			],
+			"rewards": [
+				"antidote herbs"
+			],
+			"effects": {
+				"move_mult": {
+					"T_MUD": 0.75
+				}
+			}
+		},
+		{
+			"id": "chitin_hive",
+			"num": 28,
+			"kind": "region",
+			"name": "Chitin Hive",
+			"map_color": "#c9902f",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"region": {
+				"layer": "fungal",
+				"weight": 1.0,
+				"width": [
+					400,
+					700
+				],
+				"default": false,
+				"features": [
+					{
+						"type": "blobs",
+						"tile": "T_SPORE_BLOCK",
+						"per_100k": 14,
+						"radius": [
+							4,
+							9
+						]
+					}
+				]
+			},
+			"walls": {
+				"region": ""
+			},
+			"cave_style": "honeycomb",
+			"lore": "",
+			"ore_bias": {
+				"amber": 2.0
+			},
+			"music": "fungal",
+			"ambience": "fungal_wet",
+			"background": "fungal",
+			"enemy_pool": "fungal_deeps",
+			"light": "amber glow",
+			"hazards": [
+				"swarms"
+			],
+			"rewards": [
+				"resin",
+				"hive loot"
+			],
+			"effects": {}
+		},
+		{
+			"id": "cinder_wastes",
+			"num": 29,
+			"kind": "region",
+			"name": "Cinder Wastes",
+			"map_color": "#7a3a2a",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"region": {
+				"layer": "ash",
+				"weight": 3.0,
+				"width": [
+					500,
+					1100
+				],
+				"default": true,
+				"features": [
+					{
+						"type": "blobs",
+						"tile": "T_ASH",
+						"per_100k": 6,
+						"radius": [
+							4,
+							9
+						]
+					}
+				]
+			},
+			"walls": {
+				"region": ""
+			},
+			"cave_style": "standard",
+			"lore": "",
+			"ore_bias": {
+				"obsidian": 1.0
+			},
+			"music": "ash",
+			"ambience": "ash_rumble",
+			"background": "ash",
+			"enemy_pool": "ash_halls",
+			"light": "ember glow",
+			"hazards": [
+				"heat"
+			],
+			"rewards": [
+				"obsidian"
+			],
+			"effects": {}
+		},
+		{
+			"id": "basalt_colonnade",
+			"num": 30,
+			"kind": "region",
+			"name": "Basalt Colonnade",
+			"map_color": "#3a3a48",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"region": {
+				"layer": "ash",
+				"weight": 2.0,
+				"width": [
+					400,
+					800
+				],
+				"default": false,
+				"features": [
+					{
+						"type": "columns",
+						"tile": "T_BASALT",
+						"per_1000": 60,
+						"width": [
+							2,
+							4
+						],
+						"height": [
+							20,
+							70
+						]
+					},
+					{
+						"type": "blobs",
+						"tile": "T_BASALT",
+						"per_100k": 4,
+						"radius": [
+							4,
+							8
+						]
+					}
+				]
+			},
+			"walls": {
+				"region": "T_BASALT_WALL"
+			},
+			"cave_style": "standard",
+			"lore": "",
+			"ore_bias": {},
+			"music": "ash",
+			"ambience": "ash_rumble",
+			"background": "ash",
+			"enemy_pool": "ash_halls",
+			"light": "dark",
+			"hazards": [],
+			"rewards": [
+				"basalt"
+			],
+			"effects": {}
+		},
+		{
+			"id": "magma_sea",
+			"num": 31,
+			"kind": "region",
+			"name": "Magma Sea",
+			"map_color": "#ff6a2a",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"region": {
+				"layer": "ash",
+				"weight": 1.5,
+				"width": [
+					500,
+					1000
+				],
+				"default": false,
+				"features": [
+					{
+						"type": "blobs",
+						"tile": "T_MAGMA_ROCK",
+						"per_100k": 10,
+						"radius": [
+							4,
+							9
+						]
+					},
+					{
+						"type": "blobs",
+						"tile": "T_OBSIDIAN_BLOCK",
+						"per_100k": 5,
+						"radius": [
+							3,
+							7
+						]
+					}
+				]
+			},
+			"walls": {
+				"region": "T_OBSIDIAN_WALL"
+			},
+			"cave_style": "wide_flat",
+			"lore": "",
+			"ore_bias": {
+				"emberite": 1.5
+			},
+			"music": "ash",
+			"ambience": "lava_bubbling",
+			"background": "ash",
+			"enemy_pool": "ash_halls",
+			"light": "lava light",
+			"hazards": [
+				"lava (14f)"
+			],
+			"rewards": [
+				"emberite near the shore"
+			],
+			"effects": {}
+		},
+		{
+			"id": "charred_forest",
+			"num": 32,
+			"kind": "region",
+			"name": "Charred Forest",
+			"map_color": "#4a3a34",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"region": {
+				"layer": "ash",
+				"weight": 1.5,
+				"width": [
+					300,
+					600
+				],
+				"default": false,
+				"features": [
+					{
+						"type": "blobs",
+						"tile": "T_ASH",
+						"per_100k": 14,
+						"radius": [
+							5,
+							10
+						]
+					}
+				]
+			},
+			"walls": {
+				"region": ""
+			},
+			"cave_style": "tall_open",
+			"lore": "A forest that fell into the deep (burnt trees in 14g).",
+			"ore_bias": {},
+			"music": "ash",
+			"ambience": "ash_rumble",
+			"background": "ash",
+			"enemy_pool": "ash_halls",
+			"light": "ash fall (weather)",
+			"hazards": [],
+			"rewards": [
+				"charred wood (14g)"
+			],
+			"effects": {}
+		},
+		{
+			"id": "forge_ruins",
+			"num": 33,
+			"kind": "region",
+			"name": "Forge Ruins",
+			"map_color": "#a0522d",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"region": {
+				"layer": "ash",
+				"weight": 1.0,
+				"width": [
+					300,
+					600
+				],
+				"default": false,
+				"features": [
+					{
+						"type": "blobs",
+						"tile": "T_OBSIDIAN_BLOCK",
+						"per_100k": 8,
+						"radius": [
+							3,
+							7
+						]
+					},
+					{
+						"type": "blobs",
+						"tile": "T_BASALT",
+						"per_100k": 6,
+						"radius": [
+							3,
+							7
+						]
+					}
+				]
+			},
+			"walls": {
+				"region": "T_OBSIDIAN_WALL"
+			},
+			"cave_style": "standard",
+			"lore": "The Cindrel forge-city (halls and furnaces in 14j).",
+			"ore_bias": {
+				"emberite": 2.0
+			},
+			"music": "ash",
+			"ambience": "ash_rumble",
+			"background": "ash",
+			"enemy_pool": "ash_halls",
+			"light": "forge glow",
+			"hazards": [
+				"traps (later)"
+			],
+			"rewards": [
+				"emberite",
+				"forge chests (14j)"
+			],
+			"effects": {}
+		},
+		{
+			"id": "obsidian_spires",
+			"num": 34,
+			"kind": "region",
+			"name": "Obsidian Spires",
+			"map_color": "#2a2040",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"region": {
+				"layer": "ash",
+				"weight": 1.0,
+				"width": [
+					300,
+					500
+				],
+				"default": false,
+				"features": [
+					{
+						"type": "columns",
+						"tile": "T_OBSIDIAN_BLOCK",
+						"per_1000": 45,
+						"width": [
+							1,
+							3
+						],
+						"height": [
+							15,
+							50
+						]
+					},
+					{
+						"type": "blobs",
+						"tile": "T_BASALT",
+						"per_100k": 4,
+						"radius": [
+							3,
+							6
+						]
+					}
+				]
+			},
+			"walls": {
+				"region": "T_OBSIDIAN_WALL"
+			},
+			"cave_style": "vertical_chasms",
+			"lore": "",
+			"ore_bias": {
+				"obsidian": 1.5
+			},
+			"music": "ash",
+			"ambience": "ash_rumble",
+			"background": "ash",
+			"enemy_pool": "ash_halls",
+			"light": "glints",
+			"hazards": [
+				"sharp falls"
+			],
+			"rewards": [
+				"obsidian"
+			],
+			"effects": {}
+		},
+		{
+			"id": "silent_expanse",
+			"num": 35,
+			"kind": "region",
+			"name": "Silent Expanse",
+			"map_color": "#1a1030",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"region": {
+				"layer": "mouth",
+				"weight": 2.5,
+				"width": [
+					500,
+					1100
+				],
+				"default": true,
+				"features": []
+			},
+			"walls": {
+				"region": ""
+			},
+			"cave_style": "standard",
+			"lore": "The Silence.",
+			"ore_bias": {
+				"vortexium": 1.0
+			},
+			"music": "mouth",
+			"ambience": "mouth_note",
+			"background": "mouth",
+			"enemy_pool": "the_mouth",
+			"light": "almost none",
+			"hazards": [
+				"the dark itself"
+			],
+			"rewards": [
+				"vortexium"
+			],
+			"effects": {}
+		},
+		{
+			"id": "impossible_gardens",
+			"num": 36,
+			"kind": "region",
+			"name": "Impossible Gardens",
+			"map_color": "#5a3a8a",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"region": {
+				"layer": "mouth",
+				"weight": 1.5,
+				"width": [
+					400,
+					800
+				],
+				"default": false,
+				"features": [
+					{
+						"type": "blobs",
+						"tile": "T_IMPOSSIBLE",
+						"per_100k": 8,
+						"radius": [
+							3,
+							7
+						]
+					}
+				]
+			},
+			"walls": {
+				"region": ""
+			},
+			"cave_style": "standard",
+			"lore": "Shapes that don't add up (structure stamps in 14j).",
+			"ore_bias": {},
+			"music": "mouth",
+			"ambience": "mouth_note",
+			"background": "mouth",
+			"enemy_pool": "the_mouth",
+			"light": "faint violet",
+			"hazards": [],
+			"rewards": [
+				"lore"
+			],
+			"effects": {}
+		},
+		{
+			"id": "void_reefs",
+			"num": 37,
+			"kind": "region",
+			"name": "Void Reefs",
+			"map_color": "#7a4ae0",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"region": {
+				"layer": "mouth",
+				"weight": 1.5,
+				"width": [
+					400,
+					800
+				],
+				"default": false,
+				"features": [
+					{
+						"type": "columns",
+						"tile": "T_VOID_CRYSTAL",
+						"per_1000": 30,
+						"width": [
+							1,
+							2
+						],
+						"height": [
+							6,
+							20
+						]
+					},
+					{
+						"type": "blobs",
+						"tile": "T_VOID_CRYSTAL",
+						"per_100k": 6,
+						"radius": [
+							2,
+							5
+						]
+					}
+				]
+			},
+			"walls": {
+				"region": ""
+			},
+			"cave_style": "standard",
+			"lore": "",
+			"ore_bias": {},
+			"music": "mouth",
+			"ambience": "mouth_note",
+			"background": "mouth",
+			"enemy_pool": "the_mouth",
+			"light": "violet glow",
+			"hazards": [],
+			"rewards": [
+				"void crystal"
+			],
+			"effects": {}
+		},
+		{
+			"id": "marble_vaults",
+			"num": 38,
+			"kind": "pocket",
+			"name": "Marble Vaults",
+			"map_color": "#e6e6f0",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"pocket": {
+				"layer": "stonebeds",
+				"size": [
+					[
+						80,
+						160
+					],
+					[
+						44,
+						80
+					]
+				],
+				"per_2600": 1.0,
+				"min_gap": 300,
+				"shell": [
+					[
+						"T_MARBLE",
+						1.0
+					]
+				],
+				"core": [
+					[
+						"T_MARBLE",
+						0.85
+					],
+					[
+						"T_LIMESTONE",
+						0.15
+					]
+				],
+				"liquid": ""
+			},
+			"walls": {
+				"pocket": "T_MARBLE_WALL"
+			},
+			"cave_style": "standard",
+			"lore": "Marble halls (ruins in 14j).",
+			"ore_bias": {},
+			"music": "stonebeds",
+			"ambience": "cave_drips",
+			"background": "stonebeds",
+			"enemy_pool": "stonebeds",
+			"light": "dark",
+			"hazards": [],
+			"rewards": [
+				"marble"
+			],
+			"effects": {}
+		},
+		{
+			"id": "limestone_grottos",
+			"num": 39,
+			"kind": "pocket",
+			"name": "Limestone Grottos",
+			"map_color": "#cfc2a0",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"pocket": {
+				"layer": "stonebeds",
+				"size": [
+					[
+						80,
+						160
+					],
+					[
+						44,
+						80
+					]
+				],
+				"per_2600": 1.0,
+				"min_gap": 300,
+				"shell": [
+					[
+						"T_LIMESTONE",
+						1.0
+					]
+				],
+				"core": [
+					[
+						"T_LIMESTONE",
+						1.0
+					]
+				],
+				"liquid": "water"
+			},
+			"walls": {
+				"pocket": "T_LIMESTONE_WALL"
+			},
+			"cave_style": "standard",
+			"lore": "",
+			"ore_bias": {},
+			"music": "stonebeds",
+			"ambience": "cave_drips",
+			"background": "stonebeds",
+			"enemy_pool": "stonebeds",
+			"light": "dark",
+			"hazards": [
+				"water (14f)"
+			],
+			"rewards": [
+				"limestone"
+			],
+			"effects": {}
+		},
+		{
+			"id": "geode_halls",
+			"num": 40,
+			"kind": "pocket",
+			"name": "Geode Halls",
+			"map_color": "#6a4aa0",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"pocket": {
+				"layer": "crystal",
+				"size": [
+					[
+						80,
+						160
+					],
+					[
+						44,
+						80
+					]
+				],
+				"per_2600": 1.0,
+				"min_gap": 300,
+				"shell": [
+					[
+						"T_GEODE",
+						1.0
+					]
+				],
+				"core": [
+					[
+						"T_AMETHYST",
+						1.0
+					]
+				],
+				"liquid": ""
+			},
+			"walls": {
+				"pocket": ""
+			},
+			"cave_style": "standard",
+			"lore": "",
+			"ore_bias": {
+				"amethyst": 3.0
+			},
+			"music": "crystal",
+			"ambience": "crystal_resonance",
+			"background": "crystal",
+			"enemy_pool": "crystal_caverns",
+			"light": "magenta glow",
+			"hazards": [],
+			"rewards": [
+				"amethyst"
+			],
+			"effects": {}
+		},
+		{
+			"id": "quartz_gardens",
+			"num": 41,
+			"kind": "pocket",
+			"name": "Quartz Gardens",
+			"map_color": "#f0f0ff",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"pocket": {
+				"layer": "crystal",
+				"size": [
+					[
+						80,
+						160
+					],
+					[
+						44,
+						80
+					]
+				],
+				"per_2600": 1.0,
+				"min_gap": 300,
+				"shell": [
+					[
+						"T_GLOWING_QUARTZ",
+						0.7
+					],
+					[
+						"T_CRYSTAL_ROCK",
+						0.3
+					]
+				],
+				"core": [
+					[
+						"T_GLOWING_QUARTZ",
+						0.6
+					],
+					[
+						"T_CRYSTAL_FORMATION",
+						0.4
+					]
+				],
+				"liquid": ""
+			},
+			"walls": {
+				"pocket": ""
+			},
+			"cave_style": "standard",
+			"lore": "",
+			"ore_bias": {},
+			"music": "crystal",
+			"ambience": "crystal_resonance",
+			"background": "crystal",
+			"enemy_pool": "crystal_caverns",
+			"light": "white glow",
+			"hazards": [],
+			"rewards": [
+				"glowing quartz"
+			],
+			"effects": {}
+		},
+		{
+			"id": "spore_groves",
+			"num": 42,
+			"kind": "pocket",
+			"name": "Spore Groves",
+			"map_color": "#d9b84a",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"pocket": {
+				"layer": "fungal",
+				"size": [
+					[
+						80,
+						160
+					],
+					[
+						44,
+						80
+					]
+				],
+				"per_2600": 1.0,
+				"min_gap": 300,
+				"shell": [
+					[
+						"T_SPORE_BLOCK",
+						1.0
+					]
+				],
+				"core": [
+					[
+						"T_SPORE_BLOCK",
+						0.8
+					],
+					[
+						"T_GLOW_MUSHROOM",
+						0.2
+					]
+				],
+				"liquid": ""
+			},
+			"walls": {
+				"pocket": ""
+			},
+			"cave_style": "standard",
+			"lore": "",
+			"ore_bias": {},
+			"music": "fungal",
+			"ambience": "glowcap",
+			"background": "fungal",
+			"enemy_pool": "fungal_deeps",
+			"light": "yellow glow",
+			"hazards": [
+				"spores"
+			],
+			"rewards": [
+				"spore blocks"
+			],
+			"effects": {}
+		},
+		{
+			"id": "mycelium_lakes",
+			"num": 43,
+			"kind": "pocket",
+			"name": "Mycelium Lakes",
+			"map_color": "#7a3a9a",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"pocket": {
+				"layer": "fungal",
+				"size": [
+					[
+						80,
+						160
+					],
+					[
+						44,
+						80
+					]
+				],
+				"per_2600": 1.0,
+				"min_gap": 300,
+				"shell": [
+					[
+						"T_MYCELIUM",
+						1.0
+					]
+				],
+				"core": [
+					[
+						"T_MYCELIUM",
+						0.7
+					],
+					[
+						"T_SPORE_SOIL",
+						0.3
+					]
+				],
+				"liquid": "water"
+			},
+			"walls": {
+				"pocket": ""
+			},
+			"cave_style": "standard",
+			"lore": "",
+			"ore_bias": {},
+			"music": "fungal",
+			"ambience": "fungal_wet",
+			"background": "fungal",
+			"enemy_pool": "fungal_deeps",
+			"light": "dim",
+			"hazards": [
+				"water (14f)"
+			],
+			"rewards": [
+				"mycelium"
+			],
+			"effects": {}
+		},
+		{
+			"id": "basalt_pools",
+			"num": 44,
+			"kind": "pocket",
+			"name": "Basalt Pools",
+			"map_color": "#4a4a5a",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"pocket": {
+				"layer": "ash",
+				"size": [
+					[
+						80,
+						160
+					],
+					[
+						44,
+						80
+					]
+				],
+				"per_2600": 1.0,
+				"min_gap": 300,
+				"shell": [
+					[
+						"T_BASALT",
+						1.0
+					]
+				],
+				"core": [
+					[
+						"T_BASALT",
+						1.0
+					]
+				],
+				"liquid": "hot_water"
+			},
+			"walls": {
+				"pocket": "T_BASALT_WALL"
+			},
+			"cave_style": "standard",
+			"lore": "",
+			"ore_bias": {},
+			"music": "ash",
+			"ambience": "lava_bubbling",
+			"background": "ash",
+			"enemy_pool": "ash_halls",
+			"light": "dark",
+			"hazards": [
+				"hot water (14f)"
+			],
+			"rewards": [
+				"basalt"
+			],
+			"effects": {}
+		},
+		{
+			"id": "magma_pockets",
+			"num": 45,
+			"kind": "pocket",
+			"name": "Magma Pockets",
+			"map_color": "#ff8a2a",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"pocket": {
+				"layer": "ash",
+				"size": [
+					[
+						80,
+						160
+					],
+					[
+						44,
+						80
+					]
+				],
+				"per_2600": 1.0,
+				"min_gap": 300,
+				"shell": [
+					[
+						"T_MAGMA_ROCK",
+						1.0
+					]
+				],
+				"core": [
+					[
+						"T_MAGMA_ROCK",
+						0.8
+					],
+					[
+						"T_OBSIDIAN_BLOCK",
+						0.2
+					]
+				],
+				"liquid": "lava"
+			},
+			"walls": {
+				"pocket": "T_OBSIDIAN_WALL"
+			},
+			"cave_style": "standard",
+			"lore": "",
+			"ore_bias": {
+				"emberite": 1.5
+			},
+			"music": "ash",
+			"ambience": "lava_bubbling",
+			"background": "ash",
+			"enemy_pool": "ash_halls",
+			"light": "lava light",
+			"hazards": [
+				"lava (14f)"
+			],
+			"rewards": [
+				"magma rock"
+			],
+			"effects": {}
+		},
+		{
+			"id": "throne_buried_king",
+			"num": 46,
+			"kind": "set_piece",
+			"name": "Throne of the Buried King",
+			"map_color": "#d4af37",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"set_piece": {
+				"boss_room": "buried_king",
+				"host": [
+					"stoneworks",
+					"bone_pits"
+				],
+				"size": [
+					180,
+					80
+				],
+				"boss": "The Buried King (main 1)"
+			},
+			"walls": {},
+			"cave_style": "none",
+			"ore_bias": {},
+			"music": "stonebeds",
+			"enemy_pool": "stonebeds",
+			"lore": "",
+			"ambience": "stonebeds_pulse",
+			"background": "stonebeds",
+			"light": "dark",
+			"hazards": [
+				"boss"
+			],
+			"rewards": [
+				"boss loot"
+			],
+			"effects": {}
+		},
+		{
+			"id": "iron_forge",
+			"num": 47,
+			"kind": "set_piece",
+			"name": "Iron Forge",
+			"map_color": "#b0b0c0",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"set_piece": {
+				"boss_room": "iron_congregation",
+				"host": [
+					"old_mines"
+				],
+				"size": [
+					160,
+					70
+				],
+				"boss": "The Iron Congregation (optional)"
+			},
+			"walls": {},
+			"cave_style": "none",
+			"ore_bias": {},
+			"music": "stonebeds",
+			"enemy_pool": "stonebeds",
+			"lore": "",
+			"ambience": "old_mines",
+			"background": "stonebeds",
+			"light": "forge glow",
+			"hazards": [
+				"boss"
+			],
+			"rewards": [
+				"boss loot"
+			],
+			"effects": {}
+		},
+		{
+			"id": "choir_sanctum",
+			"num": 48,
+			"kind": "set_piece",
+			"name": "Choir Sanctum",
+			"map_color": "#e0e8ff",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"set_piece": {
+				"boss_room": "the_choir",
+				"host": [
+					"singing_hollows"
+				],
+				"size": [
+					220,
+					110
+				],
+				"boss": "The Choir (main 2)"
+			},
+			"walls": {},
+			"cave_style": "none",
+			"ore_bias": {},
+			"music": "crystal",
+			"enemy_pool": "crystal_caverns",
+			"lore": "",
+			"ambience": "crystal_resonance",
+			"background": "crystal",
+			"light": "resonance",
+			"hazards": [
+				"boss"
+			],
+			"rewards": [
+				"boss loot"
+			],
+			"effects": {}
+		},
+		{
+			"id": "forgotten_vault",
+			"num": 49,
+			"kind": "set_piece",
+			"name": "Forgotten Vault",
+			"map_color": "#8090c0",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"set_piece": {
+				"boss_room": "forgotten_king",
+				"host": [
+					"shardfields"
+				],
+				"size": [
+					130,
+					60
+				],
+				"boss": "Forgotten King of Crystal (optional)"
+			},
+			"walls": {},
+			"cave_style": "none",
+			"ore_bias": {},
+			"music": "crystal",
+			"enemy_pool": "crystal_caverns",
+			"lore": "Sealed: the room is solid rock all round until opened.",
+			"ambience": "crystal_resonance",
+			"background": "crystal",
+			"light": "none",
+			"hazards": [
+				"boss"
+			],
+			"rewards": [
+				"boss loot"
+			],
+			"effects": {}
+		},
+		{
+			"id": "drowned_sea",
+			"num": 50,
+			"kind": "set_piece",
+			"name": "The Drowned Sea",
+			"map_color": "#2a5a8a",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"set_piece": {
+				"boss_room": "drowned_choir_below",
+				"host": [
+					"prism_lakes"
+				],
+				"size": [
+					800,
+					170
+				],
+				"boss": "The Drowned Choir-Below (optional)"
+			},
+			"walls": {},
+			"cave_style": "none",
+			"ore_bias": {},
+			"music": "crystal",
+			"enemy_pool": "crystal_caverns",
+			"lore": "A huge underground sea (water in 14f).",
+			"ambience": "underwater",
+			"background": "crystal",
+			"light": "dim",
+			"hazards": [
+				"deep water",
+				"boss"
+			],
+			"rewards": [
+				"boss loot"
+			],
+			"effects": {}
+		},
+		{
+			"id": "rotmothers_hive",
+			"num": 51,
+			"kind": "set_piece",
+			"name": "Rotmother's Hive",
+			"map_color": "#6a7a2a",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"set_piece": {
+				"boss_room": "the_rotmother",
+				"host": [
+					"rot_marsh"
+				],
+				"size": [
+					220,
+					120
+				],
+				"boss": "The Rotmother (main 3)"
+			},
+			"walls": {},
+			"cave_style": "none",
+			"ore_bias": {},
+			"music": "fungal",
+			"enemy_pool": "fungal_deeps",
+			"lore": "",
+			"ambience": "fungal_wet",
+			"background": "fungal",
+			"light": "dim",
+			"hazards": [
+				"poison",
+				"boss"
+			],
+			"rewards": [
+				"boss loot"
+			],
+			"effects": {}
+		},
+		{
+			"id": "hive_mothers_nest",
+			"num": 52,
+			"kind": "set_piece",
+			"name": "Hive Mother's Nest",
+			"map_color": "#e0a030",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"set_piece": {
+				"boss_room": "hive_mother",
+				"host": [
+					"chitin_hive"
+				],
+				"size": [
+					150,
+					80
+				],
+				"boss": "Hive Mother (optional)"
+			},
+			"walls": {},
+			"cave_style": "none",
+			"ore_bias": {},
+			"music": "fungal",
+			"enemy_pool": "fungal_deeps",
+			"lore": "",
+			"ambience": "fungal_wet",
+			"background": "fungal",
+			"light": "amber glow",
+			"hazards": [
+				"swarms",
+				"boss"
+			],
+			"rewards": [
+				"boss loot"
+			],
+			"effects": {}
+		},
+		{
+			"id": "keepers_bridge",
+			"num": 53,
+			"kind": "set_piece",
+			"name": "Keeper's Bridge",
+			"map_color": "#ff9a40",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"set_piece": {
+				"boss_room": "mouths_keeper",
+				"host": [
+					"magma_sea"
+				],
+				"size": [
+					400,
+					120
+				],
+				"boss": "The Mouth's Keeper (main 4)"
+			},
+			"walls": {},
+			"cave_style": "none",
+			"ore_bias": {},
+			"music": "ash",
+			"enemy_pool": "ash_halls",
+			"lore": "A bridge over a magma sea.",
+			"ambience": "lava_bubbling",
+			"background": "ash",
+			"light": "lava light",
+			"hazards": [
+				"lava",
+				"boss"
+			],
+			"rewards": [
+				"boss loot"
+			],
+			"effects": {}
+		},
+		{
+			"id": "singed_chamber",
+			"num": 54,
+			"kind": "set_piece",
+			"name": "Singed Chamber",
+			"map_color": "#c04020",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"set_piece": {
+				"boss_room": "singed_one",
+				"host": [
+					"magma_sea",
+					"cinder_wastes"
+				],
+				"size": [
+					170,
+					90
+				],
+				"boss": "The Singed One (optional)"
+			},
+			"walls": {},
+			"cave_style": "none",
+			"ore_bias": {},
+			"music": "ash",
+			"enemy_pool": "ash_halls",
+			"lore": "",
+			"ambience": "ash_rumble",
+			"background": "ash",
+			"light": "ember glow",
+			"hazards": [
+				"boss"
+			],
+			"rewards": [
+				"boss loot"
+			],
+			"effects": {}
+		},
+		{
+			"id": "the_throat",
+			"num": 55,
+			"kind": "set_piece",
+			"name": "The Throat",
+			"map_color": "#ffffff",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"set_piece": {
+				"boss_room": "the_mouth",
+				"host": [
+					"silent_expanse"
+				],
+				"size": [
+					320,
+					160
+				],
+				"boss": "The Mouth (main 5)"
+			},
+			"walls": {},
+			"cave_style": "none",
+			"ore_bias": {},
+			"music": "mouth",
+			"enemy_pool": "the_mouth",
+			"lore": "The bottom of the world, right under spawn.",
+			"ambience": "mouth_note",
+			"background": "mouth",
+			"light": "none",
+			"hazards": [
+				"boss"
+			],
+			"rewards": [
+				"ending"
+			],
+			"effects": {}
+		},
+		{
+			"id": "nine_wells",
+			"num": 56,
+			"kind": "set_piece",
+			"name": "The Nine Wells",
+			"map_color": "#f0f0f0",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"set_piece": {
+				"wells": true,
+				"half_width": 8
+			},
+			"lore": "Nine shafts of well-stone from the surface to the Stonebeds floor (built by the existing wells pass). The lore spine of the endings.",
+			"walls": {},
+			"cave_style": "none",
+			"ore_bias": {},
+			"music": "stonebeds",
+			"ambience": "well_hum",
+			"background": "stonebeds",
+			"enemy_pool": "topsoil_caves",
+			"light": "violet well-stone glow",
+			"hazards": [
+				"long falls"
+			],
+			"rewards": [
+				"lore"
+			],
+			"effects": {}
+		},
+		{
+			"id": "hum_rifts",
+			"num": 57,
+			"kind": "set_piece",
+			"name": "Hum Rifts",
+			"map_color": "#c040ff",
+			"spreads": false,
+			"converts": [],
+			"weakness": "",
+			"set_piece": {
+				"rifts": true,
+				"count": {
+					"test": 1,
+					"small": 2,
+					"medium": 3,
+					"large": 4,
+					"massive": 5
+				},
+				"width": [
+					20,
+					30
+				],
+				"wobble": 90.0,
+				"wobble_period": 260.0,
+				"veins": [
+					[
+						"T_VOIDSTONE",
+						0.35
+					],
+					[
+						"T_VOID_CRYSTAL",
+						0.1
+					]
+				]
+			},
+			"lore": "The Vortex leaking upward: violet cracks from the bottom of a Well down to the Mouth. The natural home of a later spreading biome.",
+			"walls": {},
+			"cave_style": "standard",
+			"ore_bias": {
+				"vortexium": 1.5
+			},
+			"music": "mouth",
+			"ambience": "hum_rift",
+			"background": "mouth",
+			"enemy_pool": "the_mouth",
+			"light": "faint violet",
+			"hazards": [
+				"harder enemies"
+			],
+			"rewards": [
+				"void crystal"
+			],
+			"effects": {}
+		}
+	]
+}

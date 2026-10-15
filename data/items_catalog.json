@@ -5299,6 +5299,306 @@
       "icon": "res://assets/items/void_wall_item.png",
       "icon_color": "#734f8f",
       "desc": "A background wall. Place it behind you to build a room."
+    },
+    {
+      "id": "cracked_stone",
+      "name": "Cracked Stone",
+      "category": "block",
+      "desc": "Stone split by old pressure. Places a block.",
+      "stack_size": 999,
+      "icon": "res://assets/items/cracked_stone.png",
+      "icon_color": "#656576",
+      "source": "14c"
+    },
+    {
+      "id": "cobblestone",
+      "name": "Cobblestone",
+      "category": "block",
+      "desc": "Rough-set stones from the old roads and mines. Places a block.",
+      "stack_size": 999,
+      "icon": "res://assets/items/cobblestone.png",
+      "icon_color": "#5b5b6a",
+      "source": "14c"
+    },
+    {
+      "id": "aether_soil",
+      "name": "Aether Soil",
+      "category": "block",
+      "desc": "Light, pale soil from the sky islands. Places a block.",
+      "stack_size": 999,
+      "icon": "res://assets/items/aether_soil.png",
+      "icon_color": "#798aae",
+      "source": "14c"
+    },
+    {
+      "id": "skystone",
+      "name": "Skystone",
+      "category": "block",
+      "desc": "Blue-grey stone that never quite falls. Places a block.",
+      "stack_size": 999,
+      "icon": "res://assets/items/skystone.png",
+      "icon_color": "#5a7096",
+      "source": "14c"
+    },
+    {
+      "id": "skystone_brick",
+      "name": "Skystone Brick",
+      "category": "block",
+      "desc": "Cut skystone from the island shrines. Places a block.",
+      "stack_size": 999,
+      "icon": "res://assets/items/skystone_brick.png",
+      "icon_color": "#5a7097",
+      "source": "14c"
+    },
+    {
+      "id": "starbrass_plate",
+      "name": "Starbrass Plate",
+      "category": "block",
+      "desc": "A warm metal plate from the sky shrines. Places a block.",
+      "stack_size": 999,
+      "icon": "res://assets/items/starbrass_plate.png",
+      "icon_color": "#cc9936",
+      "source": "14c"
+    },
+    {
+      "id": "sunglass",
+      "name": "Sunglass",
+      "category": "block",
+      "desc": "Glass that holds a little sunlight. It glows.",
+      "stack_size": 999,
+      "icon": "res://assets/items/sunglass.png",
+      "icon_color": "#f3b738",
+      "source": "14c"
+    },
+    {
+      "id": "rain_cloud",
+      "name": "Rain Cloud",
+      "category": "block",
+      "desc": "A cloud heavy with rain. Places a block.",
+      "stack_size": 999,
+      "icon": "res://assets/items/rain_cloud.png",
+      "icon_color": "#8e9bb8",
+      "source": "14c"
+    },
+    {
+      "id": "sandstone_wall_item",
+      "name": "Sandstone Wall",
+      "category": "placeable",
+      "places_wall": 127,
+      "stack_size": 999,
+      "icon": "res://assets/items/sandstone_wall_item.png",
+      "icon_color": "#5e482d",
+      "desc": "A background wall. Place it behind you to build a room.",
+      "source": "14c"
+    },
+    {
+      "id": "hardened_sand_wall_item",
+      "name": "Hardened Sand Wall",
+      "category": "placeable",
+      "places_wall": 128,
+      "stack_size": 999,
+      "icon": "res://assets/items/hardened_sand_wall_item.png",
+      "icon_color": "#6f5938",
+      "desc": "A background wall. Place it behind you to build a room.",
+      "source": "14c"
+    },
+    {
+      "id": "snow_wall_item",
+      "name": "Snow Wall",
+      "category": "placeable",
+      "places_wall": 129,
+      "stack_size": 999,
+      "icon": "res://assets/items/snow_wall_item.png",
+      "icon_color": "#6b7380",
+      "desc": "A background wall. Place it behind you to build a room.",
+      "source": "14c"
+    },
+    {
+      "id": "ice_wall_item",
+      "name": "Ice Wall",
+      "category": "placeable",
+      "places_wall": 130,
+      "stack_size": 999,
+      "icon": "res://assets/items/ice_wall_item.png",
+      "icon_color": "#5c7582",
+      "desc": "A background wall. Place it behind you to build a room.",
+      "source": "14c"
+    },
+    {
+      "id": "ice_stone_wall_item",
+      "name": "Ice Stone Wall",
+      "category": "placeable",
+      "places_wall": 131,
+      "stack_size": 999,
+      "icon": "res://assets/items/ice_stone_wall_item.png",
+      "icon_color": "#303039",
+      "desc": "A background wall. Place it behind you to build a room.",
+      "source": "14c"
+    },
+    {
+      "id": "slate_wall_item",
+      "name": "Slate Wall",
+      "category": "placeable",
+      "places_wall": 132,
+      "stack_size": 999,
+      "icon": "res://assets/items/slate_wall_item.png",
+      "icon_color": "#23262b",
+      "desc": "A background wall. Place it behind you to build a room.",
+      "source": "14c"
+    },
+    {
+      "id": "granite_wall_item",
+      "name": "Granite Wall",
+      "category": "placeable",
+      "places_wall": 133,
+      "stack_size": 999,
+      "icon": "res://assets/items/granite_wall_item.png",
+      "icon_color": "#4b3c3d",
+      "desc": "A background wall. Place it behind you to build a room.",
+      "source": "14c"
+    },
+    {
+      "id": "limestone_wall_item",
+      "name": "Limestone Wall",
+      "category": "placeable",
+      "places_wall": 134,
+      "stack_size": 999,
+      "icon": "res://assets/items/limestone_wall_item.png",
+      "icon_color": "#554e42",
+      "desc": "A background wall. Place it behind you to build a room.",
+      "source": "14c"
+    },
+    {
+      "id": "marble_wall_item",
+      "name": "Marble Wall",
+      "category": "placeable",
+      "places_wall": 135,
+      "stack_size": 999,
+      "icon": "res://assets/items/marble_wall_item.png",
+      "icon_color": "#696970",
+      "desc": "A background wall. Place it behind you to build a room.",
+      "source": "14c"
+    },
+    {
+      "id": "basalt_wall_item",
+      "name": "Basalt Wall",
+      "category": "placeable",
+      "places_wall": 136,
+      "stack_size": 999,
+      "icon": "res://assets/items/basalt_wall_item.png",
+      "icon_color": "#232329",
+      "desc": "A background wall. Place it behind you to build a room.",
+      "source": "14c"
+    },
+    {
+      "id": "obsidian_wall_item",
+      "name": "Obsidian Wall",
+      "category": "placeable",
+      "places_wall": 137,
+      "stack_size": 999,
+      "icon": "res://assets/items/obsidian_wall_item.png",
+      "icon_color": "#171129",
+      "desc": "A background wall. Place it behind you to build a room.",
+      "source": "14c"
+    },
+    {
+      "id": "mud_wall_item",
+      "name": "Mud Wall",
+      "category": "placeable",
+      "places_wall": 138,
+      "stack_size": 999,
+      "icon": "res://assets/items/mud_wall_item.png",
+      "icon_color": "#291e14",
+      "desc": "A background wall. Place it behind you to build a room.",
+      "source": "14c"
+    },
+    {
+      "id": "clay_wall_item",
+      "name": "Clay Wall",
+      "category": "placeable",
+      "places_wall": 139,
+      "stack_size": 999,
+      "icon": "res://assets/items/clay_wall_item.png",
+      "icon_color": "#5a3f33",
+      "desc": "A background wall. Place it behind you to build a room.",
+      "source": "14c"
+    },
+    {
+      "id": "cracked_stone_wall_item",
+      "name": "Cracked Stone Wall",
+      "category": "placeable",
+      "places_wall": 140,
+      "stack_size": 999,
+      "icon": "res://assets/items/cracked_stone_wall_item.png",
+      "icon_color": "#31313a",
+      "desc": "A background wall. Place it behind you to build a room.",
+      "source": "14c"
+    },
+    {
+      "id": "cobblestone_wall_item",
+      "name": "Cobblestone Wall",
+      "category": "placeable",
+      "places_wall": 141,
+      "stack_size": 999,
+      "icon": "res://assets/items/cobblestone_wall_item.png",
+      "icon_color": "#2e2e36",
+      "desc": "A background wall. Place it behind you to build a room.",
+      "source": "14c"
+    },
+    {
+      "id": "moss_stone_wall_item",
+      "name": "Moss Stone Wall",
+      "category": "placeable",
+      "places_wall": 142,
+      "stack_size": 999,
+      "icon": "res://assets/items/moss_stone_wall_item.png",
+      "icon_color": "#2a2e30",
+      "desc": "A background wall. Place it behind you to build a room.",
+      "source": "14c"
+    },
+    {
+      "id": "aether_soil_wall_item",
+      "name": "Aether Soil Wall",
+      "category": "placeable",
+      "places_wall": 143,
+      "stack_size": 999,
+      "icon": "res://assets/items/aether_soil_wall_item.png",
+      "icon_color": "#373f50",
+      "desc": "A background wall. Place it behind you to build a room.",
+      "source": "14c"
+    },
+    {
+      "id": "skystone_wall_item",
+      "name": "Skystone Wall",
+      "category": "placeable",
+      "places_wall": 144,
+      "stack_size": 999,
+      "icon": "res://assets/items/skystone_wall_item.png",
+      "icon_color": "#2f3b51",
+      "desc": "A background wall. Place it behind you to build a room.",
+      "source": "14c"
+    },
+    {
+      "id": "skystone_brick_wall_item",
+      "name": "Skystone Brick Wall",
+      "category": "placeable",
+      "places_wall": 145,
+      "stack_size": 999,
+      "icon": "res://assets/items/skystone_brick_wall_item.png",
+      "icon_color": "#2e3a4f",
+      "desc": "A background wall. Place it behind you to build a room.",
+      "source": "14c"
+    },
+    {
+      "id": "starbrass_wall_item",
+      "name": "Starbrass Wall",
+      "category": "placeable",
+      "places_wall": 146,
+      "stack_size": 999,
+      "icon": "res://assets/items/starbrass_wall_item.png",
+      "icon_color": "#644a18",
+      "desc": "A background wall. Place it behind you to build a room.",
+      "source": "14c"
     }
   ]
 }
