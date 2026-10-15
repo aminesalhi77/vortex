@@ -55,6 +55,10 @@ var crafting_ui: Control
 var hud_label: Label
 var selector_label: Label
 var coord_label: Label
+# HUD pieces the open inventory sheet covers (Terraria-style layout): hidden
+# while it is open, shown again when it closes.
+var hud_hotbar: Hotbar
+var renown_hud: Control
 
 var selected_tile: int = Constants.T_GRASS
 var hover_cell: Vector3i = Vector3i(-9999, -9999, -9999)
@@ -184,7 +188,7 @@ func _build_entities() -> void:
 	decor_layer = DecorLayer.new_with(world, chunk_manager, entities_root, world_seed, "DecorLayer")
 	add_child(decor_layer)
 
-	var spawner: Node = load("res://scripts/combat/enemy_spawner.gd").new()
+	var spawner: Node = preload("res://scripts/combat/enemy_spawner.gd").new()
 	spawner.name = "EnemySpawner"
 	add_child(spawner)
 	Combat.enemy_killed.connect(_on_enemy_killed)
@@ -279,7 +283,6 @@ func _build_hover_overlay() -> void:
 	mining.setup(world, particles, ore_sfx)
 	mining.tree_layer = tree_layer
 	mining.tile_broken.connect(_on_tile_broken)
-	mining.wall_broken.connect(_on_wall_broken)
 	mining.tree_felled.connect(_on_tree_felled)
 
 	hover_overlay = HoverOverlay.new()
@@ -294,11 +297,13 @@ func _build_hud() -> void:
 	canvas.name = "HUD"
 	add_child(canvas)
 
-	hud_label = _make_label(Vector2(16, 12), 14)
+	# Debug lines sit in the bottom-left corner (Terraria's chat corner): the
+	# top-left belongs to the hotbar now.
+	hud_label = _make_corner_label(78.0, 14)
 	canvas.add_child(hud_label)
-	selector_label = _make_label(Vector2(16, 36), 14)
+	selector_label = _make_corner_label(54.0, 14)
 	canvas.add_child(selector_label)
-	coord_label = _make_label(Vector2(16, 60), 13)
+	coord_label = _make_corner_label(30.0, 13)
 	canvas.add_child(coord_label)
 
 	inventory_ui = load(INVENTORY_UI_SCENE).instantiate()
@@ -320,16 +325,21 @@ func _build_hud() -> void:
 	crafting_ui.visible = false
 	canvas.add_child(crafting_ui)
 	crafting_ui.call("setup", player)
+	# The sheet's crafting column asks the crafting screen which stations are
+	# in reach, and its "All" button opens that screen.
+	inventory_ui.set("crafting_source", crafting_ui)
+	inventory_ui.connect("crafting_screen_requested", _on_crafting_toggle_requested)
 
 	var hotbar := Hotbar.new()
 	hotbar.name = "Hotbar"
 	canvas.add_child(hotbar)
+	hud_hotbar = hotbar
 	var combat_hud: Control = preload("res://scripts/combat/combat_hud.gd").new()
 	combat_hud.name = "CombatHUD"
 	canvas.add_child(combat_hud)
 	hotbar.setup(player)
 
-	var renown_hud: Control = preload("res://scripts/ui/renown_hud.gd").new()
+	renown_hud = preload("res://scripts/ui/renown_hud.gd").new()
 	renown_hud.name = "RenownHUD"
 	canvas.add_child(renown_hud)
 
@@ -354,6 +364,18 @@ func _build_hud() -> void:
 func _make_label(pos: Vector2, size: int) -> Label:
 	var l := UITheme.make_label("", size, UITheme.TEXT)
 	l.position = pos
+	return l
+
+
+# A label pinned to the bottom-left corner, `from_bottom` px above the edge.
+func _make_corner_label(from_bottom: float, size: int) -> Label:
+	var l := UITheme.make_label("", size, UITheme.TEXT)
+	l.anchor_top = 1.0
+	l.anchor_bottom = 1.0
+	l.offset_left = 16.0
+	l.offset_top = -from_bottom
+	l.offset_bottom = -from_bottom + 20.0
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l
 
 
@@ -732,20 +754,6 @@ func _on_tile_broken(cell: Vector3i, tile: int) -> void:
 		_spawn_drop(String((extra as Dictionary)["id"]), cell, int((extra as Dictionary)["count"]))
 
 
-# A wall finished mining. Clear it and drop whatever it yields.
-func _on_wall_broken(cell: Vector3i, wall: int) -> void:
-	var item_id: String = ItemRegistry.item_for_wall(wall)
-	if not world.dig_wall(cell.x, 0, cell.z):
-		return
-	if particles != null:
-		particles.burst(
-			Constants.tile_rect(cell.x, cell.z).get_center(),
-			Constants.side_color(wall),
-		)
-	if not item_id.is_empty():
-		_spawn_drop(item_id, cell)
-
-
 # A tree finished chopping: remove it for good and drop its wood.
 func _on_tree_felled(cell: Vector3i) -> void:
 	if tree_layer == null:
@@ -765,20 +773,8 @@ func _on_tree_felled(cell: Vector3i) -> void:
 # Right click places the block in the selected hotbar slot and uses one up.
 # Rules: in reach, into an empty cell, not inside the player, and touching an
 # existing block (no floating blocks in mid-air). CREATIVE_MODE skips them all.
-# A held wall item takes the wall path instead: behind the blocks, needing a
-# wall neighbour and open space in front (no digging out a room from inside a
-# solid block; like Terraria, walls go up against existing walls).
 func _place_at(cell: Vector3i) -> void:
 	if cell.x < -1000:
-		return
-	# A held wall item takes the wall path behind the blocks.
-	if not CREATIVE_MODE:
-		var held_wall: ItemDef = _hotbar_item()
-		if held_wall != null and ItemRegistry.wall_for_item(held_wall.id) != Constants.WALL_NONE:
-			_place_wall_at(cell, held_wall.id)
-			return
-	if CREATIVE_MODE and _hotbar_wall() != Constants.WALL_NONE:
-		_place_wall_at(cell, "")
 		return
 	var tile: int = selected_tile
 	var item_id: String = ""
@@ -809,37 +805,6 @@ func _place_at(cell: Vector3i) -> void:
 		chunk_manager.notify_tile_changed(cell.x, cell.z)
 
 
-# Right click with a wall item on the hotbar: writes behind the blocks.
-# Rules mirror the block path: in reach, wall cell empty, the front cell open
-# (walls go up behind open space, not inside solid blocks), and an existing
-# wall neighbour so rooms grow from rooms. The front cell may be inside the
-# player: walls are backdrop, never solid.
-func _place_wall_at(cell: Vector3i, item_id: String) -> void:
-	var wall: int = _hotbar_wall() if CREATIVE_MODE else ItemRegistry.wall_for_item(item_id)
-	if wall == Constants.WALL_NONE:
-		return
-	if not CREATIVE_MODE and not hover_in_reach:
-		return
-	if world.get_tile(cell.x, 0, cell.z) != Constants.T_AIR:
-		return
-	if world.get_wall(cell.x, 0, cell.z) != Constants.WALL_NONE:
-		return
-	if not _has_wall_neighbour(cell):
-		return
-	if world.place_wall(cell.x, 0, cell.z, wall):
-		if not CREATIVE_MODE and not item_id.is_empty():
-			player.inventory.remove_item(item_id, 1)
-
-
-# True when one of the four neighbours already has a wall, so a new room
-# attaches to an old one instead of floating in the dark.
-func _has_wall_neighbour(cell: Vector3i) -> bool:
-	for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-		if world.get_tile(cell.x + d.x, 0, cell.z + d.y) != Constants.T_AIR:
-			return true
-	return false
-
-
 # The ItemDef in the selected hotbar slot, or null for an empty hand.
 func _hotbar_item() -> ItemDef:
 	if player == null:
@@ -856,14 +821,6 @@ func _hotbar_tile() -> int:
 	if held == null:
 		return Constants.T_AIR
 	return ItemRegistry.tile_for_item(held.id)
-
-
-# The wall the selected hotbar item would place, or WALL_NONE.
-func _hotbar_wall() -> int:
-	var held: ItemDef = _hotbar_item()
-	if held == null:
-		return Constants.WALL_NONE
-	return ItemRegistry.wall_for_item(held.id)
 
 
 # Renown (task 16A). Reached by path so main.gd still runs without the autoload.
@@ -952,10 +909,15 @@ func _update_armor_visuals() -> void:
 		return
 	
 	# Get character fit (gender + body type) for rig sprite variants
-	var char: Dictionary = player.get("character") or {}
-	var app: Dictionary = char.get("appearance") or {}
-	var gender: String = str(app.get("gender") or "male")
-	var body_type: String = str(app.get("body") or "average")
+	# GDScript's `or` returns a bool, not the first truthy operand, so the
+	# fallbacks are spelled out (this path never ran while the equipment node
+	# was unnamed, which is how `x or {}` survived here).
+	var char_v: Variant = player.get("character")
+	var char: Dictionary = char_v if char_v is Dictionary else {}
+	var app_v: Variant = char.get("appearance", {})
+	var app: Dictionary = app_v if app_v is Dictionary else {}
+	var gender: String = str(app.get("gender", "male"))
+	var body_type: String = str(app.get("body", "average"))
 	var fit: String = "%s_%s" % [gender, body_type]
 
 	# Read the rig's current fit (CharacterRig.fit) for per-fit overlay routing.
@@ -1141,6 +1103,11 @@ func _on_enemy_killed(enemy: Node2D, drops: Array) -> void:
 # sheet reports, so pausing stays in one place.
 func _on_inventory_toggled(open: bool) -> void:
 	get_tree().paused = open
+	# The sheet draws its own hotbar row where the HUD one sits, its grid over
+	# the renown block and its crafting column over the debug lines.
+	for n: CanvasItem in [hud_hotbar, renown_hud, hud_label, selector_label, coord_label]:
+		if n != null:
+			n.visible = not open
 	if open:
 		if crafting_ui != null:
 			crafting_ui.visible = false

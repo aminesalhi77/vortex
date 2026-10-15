@@ -75,6 +75,22 @@ func unequip(slot: String) -> bool:
 	return true
 
 
+## Takes the piece off WITHOUT putting it in the bag, for the inventory UI's
+## cursor (the piece rides the mouse instead). Returns the item id, or "" if
+## the slot was empty. unequip() is the bag-returning variant.
+func take(slot: String) -> String:
+	if not SLOTS.has(slot):
+		push_warning("[Equip] invalid slot: %s" % slot)
+		return ""
+	var current: String = equipped[slot]
+	if current.is_empty():
+		return ""
+	equipped[slot] = ""
+	equipment_changed.emit(slot)
+	_emit_set_changes()
+	return current
+
+
 func get_equipped(slot: String) -> String:
 	if SLOTS.has(slot):
 		return equipped[slot]

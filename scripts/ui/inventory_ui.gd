@@ -3,17 +3,28 @@ extends Control
 
 # Terraria-style inventory sheet, opened with Escape.
 #
-# Left:   a vertical column of four green equipment slots beside a gold-framed
-#         portrait holding the player's idle sprite.
-# Middle: a paged 9x3 storage grid over the 40 inventory slots, then two mirrored
-#         hotbar rows — the upper one in the sheet's blue, the lower one numbered
-#         1-0 and outlined on the selected slot.
-# Right:  a read-only 2x2 crafting block with an arrow and a result slot, under a
-#         hammer mark.
+# There is no backing panel: the slots sit straight over the world, like
+# Terraria's, and their frames follow the "Slot opacity" setting.
 #
-# The E binding is deliberately unbound here so it can be given a new role; only
-# Escape opens the sheet. Everything runs at PROCESS_MODE_ALWAYS so it still
-# reacts while the tree is paused behind it.
+#   Top-left:     "Inventory", then a 10 x 5 grid whose top row IS the hotbar
+#                 (numbered 1-0, selected slot ringed in gold) and whose four
+#                 rows below are the 40 storage slots. The hotbar row sits
+#                 exactly where the HUD hotbar (Hotbar.ORIGIN) is, which main.gd
+#                 hides while the sheet is open.
+#   Right of grid: trash slot, level with the last row.
+#   Right edge:   armor column (head, body, legs, feet) with the total defense
+#                 on a shield beside it.
+#   Bottom-left:  crafting column — the recipes you can make right now. Click
+#                 one to select it (its ingredients appear beside it), click it
+#                 again to craft. Mouse wheel scrolls. "All" opens the full
+#                 crafting screen.
+#   Bottom-right: Settings, which opens the pause menu.
+#
+# Items move Terraria-style: click picks a stack up onto the cursor, click again
+# puts it down (merging or swapping), right click splits, Ctrl+click trashes,
+# and a click away from every slot throws the held stack into the world.
+# Everything runs at PROCESS_MODE_ALWAYS so it still reacts while the tree is
+# paused behind it.
 
 signal toggled(open: bool)
 signal settings_scene_requested
@@ -23,80 +34,80 @@ signal quit_to_desktop_requested
 # Emitted when a held stack is released outside the sheet and drops into the
 # world. main.gd owns the DroppedItem spawn, so it listens for this.
 signal item_dropped(item_id: String, count: int)
+# The "All" button beside Crafting: main.gd opens the full crafting screen.
+signal crafting_screen_requested
 
-const SLOT_SIZE := 44.0
-const ICON_SIZE := 32.0
+const SLOT_SIZE := Hotbar.SLOT_SIZE
+const GAP := Hotbar.GAP
+const STEP := SLOT_SIZE + GAP
+const ORIGIN := Hotbar.ORIGIN
+const GRID_COLUMNS := 10
+const STORAGE_ROWS := 4
+const EDGE := 20.0
+
+# Equipment column (right edge). Starts below the life/mana icons.
+const EQUIP_TOP := 150.0
 # Faint silhouettes in the empty equipment slots (head, body, legs, feet).
 const EQUIP_GHOSTS := ["iron_helmet", "iron_chestplate", "iron_leggings", "iron_boots"]
-const GRID_COLUMNS := 9
-const GRID_ROWS := 3
-const GRID_SLOTS := GRID_COLUMNS * GRID_ROWS
-const FONT_TITLE := 26
-const FONT_COUNT := 13
+const EQUIP_SLOT_NAMES := ["head", "body", "legs", "feet"]
+
+# Crafting column (bottom-left).
+const CRAFT_MAX_VISIBLE := 5
+const CRAFT_MAX_INPUTS := 6
+const CRAFT_HEADER := 26.0
+
+# Held-stack origins that are not inventory areas.
+const AREA_EQUIP := -1
+const AREA_TRASH := -2
+
+const FONT_TITLE := 18
 const FONT_TIP := 16
-const FONT_NUM := 12
-const OUTLINE := Color(0.10, 0.10, 0.18)
-const ACCENT := Color(0.92, 0.76, 0.32)
-const SELECTED := Color(1, 1, 1)
-
-# Slot tints. TIN_* are indexes into the pair arrays in Slot._style().
-const TIN_PLAIN := 0
-const TIN_BLUE := 1
-const TIN_EQUIP := 2
-const TIN_BG := [
-	[Color(0.16, 0.16, 0.30, 0.94), Color(0.22, 0.22, 0.40, 0.96)],
-	[Color(0.20, 0.30, 0.62, 0.95), Color(0.29, 0.41, 0.79, 0.97)],
-	[Color(0.19, 0.40, 0.23, 0.94), Color(0.27, 0.53, 0.31, 0.96)],
-]
-const TIN_BORDER := [
-	Color(0.42, 0.45, 0.62),
-	Color(0.55, 0.68, 0.95),
-	Color(0.45, 0.75, 0.50),
-]
-
-const DEFAULT_BLUR := 2.0
-const BLUR_SHADER := preload("res://assets/shaders/blur_bg.gdshader")
+const FONT_SMALL := 13
 
 # The held icon is drawn slightly off the mouse tip so it does not sit under
-# the cursor arrow, with the count tucked into its bottom-right corner.
-const CURSOR_ICON_SIZE := 48.0
-const CURSOR_OFFSET := Vector2(8.0, 8.0)
-const CURSOR_COUNT_OFFSET := Vector2(18.0, 24.0)
-
-# Which mirror a built slot is registered into. The two blue rows show the same
-# ten hotbar cells, so they need separate arrays to be refreshed independently.
-const BUCKET_GRID := 0
-const BUCKET_HOT := 1
-const BUCKET_NUM := 2
+# the cursor arrow, with the count tucked into its bottom-left corner.
+const CURSOR_ICON_SIZE := 40.0
+const CURSOR_OFFSET := Vector2(10.0, 10.0)
+const CURSOR_COUNT_OFFSET := Vector2(12.0, 34.0)
+const TOOLTIP_OFFSET := Vector2(18.0, 18.0)
 
 var player: VortexPlayer = null
+# The crafting screen, if main.gd hands it over: it owns which stations are in
+# reach, and this sheet asks it rather than keeping a second copy of the rule.
+var crafting_source: Node = null
 
-# Blur radius in screen pixels. Settings will drive this later; the setter keeps
-# the shader in step so the value can be changed at any time from code.
-var blur_amount: float = DEFAULT_BLUR:
-	set(value):
-		blur_amount = value
-		_apply_blur()
+var _title: Label
+var _hot_cells: Array[InvCell] = []
+var _grid_cells: Array[InvCell] = []
+var _equip_cells: Array[InvCell] = []
+var _trash_cell: InvCell
+var _trash: Variant = null
+var _defense_label: Label
 
-var _page: int = 0
-var _grid_slots: Array = []
-var _hot_slots: Array = []
-var _num_slots: Array = []
-var _page_label: Label
+var _craft_block: Control
+var _craft_empty: Label
+var _recipe_cells: Array[InvCell] = []
+var _ingredient_row: Control
+var _ingredient_cells: Array[InvCell] = []
+var _craft_recipes: Array[Recipe] = []
+var _craft_selected_id: String = ""
+var _craft_scroll: int = 0
+var _craft_visible: int = CRAFT_MAX_VISIBLE
+
+# Every block that counts as "on the inventory": a click with a held stack
+# inside one of these is a miss, outside all of them it throws the stack.
+var _blocks: Array[Control] = []
+
 var _tooltip: PanelContainer
 var _tooltip_label: Label
 var _tooltip_kind: Label
 var _tooltip_stats: Label
 var _tooltip_desc: Label
-var _blur_rect: ColorRect = null
-var _blur_copy: BackBufferCopy = null
-var _blur_material: ShaderMaterial
+var _tooltip_hint: Label
+var _hover_cell: InvCell = null
+
 var _settings_button: Button
 var _pause_menu: PauseMenu
-var _equip_slots: Array = []  # Task 37: equipment slot widgets
-# The visible frame of the sheet. A release outside this rect is a drop into
-# the world rather than a click on empty sheet.
-var _panel: PanelContainer
 
 # ============================================================
 #	Held stack (the cursor between the two clicks)
@@ -115,194 +126,6 @@ var _cursor_icon: TextureRect
 var _cursor_count: Label
 
 
-class Slot extends Control:
-	var area: int = 0
-	var index: int = 0
-	var host: InventoryUI = null
-	var tint: int = 0
-	var selected: bool = false
-
-	var _back: Panel
-	var _icon: TextureRect
-	var _count: Label
-	var _filled: bool = false
-	var _hovered: bool = false
-
-	func _init() -> void:
-		custom_minimum_size = Vector2(SLOT_SIZE, SLOT_SIZE)
-		mouse_filter = Control.MOUSE_FILTER_STOP
-
-		_back = Panel.new()
-		_back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(_back)
-
-		_icon = UITheme.make_icon("", ICON_SIZE)
-		_icon.position = Vector2((SLOT_SIZE - ICON_SIZE) * 0.5, (SLOT_SIZE - ICON_SIZE) * 0.5)
-		add_child(_icon)
-
-		_count = UITheme.make_label("", FONT_COUNT, UITheme.TEXT)
-		_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		_count.size = Vector2(SLOT_SIZE - 6.0, 16.0)
-		_count.position = Vector2(1.0, SLOT_SIZE - 19.0)
-		_count.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(_count)
-		_restyle()
-
-		mouse_entered.connect(_on_hover_enter)
-		mouse_exited.connect(_on_hover_exit)
-
-	func set_data(data: Variant) -> void:
-		if data == null:
-			_icon.visible = false
-			_count.text = ""
-			_filled = false
-			_restyle()
-			return
-		var stack: Dictionary = data
-		var id: String = str(stack.get("item_id", ""))
-		_icon.visible = ItemRegistry.get_item(id) != null
-		_icon.texture = ItemRegistry.icon(id)
-		var n: int = int(stack.get("count", 0))
-		_count.text = str(n) if n > 1 else ""
-		_filled = true
-		_restyle()
-
-	func set_selected(on: bool) -> void:
-		selected = on
-		_restyle()
-
-	func _restyle() -> void:
-		var name: String = "slot"
-		if selected:
-			name = "slot_selected"
-		elif _hovered:
-			name = "slot_hover"
-		elif not _filled and tint != TIN_BLUE:
-			name = "slot_empty"
-		_back.add_theme_stylebox_override("panel", UITheme.box(name))
-
-	# Pick up and put down are both decided by InventoryUI, which owns the single
-	# held-stack cursor shared by every slot. Godot's own drag-and-drop is not
-	# used: its drop target is only offered when _can_drop_data() accepts the
-	# payload, and a cursor that can travel outside the sheet (to drop into the
-	# world) has to outlive the press anyway.
-	func _gui_input(event: InputEvent) -> void:
-		if host == null or not (event is InputEventMouseButton):
-			return
-		var mb := event as InputEventMouseButton
-		if not mb.pressed:
-			return
-		if mb.button_index == MOUSE_BUTTON_LEFT:
-			host.on_slot_pressed(self)
-			accept_event()
-		elif mb.button_index == MOUSE_BUTTON_RIGHT:
-			host.on_slot_right_pressed(self)
-			accept_event()
-
-	func _on_hover_enter() -> void:
-		_hovered = true
-		_restyle()
-		if host != null:
-			host.show_tooltip(area, index)
-
-func _on_hover_exit() -> void:
-		_hovered = false
-		_restyle()
-		if host != null:
-			host.hide_tooltip()
-
-
-# Equipment slot (Task 37): binds to PlayerEquipment slot, supports drag-and-drop
-# to equip/unequip. Mirrors Slot API but reads/writes equipment instead of inventory.
-class EquipmentSlot extends Control:
-	var slot_name: String = ""      # "head", "body", "legs", "feet"
-	var host: InventoryUI = null
-	var tint: int = TIN_EQUIP
-	var _filled: bool = false
-	var _hovered: bool = false
-
-	var _back: Panel
-	var _icon: TextureRect
-	var _ghost: String = ""         # fallback ghost icon name
-
-	func _init() -> void:
-		custom_minimum_size = Vector2(SLOT_SIZE, SLOT_SIZE)
-		mouse_filter = Control.MOUSE_FILTER_STOP
-
-		_back = Panel.new()
-		_back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(_back)
-
-		_icon = UITheme.make_icon("", ICON_SIZE)
-		_icon.position = Vector2((SLOT_SIZE - ICON_SIZE) * 0.5, (SLOT_SIZE - ICON_SIZE) * 0.5)
-		add_child(_icon)
-
-		_restyle()
-
-		mouse_entered.connect(_on_hover_enter)
-		mouse_exited.connect(_on_hover_exit)
-
-	func set_ghost(ghost: String) -> void:
-		_ghost = ghost
-		_update_ghost()
-
-	func _update_ghost() -> void:
-		if _icon.visible or _ghost.is_empty():
-			return
-		_icon.texture = ItemRegistry.icon(_ghost)
-		_icon.visible = true
-		_icon.modulate = Color(0.55, 0.5, 0.8, 0.28)
-
-	func set_data(item_id: String) -> void:
-		if item_id.is_empty():
-			_icon.visible = false
-			_icon.modulate = Color(1, 1, 1, 1)
-			_filled = false
-			_update_ghost()
-			_restyle()
-			return
-		_icon.visible = ItemRegistry.get_item(item_id) != null
-		_icon.texture = ItemRegistry.icon(item_id)
-		_icon.modulate = Color(1, 1, 1, 1)
-		_filled = true
-		_restyle()
-
-	func _restyle() -> void:
-		var name: String = "slot"
-		if _hovered:
-			name = "slot_hover"
-		elif not _filled and tint != TIN_BLUE:
-			name = "slot_empty"
-		_back.add_theme_stylebox_override("panel", UITheme.box(name))
-
-	func _gui_input(event: InputEvent) -> void:
-		if host == null or not (event is InputEventMouseButton):
-			return
-		var mb := event as InputEventMouseButton
-		if not mb.pressed:
-			return
-		if mb.button_index == MOUSE_BUTTON_LEFT:
-			host.on_equip_slot_pressed(self)
-			accept_event()
-		elif mb.button_index == MOUSE_BUTTON_RIGHT:
-			host.on_equip_slot_right_pressed(self)
-			accept_event()
-
-	func _on_hover_enter() -> void:
-		_hovered = true
-		_restyle()
-		if host != null:
-			host.show_equip_tooltip(slot_name)
-
-	func _on_hover_exit() -> void:
-		_hovered = false
-		_restyle()
-		if host != null:
-			host.hide_tooltip()
-
-
 func _ready() -> void:
 	# ALWAYS so Escape still closes the sheet while the tree is paused behind it.
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -311,7 +134,8 @@ func _ready() -> void:
 	visible = false
 	theme = UITheme.theme()
 	_build()
-	blur_amount = float(InputBindings.get_setting("menu_blur", DEFAULT_BLUR))
+	resized.connect(_layout)
+	_layout()
 
 
 func setup(player_ref: VortexPlayer) -> void:
@@ -327,17 +151,64 @@ func slot_inventory() -> PlayerInventory:
 	return player.inventory
 
 
-# ============================================================
-#	Held stack: pick up, put down, split, cancel
-# ============================================================
-
 func has_held() -> bool:
 	return _held != null
 
 
-# Left click on a slot. An empty hand picks the stack up; a full hand puts the
-# held stack down, and keeps holding whatever would not fit.
-func on_slot_pressed(slot: Slot) -> void:
+func trash_stack() -> Variant:
+	return _trash
+
+
+# ============================================================
+#	Cell routing
+# ============================================================
+
+func _on_cell_pressed(cell: InvCell, button: int) -> void:
+	match cell.kind:
+		InvCell.KIND_INV:
+			if button == MOUSE_BUTTON_LEFT:
+				if Input.is_key_pressed(KEY_CTRL) and _held == null:
+					_trash_from(cell)
+				else:
+					on_slot_pressed(cell)
+			else:
+				on_slot_right_pressed(cell)
+		InvCell.KIND_EQUIP:
+			if button == MOUSE_BUTTON_LEFT:
+				on_equip_slot_pressed(cell)
+			else:
+				on_equip_slot_right_pressed(cell)
+		InvCell.KIND_TRASH:
+			if button == MOUSE_BUTTON_LEFT:
+				on_trash_pressed()
+		InvCell.KIND_RECIPE:
+			if button == MOUSE_BUTTON_LEFT:
+				on_recipe_pressed(cell)
+	if _hover_cell == cell:
+		_show_tooltip_for(cell)
+
+
+func _on_cell_hover(cell: InvCell, on: bool) -> void:
+	if on:
+		_hover_cell = cell
+		_show_tooltip_for(cell)
+	elif _hover_cell == cell:
+		_hover_cell = null
+		hide_tooltip()
+
+
+func _on_craft_scrolled(_cell: InvCell, step: int) -> void:
+	_scroll_crafting(step)
+
+
+# ============================================================
+#	Held stack: pick up, put down, split, cancel
+# ============================================================
+
+# Left click on a storage / hotbar slot. An empty hand picks the stack up; a
+# full hand puts the held stack down (merge or swap) and keeps whatever comes
+# back.
+func on_slot_pressed(slot: InvCell) -> void:
 	var inv: PlayerInventory = slot_inventory()
 	if inv == null:
 		return
@@ -345,13 +216,7 @@ func on_slot_pressed(slot: Slot) -> void:
 		var taken: Variant = inv.take_stack(slot.area, slot.index)
 		if taken == null:
 			return
-		_held = taken
-		_held_area = slot.area
-		_held_index = slot.index
-		_held_origin_area = slot.area
-		_held_origin_index = slot.index
-		_update_cursor()
-		refresh()
+		_set_held(taken, slot.area, slot.index)
 		return
 	# Clicking the slot it came from is a put-back, not a no-op merge.
 	if slot.area == _held_area and slot.index == _held_index:
@@ -359,15 +224,17 @@ func on_slot_pressed(slot: Slot) -> void:
 		return
 	var leftover: Variant = inv.place_stack(slot.area, slot.index, _held)
 	_held = leftover
+	if leftover != null:
+		# A swap: the cursor now carries what was in that slot.
+		_held_area = slot.area
+		_held_index = slot.index
 	_update_cursor()
 	refresh()
 
 
 # Right click splits: with an empty hand it lifts half the stack onto the
-# cursor, and with a full hand it drops a single unit into the slot. One unit
-# at a time is what makes stacking a large haul practical without ending up
-# with a cursor full of items.
-func on_slot_right_pressed(slot: Slot) -> void:
+# cursor, and with a full hand it drops a single unit into the slot.
+func on_slot_right_pressed(slot: InvCell) -> void:
 	var inv: PlayerInventory = slot_inventory()
 	if inv == null:
 		return
@@ -375,6 +242,10 @@ func on_slot_right_pressed(slot: Slot) -> void:
 		var stack: Dictionary = _held
 		var have: int = int(stack.get("count", 0))
 		if have <= 0:
+			return
+		var target: Variant = inv.get_slot(slot.area, slot.index)
+		# One unit only goes onto an empty slot or the same item; never swap.
+		if target != null and str((target as Dictionary).get("item_id", "")) != str(stack.get("item_id", "")):
 			return
 		var one: Dictionary = {"item_id": str(stack.get("item_id", "")), "count": 1}
 		var leftover: Variant = inv.place_stack(slot.area, slot.index, one)
@@ -390,82 +261,71 @@ func on_slot_right_pressed(slot: Slot) -> void:
 	var half: Variant = inv.take_half(slot.area, slot.index)
 	if half == null:
 		return
-	_held = half
-	_held_area = slot.area
-	_held_index = slot.index
-	_held_origin_area = slot.area
-	_held_origin_index = slot.index
+	_set_held(half, slot.area, slot.index)
+
+
+func _set_held(stack: Variant, area: int, index: int) -> void:
+	_held = stack
+	_held_area = area
+	_held_index = index
+	_held_origin_area = area
+	_held_origin_index = index
 	_update_cursor()
 	refresh()
 
 
 # ============================================================
-#	Equipment slots: pick up, put down (Task 37)
+#	Equipment slots
 # ============================================================
-# Left click on an equipment slot. An empty hand picks up the equipped item
-# (unequips it to inventory); a full hand tries to equip the held item if it
-# matches the slot. Right click unequips to inventory.
-func on_equip_slot_pressed(slot: EquipmentSlot) -> void:
+# Left click with an empty hand lifts the equipped piece onto the cursor; with
+# a full hand it equips the held piece if it fits that slot (the piece that was
+# there goes back to the bag). Right click unequips straight to the bag.
+func on_equip_slot_pressed(slot: InvCell) -> void:
 	var equip: PlayerEquipment = _get_equipment()
-	var inv: PlayerInventory = slot_inventory()
-	if equip == null or inv == null:
+	if equip == null or slot_inventory() == null:
 		return
 	var slot_name: String = slot.slot_name
-	
+
 	if _held == null:
-		# Pick up: unequip current item to cursor
 		var current: String = equip.get_equipped(slot_name)
 		if current.is_empty():
 			return
-		_held = {"item_id": current, "count": 1}
-		_held_area = -1  # special area for equipment
-		_held_index = EQUIP_SLOT_NAMES.find(slot_name)
-		_held_origin_area = -1
-		_held_origin_index = _held_index
-		equip.unequip(slot_name)
-		_update_cursor()
-		refresh()
+		# take(), not unequip(): unequip() also adds the piece to the bag, and
+		# it is on the cursor now, so that would duplicate it.
+		equip.take(slot_name)
+		_set_held({"item_id": current, "count": 1}, AREA_EQUIP, EQUIP_SLOT_NAMES.find(slot_name))
 		return
-	
-	# Put down: try to equip held item
+
 	var stack: Dictionary = _held
 	var item_id: String = str(stack.get("item_id", ""))
-	if item_id.is_empty():
+	if not _fits_equip_slot(item_id, slot_name):
 		return
-	var def: ItemDef = ItemRegistry.get_item(item_id)
-	if def == null or def.category != "armor":
-		return
-	var item_slot: String = str(def.raw.get("slot", ""))
-	if item_slot != slot_name:
-		return
-	
-	# Equip it (current item goes back to inventory automatically)
 	if equip.equip(slot_name, item_id):
-		if stack.get("count", 1) <= 1:
+		var n: int = int(stack.get("count", 1))
+		if n <= 1:
 			_held = null
 		else:
-			stack["count"] = int(stack.get("count", 1)) - 1
+			stack["count"] = n - 1
 			_held = stack
 		_update_cursor()
 		refresh()
 
 
-func on_equip_slot_right_pressed(slot: EquipmentSlot) -> void:
+func on_equip_slot_right_pressed(slot: InvCell) -> void:
 	var equip: PlayerEquipment = _get_equipment()
-	if equip == null:
+	if equip == null or _held != null:
 		return
-	var slot_name: String = slot.slot_name
-	
-	# If holding something, don't do anything (let inventory handle it)
-	if _held != null:
+	if equip.get_equipped(slot.slot_name).is_empty():
 		return
-	
-	# Right-click to unequip to inventory
-	var current: String = equip.get_equipped(slot_name)
-	if current.is_empty():
-		return
-	equip.unequip(slot_name)
+	equip.unequip(slot.slot_name)
 	refresh()
+
+
+func _fits_equip_slot(item_id: String, slot_name: String) -> bool:
+	var def: ItemDef = ItemRegistry.get_item(item_id)
+	if def == null or def.category != "armor":
+		return false
+	return str(def.raw.get("slot", "")) == slot_name
 
 
 func _get_equipment() -> PlayerEquipment:
@@ -474,36 +334,156 @@ func _get_equipment() -> PlayerEquipment:
 	return player.get_node_or_null("PlayerEquipment")
 
 
-# Equipment tooltip (Task 37): show item details for equipment slot.
-func show_equip_tooltip(slot_name: String) -> void:
-	var equip: PlayerEquipment = _get_equipment()
-	if equip == null:
+# ============================================================
+#	Trash
+# ============================================================
+# Terraria's trash: putting something in replaces (destroys) what was there,
+# and the last thing trashed can be taken back out until then.
+func on_trash_pressed() -> void:
+	if _held != null:
+		_trash = _held
+		_held = null
+		_update_cursor()
+		refresh()
 		return
-	var item_id: String = equip.get_equipped(slot_name)
-	if item_id.is_empty():
+	if _trash == null:
 		return
-	var def: ItemDef = ItemRegistry.get_item(item_id)
-	if def == null:
-		return
-	_tooltip_label.text = def.name
-	_tooltip_kind.text = "Armor (%s)" % slot_name
-	_tooltip_stats.text = "Defense: %d" % def.defense
-	if def.raw.has("armor_set_id"):
-		var set_id: String = str(def.raw.get("armor_set_id", ""))
-		if not set_id.is_empty():
-			_tooltip_desc.text = "Set: %s" % set_id.replace("_", " ").capitalize()
-		else:
-			_tooltip_desc.text = ""
-	else:
-		_tooltip_desc.text = ""
-	_tooltip.visible = true
-	_tooltip.position = get_global_mouse_position() + Vector2(24, 24)
-	# Clamp to screen
-	var vp: Viewport = get_viewport()
-	var size: Vector2 = _tooltip.get_combined_minimum_size()
-	var max_pos: Vector2 = vp.get_visible_rect().size - size - Vector2(8, 8)
-	_tooltip.position = _tooltip.position.clamp(Vector2(8, 8), max_pos)
+	var stack: Variant = _trash
+	_trash = null
+	_set_held(stack, AREA_TRASH, 0)
 
+
+func _trash_from(slot: InvCell) -> void:
+	var inv: PlayerInventory = slot_inventory()
+	if inv == null:
+		return
+	var taken: Variant = inv.take_stack(slot.area, slot.index)
+	if taken == null:
+		return
+	_trash = taken
+	refresh()
+
+
+# ============================================================
+#	Crafting
+# ============================================================
+
+func on_recipe_pressed(cell: InvCell) -> void:
+	if cell.recipe == null or player == null:
+		return
+	if cell.recipe.id != _craft_selected_id:
+		_craft_selected_id = cell.recipe.id
+		_refresh_crafting()
+		return
+	if not _station_ok(cell.recipe.station):
+		return
+	if not RecipeRegistry.craft(cell.recipe, player.inventory):
+		return
+	print("[Vortex] crafted %s x1" % cell.recipe.id)
+	var renown: Node = get_node_or_null("/root/Renown")
+	if renown != null:
+		renown.call("on_crafted", cell.recipe.id)
+	# inventory.changed already refreshed the list; keep the same recipe picked
+	# if it can still be made.
+	_refresh_crafting()
+
+
+func _station_ok(station: String) -> bool:
+	if crafting_source != null and crafting_source.has_method("is_station_available"):
+		return bool(crafting_source.call("is_station_available", station))
+	return station == Stations.HAND or station == Stations.WORKBENCH
+
+
+# Like Terraria, only what can be made right now is listed.
+func _collect_craftable() -> Array[Recipe]:
+	var out: Array[Recipe] = []
+	if player == null:
+		return out
+	var inv: PlayerInventory = player.inventory
+	for recipe: Recipe in RecipeRegistry.get_all():
+		if not _station_ok(recipe.station):
+			continue
+		if not RecipeRegistry.is_unlocked(recipe, inv):
+			continue
+		if not RecipeRegistry.can_craft(recipe, inv):
+			continue
+		out.append(recipe)
+	return out
+
+
+func craftable_recipes() -> Array[Recipe]:
+	return _craft_recipes
+
+
+func _selected_craft_index() -> int:
+	for i in range(_craft_recipes.size()):
+		if _craft_recipes[i].id == _craft_selected_id:
+			return i
+	return -1
+
+
+func _scroll_crafting(step: int) -> void:
+	var max_scroll: int = maxi(_craft_recipes.size() - _craft_visible, 0)
+	_craft_scroll = clampi(_craft_scroll + step, 0, max_scroll)
+	_refresh_crafting(false)
+
+
+func _refresh_crafting(keep_selected_visible: bool = true) -> void:
+	if _craft_block == null:
+		return
+	_craft_recipes = _collect_craftable()
+	var sel: int = _selected_craft_index()
+	if sel < 0 and not _craft_recipes.is_empty():
+		sel = 0
+		_craft_selected_id = _craft_recipes[0].id
+	var max_scroll: int = maxi(_craft_recipes.size() - _craft_visible, 0)
+	if keep_selected_visible and sel >= 0:
+		if sel < _craft_scroll:
+			_craft_scroll = sel
+		elif sel >= _craft_scroll + _craft_visible:
+			_craft_scroll = sel - _craft_visible + 1
+	_craft_scroll = clampi(_craft_scroll, 0, max_scroll)
+
+	_craft_empty.visible = _craft_recipes.is_empty()
+	var sel_row: int = -1
+	for i in range(_recipe_cells.size()):
+		var cell: InvCell = _recipe_cells[i]
+		var ri: int = _craft_scroll + i
+		if i >= _craft_visible or ri >= _craft_recipes.size():
+			cell.visible = false
+			cell.recipe = null
+			continue
+		var recipe: Recipe = _craft_recipes[ri]
+		cell.visible = true
+		cell.recipe = recipe
+		cell.set_item(recipe.output_item_id, recipe.output_count)
+		cell.set_selected(ri == sel)
+		if ri == sel:
+			sel_row = i
+
+	# Ingredients sit beside the selected recipe.
+	_ingredient_row.visible = sel_row >= 0
+	if sel_row < 0:
+		return
+	_ingredient_row.position = Vector2(STEP + 6.0, CRAFT_HEADER + float(sel_row) * STEP)
+	var recipe_sel: Recipe = _craft_recipes[sel]
+	var inv: PlayerInventory = player.inventory
+	for i in range(_ingredient_cells.size()):
+		var ing: InvCell = _ingredient_cells[i]
+		if i >= recipe_sel.inputs.size():
+			ing.visible = false
+			continue
+		var entry: Dictionary = recipe_sel.inputs[i]
+		var id: String = str(entry.get("item_id", ""))
+		var need: int = int(entry.get("count", 1))
+		ing.visible = true
+		ing.set_item(id, 1)
+		ing.set_count_text(str(need) if need > 1 else "", UITheme.TEXT if inv.count_item(id) >= need else UITheme.BAD)
+
+
+# ============================================================
+#	Escape, cancel, drop
+# ============================================================
 
 # Escape while holding cancels the pick-up: the stack goes back where it came
 # from. Called from _unhandled_input so it runs before the sheet closes.
@@ -531,52 +511,74 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
+# Puts the held stack back where it came from; failing that, anywhere in the
+# bag; failing that, on the ground. Never deletes an item.
 func _return_held() -> void:
 	var inv: PlayerInventory = slot_inventory()
-	if inv != null:
-		var leftover: Variant = inv.place_stack(_held_origin_area, _held_origin_index, _held)
-		# The origin cannot have filled up underneath the cursor, so anything
-		# left over goes back to wherever it does fit rather than vanishing.
-		if leftover != null:
-			var dropped: int = inv.add_item(str((leftover as Dictionary)["item_id"]), int((leftover as Dictionary)["count"]))
-			if dropped > 0:
-				push_warning("[Vortex] held stack could not be returned: %d item(s)" % dropped)
+	if inv == null or _held == null:
+		_held = null
+		_update_cursor()
+		return
+	var stack: Dictionary = _held
 	_held = null
+	var rest: Variant = stack
+	if _held_origin_area == AREA_EQUIP:
+		var equip: PlayerEquipment = _get_equipment()
+		var slot_name: String = EQUIP_SLOT_NAMES[clampi(_held_origin_index, 0, EQUIP_SLOT_NAMES.size() - 1)]
+		var id: String = str(stack.get("item_id", ""))
+		if equip != null and equip.get_equipped(slot_name).is_empty() and _fits_equip_slot(id, slot_name):
+			equip.equip(slot_name, id)
+			rest = null
+	elif _held_origin_area == AREA_TRASH:
+		if _trash == null:
+			_trash = stack
+			rest = null
+	else:
+		rest = inv.place_stack(_held_origin_area, _held_origin_index, stack)
+	if rest != null:
+		var left: Dictionary = rest
+		var id2: String = str(left.get("item_id", ""))
+		var dropped: int = inv.add_item(id2, int(left.get("count", 0)))
+		if dropped > 0:
+			item_dropped.emit(id2, dropped)
 	_update_cursor()
 	refresh()
 
 
 func _process(_delta: float) -> void:
-	# The cursor icon is a child of the sheet and follows the mouse in screen
-	# space, so it has to be repositioned every frame rather than on click.
+	# The cursor icon and the tooltip follow the mouse in screen space, so they
+	# are repositioned every frame rather than on click.
+	if not visible:
+		return
+	var p: Vector2 = get_global_mouse_position()
 	if _held != null and _cursor_icon != null:
-		var p: Vector2 = get_global_mouse_position()
 		_cursor_icon.position = p + CURSOR_OFFSET
 		_cursor_count.position = p + CURSOR_COUNT_OFFSET
+	if _tooltip != null and _tooltip.visible:
+		_place_tooltip(p)
 
 
-# A release that lands on empty sheet, or off the sheet entirely, throws the
-# held stack into the world. This is the root's _gui_input rather than
-# _unhandled_input: the root has MOUSE_FILTER_STOP, so it is the control that
-# sees the release when no slot swallowed it, and the click that picked the item
-# up never had to be held down.
+# A click that lands on no slot and outside every block throws the held stack
+# into the world. This is the root's _gui_input: the root has
+# MOUSE_FILTER_STOP, so it sees every click no slot swallowed.
 func _gui_input(event: InputEvent) -> void:
 	if _held == null or not (event is InputEventMouseButton):
 		return
 	var mb := event as InputEventMouseButton
 	if mb.button_index != MOUSE_BUTTON_LEFT or not mb.pressed:
 		return
-	# A slot consumed this one if it was a slot press.
-	if _cursor_over_panel():
+	if _cursor_over_blocks():
 		return
 	_drop_held_in_world()
 	get_viewport().set_input_as_handled()
 
 
-func _cursor_over_panel() -> bool:
-	if _panel == null:
-		return true
-	return _panel.get_global_rect().has_point(get_global_mouse_position())
+func _cursor_over_blocks() -> bool:
+	var p: Vector2 = get_global_mouse_position()
+	for block: Control in _blocks:
+		if block != null and block.visible and block.get_global_rect().has_point(p):
+			return true
+	return false
 
 
 func _drop_held_in_world() -> void:
@@ -599,13 +601,18 @@ func _update_cursor() -> void:
 		return
 	_cursor_icon.visible = holding
 	_cursor_count.visible = holding
-	if not holding:
+	if holding:
+		hide_tooltip()
+	else:
 		return
 	var stack: Dictionary = _held
 	var id: String = str(stack.get("item_id", ""))
 	_cursor_icon.texture = ItemRegistry.icon(id)
 	var n: int = int(stack.get("count", 0))
 	_cursor_count.text = str(n) if n > 1 else ""
+	var p: Vector2 = get_global_mouse_position()
+	_cursor_icon.position = p + CURSOR_OFFSET
+	_cursor_count.position = p + CURSOR_COUNT_OFFSET
 
 
 # ============================================================
@@ -613,9 +620,8 @@ func _update_cursor() -> void:
 # ============================================================
 
 func open() -> void:
-	_page = 0
-	_create_blur()
 	visible = true
+	_craft_scroll = 0
 	refresh()
 	toggled.emit(true)
 
@@ -628,96 +634,41 @@ func close() -> void:
 	if _pause_menu != null:
 		_pause_menu.close()
 	visible = false
+	_hover_cell = null
 	hide_tooltip()
-	_destroy_blur()
 	toggled.emit(false)
-
-
-func _apply_blur() -> void:
-	if _blur_material == null:
-		return
-	_blur_material.set_shader_parameter("blur_amount", blur_amount)
-
-
-# The backdrop nodes exist only while the sheet is open. A BackBufferCopy that
-# is merely hidden still forces a full-screen copy every frame, and the ColorRect
-# still runs the blur shader across every one of those pixels, so a copy left
-# parented behind a closed sheet costs real frame time and paints a dark wash
-# over gameplay. Freeing them is the only way to get the pass back.
-func _create_blur() -> void:
-	if _blur_copy != null:
-		return
-	# BackBufferCopy must sit below the blur rect: the screen texture is only
-	# valid for the frame the copy captured. It is a Node2D, so it takes no
-	# anchors or mouse filter — COPY_MODE_VIEWPORT covers the whole screen.
-	_blur_copy = BackBufferCopy.new()
-	_blur_copy.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
-	add_child(_blur_copy)
-	move_child(_blur_copy, 0)
-
-	_blur_rect = ColorRect.new()
-	_blur_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_blur_rect.material = _blur_material
-	_blur_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_blur_rect)
-	# Behind the sheet, not over it: added last, the blur covered the panel too.
-	move_child(_blur_rect, 1)
-
-
-func _destroy_blur() -> void:
-	if _blur_rect != null:
-		remove_child(_blur_rect)
-		_blur_rect.queue_free()
-		_blur_rect = null
-	if _blur_copy != null:
-		remove_child(_blur_copy)
-		_blur_copy.queue_free()
-		_blur_copy = null
-
-
-func _page_count() -> int:
-	return maxi(int(ceil(float(PlayerInventory.INV_SIZE) / float(GRID_SLOTS))), 1)
-
-
-func _set_page(page: int) -> void:
-	var pages: int = _page_count()
-	_page = ((page % pages) + pages) % pages
-	refresh()
 
 
 func refresh() -> void:
 	if player == null:
 		return
 	var inv: PlayerInventory = player.inventory
-	var base: int = _page * GRID_SLOTS
-	for i in range(_grid_slots.size()):
-		var slot: Slot = _grid_slots[i]
-		var index: int = base + i
-		slot.index = index
-		slot.set_data(inv.get_slot(PlayerInventory.AREA_INV, index) if index < PlayerInventory.INV_SIZE else null)
-	for i in range(_hot_slots.size()):
-		var hot: Slot = _hot_slots[i]
-		hot.set_data(inv.get_slot(PlayerInventory.AREA_HOTBAR, i))
-	for i in range(_num_slots.size()):
-		var numbered: Slot = _num_slots[i]
-		numbered.set_data(inv.get_slot(PlayerInventory.AREA_HOTBAR, i))
-		_mark_selected(numbered, i == inv.selected)
-	
-	# Task 37: refresh equipment slots
+	for i in range(_hot_cells.size()):
+		var hot: InvCell = _hot_cells[i]
+		hot.set_stack(inv.get_slot(PlayerInventory.AREA_HOTBAR, i))
+		hot.set_selected(i == inv.selected)
+	for i in range(_grid_cells.size()):
+		var cell: InvCell = _grid_cells[i]
+		cell.set_stack(inv.get_slot(PlayerInventory.AREA_INV, i) if i < PlayerInventory.INV_SIZE else null)
+
 	var equip: PlayerEquipment = _get_equipment()
 	if equip != null:
-		for i in range(_equip_slots.size()):
-			var slot: EquipmentSlot = _equip_slots[i]
-			var slot_name: String = EQUIP_SLOT_NAMES[i]
-			var item_id: String = equip.get_equipped(slot_name)
-			slot.set_data(item_id)
-	
-	if _page_label != null:
-		_page_label.text = "Page %d / %d" % [_page + 1, _page_count()]
+		if not equip.equipment_changed.is_connected(_on_equipment_changed):
+			equip.equipment_changed.connect(_on_equipment_changed)
+		for i in range(_equip_cells.size()):
+			var slot: InvCell = _equip_cells[i]
+			slot.set_item(equip.get_equipped(EQUIP_SLOT_NAMES[i]))
+		_defense_label.text = str(equip.total_defense())
+	else:
+		_defense_label.text = "0"
+
+	_trash_cell.set_stack(_trash)
+	if visible:
+		_refresh_crafting()
 
 
-func _mark_selected(slot: Slot, selected: bool) -> void:
-	slot.set_selected(selected)
+func _on_equipment_changed(_slot: String) -> void:
+	refresh()
 
 
 # ============================================================
@@ -725,271 +676,209 @@ func _mark_selected(slot: Slot, selected: bool) -> void:
 # ============================================================
 
 func _build() -> void:
-	# The material is stateless and costs nothing per frame, so it is built once
-	# here. The nodes that actually touch the framebuffer are not: see
-	# _create_blur() / _destroy_blur().
-	_blur_material = ShaderMaterial.new()
-	_blur_material.shader = BLUR_SHADER
-	_blur_material.set_shader_parameter("blur_amount", blur_amount)
+	# ---- top-left: title, hotbar row, 4 storage rows ----
+	_title = UITheme.make_label("Inventory", FONT_TITLE, UITheme.TEXT)
+	_title.name = "Title"
+	_title.position = Vector2(ORIGIN.x + 2.0, ORIGIN.y - 26.0)
+	_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_title)
 
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(center)
+	var grid := Control.new()
+	grid.name = "Grid"
+	grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	grid.position = ORIGIN
+	grid.size = Vector2(float(GRID_COLUMNS) * STEP - GAP, float(STORAGE_ROWS + 1) * STEP - GAP)
+	add_child(grid)
+	_blocks.append(grid)
 
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UITheme.box("panel", 10.0))
-	center.add_child(panel)
-	_panel = panel
+	for col in range(PlayerInventory.HOTBAR_SIZE):
+		var hot := _make_cell(InvCell.KIND_INV, UITheme.SLOT_TINT_STORAGE)
+		hot.area = PlayerInventory.AREA_HOTBAR
+		hot.index = col
+		hot.set_key(str((col + 1) % 10))
+		hot.position = Vector2(float(col) * STEP, 0.0)
+		grid.add_child(hot)
+		_hot_cells.append(hot)
 
-	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 20)
-	margin.add_theme_constant_override("margin_right", 20)
-	margin.add_theme_constant_override("margin_top", 16)
-	margin.add_theme_constant_override("margin_bottom", 16)
-	panel.add_child(margin)
+	for i in range(PlayerInventory.INV_SIZE):
+		var cell := _make_cell(InvCell.KIND_INV, UITheme.SLOT_TINT_STORAGE)
+		cell.area = PlayerInventory.AREA_INV
+		cell.index = i
+		cell.position = Vector2(float(i % GRID_COLUMNS) * STEP, float(1 + floori(float(i) / float(GRID_COLUMNS))) * STEP)
+		grid.add_child(cell)
+		_grid_cells.append(cell)
 
-	var root := HBoxContainer.new()
-	root.add_theme_constant_override("separation", 16)
-	margin.add_child(root)
+	# ---- trash, level with the last row, one gap to the right ----
+	_trash_cell = _make_cell(InvCell.KIND_TRASH, UITheme.SLOT_TINT_TRASH)
+	_trash_cell.name = "Trash"
+	_trash_cell.set_ghost(UITheme.ui_texture("icon_trash"))
+	_trash_cell.position = ORIGIN + Vector2(float(GRID_COLUMNS) * STEP + 6.0, float(STORAGE_ROWS) * STEP)
+	add_child(_trash_cell)
+	_blocks.append(_trash_cell)
 
-	# Equipment slot names matching EQUIP_GHOSTS order (head, body, legs, feet)
-const EQUIP_SLOT_NAMES := ["head", "body", "legs", "feet"]
-
-# ...existing code...
-
-	# ---- left: equipment column beside the portrait ----
-	var left := HBoxContainer.new()
-	left.add_theme_constant_override("separation", 10)
-	root.add_child(left)
-
-	var equip_col := VBoxContainer.new()
-	equip_col.add_theme_constant_override("separation", 6)
-	left.add_child(equip_col)
-
-	# Real equipment slots with drag-and-drop (Task 37)
-	_equip_slots = []
-	for i in range(EQUIP_GHOSTS.size()):
-		var slot_name: String = EQUIP_SLOT_NAMES[i]
-		var ghost: String = EQUIP_GHOSTS[i]
-		var slot: EquipmentSlot = _make_equip_slot(slot_name, ghost)
-		_equip_slots.append(slot)
-		equip_col.add_child(slot)
-
-	left.add_child(_make_portrait(118.0, 148.0))
-
-	# ---- middle: paged storage grid, then the two hotbar rows ----
-	var mid := VBoxContainer.new()
-	mid.add_theme_constant_override("separation", 6)
-	root.add_child(mid)
-
-	mid.add_child(UITheme.make_title("Inventory", 22))
-
-	var grid := GridContainer.new()
-	grid.columns = GRID_COLUMNS
-	grid.add_theme_constant_override("h_separation", 4)
-	grid.add_theme_constant_override("v_separation", 4)
-	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	mid.add_child(grid)
-	for i in range(GRID_SLOTS):
-		grid.add_child(_make_slot(PlayerInventory.AREA_INV, i, TIN_PLAIN, BUCKET_GRID))
-
-	var page_row := HBoxContainer.new()
-	page_row.add_theme_constant_override("separation", 8)
-	page_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	mid.add_child(page_row)
-	var prev := _make_small_button("<")
-	prev.pressed.connect(func() -> void: _set_page(_page - 1))
-	page_row.add_child(prev)
-	_page_label = _make_label("", FONT_NUM, 74.0)
-	page_row.add_child(_page_label)
-	var next := _make_small_button(">")
-	next.pressed.connect(func() -> void: _set_page(_page + 1))
-	page_row.add_child(next)
-
-	var hot_row := HBoxContainer.new()
-	hot_row.add_theme_constant_override("separation", 4)
-	hot_row.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	mid.add_child(hot_row)
-	for i in range(PlayerInventory.HOTBAR_SIZE):
-		hot_row.add_child(_make_slot(PlayerInventory.AREA_HOTBAR, i, TIN_BLUE, BUCKET_HOT))
-
-	# Bottom row mirrors the hotbar again and carries the 1-0 key labels.
-	var num_row := HBoxContainer.new()
-	num_row.add_theme_constant_override("separation", 4)
-	num_row.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	mid.add_child(num_row)
-	for i in range(PlayerInventory.HOTBAR_SIZE):
-		var slot := _make_slot(PlayerInventory.AREA_HOTBAR, i, TIN_BLUE, BUCKET_NUM)
-		var num := UITheme.make_label("0" if i == 9 else str(i + 1), FONT_NUM, UITheme.TEXT_MUTED)
-		num.position = Vector2(6.0, 2.0)
-		num.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		slot.add_child(num)
-		num_row.add_child(slot)
-
-	# ---- right: read-only 2x2 crafting block ----
-	var right := VBoxContainer.new()
-	right.add_theme_constant_override("separation", 6)
-	root.add_child(right)
-
-	right.add_child(UITheme.make_label("Craft", 16, UITheme.GOLD_LIGHT))
-
-	var craft_grid := GridContainer.new()
-	craft_grid.columns = 2
-	craft_grid.add_theme_constant_override("h_separation", 4)
-	craft_grid.add_theme_constant_override("v_separation", 4)
-	craft_grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	right.add_child(craft_grid)
-	for i in range(4):
-		craft_grid.add_child(_make_deco_slot(TIN_PLAIN))
-
-	var result_row := HBoxContainer.new()
-	result_row.add_theme_constant_override("separation", 6)
-	result_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	right.add_child(result_row)
-	result_row.add_child(UITheme.make_label(">", 22, UITheme.GOLD))
-	result_row.add_child(_make_deco_slot(TIN_BLUE))
-
+	_build_equipment()
+	_build_crafting()
 	_build_settings_button()
 	_build_pause_menu()
-
-	_tooltip = PanelContainer.new()
-	_tooltip.visible = false
-	_tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_tooltip.add_theme_stylebox_override("panel", UITheme.box("tooltip", 10.0))
-	add_child(_tooltip)
-
-	var tip_col := VBoxContainer.new()
-	tip_col.add_theme_constant_override("separation", 2)
-	tip_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_tooltip.add_child(tip_col)
-	_tooltip_label = UITheme.make_label("", FONT_TIP, UITheme.TEXT)
-	tip_col.add_child(_tooltip_label)
-	_tooltip_kind = UITheme.make_label("", 12, UITheme.TEXT_MUTED)
-	tip_col.add_child(_tooltip_kind)
-	_tooltip_stats = UITheme.make_label("", 14, UITheme.GOOD)
-	tip_col.add_child(_tooltip_stats)
-	_tooltip_desc = UITheme.make_label("", 13, UITheme.VIOLET_LIGHT)
-	_tooltip_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_tooltip_desc.custom_minimum_size = Vector2(230.0, 0.0)
-	tip_col.add_child(_tooltip_desc)
-
+	_build_tooltip()
 	_build_cursor()
 
 
+func _make_cell(kind: int, tint: Color) -> InvCell:
+	var cell := InvCell.new(SLOT_SIZE, tint, true)
+	cell.kind = kind
+	cell.pressed.connect(_on_cell_pressed)
+	cell.hover_changed.connect(_on_cell_hover)
+	return cell
+
+
+# Armor column on the right edge, with the defense shield to its left.
+func _build_equipment() -> void:
+	var col := Control.new()
+	col.name = "Equipment"
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.anchor_left = 1.0
+	col.anchor_right = 1.0
+	col.offset_left = -(EDGE + SLOT_SIZE)
+	col.offset_right = -EDGE
+	col.offset_top = EQUIP_TOP
+	col.offset_bottom = EQUIP_TOP + float(EQUIP_SLOT_NAMES.size()) * STEP - GAP
+	add_child(col)
+	_blocks.append(col)
+
+	for i in range(EQUIP_SLOT_NAMES.size()):
+		var cell := _make_cell(InvCell.KIND_EQUIP, UITheme.SLOT_TINT_ARMOR)
+		cell.slot_name = EQUIP_SLOT_NAMES[i]
+		cell.set_ghost(ItemRegistry.icon(EQUIP_GHOSTS[i]))
+		cell.position = Vector2(0.0, float(i) * STEP)
+		col.add_child(cell)
+		_equip_cells.append(cell)
+
+	var label := UITheme.make_label("Equip", FONT_SMALL, UITheme.TEXT_MUTED)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.position = Vector2(-10.0, -20.0)
+	label.size = Vector2(SLOT_SIZE + 20.0, 18.0)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(label)
+
+	# Defense: the number on a shield, level with the last armor slot.
+	var shield := TextureRect.new()
+	shield.name = "Defense"
+	shield.texture = UITheme.ui_texture("icon_defense")
+	shield.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	shield.mouse_filter = Control.MOUSE_FILTER_STOP
+	shield.tooltip_text = "Defense"
+	shield.custom_minimum_size = Vector2(36.0, 36.0)
+	shield.size = Vector2(36.0, 36.0)
+	shield.position = Vector2(-46.0, float(EQUIP_SLOT_NAMES.size() - 1) * STEP + 4.0)
+	col.add_child(shield)
+	_defense_label = UITheme.make_label("0", FONT_SMALL + 1, UITheme.TEXT)
+	_defense_label.name = "DefenseValue"
+	_defense_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_defense_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_defense_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_defense_label.offset_bottom = -4.0
+	_defense_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shield.add_child(_defense_label)
+
+
+# Crafting column in the bottom-left corner.
+func _build_crafting() -> void:
+	_craft_block = Control.new()
+	_craft_block.name = "Crafting"
+	_craft_block.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_craft_block.anchor_top = 1.0
+	_craft_block.anchor_bottom = 1.0
+	_craft_block.offset_left = EDGE
+	_craft_block.offset_bottom = -EDGE
+	add_child(_craft_block)
+	_blocks.append(_craft_block)
+
+	var head := UITheme.make_label("Crafting", FONT_TITLE, UITheme.TEXT)
+	head.position = Vector2(2.0, 0.0)
+	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_craft_block.add_child(head)
+
+	var all := Button.new()
+	all.name = "AllRecipes"
+	all.text = "All"
+	all.tooltip_text = "Open the full crafting screen"
+	all.custom_minimum_size = Vector2(40.0, 22.0)
+	all.position = Vector2(96.0, 0.0)
+	all.size = Vector2(40.0, 22.0)
+	UITheme.style_button(all, 12)
+	all.pressed.connect(_on_all_recipes)
+	_craft_block.add_child(all)
+
+	_craft_empty = UITheme.make_label("Nothing to craft", FONT_SMALL, UITheme.TEXT_MUTED)
+	_craft_empty.position = Vector2(2.0, CRAFT_HEADER + 12.0)
+	_craft_empty.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_craft_block.add_child(_craft_empty)
+
+	for i in range(CRAFT_MAX_VISIBLE):
+		var cell := _make_cell(InvCell.KIND_RECIPE, UITheme.SLOT_TINT_CRAFT)
+		cell.position = Vector2(0.0, CRAFT_HEADER + float(i) * STEP)
+		cell.scrolled.connect(_on_craft_scrolled)
+		cell.visible = false
+		_craft_block.add_child(cell)
+		_recipe_cells.append(cell)
+
+	_ingredient_row = Control.new()
+	_ingredient_row.name = "Ingredients"
+	_ingredient_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ingredient_row.visible = false
+	_craft_block.add_child(_ingredient_row)
+	for i in range(CRAFT_MAX_INPUTS):
+		var ing := _make_cell(InvCell.KIND_INGREDIENT, UITheme.SLOT_TINT_CRAFT)
+		ing.position = Vector2(float(i) * STEP, 0.0)
+		ing.scrolled.connect(_on_craft_scrolled)
+		_ingredient_row.add_child(ing)
+		_ingredient_cells.append(ing)
+
+
+# Fits the crafting column between the grid and the bottom edge, so a short
+# window shows fewer recipes instead of overlapping the storage rows.
+func _layout() -> void:
+	if _craft_block == null:
+		return
+	var grid_bottom: float = ORIGIN.y + float(STORAGE_ROWS + 1) * STEP
+	var room: float = size.y - EDGE - grid_bottom - 16.0 - CRAFT_HEADER
+	_craft_visible = clampi(int(floor((room + GAP) / STEP)), 1, CRAFT_MAX_VISIBLE)
+	var h: float = CRAFT_HEADER + float(_craft_visible) * STEP - GAP
+	_craft_block.offset_top = -EDGE - h
+	_craft_block.offset_right = EDGE + STEP + 6.0 + float(CRAFT_MAX_INPUTS) * STEP
+	if visible:
+		_refresh_crafting()
+
+
+func _on_all_recipes() -> void:
+	close()
+	if not visible:
+		crafting_screen_requested.emit()
+
+
 # The icon that rides the mouse while a stack is held. Built last so it draws
-# over the sheet and the tooltip, and it never takes mouse input itself.
+# over everything else, and it never takes mouse input itself.
 func _build_cursor() -> void:
 	_cursor_icon = UITheme.make_icon("", CURSOR_ICON_SIZE)
 	_cursor_icon.name = "HeldCursor"
+	_cursor_icon.texture = null
 	_cursor_icon.size = Vector2(CURSOR_ICON_SIZE, CURSOR_ICON_SIZE)
 	_cursor_icon.visible = false
 	add_child(_cursor_icon)
 
-	_cursor_count = UITheme.make_label("", FONT_COUNT + 2, UITheme.TEXT)
+	_cursor_count = UITheme.make_label("", FONT_SMALL + 2, UITheme.TEXT)
 	_cursor_count.name = "HeldCursorCount"
-	_cursor_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_cursor_count.size = Vector2(CURSOR_ICON_SIZE - 8.0, 20.0)
-	_cursor_count.add_theme_color_override("font_outline_color", UITheme.OUTLINE)
-	_cursor_count.add_theme_constant_override("outline_size", 4)
+	_cursor_count.size = Vector2(CURSOR_ICON_SIZE, 20.0)
+	_cursor_count.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cursor_count.visible = false
 	add_child(_cursor_count)
 
 
-func _make_slot(area: int, index: int, tint: int, bucket: int) -> Slot:
-	var slot := Slot.new()
-	slot.area = area
-	slot.index = index
-	slot.host = self
-	slot.tint = tint
-	if bucket == BUCKET_GRID:
-		_grid_slots.append(slot)
-	elif bucket == BUCKET_HOT:
-		_hot_slots.append(slot)
-	else:
-		_num_slots.append(slot)
-	return slot
-
-
-# ============================================================
-#	Chrome
-# ============================================================
-
-func _make_label(text: String, font_size: int, min_width: float) -> Label:
-	var l := UITheme.make_label(text, font_size, UITheme.TEXT)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	if min_width > 0.0:
-		l.custom_minimum_size = Vector2(min_width, 0.0)
-	return l
-
-
-func _make_small_button(text: String) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.custom_minimum_size = Vector2(34.0, 28.0)
-	UITheme.style_button(b, FONT_NUM + 2)
-	return b
-
-
-# A slot with no inventory binding behind it: equipment, crafting preview, trash.
-# Purely visual for now, so it takes no drag payload and shows no tooltip. An
-# equipment slot shows a faint silhouette of what belongs in it.
-func _make_deco_slot(_tint: int, ghost: String = "") -> Panel:
-	var p := Panel.new()
-	p.custom_minimum_size = Vector2(SLOT_SIZE, SLOT_SIZE)
-	p.mouse_filter = Control.MOUSE_FILTER_STOP
-	p.add_theme_stylebox_override("panel", UITheme.box("slot_empty"))
-	if not ghost.is_empty():
-		var icon := UITheme.make_icon(ghost, ICON_SIZE)
-		icon.position = Vector2((SLOT_SIZE - ICON_SIZE) * 0.5, (SLOT_SIZE - ICON_SIZE) * 0.5)
-		icon.modulate = Color(0.55, 0.5, 0.8, 0.28)
-		p.add_child(icon)
-	return p
-
-
-# Equipment slot factory (Task 37): creates a real EquipmentSlot bound to a slot name.
-func _make_equip_slot(slot_name: String, ghost: String = "") -> EquipmentSlot:
-	var slot := EquipmentSlot.new()
-	slot.slot_name = slot_name
-	slot.host = self
-	slot.set_ghost(ghost)
-	return slot
-
-
-func _make_portrait(w: float, h: float) -> PanelContainer:
-	var frame := PanelContainer.new()
-	frame.custom_minimum_size = Vector2(w, h)
-	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	frame.add_theme_stylebox_override("panel", UITheme.box("inset"))
-
-	var center := CenterContainer.new()
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	frame.add_child(center)
-
-	var art := TextureRect.new()
-	art.custom_minimum_size = Vector2(w - 16.0, h - 16.0)
-	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	art.texture = _portrait_texture()
-	center.add_child(art)
-
-	return frame
-
-
-# The player's own idle frame, pulled from the same generator the world sprite
-# uses, so the portrait always matches what is walking around out there.
-func _portrait_texture() -> Texture2D:
-	var anim := PlayerAnimation.new()
-	anim.update(0.0, Vector2.RIGHT, false)
-	return anim.texture()
-
-
 func _build_settings_button() -> void:
 	_settings_button = Button.new()
-	_settings_button.text = "settings"
+	_settings_button.name = "Settings"
+	_settings_button.text = "Settings"
 	_settings_button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	_settings_button.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_settings_button.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -997,10 +886,10 @@ func _build_settings_button() -> void:
 	_settings_button.offset_bottom = -14.0
 	_settings_button.offset_left = -110.0
 	_settings_button.offset_top = -42.0
-	_settings_button.text = "Settings"
 	UITheme.style_button(_settings_button, 16)
 	_settings_button.pressed.connect(_on_settings_pressed)
 	add_child(_settings_button)
+	_blocks.append(_settings_button)
 
 
 func _on_settings_pressed() -> void:
@@ -1042,6 +931,60 @@ func _on_pause_quit_desktop() -> void:
 	quit_to_desktop_requested.emit()
 
 
+# ============================================================
+#	Tooltip
+# ============================================================
+
+func _build_tooltip() -> void:
+	_tooltip = PanelContainer.new()
+	_tooltip.name = "Tooltip"
+	_tooltip.visible = false
+	_tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tooltip.add_theme_stylebox_override("panel", UITheme.box("tooltip", 10.0))
+	add_child(_tooltip)
+
+	var tip_col := VBoxContainer.new()
+	tip_col.add_theme_constant_override("separation", 2)
+	tip_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tooltip.add_child(tip_col)
+	_tooltip_label = UITheme.make_label("", FONT_TIP, UITheme.TEXT)
+	tip_col.add_child(_tooltip_label)
+	_tooltip_kind = UITheme.make_label("", 12, UITheme.TEXT_MUTED)
+	tip_col.add_child(_tooltip_kind)
+	_tooltip_stats = UITheme.make_label("", 14, UITheme.GOOD)
+	tip_col.add_child(_tooltip_stats)
+	_tooltip_desc = UITheme.make_label("", 13, UITheme.VIOLET_LIGHT)
+	_tooltip_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_tooltip_desc.custom_minimum_size = Vector2(230.0, 0.0)
+	tip_col.add_child(_tooltip_desc)
+	_tooltip_hint = UITheme.make_label("", 12, UITheme.GOLD_LIGHT)
+	tip_col.add_child(_tooltip_hint)
+
+
+func _show_tooltip_for(cell: InvCell) -> void:
+	if _held != null or player == null:
+		hide_tooltip()
+		return
+	match cell.kind:
+		InvCell.KIND_INV:
+			show_tooltip(cell.area, cell.index)
+		InvCell.KIND_EQUIP:
+			show_equip_tooltip(cell.slot_name)
+		InvCell.KIND_TRASH:
+			if _trash == null:
+				_show_text_tooltip("Trash", "Click with an item to throw it away. Ctrl+click a slot to trash it.")
+			else:
+				var t: Dictionary = _trash
+				show_item_tooltip(str(t.get("item_id", "")), int(t.get("count", 1)), "In the trash - click to take it back")
+		InvCell.KIND_RECIPE:
+			if cell.recipe != null:
+				var hint: String = "Click to craft" if cell.recipe.id == _craft_selected_id else "Click to select"
+				show_item_tooltip(cell.recipe.output_item_id, cell.recipe.output_count, hint)
+		InvCell.KIND_INGREDIENT:
+			if not cell.item_id.is_empty():
+				show_item_tooltip(cell.item_id, 1, "You have %d" % player.inventory.count_item(cell.item_id))
+
+
 func show_tooltip(area: int, index: int) -> void:
 	if player == null or _tooltip == null:
 		return
@@ -1050,21 +993,71 @@ func show_tooltip(area: int, index: int) -> void:
 		hide_tooltip()
 		return
 	var stack: Dictionary = data
-	var def: ItemDef = ItemRegistry.get_item(str(stack.get("item_id", "")))
-	if def == null:
+	show_item_tooltip(str(stack.get("item_id", "")), int(stack.get("count", 0)))
+
+
+func show_equip_tooltip(slot_name: String) -> void:
+	var equip: PlayerEquipment = _get_equipment()
+	if equip == null:
+		return
+	var item_id: String = equip.get_equipped(slot_name)
+	if item_id.is_empty():
+		_show_text_tooltip(slot_name.capitalize() + " armor", "Empty")
+		return
+	var def: ItemDef = ItemRegistry.get_item(item_id)
+	var set_line: String = ""
+	if def != null and def.raw.has("armor_set_id"):
+		var set_id: String = str(def.raw.get("armor_set_id", ""))
+		if not set_id.is_empty():
+			set_line = "Set: %s" % set_id.replace("_", " ").capitalize()
+	show_item_tooltip(item_id, 1, set_line)
+
+
+func show_item_tooltip(item_id: String, count: int, hint: String = "") -> void:
+	var def: ItemDef = ItemRegistry.get_item(item_id)
+	if def == null or _tooltip == null:
 		hide_tooltip()
 		return
-	var n: int = int(stack.get("count", 0))
-	_tooltip_label.text = def.item_name if n <= 1 else "%s  (%d)" % [def.item_name, n]
+	_tooltip_label.text = def.item_name if count <= 1 else "%s  (%d)" % [def.item_name, count]
 	_tooltip_label.add_theme_color_override("font_color", UITheme.tier_color(def.tier) if def.tier > 0 else UITheme.TEXT)
 	_tooltip_kind.text = def.category.capitalize() + ("  -  Tier %d" % def.tier if def.tier > 0 else "")
+	_tooltip_kind.visible = true
 	_tooltip_stats.text = _stat_lines(def)
 	_tooltip_stats.visible = not _tooltip_stats.text.is_empty()
 	_tooltip_desc.text = def.desc
 	_tooltip_desc.visible = not def.desc.is_empty()
+	_tooltip_hint.text = hint
+	_tooltip_hint.visible = not hint.is_empty()
+	_open_tooltip()
+
+
+func _show_text_tooltip(title: String, body: String) -> void:
+	_tooltip_label.text = title
+	_tooltip_label.add_theme_color_override("font_color", UITheme.TEXT)
+	_tooltip_kind.visible = false
+	_tooltip_stats.visible = false
+	_tooltip_desc.text = body
+	_tooltip_desc.visible = not body.is_empty()
+	_tooltip_hint.visible = false
+	_open_tooltip()
+
+
+func _open_tooltip() -> void:
 	_tooltip.visible = true
 	_tooltip.reset_size()
-	_tooltip.position = get_global_mouse_position() + Vector2(16.0, 16.0)
+	_place_tooltip(get_global_mouse_position())
+
+
+# Beside the cursor, flipped to the other side when it would leave the screen.
+func _place_tooltip(mouse: Vector2) -> void:
+	var tip_size: Vector2 = _tooltip.get_combined_minimum_size()
+	var screen: Vector2 = get_viewport_rect().size
+	var pos: Vector2 = mouse + TOOLTIP_OFFSET
+	if pos.x + tip_size.x > screen.x - 8.0:
+		pos.x = mouse.x - TOOLTIP_OFFSET.x - tip_size.x
+	if pos.y + tip_size.y > screen.y - 8.0:
+		pos.y = mouse.y - TOOLTIP_OFFSET.y - tip_size.y
+	_tooltip.position = pos.clamp(Vector2(8.0, 8.0), (screen - tip_size - Vector2(8.0, 8.0)).max(Vector2(8.0, 8.0)))
 
 
 # One line per stat the item has, in the order a player scans them.
@@ -1085,7 +1078,3 @@ func _stat_lines(def: ItemDef) -> String:
 func hide_tooltip() -> void:
 	if _tooltip != null:
 		_tooltip.visible = false
-
-
-func _panel_style() -> StyleBox:
-	return UITheme.box("panel")

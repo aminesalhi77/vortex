@@ -824,6 +824,10 @@ func _build() -> void:
 
 	# Task 37: armor equipment (slots, defense, set bonuses, save/load).
 	equipment = PlayerEquipment.new()
+	# Named explicitly: main.gd, SaveManager and InventoryUI look it up as
+	# "PlayerEquipment", and a script node added without a name gets an
+	# auto-generated one ("@Node@123"), so those lookups all came back null.
+	equipment.name = "PlayerEquipment"
 	equipment.set_inventory(inventory)
 	add_child(equipment)
 

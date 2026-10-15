@@ -219,7 +219,8 @@ func take_stack(area: int, index: int) -> Variant:
 
 # Puts a stack the cursor is carrying into a slot. Same item merges up to the
 # stack limit and returns whatever did not fit (which the cursor keeps holding);
-# a different item, or a full stack of the same one, swaps and returns null.
+# a different item, or a full stack of the same one, swaps and returns the
+# stack that was in the slot.
 # This is the inverse of take_stack() and the one entry point the UI needs:
 # merge, swap and plain-place all fall out of the same call.
 func place_stack(area: int, index: int, stack: Variant) -> Variant:
@@ -241,10 +242,11 @@ func place_stack(area: int, index: int, stack: Variant) -> Variant:
 		var moving: int = int(src.get("count", 0))
 		var space: int = max_stack - have
 		if space <= 0:
-			# Nothing fits, so this is a swap rather than a merge.
+			# Nothing fits, so this is a swap rather than a merge: the full
+			# stack that was here goes back to the caller (the cursor).
 			_put(area, index, src)
 			changed.emit()
-			return null
+			return target
 		var moved: int = mini(space, moving)
 		target["count"] = have + moved
 		var left: int = moving - moved
@@ -256,9 +258,11 @@ func place_stack(area: int, index: int, stack: Variant) -> Variant:
 		changed.emit()
 		return src
 
+	# Different item: swap. What was here goes back to the caller, so it rides
+	# the cursor instead of being overwritten (it used to be lost here).
 	_put(area, index, src)
 	changed.emit()
-	return null
+	return target
 
 
 func move_or_stack(src_area: int, src_index: int, dst_area: int, dst_index: int) -> void:

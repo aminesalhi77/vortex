@@ -54,11 +54,12 @@ func _ready() -> void:
 func _build() -> void:
 	_block = Control.new()
 	_block.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# Top-left, under the three debug text lines main.gd draws at y 12/36/60.
-	_block.offset_left = 16.0
-	_block.offset_right = 16.0 + BLOCK_W
-	_block.offset_top = 86.0
-	_block.offset_bottom = 86.0 + 76.0
+	# Top-left, under the hotbar (Hotbar.ORIGIN + one slot), where Terraria
+	# lists buffs. main.gd hides this HUD while the inventory sheet is open.
+	_block.offset_left = Hotbar.ORIGIN.x
+	_block.offset_right = Hotbar.ORIGIN.x + BLOCK_W
+	_block.offset_top = Hotbar.ORIGIN.y + Hotbar.SLOT_SIZE + 14.0
+	_block.offset_bottom = Hotbar.ORIGIN.y + Hotbar.SLOT_SIZE + 14.0 + 76.0
 	add_child(_block)
 
 	_badge = _make_texture(32.0)
