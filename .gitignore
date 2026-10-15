@@ -10,3 +10,13 @@ Thumbs.db
 saves/
 screenshots_now/
 .test_logs/
+
+# Local Godot AI plugin
+addons/godot_ai/
+
+# Task 14b scratch data (merged into items_catalog.json)
+data/items_catalog_14b.json
+data/recipes_14b.json
+
+# Reference folder is not imported by Godot
+assets/reference/.gdignore
