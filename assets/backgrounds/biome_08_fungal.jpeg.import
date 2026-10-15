@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c0jub52vncf02"
-path="res://.godot/imported/biome_09_ash.jpeg-be69e60111454bf22ee6e5c7a76fa766.ctex"
+uid="uid://du6tmgtxbxwbf"
+path="res://.godot/imported/biome_08_fungal.jpeg-8e9e127288ba39471864b7fc76068422.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/reference/backgrounds/biome_09_ash.jpeg"
-dest_files=["res://.godot/imported/biome_09_ash.jpeg-be69e60111454bf22ee6e5c7a76fa766.ctex"]
+source_file="res://assets/backgrounds/biome_08_fungal.jpeg"
+dest_files=["res://.godot/imported/biome_08_fungal.jpeg-8e9e127288ba39471864b7fc76068422.ctex"]
 
 [params]
 

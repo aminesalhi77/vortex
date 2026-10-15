@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ewqtgi7uln7h"
-path="res://.godot/imported/biome_02_forest.jpeg-0ceb068a732e92e8c33a677be7e87b03.ctex"
+uid="uid://jkkvby6o71xi"
+path="res://.godot/imported/biome_05_topsoil.jpeg-2efe753b6cee2a732e62a61b4dc5448f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/reference/backgrounds/biome_02_forest.jpeg"
-dest_files=["res://.godot/imported/biome_02_forest.jpeg-0ceb068a732e92e8c33a677be7e87b03.ctex"]
+source_file="res://assets/backgrounds/biome_05_topsoil.jpeg"
+dest_files=["res://.godot/imported/biome_05_topsoil.jpeg-2efe753b6cee2a732e62a61b4dc5448f.ctex"]
 
 [params]
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dg73ao1tex5gb"
-path="res://.godot/imported/biome_03_desert.jpeg-b29b10df684a13cc8cbcf099a0c6b86b.ctex"
+uid="uid://c0jub52vncf02"
+path="res://.godot/imported/biome_09_ash.jpeg-a368676f04cd6bd340683ac08d041340.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/reference/backgrounds/biome_03_desert.jpeg"
-dest_files=["res://.godot/imported/biome_03_desert.jpeg-b29b10df684a13cc8cbcf099a0c6b86b.ctex"]
+source_file="res://assets/backgrounds/biome_09_ash.jpeg"
+dest_files=["res://.godot/imported/biome_09_ash.jpeg-a368676f04cd6bd340683ac08d041340.ctex"]
 
 [params]
 

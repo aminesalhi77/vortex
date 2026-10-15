@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ep5e5qv47qgs"
-path="res://.godot/imported/biome_07_crystal.jpeg-468b203fc7e33dea8b15f8122ce56d76.ctex"
+path="res://.godot/imported/biome_07_crystal.jpeg-e8eca8f0e42b27c8dfddbf5692162c0a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/reference/backgrounds/biome_07_crystal.jpeg"
-dest_files=["res://.godot/imported/biome_07_crystal.jpeg-468b203fc7e33dea8b15f8122ce56d76.ctex"]
+source_file="res://assets/backgrounds/biome_07_crystal.jpeg"
+dest_files=["res://.godot/imported/biome_07_crystal.jpeg-e8eca8f0e42b27c8dfddbf5692162c0a.ctex"]
 
 [params]
 

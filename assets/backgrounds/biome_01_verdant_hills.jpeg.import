@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://du6tmgtxbxwbf"
-path="res://.godot/imported/biome_08_fungal.jpeg-003a47f8cd42eb77a45b469550120550.ctex"
+uid="uid://dn4r707sv300t"
+path="res://.godot/imported/biome_01_verdant_hills.jpeg-2203bb94ffba596e24267a5bed49ff66.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/reference/backgrounds/biome_08_fungal.jpeg"
-dest_files=["res://.godot/imported/biome_08_fungal.jpeg-003a47f8cd42eb77a45b469550120550.ctex"]
+source_file="res://assets/backgrounds/biome_01_verdant_hills.jpeg"
+dest_files=["res://.godot/imported/biome_01_verdant_hills.jpeg-2203bb94ffba596e24267a5bed49ff66.ctex"]
 
 [params]
 
