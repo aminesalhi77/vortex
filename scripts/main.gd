@@ -284,6 +284,7 @@ func _build_hover_overlay() -> void:
 	mining.tree_layer = tree_layer
 	mining.tile_broken.connect(_on_tile_broken)
 	mining.tree_felled.connect(_on_tree_felled)
+	mining.wall_broken.connect(_on_wall_broken)
 
 	hover_overlay = HoverOverlay.new()
 	hover_overlay.name = "HoverOverlay"
@@ -770,11 +771,34 @@ func _on_tree_felled(cell: Vector3i) -> void:
 		renown.call("on_tree_felled")
 
 
+# A wall was knocked down with a hammer. Dig it and drop the wall item.
+func _on_wall_broken(cell: Vector3i, wall: int) -> void:
+	var item_id: String = ItemRegistry.item_for_wall(wall)
+	if not world.dig_wall(cell.x, 0, cell.z):
+		return
+	if particles != null:
+		particles.burst(
+			Constants.tile_rect(cell.x, cell.z).get_center(),
+			Constants.side_color(wall),
+		)
+	if not item_id.is_empty():
+		_spawn_drop(item_id, cell)
+
+
 # Right click places the block in the selected hotbar slot and uses one up.
 # Rules: in reach, into an empty cell, not inside the player, and touching an
 # existing block (no floating blocks in mid-air). CREATIVE_MODE skips them all.
 func _place_at(cell: Vector3i) -> void:
 	if cell.x < -1000:
+		return
+	# A held wall item takes the wall path behind the blocks.
+	if not CREATIVE_MODE:
+		var held_wall: ItemDef = _hotbar_item()
+		if held_wall != null and ItemRegistry.wall_for_item(held_wall.id) != Constants.WALL_NONE:
+			_place_wall_at(cell, held_wall.id)
+			return
+	if CREATIVE_MODE and _hotbar_wall() != Constants.WALL_NONE:
+		_place_wall_at(cell, "")
 		return
 	var tile: int = selected_tile
 	var item_id: String = ""
@@ -805,6 +829,37 @@ func _place_at(cell: Vector3i) -> void:
 		chunk_manager.notify_tile_changed(cell.x, cell.z)
 
 
+# Right click with a wall item on the hotbar: writes behind the blocks.
+# Rules mirror the block path: in reach, wall cell empty, the front cell open
+# (walls go up behind open space, not inside solid blocks), and an existing
+# wall neighbour so rooms grow from rooms. The front cell may be inside the
+# player: walls are backdrop, never solid.
+func _place_wall_at(cell: Vector3i, item_id: String) -> void:
+	var wall: int = _hotbar_wall() if CREATIVE_MODE else ItemRegistry.wall_for_item(item_id)
+	if wall == Constants.WALL_NONE:
+		return
+	if not CREATIVE_MODE and not hover_in_reach:
+		return
+	if world.get_tile(cell.x, 0, cell.z) != Constants.T_AIR:
+		return
+	if world.get_wall(cell.x, 0, cell.z) != Constants.WALL_NONE:
+		return
+	if not _has_wall_neighbour(cell):
+		return
+	if world.place_wall(cell.x, 0, cell.z, wall):
+		if not CREATIVE_MODE and not item_id.is_empty():
+			player.inventory.remove_item(item_id, 1)
+
+
+# True when one of the four neighbours already has a wall, so a new room
+# attaches to an old one instead of floating in the dark.
+func _has_wall_neighbour(cell: Vector3i) -> bool:
+	for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		if world.get_tile(cell.x + d.x, 0, cell.z + d.y) != Constants.T_AIR:
+			return true
+	return false
+
+
 # The ItemDef in the selected hotbar slot, or null for an empty hand.
 func _hotbar_item() -> ItemDef:
 	if player == null:
@@ -821,6 +876,14 @@ func _hotbar_tile() -> int:
 	if held == null:
 		return Constants.T_AIR
 	return ItemRegistry.tile_for_item(held.id)
+
+
+# The wall the selected hotbar item would place, or WALL_NONE.
+func _hotbar_wall() -> int:
+	var held: ItemDef = _hotbar_item()
+	if held == null:
+		return Constants.WALL_NONE
+	return ItemRegistry.wall_for_item(held.id)
 
 
 # Renown (task 16A). Reached by path so main.gd still runs without the autoload.
