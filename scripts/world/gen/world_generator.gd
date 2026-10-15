@@ -14,6 +14,9 @@ signal pass_started(pass_name: String, index: int, total: int)
 const PASS_SCRIPTS: Array[Script] = [
 	# Phase 1 — base terrain (task 14a)
 	preload("res://scripts/world/gen/passes/p01_reset.gd"),
+	# Phase 2 — surface biomes (task 14c). Biome first, terrain second: the
+	# layout decides each column's biome before the heightmap shapes it.
+	preload("res://scripts/world/gen/passes/p06_biome_layout.gd"),
 	preload("res://scripts/world/gen/passes/p02_heightmap.gd"),
 	preload("res://scripts/world/gen/passes/p03_layer_lines.gd"),
 	preload("res://scripts/world/gen/passes/p04_fill_columns.gd"),
