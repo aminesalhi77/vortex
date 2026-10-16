@@ -43,6 +43,9 @@ const PASS_SCRIPTS: Array[Script] = [
 	preload("res://scripts/world/gen/passes/p09_surface_tunnels.gd"),
 	# Phase 6 — pocket rocks (task 14b). After caves so blobs never refill tunnels.
 	preload("res://scripts/world/gen/passes/p25_pocket_rocks.gd"),
+	# Phase 5 — surface biome strata (task 14c). After every carve and every ore
+	# pass: it converts dirt/stone/grass only, so caves and ores are untouched.
+	preload("res://scripts/world/gen/passes/p21_biome_strata.gd"),
 	# Phase 6 — exposed ore. After every carve (exposure depends on the final
 	# cave shape), before finalize (so its ids are validated).
 	preload("res://scripts/world/gen/passes/p26_exposed_ore.gd"),

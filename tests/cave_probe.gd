@@ -104,6 +104,11 @@ func _measure_top_z(world: WorldData) -> void:
 		if world.get_tile(x, 0, surf) == Constants.T_AIR:
 			entrances_skipped += 1
 			continue
+		# Task 14c: a coast or mire column under still water reports the water
+		# as its top tile, like a well post above ground.
+		if world.get_tile(x, 0, surf + 1) == Constants.T_WATER:
+			entrances_skipped += 1
+			continue
 		var top: int = world.get_top_solid_z(x, 0)
 		if top != surf and world.get_tile(x, 0, top) == Constants.T_WELL_STONE:
 			entrances_skipped += 1
@@ -129,7 +134,7 @@ func _measure_top_z(world: WorldData) -> void:
 	var reached_bedrock := false
 	var stopped_by_lava := false
 	for i in 8:
-		var bx := -1000 + i
+		var bx := -150 + i
 		var bsurf := world.get_surface_z(bx, 0)
 		for z in range(bsurf, 3, -1):
 			world.dig(bx, 0, z)
@@ -144,7 +149,7 @@ func _measure_top_z(world: WorldData) -> void:
 	_assert(reached_bedrock, "at least one column can be dug through to bedrock")
 	print("[Probe] lava stopped a dig early: %s (lava arrives with task 14f)" % ("yes" if stopped_by_lava else "no"))
 
-	var px := 1100
+	var px := 150
 	var psurf := world.get_surface_z(px, 0)
 	var placed := world.place(px, 0, psurf + 3, Constants.T_STONE)
 	_assert(placed, "place above surface succeeds")

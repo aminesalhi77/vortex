@@ -17,7 +17,10 @@ extends GenPass
 const WC := preload("res://scripts/world/gen/worldgen_config.gd")
 
 var _runs: Dictionary = {}		# wall id -> PackedByteArray of HEIGHT copies
-
+# Task 14c: surface biome num -> [soil wall, stone wall]. Verdant (and every
+# column of a world without biome_layout, where grid.biome is all 0) keeps
+# T_DIRT_WALL / T_STONE_WALL, so those columns are byte-identical to 44c.
+var _biome_walls: Dictionary = {}
 
 func _init() -> void:
 	super("walls", 11)
@@ -27,6 +30,7 @@ func run(grid: WorldGrid) -> void:
 	var h := grid.height
 	var out := PackedByteArray()
 	var split_z := WC.SEA_LEVEL - WC.STONEBEDS_SPLIT_DEPTH
+	_load_biome_walls()
 	for cx in grid.width:
 		var surf: int = grid.surface[cx]
 		var rock: int = grid.rock_line[cx]
@@ -47,8 +51,12 @@ func run(grid: WorldGrid) -> void:
 		z = _run(col, z, l2, Constants.T_FUNGAL_WALL)		# [l3, l2) Fungal
 		z = _run(col, z, l1, Constants.T_CRYSTAL_WALL)		# [l2, l1) Crystal
 		z = _run(col, z, split_z, Constants.T_DARK_STONE_WALL)	# [l1, split_z) Stonebeds below split
-		z = _run(col, z, rock, Constants.T_STONE_WALL)		# [split_z, rock) Stonebeds above split
-		z = _run(col, z, surf - WC.WALL_TOP_GAP, Constants.T_DIRT_WALL)	# [rock, surf - gap) Topsoil
+		# Task 14c: the topsoil's two bands take their surface biome's walls.
+		var bw: PackedInt32Array = _biome_walls.get(int(grid.biome[cx]), PackedInt32Array([Constants.T_DIRT_WALL, Constants.T_STONE_WALL]))
+		var l0: int = grid.layer_lines[0][cx]
+		z = _run(col, z, l0 + 1, Constants.T_STONE_WALL)		# [split_z, topsoil floor] Stonebeds above split
+		z = _run(col, z, rock, bw[1])							# (topsoil floor, rock) biome stone band
+		z = _run(col, z, surf - WC.WALL_TOP_GAP, bw[0])			# [rock, surf - gap) biome soil band
 		z = _run(col, z, h, Constants.WALL_NONE)				# [surf - gap, h) open to the sky
 		out.append_array(col)
 	grid.walls = out
@@ -67,3 +75,13 @@ func _run(col: PackedByteArray, z: int, until: int, wall: int) -> int:
 	var src2: PackedByteArray = _runs[wall]
 	col.append_array(src2.slice(0, until - z))
 	return until
+
+
+# Task 14c: each surface biome's natural walls (data/biomes.json "walls").
+func _load_biome_walls() -> void:
+	_biome_walls.clear()
+	for e: Dictionary in BiomeData.of_kind("surface"):
+		var w: Dictionary = e.get("walls", {})
+		var soil := BiomeData.tile(str(w.get("soil", "T_DIRT_WALL")))
+		var stone := BiomeData.tile(str(w.get("stone", "T_STONE_WALL")))
+		_biome_walls[int(e["num"])] = PackedInt32Array([soil, stone])
