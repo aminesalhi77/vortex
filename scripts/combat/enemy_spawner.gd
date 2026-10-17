@@ -106,25 +106,10 @@ func _resolve_placeholder(id: String) -> String:
 
 
 func _biome_for(tx: int, ty: int) -> String:
-	var world: WorldData = Combat.world
-	if world == null:
+	if Combat.world == null:
 		return "topsoil_caves"
-	var layer: int = world.layer_at(tx, -ty)
-	match layer:
-		WorldGenConfig.LAYER_TOPSOIL:
-			return "topsoil_caves"
-		WorldGenConfig.LAYER_STONEBEDS:
-			return "stonebeds"
-		WorldGenConfig.LAYER_CRYSTAL:
-			return "crystal_caverns"
-		WorldGenConfig.LAYER_FUNGAL:
-			return "fungal_deeps"
-		WorldGenConfig.LAYER_ASH:
-			return "ash_halls"
-		WorldGenConfig.LAYER_MOUTH:
-			return "the_mouth"
-		_:
-			return "verdant_hills"
+	var z: int = -ty
+	return Combat.world.biome_id_at(tx, z)
 
 
 func _cell_in_topsoil(tx: int, ty: int) -> bool:

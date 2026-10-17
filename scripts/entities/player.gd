@@ -55,6 +55,7 @@ signal zoom_changed
 signal inventory_toggle_requested
 signal crafting_toggle_requested
 signal drop_requested(item_id: String)
+signal biome_changed(new_biome: String)
 
 var sprite: Sprite2D
 # Task 15c: the HD player. body owns the CharacterRig; sprite stays as the fallback.
@@ -68,6 +69,8 @@ var stats: PlayerStats = PlayerStats.new()
 var starting_items_given: bool = false
 # Task 15g: the race + gender voice (a child node named "Voice").
 var voice: PlayerVoice = null
+# Task 14l: the biome the player is currently in (for effects / music / etc.).
+var current_biome: String = ""
 # Task 15h: voice lines + speech bubble + the V radial menu (child "Speech").
 var speech: PlayerSpeech = null
 # Task 37: armor equipment (slots, defense, set bonuses, save/load).
@@ -280,6 +283,11 @@ func _physics_process(delta: float) -> void:
 	PlayerMotion.update_crawl(self)
 	_horizontal(delta)
 	_vertical(delta)
+	# Task 14l: emit biome_changed when crossing into a new biome.
+	var b: String = _get_biome_name()
+	if b != current_biome:
+		current_biome = b
+		biome_changed.emit(current_biome)
 	# Boss pulls and pushes (StatusEffects.force, task 14) ride on top of the
 	# player's own velocity for this step only, so they never accumulate.
 	var ext: Vector2 = _status_force()
@@ -373,22 +381,41 @@ func _horizontal(delta: float) -> void:
 		speed *= float(fx.call("move_mult"))
 		if bool(fx.call("rooted")):
 			input = 0.0
+	# Task 14l: mud drags in Mirefen, ice slides in Frostreach.
+	var biome_name: String = _get_biome_name()
+	var accel_val: float = ACCEL
+	var friction_val: float = FRICTION
+	if biome_name == "mirefen":
+		speed *= 0.75
+		accel_val = 700.0
+	if biome_name == "frostreach" and world != null:
+		var tx: int = floori(global_position.x / 16.0)
+		var tz: int = -floori(global_position.y / 16.0)
+		var under: int = world.get_tile(tx, 0, tz)
+		if under == Constants.T_ICE or under == Constants.T_SNOW:
+			friction_val = 200.0
 	if absf(input) > 0.01:
-		velocity.x = move_toward(velocity.x, input * speed, ACCEL * delta)
+		velocity.x = move_toward(velocity.x, input * speed, accel_val * delta)
 		# Guard the sign: a clamped axis could otherwise produce a zero here,
 		# and dir_from_facing reads a zero X as "facing right", which would snap
 		# the sprite back the instant the axis dipped inside its deadzone.
 		var dir: float = -1.0 if input < 0.0 else 1.0
 		facing = Vector2(dir, 0.0)
 	else:
-		velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
+		velocity.x = move_toward(velocity.x, 0.0, friction_val * delta)
 
 
 func _vertical(delta: float) -> void:
 	var fx: Node = get_node_or_null("StatusEffects")
 	var jump_k: float = float(fx.call("jump_mult")) if fx != null else 1.0
 	var fall_k: float = float(fx.call("fall_mult")) if fx != null else 1.0
-	velocity.y = minf(velocity.y + GRAVITY * fall_k * delta, MAX_FALL * fall_k)
+	# Task 14l: low gravity in Space (Z > 3880).
+	var grav_mult: float = 1.0
+	if world != null:
+		var z: int = -floori(global_position.y / 16.0)
+		if z > 3880:
+			grav_mult = 0.4
+	velocity.y = minf(velocity.y + GRAVITY * fall_k * grav_mult * delta, MAX_FALL * fall_k * grav_mult)
 
 	if Input.is_action_just_pressed("jump"):
 		_jump_buffer = JUMP_BUFFER
@@ -421,6 +448,15 @@ func _is_solid(tile_x: int, tile_z: int) -> bool:
 	if world == null:
 		return false
 	return Constants.is_solid(world.get_tile(tile_x, 0, tile_z))
+
+
+# Task 14l: the biome the player's feet are currently in.
+func _get_biome_name() -> String:
+	if world == null:
+		return ""
+	var tx: int = floori(global_position.x / 16.0)
+	var tz: int = -floori(global_position.y / 16.0)
+	return world.biome_id_at(tx, tz)
 
 
 # Sweeps one axis at a time and stops at the first blocking tile. Resolving X
