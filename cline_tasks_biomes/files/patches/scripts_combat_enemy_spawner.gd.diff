@@ -1,0 +1,20 @@
+--- a/scripts/combat/enemy_spawner.gd
++++ b/scripts/combat/enemy_spawner.gd
+@@ -99,6 +99,17 @@
+ 	var world: WorldData = Combat.world
+ 	if world == null:
+ 		return "topsoil_caves"
++	# Task 14l: the biome's own enemy pool (data/biomes.json "enemy_pool"),
++	# when it names a pool this table has. A surface biome only decides in the
++	# open air above its ground; its soil underground keeps the layer's pool.
++	var num: int = world.biome_at(tx, -ty)
++	if num != WorldGenConfig.BIOME_NONE:
++		var e: Dictionary = BiomeData.by_num(num)
++		var surface_kind: bool = str(e.get("kind", "")) == "surface"
++		if not surface_kind or world.layer_at(tx, -ty) == WorldGenConfig.LAYER_SKY:
++			var pool_id: String = str(e.get("enemy_pool", ""))
++			if BIOME_POOLS.has(pool_id):
++				return pool_id
+ 	var layer: int = world.layer_at(tx, -ty)
+ 	match layer:
+ 		WorldGenConfig.LAYER_TOPSOIL:

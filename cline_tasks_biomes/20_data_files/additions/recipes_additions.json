@@ -1,0 +1,305 @@
+{
+  "_comment": "Appended to data/recipes.json recipes[] by merge_biome_data.py. 1 source block -> 4 wall items at the workbench (task 14 pattern).",
+  "recipes": [
+    {
+      "id": "sandstone_wall_item",
+      "output": {
+        "item_id": "sandstone_wall_item",
+        "count": 4
+      },
+      "inputs": [
+        {
+          "item_id": "sandstone",
+          "count": 1
+        }
+      ],
+      "station": "workbench",
+      "unlocked_by_default": true
+    },
+    {
+      "id": "hardened_sand_wall_item",
+      "output": {
+        "item_id": "hardened_sand_wall_item",
+        "count": 4
+      },
+      "inputs": [
+        {
+          "item_id": "hardened_sand",
+          "count": 1
+        }
+      ],
+      "station": "workbench",
+      "unlocked_by_default": true
+    },
+    {
+      "id": "snow_wall_item",
+      "output": {
+        "item_id": "snow_wall_item",
+        "count": 4
+      },
+      "inputs": [
+        {
+          "item_id": "snow",
+          "count": 1
+        }
+      ],
+      "station": "workbench",
+      "unlocked_by_default": true
+    },
+    {
+      "id": "ice_wall_item",
+      "output": {
+        "item_id": "ice_wall_item",
+        "count": 4
+      },
+      "inputs": [
+        {
+          "item_id": "ice",
+          "count": 1
+        }
+      ],
+      "station": "workbench",
+      "unlocked_by_default": true
+    },
+    {
+      "id": "ice_stone_wall_item",
+      "output": {
+        "item_id": "ice_stone_wall_item",
+        "count": 4
+      },
+      "inputs": [
+        {
+          "item_id": "ice_stone",
+          "count": 1
+        }
+      ],
+      "station": "workbench",
+      "unlocked_by_default": true
+    },
+    {
+      "id": "slate_wall_item",
+      "output": {
+        "item_id": "slate_wall_item",
+        "count": 4
+      },
+      "inputs": [
+        {
+          "item_id": "slate",
+          "count": 1
+        }
+      ],
+      "station": "workbench",
+      "unlocked_by_default": true
+    },
+    {
+      "id": "granite_wall_item",
+      "output": {
+        "item_id": "granite_wall_item",
+        "count": 4
+      },
+      "inputs": [
+        {
+          "item_id": "granite",
+          "count": 1
+        }
+      ],
+      "station": "workbench",
+      "unlocked_by_default": true
+    },
+    {
+      "id": "limestone_wall_item",
+      "output": {
+        "item_id": "limestone_wall_item",
+        "count": 4
+      },
+      "inputs": [
+        {
+          "item_id": "limestone",
+          "count": 1
+        }
+      ],
+      "station": "workbench",
+      "unlocked_by_default": true
+    },
+    {
+      "id": "marble_wall_item",
+      "output": {
+        "item_id": "marble_wall_item",
+        "count": 4
+      },
+      "inputs": [
+        {
+          "item_id": "marble",
+          "count": 1
+        }
+      ],
+      "station": "workbench",
+      "unlocked_by_default": true
+    },
+    {
+      "id": "basalt_wall_item",
+      "output": {
+        "item_id": "basalt_wall_item",
+        "count": 4
+      },
+      "inputs": [
+        {
+          "item_id": "basalt",
+          "count": 1
+        }
+      ],
+      "station": "workbench",
+      "unlocked_by_default": true
+    },
+    {
+      "id": "obsidian_wall_item",
+      "output": {
+        "item_id": "obsidian_wall_item",
+        "count": 4
+      },
+      "inputs": [
+        {
+          "item_id": "obsidian",
+          "count": 1
+        }
+      ],
+      "station": "workbench",
+      "unlocked_by_default": true
+    },
+    {
+      "id": "mud_wall_item",
+      "output": {
+        "item_id": "mud_wall_item",
+        "count": 4
+      },
+      "inputs": [
+        {
+          "item_id": "mud",
+          "count": 1
+        }
+      ],
+      "station": "workbench",
+      "unlocked_by_default": true
+    },
+    {
+      "id": "clay_wall_item",
+      "output": {
+        "item_id": "clay_wall_item",
+        "count": 4
+      },
+      "inputs": [
+        {
+          "item_id": "clay",
+          "count": 1
+        }
+      ],
+      "station": "workbench",
+      "unlocked_by_default": true
+    },
+    {
+      "id": "cracked_stone_wall_item",
+      "output": {
+        "item_id": "cracked_stone_wall_item",
+        "count": 4
+      },
+      "inputs": [
+        {
+          "item_id": "cracked_stone",
+          "count": 1
+        }
+      ],
+      "station": "workbench",
+      "unlocked_by_default": true
+    },
+    {
+      "id": "cobblestone_wall_item",
+      "output": {
+        "item_id": "cobblestone_wall_item",
+        "count": 4
+      },
+      "inputs": [
+        {
+          "item_id": "cobblestone",
+          "count": 1
+        }
+      ],
+      "station": "workbench",
+      "unlocked_by_default": true
+    },
+    {
+      "id": "moss_stone_wall_item",
+      "output": {
+        "item_id": "moss_stone_wall_item",
+        "count": 4
+      },
+      "inputs": [
+        {
+          "item_id": "moss_stone",
+          "count": 1
+        }
+      ],
+      "station": "workbench",
+      "unlocked_by_default": true
+    },
+    {
+      "id": "aether_soil_wall_item",
+      "output": {
+        "item_id": "aether_soil_wall_item",
+        "count": 4
+      },
+      "inputs": [
+        {
+          "item_id": "aether_soil",
+          "count": 1
+        }
+      ],
+      "station": "workbench",
+      "unlocked_by_default": true
+    },
+    {
+      "id": "skystone_wall_item",
+      "output": {
+        "item_id": "skystone_wall_item",
+        "count": 4
+      },
+      "inputs": [
+        {
+          "item_id": "skystone",
+          "count": 1
+        }
+      ],
+      "station": "workbench",
+      "unlocked_by_default": true
+    },
+    {
+      "id": "skystone_brick_wall_item",
+      "output": {
+        "item_id": "skystone_brick_wall_item",
+        "count": 4
+      },
+      "inputs": [
+        {
+          "item_id": "skystone_brick",
+          "count": 1
+        }
+      ],
+      "station": "workbench",
+      "unlocked_by_default": true
+    },
+    {
+      "id": "starbrass_wall_item",
+      "output": {
+        "item_id": "starbrass_wall_item",
+        "count": 4
+      },
+      "inputs": [
+        {
+          "item_id": "starbrass_plate",
+          "count": 1
+        }
+      ],
+      "station": "workbench",
+      "unlocked_by_default": true
+    }
+  ]
+}

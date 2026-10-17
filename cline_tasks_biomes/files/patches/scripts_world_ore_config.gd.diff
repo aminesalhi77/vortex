@@ -1,0 +1,46 @@
+--- a/scripts/world/ore_config.gd
++++ b/scripts/world/ore_config.gd
+@@ -262,10 +262,43 @@
+ 			var pos := pick_position(grid, band, rng)
+ 			if pos.is_empty():
+ 				continue
++			# Task 14d: biome ore bias (data/biomes.json "ore_bias", 1.0 when the
++			# biome lists none or no biome grid exists). Below 1 the cluster is
++			# kept with that chance; above 1 extra clusters of the same size are
++			# planned close by, in the same biome. Every extra draw comes from the
++			# cluster's own rng or sub-seeds, so no other cluster moves.
++			var bnum := grid.biome_at(int(pos[0]), int(pos[1]))
++			var bias := 1.0 if bnum == C.BIOME_NONE else BiomeData.ore_bias(bnum, ore_id)
++			if bias < 1.0 and rng.randf() >= bias:
++				continue
+ 			plan["clusters"].append([bi, int(pos[0]), int(pos[1]), size, cluster_seed])
++			if bias > 1.0:
++				_biased_extras(grid, band, plan, bi, pos, size, cluster_seed, bias, bnum, rng)
+ 	return plan
+ 
+ 
++# Task 14d: the extra clusters a biome's ore_bias > 1 asks for, each within
++# C.ORE_BIAS_SPREAD of the first one, inside the same biome and the band's depth.
++static func _biased_extras(grid: WorldGrid, band: Dictionary, plan: Dictionary, bi: int, pos: Array, size: int,
++		cluster_seed: int, bias: float, bnum: int, rng: RandomNumberGenerator) -> void:
++	var extra := int(floor(bias - 1.0))
++	if rng.randf() < bias - 1.0 - float(extra):
++		extra += 1
++	var depth_min := int(band.get("depth_min", 0))
++	var depth_max := int(band.get("depth_max", 0))
++	for k in extra:
++		var er := RandomNumberGenerator.new()
++		er.seed = GEN_RNG.sub_seed(cluster_seed, 7001 + k)
++		var ex := clampi(int(pos[0]) + er.randi_range(-C.ORE_BIAS_SPREAD.x, C.ORE_BIAS_SPREAD.x), grid.min_x + 2, grid.max_x - 2)
++		var ez := clampi(int(pos[1]) + er.randi_range(-C.ORE_BIAS_SPREAD.y, C.ORE_BIAS_SPREAD.y), 5, grid.height - 2)
++		if grid.biome_at(ex, ez) != bnum:
++			continue
++		var dd := grid.layer_depth(ex, ez)
++		if dd < depth_min or dd > depth_max or ez > grid.surface_at(ex):
++			continue
++		plan["clusters"].append([bi, ex, ez, size, GEN_RNG.sub_seed(cluster_seed, 7101 + k)])
++
++
+ # ---- Stamper (tile-dependent) ----
+ # Apply a plan to the grid, recording stats. Deferred from build_plan so the
+ # plan hash never depends on tiles (W13 / OR13).

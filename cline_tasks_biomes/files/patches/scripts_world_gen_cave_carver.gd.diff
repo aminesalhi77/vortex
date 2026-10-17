@@ -1,0 +1,39 @@
+--- a/scripts/world/gen/cave_carver.gd
++++ b/scripts/world/gen/cave_carver.gd
+@@ -235,13 +235,33 @@
+ static var threads_enabled: bool = C.CAVE_THREADS
+ 
+ 
+-static func worms(grid: WorldGrid, list: Array, category: int, length_scale: float, branch_chance: float) -> void:
++# styles (task 14d): when true, each worm takes the cave style of the biome at
++# its start cell (data/biomes.json "cave_style" -> "cave_styles"): multipliers
++# on its radius, vertical damping, length and branch chance. The same worm
++# carver, nothing new; with no biome grid every multiplier is 1.0.
++static func worms(grid: WorldGrid, list: Array, category: int, length_scale: float, branch_chance: float,
++		styles: bool = false) -> void:
+ 	var threaded := threads_enabled
+ 	var t0 := Time.get_ticks_usec()
+ 	var discs := PackedFloat32Array()
++	var cache := {}
+ 	for w: Array in list:
+-		worm(grid, float(w[0]), float(w[1]), float(w[2]) * length_scale, int(w[3]), category,
+-			C.CAVE_COVER_MIN, C.WORM_VERTICAL_DAMP, 0.0, Vector2.ZERO, branch_chance, 1.0, discs, true)
++		var rs := 1.0
++		var vd := C.WORM_VERTICAL_DAMP
++		var ls := length_scale
++		var bc := branch_chance
++		if styles and not grid.biome_cells.is_empty():
++			var num := grid.biome_at(int(w[0]), int(w[1]))
++			if num != C.BIOME_NONE:
++				if not cache.has(num):
++					cache[num] = BiomeData.cave_style(str(BiomeData.by_num(num).get("cave_style", "standard")))
++				var st: Dictionary = cache[num]
++				rs = float(st.get("radius", 1.0))
++				vd *= float(st.get("vertical", 1.0))
++				ls *= float(st.get("length", 1.0))
++				bc *= float(st.get("branch", 1.0))
++		worm(grid, float(w[0]), float(w[1]), float(w[2]) * ls, int(w[3]), category,
++			C.CAVE_COVER_MIN, vd, 0.0, Vector2.ZERO, bc, rs, discs, true)
+ 	carve_discs(grid, discs, category, t0)
+ 
+ 

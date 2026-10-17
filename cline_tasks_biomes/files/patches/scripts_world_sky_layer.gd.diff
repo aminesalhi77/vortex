@@ -1,0 +1,16 @@
+--- a/scripts/world/sky_layer.gd
++++ b/scripts/world/sky_layer.gd
+@@ -329,7 +329,13 @@
+ 		return "verdant_hills"
+ 	var depth: int = depth_at(player_x, player_z)
+ 	if depth < SURFACE_BAND_DEPTH:
++		# Task 14l: the surface biome's own background key (data/biomes.json
++		# "background", always a BIOME_FILES key). Falls back to the old
++		# id -> name table for a world without biomes.json.
+ 		var id: int = int(_world._pick_biome(player_x, 0))
++		var bg: String = str(BiomeData.by_num(id).get("background", ""))
++		if BIOME_FILES.has(bg):
++			return bg
+ 		if id >= 0 and id < SURFACE_BIOME_NAMES.size():
+ 			return String(SURFACE_BIOME_NAMES[id])
+ 		return "verdant_hills"

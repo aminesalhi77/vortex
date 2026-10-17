@@ -1,0 +1,86 @@
+--- a/scripts/world/tile_generator.gd
++++ b/scripts/world/tile_generator.gd
+@@ -46,6 +46,8 @@
+ 	Constants.T_VOIDSTONE_SHARD: {"color": Color(0.78, 0.85, 1.00), "radius": 3.5, "strength": 0.50},
+ 	Constants.T_TOPAZ: {"color": Color(1.00, 0.94, 0.38), "radius": 2.8, "strength": 0.25},
+ 	Constants.T_MOONSTONE: {"color": Color(0.91, 0.94, 1.00), "radius": 3.0, "strength": 0.35},
++	# Biome blocks (14c): sunglass is the sky shrines' lamp (catalog light #ffe9a0).
++	Constants.T_SUNGLASS: {"color": Color(1.00, 0.91, 0.63), "radius": 6.0, "strength": 0.8},
+ }
+ 
+ 
+@@ -191,6 +193,15 @@
+ 	Constants.T_SNOW: "cold",
+ 	Constants.T_ICE: "cold",
+ 	Constants.T_ICE_STONE: "cold",
++	# Biome blocks (14c/14d). Same families as data/smooth_rules.json where one
++	# exists; the sky set gets its own so islands do not fuse to ground rock.
++	Constants.T_FLOWER_GRASS: "soil",
++	Constants.T_CRACKED_STONE: "stone",
++	Constants.T_COBBLESTONE: "stone",
++	Constants.T_AETHER_GRASS: "aether",
++	Constants.T_AETHER_SOIL: "aether",
++	Constants.T_SKYSTONE: "skystone",
++	Constants.T_RAIN_CLOUD: "cloud",
+ }
+ 
+ # The merge rule. Same type always joins; different types join only inside a
+@@ -281,6 +292,19 @@
+ 	Constants.T_DIRT_WALL, Constants.T_STONE_WALL, Constants.T_DARK_STONE_WALL,
+ 	Constants.T_CRYSTAL_WALL, Constants.T_FUNGAL_WALL, Constants.T_ASH_WALL,
+ 	Constants.T_VOID_WALL,
++	# Biome blocks (14c/14d): ids 97-106.
++	Constants.T_FLOWER_GRASS, Constants.T_CRACKED_STONE, Constants.T_COBBLESTONE,
++	Constants.T_AETHER_GRASS, Constants.T_AETHER_SOIL, Constants.T_SKYSTONE,
++	Constants.T_SKYSTONE_BRICK, Constants.T_STARBRASS_PLATE, Constants.T_SUNGLASS,
++	Constants.T_RAIN_CLOUD,
++	# Biome walls (14c/14d): ids 127-146. Backdrop only, like 90-96.
++	Constants.T_SANDSTONE_WALL, Constants.T_HARDENED_SAND_WALL, Constants.T_SNOW_WALL,
++	Constants.T_ICE_WALL, Constants.T_ICE_STONE_WALL, Constants.T_SLATE_WALL,
++	Constants.T_GRANITE_WALL, Constants.T_LIMESTONE_WALL, Constants.T_MARBLE_WALL,
++	Constants.T_BASALT_WALL, Constants.T_OBSIDIAN_WALL, Constants.T_MUD_WALL,
++	Constants.T_CLAY_WALL, Constants.T_CRACKED_STONE_WALL, Constants.T_COBBLESTONE_WALL,
++	Constants.T_MOSS_STONE_WALL, Constants.T_AETHER_SOIL_WALL, Constants.T_SKYSTONE_WALL,
++	Constants.T_SKYSTONE_BRICK_WALL, Constants.T_STARBRASS_WALL,
+ ]
+ 
+ # Tiles that fill their whole square with one material, so they get no lit
+@@ -410,6 +434,38 @@
+ 	Constants.T_FUNGAL_WALL: "fungal_wall_16x16.png",
+ 	Constants.T_ASH_WALL: "ash_wall_16x16.png",
+ 	Constants.T_VOID_WALL: "void_wall_16x16.png",
++	# Biome blocks (14c/14d): already in the 121-block set.
++	Constants.T_FLOWER_GRASS: "flower_grass_16x16.png",
++	Constants.T_CRACKED_STONE: "cracked_stone_16x16.png",
++	Constants.T_COBBLESTONE: "cobblestone_16x16.png",
++	Constants.T_AETHER_GRASS: "aether_grass_16x16.png",
++	Constants.T_AETHER_SOIL: "aether_soil_16x16.png",
++	Constants.T_SKYSTONE: "skystone_16x16.png",
++	Constants.T_SKYSTONE_BRICK: "skystone_brick_16x16.png",
++	Constants.T_STARBRASS_PLATE: "starbrass_plate_16x16.png",
++	Constants.T_SUNGLASS: "sunglass_16x16.png",
++	Constants.T_RAIN_CLOUD: "rain_cloud_16x16.png",
++	# Biome walls (14c/14d): ids 127-146, art from make_biome_tiles.py.
++	Constants.T_SANDSTONE_WALL: "sandstone_wall_16x16.png",
++	Constants.T_HARDENED_SAND_WALL: "hardened_sand_wall_16x16.png",
++	Constants.T_SNOW_WALL: "snow_wall_16x16.png",
++	Constants.T_ICE_WALL: "ice_wall_16x16.png",
++	Constants.T_ICE_STONE_WALL: "ice_stone_wall_16x16.png",
++	Constants.T_SLATE_WALL: "slate_wall_16x16.png",
++	Constants.T_GRANITE_WALL: "granite_wall_16x16.png",
++	Constants.T_LIMESTONE_WALL: "limestone_wall_16x16.png",
++	Constants.T_MARBLE_WALL: "marble_wall_16x16.png",
++	Constants.T_BASALT_WALL: "basalt_wall_16x16.png",
++	Constants.T_OBSIDIAN_WALL: "obsidian_wall_16x16.png",
++	Constants.T_MUD_WALL: "mud_wall_16x16.png",
++	Constants.T_CLAY_WALL: "clay_wall_16x16.png",
++	Constants.T_CRACKED_STONE_WALL: "cracked_stone_wall_16x16.png",
++	Constants.T_COBBLESTONE_WALL: "cobblestone_wall_16x16.png",
++	Constants.T_MOSS_STONE_WALL: "moss_stone_wall_16x16.png",
++	Constants.T_AETHER_SOIL_WALL: "aether_soil_wall_16x16.png",
++	Constants.T_SKYSTONE_WALL: "skystone_wall_16x16.png",
++	Constants.T_SKYSTONE_BRICK_WALL: "skystone_brick_wall_16x16.png",
++	Constants.T_STARBRASS_WALL: "starbrass_wall_16x16.png",
+ }
+ 
+ # filename -> texture, loaded once. Absent files are simply missing from this.

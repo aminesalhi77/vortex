@@ -1,0 +1,15 @@
+{
+ "_comment": "Merged into data/smooth_rules.json constants_tile_ids by merge_biome_data.py, so the smooth-block renderer draws the new blocks from their existing piece sheets (assets/tiles/smooth/<id>_pieces.png).",
+ "constants_tile_ids": {
+  "97": "flower_grass",
+  "98": "cracked_stone",
+  "99": "cobblestone",
+  "100": "aether_grass",
+  "101": "aether_soil",
+  "102": "skystone",
+  "103": "skystone_brick",
+  "104": "starbrass_plate",
+  "105": "sunglass",
+  "106": "rain_cloud"
+ }
+}

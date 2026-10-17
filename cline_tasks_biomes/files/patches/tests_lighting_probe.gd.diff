@@ -1,0 +1,80 @@
+--- a/tests/lighting_probe.gd
++++ b/tests/lighting_probe.gd
+@@ -277,6 +277,10 @@
+ 	var l2: int = grid.layer_lines[2][cx]
+ 	var l3: int = grid.layer_lines[3][cx]
+ 	var l4: int = grid.layer_lines[4][cx]
++	# Tasks 14c/14d: biome walls, mirroring p41_walls (see _biome_wall).
++	var bw := _biome_wall(grid, x, z, cx, rock)
++	if bw != -2:
++		return bw
+ 	if z >= rock:
+ 		return Constants.T_DIRT_WALL
+ 	if z >= split_z:
+@@ -292,6 +296,66 @@
+ 	return Constants.T_VOID_WALL
+ 
+ 
++# The wall p41_walls gives a cell because of a biome, or -2 when no biome rule
++# applies (then the depth bands above decide). Mirrors p41 exactly:
++#   set piece rectangles (arenas, Wells) keep the layer's wall;
++#   the topsoil's soil / stone bands take the column's surface biome walls;
++#   below the topsoil: pocket > root > region, each only if biomes.json names
++#   a wall for it; region bands are split as plans["underground_regions"] says.
++func _biome_wall(grid: WorldGrid, x: int, z: int, cx: int, rock: int) -> int:
++	var sp: Dictionary = grid.plans.get("set_pieces", {})
++	for r: Array in sp.get("rects", []) + sp.get("wells", []):
++		var a: Array = r if r.size() == 4 else [int(r[1]), int(r[2]), int(r[3]), int(r[4])]
++		if x >= int(a[0]) and x <= int(a[2]) and z >= int(a[1]) and z <= int(a[3]):
++			return -2
++	var floor_z: int = grid.layer_lines[0][cx]
++	if z > floor_z:
++		var w: Dictionary = BiomeData.by_num(int(grid.biome[cx])).get("walls", {})
++		if z >= rock:
++			return BiomeData.tile(str(w.get("soil", "T_DIRT_WALL")))
++		return BiomeData.tile(str(w.get("stone", "T_STONE_WALL")))
++	for p: Array in (grid.plans.get("layer_pockets", {}) as Dictionary).get("pockets", []):
++		var pw := str((BiomeData.by_num(int(p[0])).get("walls", {}) as Dictionary).get("pocket", ""))
++		if pw.is_empty():
++			continue
++		var u := float(x - int(p[1])) / float(p[3])
++		if u * u >= 1.0:
++			continue
++		var dz := int(float(p[4]) * sqrt(1.0 - u * u))
++		if z >= int(p[2]) - dz and z <= int(p[2]) + dz:
++			return BiomeData.tile(pw)
++	var roots: Dictionary = grid.plans.get("biome_roots", {})
++	if not roots.is_empty():
++		var ccx: int = cx / WorldGenConfig.BIOME_CELL
++		var lo: int = (roots["lo"] as PackedInt32Array)[ccx]
++		if lo >= 0:
++			var hi: int = (roots["hi"] as PackedInt32Array)[ccx]
++			var num := int(grid.biome_cells[ccx * grid.cell_h + hi])
++			var rw := str((BiomeData.by_num(num).get("walls", {}) as Dictionary).get("root", ""))
++			if not rw.is_empty() and z >= lo * WorldGenConfig.BIOME_CELL and z < mini(hi * WorldGenConfig.BIOME_CELL + WorldGenConfig.BIOME_CELL, floor_z + 1):
++				return BiomeData.tile(rw)
++	var reg: Dictionary = grid.plans.get("underground_regions", {})
++	var bands: Array = reg.get("bands", [])
++	for bi in bands.size():
++		var band: Dictionary = bands[bi]
++		var num2 := int((band["cols"] as PackedByteArray)[cx])
++		var gw := str((BiomeData.by_num(num2).get("walls", {}) as Dictionary).get("region", ""))
++		if gw.is_empty():
++			continue
++		var li := bi / 2
++		var layer := int(band["layer"])
++		var top: int = grid.layer_lines[layer - WorldGenConfig.LAYER_STONEBEDS][cx]
++		var bottom: int = WorldGenConfig.BEDROCK_TOP + 1
++		if layer - WorldGenConfig.LAYER_STONEBEDS + 1 < grid.layer_lines.size():
++			bottom = grid.layer_lines[layer - WorldGenConfig.LAYER_STONEBEDS + 1][cx]
++		var split: int = ((reg["split"] as Array)[li] as PackedInt32Array)[cx]
++		var z0: int = bottom if bool(band["lower"]) else split
++		var z1: int = split if bool(band["lower"]) else top
++		if z >= maxi(z0, WorldGenConfig.WALL_FLOOR_Z) and z < z1:
++			return BiomeData.tile(gw)
++	return -2
++
++
+ # Same two-sided horizontal enclosure as p41_walls: solid within
+ # WALL_ENCLOSE_RADIUS columns on both sides at this z.
+ func _enclosed_world(world: Object, x: int, z: int) -> bool:
