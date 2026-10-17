@@ -49,6 +49,9 @@ const PASS_SCRIPTS: Array[Script] = [
 	# Phase 6 — exposed ore. After every carve (exposure depends on the final
 	# cave shape), before finalize (so its ids are validated).
 	preload("res://scripts/world/gen/passes/p26_exposed_ore.gd"),
+	# Phase 9 — sky islands and space shards (task 14c). Before finalize so its
+	# validation sees them.
+	preload("res://scripts/world/gen/passes/p36_sky_islands.gd"),
 	# Phase 11 — final validation (task 14i). Last VALIDATION pass of the world
 	# gen pipeline (p41_walls runs after it so that grid.walls is part of the
 	# world hash WorldGenerator computes once every pass has run). p41 does NOT
