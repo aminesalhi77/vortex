@@ -21,6 +21,9 @@ const PASS_SCRIPTS: Array[Script] = [
 	preload("res://scripts/world/gen/passes/p03_layer_lines.gd"),
 	# Task 14c: the 4 x 4 biome grid, from the frame only (before any tiles).
 	preload("res://scripts/world/gen/passes/p07_biome_grid.gd"),
+	# Task 14d: underground roots over the surface spans ("roots win"). Runs
+	# right after the grid so biome_convert can read its lo/hi bounds.
+	preload("res://scripts/world/gen/passes/p08a_biome_roots.gd"),
 	preload("res://scripts/world/gen/passes/p04_fill_columns.gd"),
 	preload("res://scripts/world/gen/passes/p05_bedrock.gd"),
 	# Phase 3 — ores, gems, topsoil pockets (task 14b). Run BEFORE caves so
@@ -46,6 +49,10 @@ const PASS_SCRIPTS: Array[Script] = [
 	# Phase 5 — surface biome strata (task 14c). After every carve and every ore
 	# pass: it converts dirt/stone/grass only, so caves and ores are untouched.
 	preload("res://scripts/world/gen/passes/p21_biome_strata.gd"),
+	# Phase 6 — underground biome blocks (task 14d): roots, pockets, rifts and
+	# region features, converted in one threaded pass. Runs after pocket_rocks
+	# (so its rocks exist to convert) and before exposed_ore.
+	preload("res://scripts/world/gen/passes/p22_biome_convert.gd"),
 	# Phase 6 — exposed ore. After every carve (exposure depends on the final
 	# cave shape), before finalize (so its ids are validated).
 	preload("res://scripts/world/gen/passes/p26_exposed_ore.gd"),

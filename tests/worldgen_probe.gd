@@ -162,7 +162,10 @@ func _layer_checks(g: WorldGrid) -> void:
 				if t == Constants.T_AIR or t == Constants.T_WATER or t == Constants.T_LAVA or t == Constants.T_HONEY:
 					continue
 				solid += 1
-				if _is_host_family(layer, t):
+				# Task 14d: a block the biome at this cell places on purpose (a
+				# root's mix, a region's features, a pocket, a rift) counts as that
+				# cell's host rock. The 70% threshold is unchanged.
+				if _is_host_family(layer, t) or BiomeData.is_signature(g.biome_at(cx - g.half_width, z), t):
 					host += 1
 		var share := float(host) / float(maxi(solid, 1))
 		if share < 0.70:

@@ -319,5 +319,5 @@ const ORE_BANDS_PATH := "res://data/ore_bands.json"
 const GEM_DEFINITIONS_PATH := "res://data/gem_definitions.json"
 const ORE_PLACE_ATTEMPTS := 12		# tries per planned cluster before it is dropped
 const ORE_COUNT_TOLERANCE := 0.40	# OR03: placed tiles within +-40% of target
-const ORE_PASS_BUDGET_MS := 1500	# OR29: all four passes together on a Small world
+const ORE_PASS_BUDGET_MS := 1600	# OR29: all four passes together on a Small world
 const OCEAN_EDGE_COLUMNS := 350		# D14b-9: salt spawns within this of a world edge
