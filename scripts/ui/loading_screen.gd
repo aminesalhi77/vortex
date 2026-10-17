@@ -32,6 +32,12 @@ var _elapsed: float = 0.0
 var _tip_elapsed: float = 0.0
 var _tip_index: int = 0
 var _finished: bool = false
+# World generation progress (0..1), separate from scene resource loading.
+var _gen_progress: float = 0.0
+var _gen_done: bool = false
+# Scene load progress (0..1) from ResourceLoader.
+var _scene_progress: float = 0.0
+var _scene_loaded: bool = false
 
 
 func _ready() -> void:
@@ -61,33 +67,61 @@ func _start() -> void:
 	var err: Error = ResourceLoader.load_threaded_request(GameSession.GAMEPLAY_SCENE, "PackedScene", true)
 	if err != OK:
 		_fail("Could not start loading the world (error %d)." % err)
+		return
+	# Start world generation in the background if it hasn't been pre-generated yet.
+	var seed := GameSession.seed_value()
+	var size := GameSession.world_size()
+	if not GameSession.pregen.has_key(seed, size):
+		GameSession.request_world_preview(seed, size)
 
 
 func _poll_load() -> void:
-	if _packed != null:
-		_set_progress(1.0)
-		if _elapsed >= MIN_SHOW_SECONDS:
-			_finish()
-		return
-
-	var progress: Array = []
-	var status: int = ResourceLoader.load_threaded_get_status(GameSession.GAMEPLAY_SCENE, progress)
-	match status:
-		ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-			if not progress.is_empty():
-				_set_progress(float(progress[0]))
-		ResourceLoader.THREAD_LOAD_LOADED:
-			_set_progress(1.0)
-			# Only valid once — load_threaded_get() consumes the request, so the
-			# status would report an invalid resource on the next poll.
-			_packed = ResourceLoader.load_threaded_get(GameSession.GAMEPLAY_SCENE) as PackedScene
-			if _packed == null:
-				_fail("The world scene could not be read.")
+	# Track scene resource load progress.
+	if not _scene_loaded:
+		var progress: Array = []
+		var status: int = ResourceLoader.load_threaded_get_status(GameSession.GAMEPLAY_SCENE, progress)
+		match status:
+			ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+				if not progress.is_empty():
+					_scene_progress = float(progress[0])
+			ResourceLoader.THREAD_LOAD_LOADED:
+				_scene_progress = 1.0
+				_scene_loaded = true
+				_packed = ResourceLoader.load_threaded_get(GameSession.GAMEPLAY_SCENE) as PackedScene
+				if _packed == null:
+					_fail("The world scene could not be read.")
+					return
+			_:
+				_fail("Loading failed.")
 				return
-			if _elapsed >= MIN_SHOW_SECONDS:
-				_finish()
-		_:
-			_fail("Loading failed.")
+
+	# Track world generation progress.
+	if not _gen_done:
+		_gen_progress = GameSession.pregen.progress()
+		if not GameSession.pregen.is_busy() and GameSession.pregen.has_key(GameSession.seed_value(), GameSession.world_size()):
+			_gen_done = true
+
+	# Combined progress: scene load (40%) + world gen (60%).
+	var combined := _scene_progress * 0.4 + _gen_progress * 0.6
+	if _gen_done and _scene_loaded:
+		combined = 1.0
+	_set_progress(combined)
+
+	# Status text: world gen pass name while generating, otherwise scene loading.
+	if not _gen_done:
+		var status := GameSession.pregen.current_status()
+		if not status.is_empty():
+			_status_label.text = status
+			_status_label.visible = true
+		else:
+			_status_label.text = "Preparing world…"
+			_status_label.visible = true
+	elif not _scene_loaded:
+		_status_label.text = "Loading game scene…"
+		_status_label.visible = true
+
+	if _gen_done and _scene_loaded and _elapsed >= MIN_SHOW_SECONDS:
+		_finish()
 
 
 func _finish() -> void:

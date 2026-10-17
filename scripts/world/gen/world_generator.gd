@@ -10,6 +10,103 @@ extends RefCounted
 # ============================================================
 
 signal pass_started(pass_name: String, index: int, total: int)
+signal progress(pct: float, status: String)
+
+# Pass weights for the progress bar (must sum to 100). Reflects typical
+# relative cost of each pass so the bar moves smoothly on all world sizes.
+const PASS_WEIGHTS := {
+	"reset": 2,
+	"biome_layout": 3,
+	"heightmap": 5,
+	"layer_lines": 2,
+	"biome_grid": 3,
+	"underground_regions": 5,
+	"biome_roots": 4,
+	"fill_columns": 8,
+	"bedrock": 4,
+	"topsoil_pockets": 4,
+	"ore_bands": 6,
+	"gems": 4,
+	"cave_plan": 15,
+	"set_pieces": 2,
+	"layer_pockets": 3,
+	"small_holes": 4,
+	"topsoil_caves": 8,
+	"rock_caves": 10,
+	"canals": 4,
+	"ravines": 4,
+	"big_rooms": 6,
+	"boss_rooms": 4,
+	"wells": 2,
+	"entrances": 4,
+	"surface_tunnels": 6,
+	"pocket_rocks": 6,
+	"biome_strata": 8,
+	"biome_convert": 25,
+	"exposed_ore": 6,
+	"sky_islands": 4,
+	"finalize": 3,
+	"walls": 6,
+}
+
+# Human-readable status text shown under the progress bar while each pass runs.
+const PASS_LABELS := {
+	"reset": "Resetting world grid",
+	"biome_layout": "Placing surface biomes",
+	"heightmap": "Shaping terrain heightmap",
+	"layer_lines": "Drawing underground layers",
+	"biome_grid": "Building biome map",
+	"underground_regions": "Carving underground regions",
+	"biome_roots": "Growing biome roots",
+	"fill_columns": "Filling terrain columns",
+	"bedrock": "Placing bedrock",
+	"topsoil_pockets": "Placing topsoil pockets",
+	"ore_bands": "Placing ore bands",
+	"gems": "Placing gems",
+	"cave_plan": "Planning caves",
+	"set_pieces": "Placing set pieces",
+	"layer_pockets": "Placing pocket biomes",
+	"small_holes": "Carving small holes",
+	"topsoil_caves": "Carving topsoil caves",
+	"rock_caves": "Carving rock caves",
+	"canals": "Digging canals",
+	"ravines": "Carving ravines",
+	"big_rooms": "Building big rooms",
+	"boss_rooms": "Building boss arenas",
+	"wells": "Placing Wells",
+	"entrances": "Placing entrances",
+	"surface_tunnels": "Digging surface tunnels",
+	"pocket_rocks": "Placing pocket rocks",
+	"biome_strata": "Converting biome strata",
+	"biome_convert": "Converting underground biomes",
+	"exposed_ore": "Exposing ore veins",
+	"sky_islands": "Building sky islands",
+	"finalize": "Finalizing world",
+	"walls": "Building walls",
+}
+
+# Pass names to skip (debugging and the determinism tests).
+var disabled: Dictionary = {}
+var verbose: bool = false
+
+# Per-pass snapshots (task 14i): when set, a PNG of the world is written after
+# every pass as <dir>/<NN>_<pass>.png, at 1/snapshot_scale.
+var snapshot_dir: String = ""
+var snapshot_scale: int = 4
+
+# Background generation (the creation-screen preview, later the loading screen)
+# runs this on a worker thread. The main thread may set cancel_requested; the
+# generator stops at the next pass boundary and returns null. passes_done is
+# read by the main thread for a progress bar. Both are plain ints/bools, so a
+# torn read is impossible.
+var cancel_requested: bool = false
+var passes_done: int = 0
+var passes_total: int = 0
+
+# The pass currently running, set before each pass and read by the main thread
+# for a status label. Plain String; torn reads are harmless (show a partial
+# frame at worst).
+var current_pass: String = ""
 
 const PASS_SCRIPTS: Array[Script] = [
 	# Phase 1 — base terrain (task 14a)
@@ -77,25 +174,6 @@ const PASS_SCRIPTS: Array[Script] = [
 	preload("res://scripts/world/gen/passes/p41_walls.gd"),
 ]
 
-# Pass names to skip (debugging and the determinism tests).
-var disabled: Dictionary = {}
-var verbose: bool = false
-
-# Per-pass snapshots (task 14i): when set, a PNG of the world is written after
-# every pass as <dir>/<NN>_<pass>.png, at 1/snapshot_scale.
-var snapshot_dir: String = ""
-var snapshot_scale: int = 4
-
-# Background generation (the creation-screen preview, later the loading screen)
-# runs this on a worker thread. The main thread may set cancel_requested; the
-# generator stops at the next pass boundary and returns null. passes_done is
-# read by the main thread for a progress bar. Both are plain ints/bools, so a
-# torn read is impossible.
-var cancel_requested: bool = false
-var passes_done: int = 0
-var passes_total: int = 0
-
-
 static func create_passes() -> Array[GenPass]:
 	var out: Array[GenPass] = []
 	for script in PASS_SCRIPTS:
@@ -119,11 +197,18 @@ func generate(world_seed: int, size_name: String) -> WorldGrid:
 	passes_total = passes.size()
 	passes_done = 0
 	var started := Time.get_ticks_msec()
+	var total_weight := 0
+	for p in passes:
+		total_weight += PASS_WEIGHTS.get(p.pass_name, 5)
+	var cumulative := 0
 	for i in passes.size():
 		if cancel_requested:
 			return null
 		var p: GenPass = passes[i]
+		current_pass = p.pass_name
 		if disabled.has(p.pass_name):
+			cumulative += PASS_WEIGHTS.get(p.pass_name, 5)
+			progress.emit(cumulative / total_weight, PASS_LABELS.get(p.pass_name, p.pass_name))
 			passes_done = i + 1
 			continue
 		pass_started.emit(p.pass_name, i, passes.size())
@@ -139,6 +224,8 @@ func generate(world_seed: int, size_name: String) -> WorldGrid:
 			grid.plan_hashes[p.pass_name] = plan_hash(grid.plans[p.pass_name])
 		if not snapshot_dir.is_empty():
 			WorldgenDebug.export_png(grid, snapshot_dir.path_join("%02d_%s.png" % [i + 1, p.pass_name]), snapshot_scale)
+		cumulative += PASS_WEIGHTS.get(p.pass_name, 5)
+		progress.emit(cumulative / total_weight, PASS_LABELS.get(p.pass_name, p.pass_name))
 		passes_done = i + 1
 		if verbose:
 			print("[WorldGen] %-18s %6d ms" % [p.pass_name, ms])

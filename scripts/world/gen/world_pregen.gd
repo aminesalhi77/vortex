@@ -67,6 +67,19 @@ func progress() -> float:
 	return float(_gen.passes_done) / float(_gen.passes_total)
 
 
+# Human-readable status text from the currently running pass.
+func current_status() -> String:
+	if _gen == null:
+		return ""
+	return _gen.current_pass
+
+
+# True when a world for this seed+size is already generated and cached.
+func has_key(seed_value: int, size_name: String) -> bool:
+	var key := key_for(seed_value, size_name)
+	return result_key == key and result_grid != null
+
+
 func poll() -> void:
 	if _task_id < 0 or not WorkerThreadPool.is_task_completed(_task_id):
 		return
