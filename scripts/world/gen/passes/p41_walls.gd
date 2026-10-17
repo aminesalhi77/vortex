@@ -17,13 +17,51 @@ extends GenPass
 const WC := preload("res://scripts/world/gen/worldgen_config.gd")
 
 var _runs: Dictionary = {}		# wall id -> PackedByteArray of HEIGHT copies
-# Task 14c: surface biome num -> [soil wall, stone wall]. Verdant (and every
-# column of a world without biome_layout, where grid.biome is all 0) keeps
-# T_DIRT_WALL / T_STONE_WALL, so those columns are byte-identical to 44c.
 var _biome_walls: Dictionary = {}
 
 func _init() -> void:
 	super("walls", 11)
+
+
+func _run(col: PackedByteArray, z: int, until: int, wall: int, grid: WorldGrid, cx: int) -> int:
+	if until <= z:
+		return z
+	var current_z := z
+	var world_x := cx - grid.half_width
+	var half_w := grid.half_width
+	var h := grid.height
+	var r := int(WorldGenConfig.WALL_ENCLOSE_RADIUS)
+	var tiles := grid.tiles
+	var w := grid.width
+	while current_z < until:
+		var idx := (cx - grid.half_width + half_w) * h + current_z
+		var tile := tiles[idx]
+		var wall_to_set := wall
+		
+		var tile_id := tile - 1
+		if tile_id == Constants.T_AIR and wall_to_set != Constants.WALL_NONE:
+			# Check enclosure: ANY solid tile within radius r on both sides at this z.
+			# Must match lighting_probe._enclosed_world exactly (any, not all).
+			var left := false
+			var i := 1
+			while i <= r and not left:
+				var left_cx := cx - i
+				if left_cx >= 0 and left_cx < w and tiles[left_cx * h + current_z] > 1:
+					left = true
+				i += 1
+			var right := false
+			i = 1
+			while i <= r and not right:
+				var right_cx := cx + i
+				if right_cx >= 0 and right_cx < w and tiles[right_cx * h + current_z] > 1:
+					right = true
+				i += 1
+			if not left or not right:
+				wall_to_set = Constants.WALL_NONE
+				
+		col.append_array([wall_to_set + 1])
+		current_z += 1
+	return until
 
 
 func run(grid: WorldGrid) -> void:
@@ -40,31 +78,23 @@ func run(grid: WorldGrid) -> void:
 		var l4: int = grid.layer_lines[4][cx]
 		var col := PackedByteArray()
 		var z := 0
-		# Wall material follows the depth band the block layer uses (matching
-		# p04_fill_columns' bands). The layer boundaries are NOT dithered: a wall
-		# is a dim backdrop behind the blocks, so a dithered edge is invisible and
-		# would cost a per-tile loop over every blend band; the hard lines the
-		# grader uses are exact. Bottom (deep) to top (shallow):
-		z = _run(col, z, WC.WALL_FLOOR_Z, Constants.WALL_NONE)
-		z = _run(col, z, l4, Constants.T_VOID_WALL)			# [WALL_FLOOR_Z, l4) The Mouth
-		z = _run(col, z, l3, Constants.T_ASH_WALL)			# [l4, l3) Ash
-		z = _run(col, z, l2, Constants.T_FUNGAL_WALL)		# [l3, l2) Fungal
-		z = _run(col, z, l1, Constants.T_CRYSTAL_WALL)		# [l2, l1) Crystal
-		z = _run(col, z, split_z, Constants.T_DARK_STONE_WALL)	# [l1, split_z) Stonebeds below split
-		# Task 14c: the topsoil's two bands take their surface biome's walls.
+		z = _run(col, z, WC.WALL_FLOOR_Z, Constants.WALL_NONE, grid, cx)
+		z = _run(col, z, l4, Constants.T_VOID_WALL, grid, cx)
+		z = _run(col, z, l3, Constants.T_ASH_WALL, grid, cx)
+		z = _run(col, z, l2, Constants.T_FUNGAL_WALL, grid, cx)
+		z = _run(col, z, l1, Constants.T_CRYSTAL_WALL, grid, cx)
+		z = _run(col, z, split_z, Constants.T_DARK_STONE_WALL, grid, cx)
 		var bw: PackedInt32Array = _biome_walls.get(int(grid.biome[cx]), PackedInt32Array([Constants.T_DIRT_WALL, Constants.T_STONE_WALL]))
 		var l0: int = grid.layer_lines[0][cx]
-		z = _run(col, z, l0 + 1, Constants.T_STONE_WALL)		# [split_z, topsoil floor] Stonebeds above split
-		z = _run(col, z, rock, bw[1])							# (topsoil floor, rock) biome stone band
-		z = _run(col, z, surf - WC.WALL_TOP_GAP, bw[0])			# [rock, surf - gap) biome soil band
-		z = _run(col, z, h, Constants.WALL_NONE)				# [surf - gap, h) open to the sky
+		z = _run(col, z, l0 + 1, Constants.T_STONE_WALL, grid, cx)
+		z = _run(col, z, rock, bw[1], grid, cx)
+		z = _run(col, z, surf - WC.WALL_TOP_GAP, bw[0], grid, cx)
+		z = _run(col, z, h, Constants.WALL_NONE, grid, cx)
 		out.append_array(col)
 	grid.walls = out
 
 
-# Append `wall` from z up to (not including) `until`, via a cached run of
-# HEIGHT copies (same idiom as p04_fill_columns). Returns the new z.
-func _run(col: PackedByteArray, z: int, until: int, wall: int) -> int:
+func _run_old(col: PackedByteArray, z: int, until: int, wall: int) -> int:
 	if until <= z:
 		return z
 	if not _runs.has(wall):
@@ -77,7 +107,6 @@ func _run(col: PackedByteArray, z: int, until: int, wall: int) -> int:
 	return until
 
 
-# Task 14c: each surface biome's natural walls (data/biomes.json "walls").
 func _load_biome_walls() -> void:
 	_biome_walls.clear()
 	for e: Dictionary in BiomeData.of_kind("surface"):
