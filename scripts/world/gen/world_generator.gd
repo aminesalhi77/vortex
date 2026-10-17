@@ -144,7 +144,6 @@ const PASS_SCRIPTS: Array[Script] = [
 	preload("res://scripts/world/gen/passes/p16b_ravines.gd"),
 	preload("res://scripts/world/gen/passes/p17_big_rooms.gd"),
 	preload("res://scripts/world/gen/passes/p18_boss_rooms.gd"),
-	preload("res://scripts/world/gen/passes/p19_wells.gd"),
 	preload("res://scripts/world/gen/passes/p20_entrances.gd"),
 	preload("res://scripts/world/gen/passes/p09_surface_tunnels.gd"),
 	# Phase 6 — pocket rocks (task 14b). After caves so blobs never refill tunnels.
@@ -159,6 +158,7 @@ const PASS_SCRIPTS: Array[Script] = [
 	# Phase 6 — exposed ore. After every carve (exposure depends on the final
 	# cave shape), before finalize (so its ids are validated).
 	preload("res://scripts/world/gen/passes/p26_exposed_ore.gd"),
+	preload("res://scripts/world/gen/passes/p19_wells.gd"),
 	# Phase 9 — sky islands and space shards (task 14c). Before finalize so its
 	# validation sees them.
 	preload("res://scripts/world/gen/passes/p36_sky_islands.gd"),

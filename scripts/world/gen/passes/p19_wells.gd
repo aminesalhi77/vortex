@@ -20,23 +20,36 @@ func run(grid: WorldGrid) -> void:
 		var wob := FastNoiseLite.new()
 		wob.seed = GenRng.noise_seed(int(w[2]), 1)
 		wob.frequency = 1.0 / 90.0
+		
 		var surf := grid.surface_at(x0)
 		var hw: int = C.WELL_HALF_WIDTH
-		for z in range(bottom, surf + 1):
+		
+		# Find the highest point of the well (center and posts)
+		# to prevent mountains from burying the shaft.
+		var left_surf := grid.surface_at(x0 - hw - 1)
+		var right_surf := grid.surface_at(x0 + hw + 1)
+		var top_z := maxi(surf, maxi(left_surf, right_surf))
+		
+				# Carve the shaft up to the highest point
+		for z in range(bottom, top_z + 2):
 			var off := 0
 			if surf - z > C.WELL_RING_DEPTH + 4:
 				off = roundi(wob.get_noise_1d(float(z)) * C.WELL_WOBBLE)
 			for x in range(x0 + off - hw, x0 + off + hw + 1):
-				CaveCarver.span(grid, x, z, z, Constants.CAVE_TUNNEL, 0)
-		# The old masonry: well_stone lining in the top rows and short posts above
-		# ground. Each post is measured against ITS OWN column's surface, not the
-		# well centre's — on sloped ground a shared surf makes one post stand
-		# metres clear of the hillside (task 44c review, B1).
+				if grid.in_bounds(x, z):
+					var i := (x + grid.half_width) * grid.height + z
+					grid.tiles[i] = 0
+					grid.meta[i] = Constants.CAVE_TUNNEL | WorldGrid.META_CARVED
+				
+		# Place the masonry and posts
 		for side: int in [-1, 1]:
 			var wx := x0 + side * (hw + 1)
 			var wsurf := grid.surface_at(wx)
-			CaveCarver.fill(grid, wx, wsurf - C.WELL_RING_DEPTH, wsurf, Constants.T_WELL_STONE)
+			
+			# Fill down from the top to the ground
+			CaveCarver.fill(grid, wx, wsurf - C.WELL_RING_DEPTH, top_z + 1, Constants.T_WELL_STONE)
 			CaveCarver.fill(grid, wx, wsurf + 1, wsurf + C.WELL_PILLAR_HEIGHT, Constants.T_WELL_STONE)
+			
 		# Where the well breaks into the deep.
 		var rim := FastNoiseLite.new()
 		rim.seed = GenRng.noise_seed(int(w[2]), 2)
