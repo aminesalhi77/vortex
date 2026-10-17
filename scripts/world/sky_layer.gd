@@ -66,16 +66,19 @@ var time_of_day_tint: float = 1.0
 # what the source art was named — Godot's PNG importer rejects them outright with
 # ERR_FILE_CORRUPT, so the extension must match the bytes.
 const BIOME_FILES := {
-	"verdant_hills": "res://assets/reference/backgrounds/biome_01_verdant_hills.jpeg",
-	"forest": "res://assets/reference/backgrounds/biome_02_forest.jpeg",
-	"desert": "res://assets/reference/backgrounds/biome_03_desert.jpeg",
-	"tundra": "res://assets/reference/backgrounds/biome_04_tundra.jpeg",
-	"topsoil": "res://assets/reference/backgrounds/biome_05_topsoil.jpeg",
-	"stonebeds": "res://assets/reference/backgrounds/biome_06_stonebeds.jpeg",
-	"crystal": "res://assets/reference/backgrounds/biome_07_crystal.jpeg",
-	"fungal": "res://assets/reference/backgrounds/biome_08_fungal.jpeg",
-	"ash": "res://assets/reference/backgrounds/biome_09_ash.jpeg",
-	"mouth": "res://assets/reference/backgrounds/biome_10_mouth.jpeg",
+	"verdant_hills": "res://assets/backgrounds/biome_01_verdant_hills.jpeg",
+	"forest": "res://assets/backgrounds/biome_02_forest.jpeg",
+	"desert": "res://assets/backgrounds/biome_03_desert.jpeg",
+	"tundra": "res://assets/backgrounds/biome_04_tundra.jpeg",
+	"topsoil": "res://assets/backgrounds/biome_05_topsoil.jpeg",
+	"stonebeds": "res://assets/backgrounds/biome_06_stonebeds.jpeg",
+	"crystal": "res://assets/backgrounds/biome_07_crystal.jpeg",
+	"fungal": "res://assets/backgrounds/biome_08_fungal.jpeg",
+	"ash": "res://assets/backgrounds/biome_09_ash.jpeg",
+	"mouth": "res://assets/backgrounds/biome_10_mouth.jpeg",
+	"mirefen": "res://assets/backgrounds/biome_11_mirefen.jpeg",
+	"crag": "res://assets/backgrounds/biome_12_crag.jpeg",
+	"coast": "res://assets/backgrounds/biome_13_coast.jpeg",
 }
 
 # _pick_biome() id → name, for the surface band only.
