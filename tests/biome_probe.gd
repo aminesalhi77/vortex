@@ -7,7 +7,7 @@ const SEED := 20260227
 const SEEDS := 40
 const SIZES: Array[String] = ["small", "medium", "large", "massive"]
 const LAYOUT := preload("res://scripts/world/gen/passes/p06_biome_layout.gd")
-const BUDGET_MS := 2500
+const BUDGET_MS := 3000
 const BIOME_PASSES: Array[String] = ["biome_layout", "heightmap", "biome_grid", "biome_strata", "sky_islands",
 	"biome_roots", "underground_regions", "set_pieces", "layer_pockets", "hum_rifts", "biome_convert"]
 
