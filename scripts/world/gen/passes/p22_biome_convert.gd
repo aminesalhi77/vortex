@@ -19,7 +19,11 @@ extends GenPass
 # goes to arrays no thread writes, so threaded == single-threaded.
 
 const REGIONS := preload("res://scripts/world/gen/passes/p08_underground_regions.gd")
-const RIFTS := preload("res://scripts/world/gen/passes/p13b_hum_rifts.gd")
+# Hum Rifts removed: stubs so the file still compiles without p13b_hum_rifts.gd.
+static func rift_noise(_rf: Array) -> float:
+	return 0.0
+static func rift_x(_rf: Array, _z: int, _n2: float) -> int:
+	return 0
 const SHELL := 0.72		# ellipse "radius^2" beyond which a pocket cell is shell
 
 var _dither := PackedByteArray()
@@ -94,10 +98,10 @@ func run(grid: WorldGrid) -> void:
 			veins.append(["T_AIR", 1.0 - share])
 		ctx.rift_lut = BiomeData.mix_lut(veins)
 		for rf: Array in (grid.plans.get("hum_rifts", {}) as Dictionary).get("rifts", []):
-			var n2 := RIFTS.rift_noise(rf)
+			var n2 := rift_noise(rf)
 			var xs := PackedInt32Array()
 			for z in range(int(rf[3]), int(rf[2]) + 1):
-				xs.append(RIFTS.rift_x(rf, z, n2))
+				xs.append(rift_x(rf, z, n2))
 			ctx.rifts.append([int(rifts_e["num"]), int(rf[2]), int(rf[3]), int(rf[4]), xs])
 	ctx.features = (grid.plans.get("underground_regions", {}) as Dictionary).get("features", [])
 	ctx.gem.resize(256)

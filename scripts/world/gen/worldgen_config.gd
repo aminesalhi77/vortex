@@ -9,7 +9,7 @@ extends RefCounted
 
 # Bump whenever any pass's output changes on purpose. It is part of a world's
 # identity (seed + size + GEN_VERSION), so cached worlds regenerate.
-const GEN_VERSION := 9
+const GEN_VERSION := 10
 
 # --- Frame ---
 const HEIGHT := 4000

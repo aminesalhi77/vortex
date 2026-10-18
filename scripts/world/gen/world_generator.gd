@@ -134,8 +134,6 @@ const PASS_SCRIPTS: Array[Script] = [
 	# phase-2 pass by design but reads the cave plan, so it runs after it.
 	preload("res://scripts/world/gen/passes/p13_cave_plan.gd"),
 	preload("res://scripts/world/gen/passes/p13a_set_pieces.gd"),
-	# Disabled: Hum Rifts ruin progression (player falls straight to bottom layers).
-	# preload("res://scripts/world/gen/passes/p13b_hum_rifts.gd"),
 	preload("res://scripts/world/gen/passes/p13c_layer_pockets.gd"),
 	preload("res://scripts/world/gen/passes/p14_small_holes.gd"),
 	preload("res://scripts/world/gen/passes/p15_topsoil_caves.gd"),
