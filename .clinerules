@@ -29,6 +29,7 @@ Match the task type, read that doc in full before writing code:
 | Character classes (warrior/ranger/mage/summoner): class model, resources, active abilities, passives, minions, cooldowns | `docs/skills/character-classes-abilities.md` |
 | Character creation and appearance: body, skin, hair, eyes, clothes, color tinting, palette swaps, helmets, vanity, dyes | `docs/skills/character-customization.md` |
 | Character development: XP and levels, level caps tied to bosses, class talent trees, ability ranks, respec, power budget | `docs/skills/character-progression-system.md` |
+| Character art (HD, SB pack): look, animation, customisation, held weapons | `docs/skills/character-art-hd.md` |
 
 Skill doc > this file > guesses, when they conflict.
 

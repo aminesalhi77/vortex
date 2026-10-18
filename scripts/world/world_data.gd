@@ -386,4 +386,4 @@ func in_xy(x: int, _y: int) -> bool:
 func find_spawn() -> Vector3i:
 	# Always spawn at the surface above x = 0, never deep underground.
 	var z := grid.surface_at(0)
-	return Vector3i(0, 0, z + 2)
+	return Vector3i(0, 0, z + 1)
