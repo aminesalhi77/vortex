@@ -63,6 +63,10 @@ var body: PlayerBody
 var character: Dictionary = {}
 var body_h: float = BODY_H
 var crawling: bool = false
+# Global speed multiplier (set from debug menu / main.gd). Multiplies horizontal
+# movement only — gravity and jump are untouched so the player never clips
+# through the floor.
+var game_speed_mult: float = 1.0
 # Task 15f: live stats (PlayerStats.compute every tick, PlayerStatsRuntime) and the
 # once-only starting item flag (task 07's save keeps it).
 var stats: PlayerStats = PlayerStats.new()
@@ -369,7 +373,7 @@ func _horizontal(delta: float) -> void:
 		velocity.x = PlayerMotion.dodge_velocity(self, delta)
 		return
 	var input: float = Input.get_axis("move_left", "move_right")
-	var speed: float = move_speed() * PlayerMotion.move_mult(self)
+	var speed: float = move_speed() * PlayerMotion.move_mult(self) * game_speed_mult
 	if Input.is_action_pressed("sprint") and not crawling:
 		speed *= SPRINT_MULT
 	# Boss status effects (task 14): Dissonance/Seasick swap left and right,

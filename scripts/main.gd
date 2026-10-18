@@ -15,6 +15,7 @@ const CREATIVE_MODE := false
 const DEV_WEAPON_KEY := true
 var _dev_weapon_index: int = 0
 var _debug_menu: DebugMenu = null
+var game_speed_mult: float = 1.0
 const DROPPED_ITEM_SCENE := preload("res://scenes/entities/dropped_item.tscn")
 const CHEST_SCENE := preload("res://scenes/entities/treasure_chest.tscn")
 const CHEST_SCAN_INTERVAL := 30
@@ -604,6 +605,10 @@ func _toggle_debug_menu() -> void:
 	_debug_menu.add_option("Boss: kill the current boss", _debug_kill_boss)
 	_debug_menu.add_option("Boss: mark all beaten (wake every ore)", Bosses.debug_defeat_all)
 	_debug_menu.add_option("Boss: give all summon items + altar", _debug_give_boss_items)
+	_debug_menu.add_option("Game Speed: x1", _debug_set_speed.bind(1.0))
+	_debug_menu.add_option("Game Speed: x2", _debug_set_speed.bind(2.0))
+	_debug_menu.add_option("Game Speed: x10", _debug_set_speed.bind(10.0))
+	_debug_menu.add_option("Game Speed: x100", _debug_set_speed.bind(100.0))
 	# The tree is paused while the menu is open, so main.gd only ever receives
 	# the * key with the menu closed; the toggle branch is kept for symmetry.
 	if _debug_menu.is_open:
@@ -698,6 +703,13 @@ func _debug_give_boss_items() -> void:
 	player.inventory.add_item("altar_of_calling", 1)
 
 
+func _debug_set_speed(mult: float) -> void:
+	game_speed_mult = mult
+	if player != null:
+		player.game_speed_mult = mult
+	print("[Debug] game_speed_mult = %s" % str(game_speed_mult))
+
+
 func _debug_full_heal() -> void:
 	print("no health system yet")
 
@@ -706,7 +718,7 @@ func _debug_print_state() -> void:
 	if player == null:
 		return
 	var p: Vector2 = player.get_tile_pos()
-	var biome: String = sky.current_biome(int(floor(p.x)), player.current_z) if sky != null else "unknown"
+	var biome: String = world.biome_id_at(int(floor(p.x)), player.current_z) if world != null else "unknown"
 	var held: ItemDef = _hotbar_item()
 	print("[Debug] position: (%.1f, %d) | chunk: c(%d, %d) | biome: %s | hp: no health system yet | item: %s | fps: %d" % [
 		p.x,

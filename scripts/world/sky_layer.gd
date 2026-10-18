@@ -18,19 +18,13 @@ const BG_CANVAS_LAYER := -100
 
 # ALL keys MUST match the strings returned by WorldData.biome_id_at()
 const BIOME_FILES := {
-	"verdant_hills": "biome_01_verdant_hills.jpeg",
+	"verdant": "biome_01_verdant_hills.jpeg",
 	"wildwood": "biome_02_forest.jpeg",
 	"dunes": "biome_03_desert.jpeg",
 	"frostreach": "biome_04_tundra.jpeg",
 	"mirefen": "biome_11_mirefen.jpeg",
 	"crag": "biome_12_crag.jpeg",
-	"coast": "biome_13_coast.jpeg",
-	"topsoil": "biome_05_topsoil.jpeg",
-	"stonebeds": "biome_06_stonebeds.jpeg",
-	"crystal": "biome_07_crystal.jpeg",
-	"fungal": "biome_08_fungal.jpeg",
-	"ash": "biome_09_ash.jpeg",
-	"mouth": "biome_10_mouth.jpeg",
+	"the_mouth": "biome_10_mouth.jpeg",
 	"sky_islands": "biome_14_sky_islands.jpeg",
 	"space": "biome_15_space.jpeg",
 	"hollow_roots": "biome_16_hollow_roots.jpeg",
@@ -188,7 +182,8 @@ func _begin_crossfade(biome: String) -> void:
 	var prev: Texture2D = _front.texture
 	var new_tex: Texture2D = _textures.get(biome, null) as Texture2D
 	if new_tex == null:
-		new_tex = _textures.get("topsoil", null) as Texture2D
+		biome = "verdant"  # fallback if biome ID not in BIOME_FILES
+		new_tex = _textures.get(biome, null) as Texture2D
 		
 	_set_tex(_back, prev)
 	_set_tex(_front, new_tex)

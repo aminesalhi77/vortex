@@ -63,15 +63,15 @@ func run(grid: WorldGrid) -> void:
 	for rect: Array in rects:
 		_paint(grid, int(rect[1]), int(rect[2]), int(rect[3]), int(rect[4]), int(rect[0]), {}, "")
 	var wells: Array = []
-	var wells_e := BiomeData.by_id("nine_wells")
-	if not wells_e.is_empty():
-		var wh := int((wells_e["set_piece"] as Dictionary).get("half_width", 8))
-		for w: Array in cave.get("wells", []):
-			var wx := int(w[0])
-			var top := grid.surface_at(wx) + WorldGenConfig.WELL_PILLAR_HEIGHT + 2
-			var r2 := [wx - wh, int(w[1]) - WorldGenConfig.WELL_BOTTOM_ROOM.y, wx + wh, top]
-			wells.append(r2)
-			_paint(grid, int(r2[0]), int(r2[1]), int(r2[2]), int(r2[3]), int(wells_e["num"]), {}, "")
+	var wh := 8  # well half-width (matches nine_wells set_piece default)
+	for w: Array in cave.get("wells", []):
+		var wx := int(w[0])
+		var top := grid.surface_at(wx) + WorldGenConfig.WELL_PILLAR_HEIGHT + 2
+		var r2 := [wx - wh, int(w[1]) - WorldGenConfig.WELL_BOTTOM_ROOM.y, wx + wh, top]
+		wells.append(r2)
+		# Wells carve stone structure only; do NOT overwrite biome cells with
+		# "nine_wells" — the underlying surface biome (e.g. "verdant") must
+		# show through, otherwise SkyLayer always shows Topsoil over wells.
 	grid.plans["set_pieces"] = {"rects": rects, "wells": wells}
 
 
