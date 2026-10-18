@@ -37,6 +37,7 @@ var _sprite: AnimatedSprite2D = null
 var _state_t: float = 0.0
 var _die_t: float = 0.0
 var _hidden: bool = false
+var _air_t: float = 0.0
 
 
 func _ready() -> void:
@@ -158,8 +159,9 @@ func _travel_ai(delta: float, pc: Node2D) -> void:
 func _emerge_ai(pc: Node2D) -> void:
 	_hidden = false
 	_modulate_hidden(false)
-	global_position = Vector2(pc.global_position.x, pc.global_position.y + 16.0)
+	global_position = Vector2(global_position.x, global_position.y)
 	velocity = Vector2(0.0, -250.0)
+	_air_t = 0.0
 	ai_state = State.WINDUP
 	_state_t = 0.0
 	_play("emerge")
@@ -168,6 +170,9 @@ func _emerge_ai(pc: Node2D) -> void:
 func _windup_ai() -> void:
 	velocity.x = 0.0
 	_face_player()
+	_air_t += delta
+	if _air_t > 0.5 and velocity.y < 0.0:
+		velocity.y = 0.0
 	if _state_t < WINDUP_TIME:
 		return
 	ai_state = State.STRIKE

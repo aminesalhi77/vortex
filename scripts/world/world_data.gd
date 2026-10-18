@@ -384,15 +384,9 @@ func in_xy(x: int, _y: int) -> bool:
 # ============================================================
 
 func find_spawn() -> Vector3i:
-	# The generator's spawn pass (task 14h) records a checked spot. Before it
-	# exists, walk outward from x = 0 to the first dry surface tile.
-	if grid.spawn != Vector3i.ZERO:
-		return grid.spawn
-	for r in range(0, 64):
-		for x: int in [r, -r]:
-			var tz := get_top_solid_z(x, 0)
-			var top_tile := get_tile(x, 0, tz)
-			if top_tile == Constants.T_AIR or top_tile == Constants.T_WATER or top_tile == Constants.T_HONEY:
-				continue
-			return Vector3i(x, 0, tz + 1)
-	return Vector3i(0, 0, Constants.SEA_LEVEL_Z + 1)
+	# Always spawn at the surface above x = 0, never deep underground.
+	var x := 0
+	var z := grid.height - 1
+	while z > 0 and grid.get_tile(x, z) == 0:
+		z -= 1
+	return Vector3i(x, 0, z + 2)

@@ -221,6 +221,8 @@ func _process(delta: float) -> void:
 
 	var biome: String = current_biome(px, pz)
 	if biome != _current_biome:
+		var path: String = BIOME_FILES.get(biome, "(missing)")
+		print("[SkyLayer] Current Biome: ", biome, " | Texture Path: ", path)
 		_current_biome = biome
 		_begin_crossfade(biome)
 
