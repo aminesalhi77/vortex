@@ -25,7 +25,7 @@ func _check(ok: bool, label: String) -> void:
 func _initialize() -> void:
 	var session: Node = root.get_node("GameSession")
 	session.set("world_draft", {"name": "Test", "seed_text": str(TEST_SEED), "seed_value": TEST_SEED})
-	session.set("character", CharacterData.new_character("hollin", "female", "warrior", "Brann"))
+	session.set("character", CharacterData.new_character("dwarf", "female", "warrior", "Brann"))
 	_main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	root.add_child(_main)
 
@@ -125,7 +125,7 @@ func _run() -> void:
 	_check(body != null and bool(body.get("active")) and body.get("rig") != null, "character art installed -> the CharacterRig draws the player")
 	_check(not (player.get("sprite") as CanvasItem).visible, "the old procedural sprite is hidden (kept as the fallback)")
 	var rig: CharacterRig = body.get("rig")
-	_check(rig.race_id == "hollin" and str(rig.app.get("gender")) == "female", "main.gd passes GameSession.character to the player")
+	_check(rig.race_id == "dwarf" and str(rig.app.get("gender")) == "female", "main.gd passes GameSession.character to the player")
 	_check(is_equal_approx(rig.scale.y, 2.0 / 3.0), "rig scale 2/3: 48x72 art -> 32x48 world px (doc D1)")
 	_check(is_equal_approx(float(player.get("body_h")), 44.0) and is_equal_approx(float(player.get("HALF_W")), 7.0), "hitbox 14 x 44 (doc D3)")
 	# ---- synthetic corridor: 2 tiles high for 10 columns

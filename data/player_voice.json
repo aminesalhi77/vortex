@@ -194,8 +194,8 @@
     "speech/human_female_syl7.ogg"
    ]
   },
-  "hollin_male": {
-   "race": "hollin",
+  "dwarf_male": {
+   "race": "dwarf",
    "gender": "male",
    "voice": "deep, gravelly, slow and resonant, like a voice heard through stone; a little vocal fry; male, lower register, chest resonance",
    "colour": [
@@ -203,33 +203,33 @@
     "echo"
    ],
    "files": {
-    "hurt_light": "hollin_male_hurt_light.ogg",
-    "hurt_heavy": "hollin_male_hurt_heavy.ogg",
-    "death": "hollin_male_death.ogg",
-    "attack_light": "hollin_male_attack_light.ogg",
-    "attack_heavy": "hollin_male_attack_heavy.ogg",
-    "dodge": "hollin_male_dodge.ogg",
-    "land": "hollin_male_land.ogg",
-    "jump": "hollin_male_jump.ogg",
-    "mine": "hollin_male_mine.ogg",
-    "level_up": "hollin_male_level_up.ogg",
-    "boss_taunt": "hollin_male_boss_taunt.ogg",
-    "idle_breath": "hollin_male_idle_breath.ogg",
-    "idle_sigh": "hollin_male_idle_sigh.ogg"
+    "hurt_light": "dwarf_male_hurt_light.ogg",
+    "hurt_heavy": "dwarf_male_hurt_heavy.ogg",
+    "death": "dwarf_male_death.ogg",
+    "attack_light": "dwarf_male_attack_light.ogg",
+    "attack_heavy": "dwarf_male_attack_heavy.ogg",
+    "dodge": "dwarf_male_dodge.ogg",
+    "land": "dwarf_male_land.ogg",
+    "jump": "dwarf_male_jump.ogg",
+    "mine": "dwarf_male_mine.ogg",
+    "level_up": "dwarf_male_level_up.ogg",
+    "boss_taunt": "dwarf_male_boss_taunt.ogg",
+    "idle_breath": "dwarf_male_idle_breath.ogg",
+    "idle_sigh": "dwarf_male_idle_sigh.ogg"
    },
    "syllables": [
-    "speech/hollin_male_syl0.ogg",
-    "speech/hollin_male_syl1.ogg",
-    "speech/hollin_male_syl2.ogg",
-    "speech/hollin_male_syl3.ogg",
-    "speech/hollin_male_syl4.ogg",
-    "speech/hollin_male_syl5.ogg",
-    "speech/hollin_male_syl6.ogg",
-    "speech/hollin_male_syl7.ogg"
+    "speech/dwarf_male_syl0.ogg",
+    "speech/dwarf_male_syl1.ogg",
+    "speech/dwarf_male_syl2.ogg",
+    "speech/dwarf_male_syl3.ogg",
+    "speech/dwarf_male_syl4.ogg",
+    "speech/dwarf_male_syl5.ogg",
+    "speech/dwarf_male_syl6.ogg",
+    "speech/dwarf_male_syl7.ogg"
    ]
   },
-  "hollin_female": {
-   "race": "hollin",
+  "dwarf_female": {
+   "race": "dwarf",
    "gender": "female",
    "voice": "deep, gravelly, slow and resonant, like a voice heard through stone; a little vocal fry; female, higher register, slightly brighter",
    "colour": [
@@ -237,33 +237,33 @@
     "echo"
    ],
    "files": {
-    "hurt_light": "hollin_female_hurt_light.ogg",
-    "hurt_heavy": "hollin_female_hurt_heavy.ogg",
-    "death": "hollin_female_death.ogg",
-    "attack_light": "hollin_female_attack_light.ogg",
-    "attack_heavy": "hollin_female_attack_heavy.ogg",
-    "dodge": "hollin_female_dodge.ogg",
-    "land": "hollin_female_land.ogg",
-    "jump": "hollin_female_jump.ogg",
-    "mine": "hollin_female_mine.ogg",
-    "level_up": "hollin_female_level_up.ogg",
-    "boss_taunt": "hollin_female_boss_taunt.ogg",
-    "idle_breath": "hollin_female_idle_breath.ogg",
-    "idle_sigh": "hollin_female_idle_sigh.ogg"
+    "hurt_light": "dwarf_female_hurt_light.ogg",
+    "hurt_heavy": "dwarf_female_hurt_heavy.ogg",
+    "death": "dwarf_female_death.ogg",
+    "attack_light": "dwarf_female_attack_light.ogg",
+    "attack_heavy": "dwarf_female_attack_heavy.ogg",
+    "dodge": "dwarf_female_dodge.ogg",
+    "land": "dwarf_female_land.ogg",
+    "jump": "dwarf_female_jump.ogg",
+    "mine": "dwarf_female_mine.ogg",
+    "level_up": "dwarf_female_level_up.ogg",
+    "boss_taunt": "dwarf_female_boss_taunt.ogg",
+    "idle_breath": "dwarf_female_idle_breath.ogg",
+    "idle_sigh": "dwarf_female_idle_sigh.ogg"
    },
    "syllables": [
-    "speech/hollin_female_syl0.ogg",
-    "speech/hollin_female_syl1.ogg",
-    "speech/hollin_female_syl2.ogg",
-    "speech/hollin_female_syl3.ogg",
-    "speech/hollin_female_syl4.ogg",
-    "speech/hollin_female_syl5.ogg",
-    "speech/hollin_female_syl6.ogg",
-    "speech/hollin_female_syl7.ogg"
+    "speech/dwarf_female_syl0.ogg",
+    "speech/dwarf_female_syl1.ogg",
+    "speech/dwarf_female_syl2.ogg",
+    "speech/dwarf_female_syl3.ogg",
+    "speech/dwarf_female_syl4.ogg",
+    "speech/dwarf_female_syl5.ogg",
+    "speech/dwarf_female_syl6.ogg",
+    "speech/dwarf_female_syl7.ogg"
    ]
   },
-  "vessari_male": {
-   "race": "vessari",
+  "elf_male": {
+   "race": "elf",
    "gender": "male",
    "voice": "light, clear and musical, slightly echoing as if in a crystal cave; notes ring a moment after; male, lower register, chest resonance",
    "colour": [
@@ -271,33 +271,33 @@
     "echo"
    ],
    "files": {
-    "hurt_light": "vessari_male_hurt_light.ogg",
-    "hurt_heavy": "vessari_male_hurt_heavy.ogg",
-    "death": "vessari_male_death.ogg",
-    "attack_light": "vessari_male_attack_light.ogg",
-    "attack_heavy": "vessari_male_attack_heavy.ogg",
-    "dodge": "vessari_male_dodge.ogg",
-    "land": "vessari_male_land.ogg",
-    "jump": "vessari_male_jump.ogg",
-    "mine": "vessari_male_mine.ogg",
-    "level_up": "vessari_male_level_up.ogg",
-    "boss_taunt": "vessari_male_boss_taunt.ogg",
-    "idle_breath": "vessari_male_idle_breath.ogg",
-    "idle_sigh": "vessari_male_idle_sigh.ogg"
+    "hurt_light": "elf_male_hurt_light.ogg",
+    "hurt_heavy": "elf_male_hurt_heavy.ogg",
+    "death": "elf_male_death.ogg",
+    "attack_light": "elf_male_attack_light.ogg",
+    "attack_heavy": "elf_male_attack_heavy.ogg",
+    "dodge": "elf_male_dodge.ogg",
+    "land": "elf_male_land.ogg",
+    "jump": "elf_male_jump.ogg",
+    "mine": "elf_male_mine.ogg",
+    "level_up": "elf_male_level_up.ogg",
+    "boss_taunt": "elf_male_boss_taunt.ogg",
+    "idle_breath": "elf_male_idle_breath.ogg",
+    "idle_sigh": "elf_male_idle_sigh.ogg"
    },
    "syllables": [
-    "speech/vessari_male_syl0.ogg",
-    "speech/vessari_male_syl1.ogg",
-    "speech/vessari_male_syl2.ogg",
-    "speech/vessari_male_syl3.ogg",
-    "speech/vessari_male_syl4.ogg",
-    "speech/vessari_male_syl5.ogg",
-    "speech/vessari_male_syl6.ogg",
-    "speech/vessari_male_syl7.ogg"
+    "speech/elf_male_syl0.ogg",
+    "speech/elf_male_syl1.ogg",
+    "speech/elf_male_syl2.ogg",
+    "speech/elf_male_syl3.ogg",
+    "speech/elf_male_syl4.ogg",
+    "speech/elf_male_syl5.ogg",
+    "speech/elf_male_syl6.ogg",
+    "speech/elf_male_syl7.ogg"
    ]
   },
-  "vessari_female": {
-   "race": "vessari",
+  "elf_female": {
+   "race": "elf",
    "gender": "female",
    "voice": "light, clear and musical, slightly echoing as if in a crystal cave; notes ring a moment after; female, higher register, slightly brighter",
    "colour": [
@@ -305,99 +305,99 @@
     "echo"
    ],
    "files": {
-    "hurt_light": "vessari_female_hurt_light.ogg",
-    "hurt_heavy": "vessari_female_hurt_heavy.ogg",
-    "death": "vessari_female_death.ogg",
-    "attack_light": "vessari_female_attack_light.ogg",
-    "attack_heavy": "vessari_female_attack_heavy.ogg",
-    "dodge": "vessari_female_dodge.ogg",
-    "land": "vessari_female_land.ogg",
-    "jump": "vessari_female_jump.ogg",
-    "mine": "vessari_female_mine.ogg",
-    "level_up": "vessari_female_level_up.ogg",
-    "boss_taunt": "vessari_female_boss_taunt.ogg",
-    "idle_breath": "vessari_female_idle_breath.ogg",
-    "idle_sigh": "vessari_female_idle_sigh.ogg"
+    "hurt_light": "elf_female_hurt_light.ogg",
+    "hurt_heavy": "elf_female_hurt_heavy.ogg",
+    "death": "elf_female_death.ogg",
+    "attack_light": "elf_female_attack_light.ogg",
+    "attack_heavy": "elf_female_attack_heavy.ogg",
+    "dodge": "elf_female_dodge.ogg",
+    "land": "elf_female_land.ogg",
+    "jump": "elf_female_jump.ogg",
+    "mine": "elf_female_mine.ogg",
+    "level_up": "elf_female_level_up.ogg",
+    "boss_taunt": "elf_female_boss_taunt.ogg",
+    "idle_breath": "elf_female_idle_breath.ogg",
+    "idle_sigh": "elf_female_idle_sigh.ogg"
    },
    "syllables": [
-    "speech/vessari_female_syl0.ogg",
-    "speech/vessari_female_syl1.ogg",
-    "speech/vessari_female_syl2.ogg",
-    "speech/vessari_female_syl3.ogg",
-    "speech/vessari_female_syl4.ogg",
-    "speech/vessari_female_syl5.ogg",
-    "speech/vessari_female_syl6.ogg",
-    "speech/vessari_female_syl7.ogg"
+    "speech/elf_female_syl0.ogg",
+    "speech/elf_female_syl1.ogg",
+    "speech/elf_female_syl2.ogg",
+    "speech/elf_female_syl3.ogg",
+    "speech/elf_female_syl4.ogg",
+    "speech/elf_female_syl5.ogg",
+    "speech/elf_female_syl6.ogg",
+    "speech/elf_female_syl7.ogg"
    ]
   },
-  "murrow_male": {
-   "race": "murrow",
+  "orc_male": {
+   "race": "orc",
    "gender": "male",
    "voice": "soft, wet and breathy, slightly gurgling; kind, a little hoarse; male, lower register, chest resonance",
    "colour": [
     "wet"
    ],
    "files": {
-    "hurt_light": "murrow_male_hurt_light.ogg",
-    "hurt_heavy": "murrow_male_hurt_heavy.ogg",
-    "death": "murrow_male_death.ogg",
-    "attack_light": "murrow_male_attack_light.ogg",
-    "attack_heavy": "murrow_male_attack_heavy.ogg",
-    "dodge": "murrow_male_dodge.ogg",
-    "land": "murrow_male_land.ogg",
-    "jump": "murrow_male_jump.ogg",
-    "mine": "murrow_male_mine.ogg",
-    "level_up": "murrow_male_level_up.ogg",
-    "boss_taunt": "murrow_male_boss_taunt.ogg",
-    "idle_breath": "murrow_male_idle_breath.ogg",
-    "idle_sigh": "murrow_male_idle_sigh.ogg"
+    "hurt_light": "orc_male_hurt_light.ogg",
+    "hurt_heavy": "orc_male_hurt_heavy.ogg",
+    "death": "orc_male_death.ogg",
+    "attack_light": "orc_male_attack_light.ogg",
+    "attack_heavy": "orc_male_attack_heavy.ogg",
+    "dodge": "orc_male_dodge.ogg",
+    "land": "orc_male_land.ogg",
+    "jump": "orc_male_jump.ogg",
+    "mine": "orc_male_mine.ogg",
+    "level_up": "orc_male_level_up.ogg",
+    "boss_taunt": "orc_male_boss_taunt.ogg",
+    "idle_breath": "orc_male_idle_breath.ogg",
+    "idle_sigh": "orc_male_idle_sigh.ogg"
    },
    "syllables": [
-    "speech/murrow_male_syl0.ogg",
-    "speech/murrow_male_syl1.ogg",
-    "speech/murrow_male_syl2.ogg",
-    "speech/murrow_male_syl3.ogg",
-    "speech/murrow_male_syl4.ogg",
-    "speech/murrow_male_syl5.ogg",
-    "speech/murrow_male_syl6.ogg",
-    "speech/murrow_male_syl7.ogg"
+    "speech/orc_male_syl0.ogg",
+    "speech/orc_male_syl1.ogg",
+    "speech/orc_male_syl2.ogg",
+    "speech/orc_male_syl3.ogg",
+    "speech/orc_male_syl4.ogg",
+    "speech/orc_male_syl5.ogg",
+    "speech/orc_male_syl6.ogg",
+    "speech/orc_male_syl7.ogg"
    ]
   },
-  "murrow_female": {
-   "race": "murrow",
+  "orc_female": {
+   "race": "orc",
    "gender": "female",
    "voice": "soft, wet and breathy, slightly gurgling; kind, a little hoarse; female, higher register, slightly brighter",
    "colour": [
     "wet"
    ],
    "files": {
-    "hurt_light": "murrow_female_hurt_light.ogg",
-    "hurt_heavy": "murrow_female_hurt_heavy.ogg",
-    "death": "murrow_female_death.ogg",
-    "attack_light": "murrow_female_attack_light.ogg",
-    "attack_heavy": "murrow_female_attack_heavy.ogg",
-    "dodge": "murrow_female_dodge.ogg",
-    "land": "murrow_female_land.ogg",
-    "jump": "murrow_female_jump.ogg",
-    "mine": "murrow_female_mine.ogg",
-    "level_up": "murrow_female_level_up.ogg",
-    "boss_taunt": "murrow_female_boss_taunt.ogg",
-    "idle_breath": "murrow_female_idle_breath.ogg",
-    "idle_sigh": "murrow_female_idle_sigh.ogg"
+    "hurt_light": "orc_female_hurt_light.ogg",
+    "hurt_heavy": "orc_female_hurt_heavy.ogg",
+    "death": "orc_female_death.ogg",
+    "attack_light": "orc_female_attack_light.ogg",
+    "attack_heavy": "orc_female_attack_heavy.ogg",
+    "dodge": "orc_female_dodge.ogg",
+    "land": "orc_female_land.ogg",
+    "jump": "orc_female_jump.ogg",
+    "mine": "orc_female_mine.ogg",
+    "level_up": "orc_female_level_up.ogg",
+    "boss_taunt": "orc_female_boss_taunt.ogg",
+    "idle_breath": "orc_female_idle_breath.ogg",
+    "idle_sigh": "orc_female_idle_sigh.ogg"
    },
    "syllables": [
-    "speech/murrow_female_syl0.ogg",
-    "speech/murrow_female_syl1.ogg",
-    "speech/murrow_female_syl2.ogg",
-    "speech/murrow_female_syl3.ogg",
-    "speech/murrow_female_syl4.ogg",
-    "speech/murrow_female_syl5.ogg",
-    "speech/murrow_female_syl6.ogg",
-    "speech/murrow_female_syl7.ogg"
+    "speech/orc_female_syl0.ogg",
+    "speech/orc_female_syl1.ogg",
+    "speech/orc_female_syl2.ogg",
+    "speech/orc_female_syl3.ogg",
+    "speech/orc_female_syl4.ogg",
+    "speech/orc_female_syl5.ogg",
+    "speech/orc_female_syl6.ogg",
+    "speech/orc_female_syl7.ogg"
    ]
   },
-  "cindrel_male": {
-   "race": "cindrel",
+  "demon_male": {
+   "race": "demon",
    "gender": "male",
    "voice": "hot, rough and quick, with a crackle in the throat like embers; clipped and forceful; male, lower register, chest resonance",
    "colour": [
@@ -405,33 +405,33 @@
     "crackle"
    ],
    "files": {
-    "hurt_light": "cindrel_male_hurt_light.ogg",
-    "hurt_heavy": "cindrel_male_hurt_heavy.ogg",
-    "death": "cindrel_male_death.ogg",
-    "attack_light": "cindrel_male_attack_light.ogg",
-    "attack_heavy": "cindrel_male_attack_heavy.ogg",
-    "dodge": "cindrel_male_dodge.ogg",
-    "land": "cindrel_male_land.ogg",
-    "jump": "cindrel_male_jump.ogg",
-    "mine": "cindrel_male_mine.ogg",
-    "level_up": "cindrel_male_level_up.ogg",
-    "boss_taunt": "cindrel_male_boss_taunt.ogg",
-    "idle_breath": "cindrel_male_idle_breath.ogg",
-    "idle_sigh": "cindrel_male_idle_sigh.ogg"
+    "hurt_light": "demon_male_hurt_light.ogg",
+    "hurt_heavy": "demon_male_hurt_heavy.ogg",
+    "death": "demon_male_death.ogg",
+    "attack_light": "demon_male_attack_light.ogg",
+    "attack_heavy": "demon_male_attack_heavy.ogg",
+    "dodge": "demon_male_dodge.ogg",
+    "land": "demon_male_land.ogg",
+    "jump": "demon_male_jump.ogg",
+    "mine": "demon_male_mine.ogg",
+    "level_up": "demon_male_level_up.ogg",
+    "boss_taunt": "demon_male_boss_taunt.ogg",
+    "idle_breath": "demon_male_idle_breath.ogg",
+    "idle_sigh": "demon_male_idle_sigh.ogg"
    },
    "syllables": [
-    "speech/cindrel_male_syl0.ogg",
-    "speech/cindrel_male_syl1.ogg",
-    "speech/cindrel_male_syl2.ogg",
-    "speech/cindrel_male_syl3.ogg",
-    "speech/cindrel_male_syl4.ogg",
-    "speech/cindrel_male_syl5.ogg",
-    "speech/cindrel_male_syl6.ogg",
-    "speech/cindrel_male_syl7.ogg"
+    "speech/demon_male_syl0.ogg",
+    "speech/demon_male_syl1.ogg",
+    "speech/demon_male_syl2.ogg",
+    "speech/demon_male_syl3.ogg",
+    "speech/demon_male_syl4.ogg",
+    "speech/demon_male_syl5.ogg",
+    "speech/demon_male_syl6.ogg",
+    "speech/demon_male_syl7.ogg"
    ]
   },
-  "cindrel_female": {
-   "race": "cindrel",
+  "demon_female": {
+   "race": "demon",
    "gender": "female",
    "voice": "hot, rough and quick, with a crackle in the throat like embers; clipped and forceful; female, higher register, slightly brighter",
    "colour": [
@@ -439,33 +439,33 @@
     "crackle"
    ],
    "files": {
-    "hurt_light": "cindrel_female_hurt_light.ogg",
-    "hurt_heavy": "cindrel_female_hurt_heavy.ogg",
-    "death": "cindrel_female_death.ogg",
-    "attack_light": "cindrel_female_attack_light.ogg",
-    "attack_heavy": "cindrel_female_attack_heavy.ogg",
-    "dodge": "cindrel_female_dodge.ogg",
-    "land": "cindrel_female_land.ogg",
-    "jump": "cindrel_female_jump.ogg",
-    "mine": "cindrel_female_mine.ogg",
-    "level_up": "cindrel_female_level_up.ogg",
-    "boss_taunt": "cindrel_female_boss_taunt.ogg",
-    "idle_breath": "cindrel_female_idle_breath.ogg",
-    "idle_sigh": "cindrel_female_idle_sigh.ogg"
+    "hurt_light": "demon_female_hurt_light.ogg",
+    "hurt_heavy": "demon_female_hurt_heavy.ogg",
+    "death": "demon_female_death.ogg",
+    "attack_light": "demon_female_attack_light.ogg",
+    "attack_heavy": "demon_female_attack_heavy.ogg",
+    "dodge": "demon_female_dodge.ogg",
+    "land": "demon_female_land.ogg",
+    "jump": "demon_female_jump.ogg",
+    "mine": "demon_female_mine.ogg",
+    "level_up": "demon_female_level_up.ogg",
+    "boss_taunt": "demon_female_boss_taunt.ogg",
+    "idle_breath": "demon_female_idle_breath.ogg",
+    "idle_sigh": "demon_female_idle_sigh.ogg"
    },
    "syllables": [
-    "speech/cindrel_female_syl0.ogg",
-    "speech/cindrel_female_syl1.ogg",
-    "speech/cindrel_female_syl2.ogg",
-    "speech/cindrel_female_syl3.ogg",
-    "speech/cindrel_female_syl4.ogg",
-    "speech/cindrel_female_syl5.ogg",
-    "speech/cindrel_female_syl6.ogg",
-    "speech/cindrel_female_syl7.ogg"
+    "speech/demon_female_syl0.ogg",
+    "speech/demon_female_syl1.ogg",
+    "speech/demon_female_syl2.ogg",
+    "speech/demon_female_syl3.ogg",
+    "speech/demon_female_syl4.ogg",
+    "speech/demon_female_syl5.ogg",
+    "speech/demon_female_syl6.ogg",
+    "speech/demon_female_syl7.ogg"
    ]
   },
-  "hushed_male": {
-   "race": "hushed",
+  "alien_male": {
+   "race": "alien",
    "gender": "male",
    "voice": "hollow, thin, whisper-adjacent; slightly delayed, as if the sound arrives late; male, lower register, chest resonance",
    "colour": [
@@ -474,33 +474,33 @@
     "delay"
    ],
    "files": {
-    "hurt_light": "hushed_male_hurt_light.ogg",
-    "hurt_heavy": "hushed_male_hurt_heavy.ogg",
-    "death": "hushed_male_death.ogg",
-    "attack_light": "hushed_male_attack_light.ogg",
-    "attack_heavy": "hushed_male_attack_heavy.ogg",
-    "dodge": "hushed_male_dodge.ogg",
-    "land": "hushed_male_land.ogg",
-    "jump": "hushed_male_jump.ogg",
-    "mine": "hushed_male_mine.ogg",
-    "level_up": "hushed_male_level_up.ogg",
-    "boss_taunt": "hushed_male_boss_taunt.ogg",
-    "idle_breath": "hushed_male_idle_breath.ogg",
-    "idle_sigh": "hushed_male_idle_sigh.ogg"
+    "hurt_light": "alien_male_hurt_light.ogg",
+    "hurt_heavy": "alien_male_hurt_heavy.ogg",
+    "death": "alien_male_death.ogg",
+    "attack_light": "alien_male_attack_light.ogg",
+    "attack_heavy": "alien_male_attack_heavy.ogg",
+    "dodge": "alien_male_dodge.ogg",
+    "land": "alien_male_land.ogg",
+    "jump": "alien_male_jump.ogg",
+    "mine": "alien_male_mine.ogg",
+    "level_up": "alien_male_level_up.ogg",
+    "boss_taunt": "alien_male_boss_taunt.ogg",
+    "idle_breath": "alien_male_idle_breath.ogg",
+    "idle_sigh": "alien_male_idle_sigh.ogg"
    },
    "syllables": [
-    "speech/hushed_male_syl0.ogg",
-    "speech/hushed_male_syl1.ogg",
-    "speech/hushed_male_syl2.ogg",
-    "speech/hushed_male_syl3.ogg",
-    "speech/hushed_male_syl4.ogg",
-    "speech/hushed_male_syl5.ogg",
-    "speech/hushed_male_syl6.ogg",
-    "speech/hushed_male_syl7.ogg"
+    "speech/alien_male_syl0.ogg",
+    "speech/alien_male_syl1.ogg",
+    "speech/alien_male_syl2.ogg",
+    "speech/alien_male_syl3.ogg",
+    "speech/alien_male_syl4.ogg",
+    "speech/alien_male_syl5.ogg",
+    "speech/alien_male_syl6.ogg",
+    "speech/alien_male_syl7.ogg"
    ]
   },
-  "hushed_female": {
-   "race": "hushed",
+  "alien_female": {
+   "race": "alien",
    "gender": "female",
    "voice": "hollow, thin, whisper-adjacent; slightly delayed, as if the sound arrives late; female, higher register, slightly brighter",
    "colour": [
@@ -509,29 +509,29 @@
     "delay"
    ],
    "files": {
-    "hurt_light": "hushed_female_hurt_light.ogg",
-    "hurt_heavy": "hushed_female_hurt_heavy.ogg",
-    "death": "hushed_female_death.ogg",
-    "attack_light": "hushed_female_attack_light.ogg",
-    "attack_heavy": "hushed_female_attack_heavy.ogg",
-    "dodge": "hushed_female_dodge.ogg",
-    "land": "hushed_female_land.ogg",
-    "jump": "hushed_female_jump.ogg",
-    "mine": "hushed_female_mine.ogg",
-    "level_up": "hushed_female_level_up.ogg",
-    "boss_taunt": "hushed_female_boss_taunt.ogg",
-    "idle_breath": "hushed_female_idle_breath.ogg",
-    "idle_sigh": "hushed_female_idle_sigh.ogg"
+    "hurt_light": "alien_female_hurt_light.ogg",
+    "hurt_heavy": "alien_female_hurt_heavy.ogg",
+    "death": "alien_female_death.ogg",
+    "attack_light": "alien_female_attack_light.ogg",
+    "attack_heavy": "alien_female_attack_heavy.ogg",
+    "dodge": "alien_female_dodge.ogg",
+    "land": "alien_female_land.ogg",
+    "jump": "alien_female_jump.ogg",
+    "mine": "alien_female_mine.ogg",
+    "level_up": "alien_female_level_up.ogg",
+    "boss_taunt": "alien_female_boss_taunt.ogg",
+    "idle_breath": "alien_female_idle_breath.ogg",
+    "idle_sigh": "alien_female_idle_sigh.ogg"
    },
    "syllables": [
-    "speech/hushed_female_syl0.ogg",
-    "speech/hushed_female_syl1.ogg",
-    "speech/hushed_female_syl2.ogg",
-    "speech/hushed_female_syl3.ogg",
-    "speech/hushed_female_syl4.ogg",
-    "speech/hushed_female_syl5.ogg",
-    "speech/hushed_female_syl6.ogg",
-    "speech/hushed_female_syl7.ogg"
+    "speech/alien_female_syl0.ogg",
+    "speech/alien_female_syl1.ogg",
+    "speech/alien_female_syl2.ogg",
+    "speech/alien_female_syl3.ogg",
+    "speech/alien_female_syl4.ogg",
+    "speech/alien_female_syl5.ogg",
+    "speech/alien_female_syl6.ogg",
+    "speech/alien_female_syl7.ogg"
    ]
   }
  }

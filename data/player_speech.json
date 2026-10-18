@@ -185,73 +185,73 @@
     "text": "I chose to come down."
    }
   ],
-  "hollin": [
+  "dwarf": [
    {
-    "id": "race.hollin.the_stone_remembers_me",
+    "id": "race.dwarf.the_stone_remembers_me",
     "text": "The stone remembers me."
    },
    {
-    "id": "race.hollin.i_can_feel_the_fault_line",
+    "id": "race.dwarf.i_can_feel_the_fault_line",
     "text": "I can feel the fault line."
    },
    {
-    "id": "race.hollin.two_hundred_years_is_one_bre",
+    "id": "race.dwarf.two_hundred_years_is_one_bre",
     "text": "Two hundred years is one breath."
    }
   ],
-  "vessari": [
+  "elf": [
    {
-    "id": "race.vessari.i_can_hear_the_crystal_hum",
+    "id": "race.elf.i_can_hear_the_crystal_hum",
     "text": "I can hear the crystal hum."
    },
    {
-    "id": "race.vessari.the_song_never_ended",
+    "id": "race.elf.the_song_never_ended",
     "text": "The song never ended."
    },
    {
-    "id": "race.vessari.i_remember_every_name",
+    "id": "race.elf.i_remember_every_name",
     "text": "I remember every name."
    }
   ],
-  "murrow": [
+  "orc": [
    {
-    "id": "race.murrow.everything_grows_in_the_dark",
+    "id": "race.orc.everything_grows_in_the_dark",
     "text": "Everything grows in the dark."
    },
    {
-    "id": "race.murrow.i_am_never_hungry",
-    "text": "I am never hungry."
+    "id": "race.orc.eat_first_fight_after",
+    "text": "Eat first. Fight after."
    },
    {
-    "id": "race.murrow.the_rot_knows_me",
+    "id": "race.orc.the_rot_knows_me",
     "text": "The rot knows me."
    }
   ],
-  "cindrel": [
+  "demon": [
    {
-    "id": "race.cindrel.the_heat_doesn_t_bother_me",
+    "id": "race.demon.the_heat_doesn_t_bother_me",
     "text": "The heat doesn't bother me."
    },
    {
-    "id": "race.cindrel.water_is_for_other_people",
+    "id": "race.demon.water_is_for_other_people",
     "text": "Water is for other people."
    },
    {
-    "id": "race.cindrel.the_forge_still_burns",
+    "id": "race.demon.the_forge_still_burns",
     "text": "The forge still burns."
    }
   ],
-  "hushed": [
+  "alien": [
    {
-    "id": "race.hushed.where_was_i",
+    "id": "race.alien.where_was_i",
     "text": "...where was I?"
    },
    {
-    "id": "race.hushed.i_forgot_my_own_name_again",
-    "text": "I forgot my own name again."
+    "id": "race.alien.this_planet_is_very_loud",
+    "text": "This planet is very loud."
    },
    {
-    "id": "race.hushed.the_dark_is_friendlier_than",
+    "id": "race.alien.the_dark_is_friendlier_than_",
     "text": "The dark is friendlier than the sun."
    }
   ]
@@ -439,7 +439,7 @@
   "head_offset_px": 6,
   "task14_script": "res://scripts/ui/speech_bubble.gd",
   "whisper_races": [
-   "hushed"
+   "alien"
   ]
  },
  "babble": {
@@ -456,11 +456,11 @@
   "contour": 0.05,
   "race_tempo": {
    "human": 1.0,
-   "hollin": 1.22,
-   "vessari": 1.05,
-   "murrow": 1.08,
-   "cindrel": 0.82,
-   "hushed": 1.1
+   "dwarf": 1.22,
+   "elf": 1.05,
+   "orc": 1.08,
+   "demon": 0.82,
+   "alien": 1.1
   },
   "volume_db": -2.0
  }

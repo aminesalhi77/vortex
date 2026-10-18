@@ -44,7 +44,7 @@ func _ch(race: String, cls: String = "") -> Dictionary:
 func _races() -> void:
 	print("-- races")
 	var ids: Array = CharacterData.race_ids()
-	_check(ids == ["human", "hollin", "vessari", "murrow", "cindrel", "hushed"], "6 races in doc order")
+	_check(ids == ["human", "dwarf", "elf", "orc", "demon", "alien"], "6 races in doc order")
 	var base: Dictionary = PlayerStats.compute(_ch("human"))
 	var all_base: bool = true
 	for s: Variant in PlayerStats.stat_ids():
@@ -109,16 +109,16 @@ func _races() -> void:
 	_check(parts_ok, "every trait's budget = its parts, numeric parts match the rates")
 	_check(sum_ok, "race add/pct = the sum of its traits' mods")
 	_check(text_ok, "every trait has flavour text and an effect line")
-	var hb: Dictionary = CharacterData.race("hollin")["budget"]
-	_check(_near(hb["positive"], 8.0) and _near(hb["negative"], -8.4), "Hollin budget +8 / -8.4 (doc §1.3)")
-	var vb: Dictionary = CharacterData.race("vessari")["budget"]
-	_check(_near(vb["positive"], 6.5) and _near(vb["negative"], -6.0), "Vessari budget +6.5 / -6 (doc §1.3)")
+	var hb: Dictionary = CharacterData.race("dwarf")["budget"]
+	_check(_near(hb["positive"], 8.0) and _near(hb["negative"], -8.4), "Dwarf budget +8 / -8.4 (doc §1.3)")
+	var vb: Dictionary = CharacterData.race("elf")["budget"]
+	_check(_near(vb["positive"], 6.5) and _near(vb["negative"], -6.0), "Elf budget +6.5 / -6 (doc §1.3)")
 	var heights: Array = []
 	for r: Variant in ids:
 		heights.append(int(CharacterData.race(r)["avg_height"]))
 	_check(heights == [67, 63, 69, 65, 68, 67], "average heights 67/63/69/65/68/67")
-	_check(CharacterData.height_px("vessari", "tall") == 71 and CharacterData.height_px("hollin", "short") == 59,
-		"height: Vessari tall clamps to 71, Hollin short = 59")
+	_check(CharacterData.height_px("elf", "tall") == 71 and CharacterData.height_px("dwarf", "short") == 59,
+		"height: Elf tall clamps to 71, Dwarf short = 59")
 	var lore_ok: bool = true
 	for r: Variant in ids:
 		var rd2: Dictionary = CharacterData.race(r)
@@ -139,68 +139,68 @@ func _move_px(race: String, cls: String, ctx: Dictionary = {}) -> float:
 
 func _pipeline() -> void:
 	print("-- pipeline")
-	_check(_near(_move_px("hollin", "ranger"), 177.0, 0.01), "Hollin Ranger move = 177 px/s (%.2f)" % _move_px("hollin", "ranger"))
+	_check(_near(_move_px("dwarf", "ranger"), 177.0, 0.01), "Dwarf Ranger move = 177 px/s (%.2f)" % _move_px("dwarf", "ranger"))
 	_check(_near(_move_px("human", "ranger"), 195.0, 0.01), "Human Ranger move = 195 px/s")
-	_check(_near(_move_px("hushed", "ranger"), 210.0, 0.01), "Hushed Ranger move = 210 px/s")
-	var hw: Dictionary = PlayerStats.compute(_ch("hollin", "warrior"))
+	_check(_near(_move_px("alien", "ranger"), 210.0, 0.01), "Alien Ranger move = 210 px/s")
+	var hw: Dictionary = PlayerStats.compute(_ch("dwarf", "warrior"))
 	var v: Dictionary = hw["values"]
 	_check(_near(v["max_life"], 125) and _near(v["max_mana"], 60) and _near(v["defense"], 4)
 		and _near(v["move_speed"], 0.88) and _near(v["jump"], 0.90) and _near(v["mining_speed"], 1.30)
-		and _near(v["melee_damage"], 0.50), "Hollin Warrior matches the §4.1 derived block")
-	_check(hw["flags"] == ["immune_knockback", "ore_sense"], "Hollin flags = immune_knockback, ore_sense")
-	_check(_near(PlayerStats.source_total(hw["sources"], "defense", "race:hollin"), 4.0), "sources record race:hollin +4 defense")
+		and _near(v["melee_damage"], 0.50), "Dwarf Warrior matches the §4.1 derived block")
+	_check(hw["flags"] == ["immune_knockback", "ore_sense"], "Dwarf flags = immune_knockback, ore_sense")
+	_check(_near(PlayerStats.source_total(hw["sources"], "defense", "race:dwarf"), 4.0), "sources record race:dwarf +4 defense")
 	var debuff: Dictionary = {"buffs": [{"source": "debuff:test", "pct": {"knockback_taken": 0.25}}]}
-	_check(_near(PlayerStats.compute(_ch("hollin"), debuff)["values"]["knockback_taken"], 0.0), "flags beat numbers: Rooted stays 0 under +25% knockback")
-	_check(_near(PlayerStats.compute(_ch("vessari"), debuff)["values"]["knockback_taken"], 1.75), "Vessari knockback 1 + 0.5 + 0.25 = 1.75")
-	_check(_near(PlayerStats.compute(_ch("murrow"))["values"]["poison_taken"], 0.0)
-		and _near(PlayerStats.compute(_ch("cindrel"))["values"]["burn_duration"], 0.0), "immune_poison / immune_burn zero their stats")
-	_check(_near(PlayerStats.compute(_ch("murrow"))["values"]["burn_duration"], 2.0)
-		and _near(PlayerStats.compute(_ch("murrow"))["values"]["fire_taken"], 1.5), "Kindling: fire x1.5, burns x2")
-	_check(_near(PlayerStats.compute(_ch("cindrel"))["values"]["lava_taken"], 0.5), "Ember Blood: half lava damage")
+	_check(_near(PlayerStats.compute(_ch("dwarf"), debuff)["values"]["knockback_taken"], 0.0), "flags beat numbers: Rooted stays 0 under +25% knockback")
+	_check(_near(PlayerStats.compute(_ch("elf"), debuff)["values"]["knockback_taken"], 1.75), "Elf knockback 1 + 0.5 + 0.25 = 1.75")
+	_check(_near(PlayerStats.compute(_ch("orc"))["values"]["poison_taken"], 0.0)
+		and _near(PlayerStats.compute(_ch("demon"))["values"]["burn_duration"], 0.0), "immune_poison / immune_burn zero their stats")
+	_check(_near(PlayerStats.compute(_ch("orc"))["values"]["burn_duration"], 2.0)
+		and _near(PlayerStats.compute(_ch("orc"))["values"]["fire_taken"], 1.5), "Kindling: fire x1.5, burns x2")
+	_check(_near(PlayerStats.compute(_ch("demon"))["values"]["lava_taken"], 0.5), "Ember Blood: half lava damage")
 	# situational
-	_check(_near(_move_px("hollin", "", {"in_water": true}), 150.0 * 0.58, 0.01), "Dense: Hollin in water 1 - 0.12 - 0.30 = 0.58")
-	var cw: Dictionary = PlayerStats.compute(_ch("cindrel"), {"in_water": true})["values"]
-	_check(_near(cw["move_speed"], 0.70) and _near(cw["hazard_dps"], 2.0), "Quenched: Cindrel in water -30% move, 2 dmg/s")
-	_check(_near(PlayerStats.compute(_ch("cindrel"), {"in_water": false})["values"]["hazard_dps"], 0.0), "Quenched off out of water")
-	var hs: Dictionary = PlayerStats.compute(_ch("hushed"), {"underground": false})["values"]
+	_check(_near(_move_px("dwarf", "", {"in_water": true}), 150.0 * 0.58, 0.01), "Dense: Dwarf in water 1 - 0.12 - 0.30 = 0.58")
+	var cw: Dictionary = PlayerStats.compute(_ch("demon"), {"in_water": true})["values"]
+	_check(_near(cw["move_speed"], 0.70) and _near(cw["hazard_dps"], 2.0), "Quenched: Demon in water -30% move, 2 dmg/s")
+	_check(_near(PlayerStats.compute(_ch("demon"), {"in_water": false})["values"]["hazard_dps"], 0.0), "Quenched off out of water")
+	var hs: Dictionary = PlayerStats.compute(_ch("alien"), {"underground": false})["values"]
 	_check(_near(hs["damage"], 0.90) and _near(hs["life_regen"], 0.0), "Sunshy on the surface: -10% damage, no regen")
-	var hu: Dictionary = PlayerStats.compute(_ch("hushed"), {"underground": true})["values"]
+	var hu: Dictionary = PlayerStats.compute(_ch("alien"), {"underground": true})["values"]
 	_check(_near(hu["damage"], 1.0) and _near(hu["life_regen"], 1.0), "Sunshy off underground")
-	_check(_near(PlayerStats.compute(_ch("hushed"))["values"]["damage"], 1.0), "empty ctx is neutral (no surface rule)")
+	_check(_near(PlayerStats.compute(_ch("alien"))["values"]["damage"], 1.0), "empty ctx is neutral (no surface rule)")
 	_check(_near(_move_px("human", "", {"crawling": true}), 75.0, 0.01), "crawling halves move speed")
-	_check(_near(PlayerStats.compute(_ch("hushed"))["values"]["dark_floor"], 0.20)
-		and _near(PlayerStats.compute(_ch("hushed"))["values"]["notice_range"], 0.70), "Nightsight dark floor 0.20, Quiet Step 70% notice")
+	_check(_near(PlayerStats.compute(_ch("alien"))["values"]["dark_floor"], 0.20)
+		and _near(PlayerStats.compute(_ch("alien"))["values"]["notice_range"], 0.70), "Nightsight dark floor 0.20, Quiet Step 70% notice")
 	# light hook fallback (doc §1.4)
-	var noh: Dictionary = PlayerStats.compute(_ch("vessari"), {"light_hook": false})["values"]
+	var noh: Dictionary = PlayerStats.compute(_ch("elf"), {"light_hook": false})["values"]
 	_check(_near(noh["light_radius"], 1.0) and _near(noh["max_mana"], 160.0) and _near(noh["crit"], 0.08),
 		"no light hook: Inner Light -> +20 mana +1% crit")
-	_check(_near(PlayerStats.compute(_ch("hushed"), {"light_hook": false})["values"]["move_speed"], 1.20)
-		and _near(PlayerStats.compute(_ch("cindrel"), {"light_hook": false})["values"]["defense"], 2.0)
-		and _near(PlayerStats.compute(_ch("murrow"), {"light_hook": false})["values"]["jump"], 0.95),
+	_check(_near(PlayerStats.compute(_ch("alien"), {"light_hook": false})["values"]["move_speed"], 1.20)
+		and _near(PlayerStats.compute(_ch("demon"), {"light_hook": false})["values"]["defense"], 2.0)
+		and _near(PlayerStats.compute(_ch("orc"), {"light_hook": false})["values"]["jump"], 0.95),
 		"no light hook: Nightsight/Warm Glow/Dim-eyed fallbacks")
 	# clamps
 	var slow: Dictionary = {"buffs": [{"source": "t", "pct": {"move_speed": -5.0, "crit": 0.0}, "add": {"crit": 3.0, "max_life": -999}}]}
 	var cl: Dictionary = PlayerStats.compute(_ch("human"), slow)["values"]
 	_check(_near(cl["move_speed"], 0.25) and _near(cl["crit"], 1.0) and _near(cl["max_life"], 1.0), "clamp: move 0.25, crit 100%, life >= 1")
-	_check(_near(PlayerStats.damage_mult(PlayerStats.compute(_ch("cindrel", "warrior"))["values"], "melee"), 1.6), "damage_mult(melee): Cindrel Warrior 1.1 + 0.5")
+	_check(_near(PlayerStats.damage_mult(PlayerStats.compute(_ch("demon", "warrior"))["values"], "melee"), 1.6), "damage_mult(melee): Demon Warrior 1.1 + 0.5")
 	# appearance never changes stats
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 15
-	var ref: Dictionary = PlayerStats.compute(_ch("murrow", "mage"))["values"]
+	var ref: Dictionary = PlayerStats.compute(_ch("orc", "mage"))["values"]
 	var same: bool = true
-	var c: Dictionary = _ch("murrow", "mage")
+	var c: Dictionary = _ch("orc", "mage")
 	for i: int in 1000:
-		var app: Dictionary = CharacterData.randomize(rng, c["appearance"], "murrow")
+		var app: Dictionary = CharacterData.randomize(rng, c["appearance"], "orc")
 		app["gender"] = "female" if rng.randf() < 0.5 else "male"
 		app["body"] = ["skinny", "average", "muscular", "fat"][rng.randi() % 4]
 		app["height"] = ["short", "average", "tall"][rng.randi() % 3]
 		c["appearance"] = app
 		if PlayerStats.compute(c)["values"] != ref:
 			same = false
-	_check(same, "appearance never changes stats: 1,000 random Murrow Mage looks")
+	_check(same, "appearance never changes stats: 1,000 random Orc Mage looks")
 	# determinism + speed
-	var first: Dictionary = PlayerStats.compute(_ch("cindrel", "summoner"), {"in_water": true})
-	var cc: Dictionary = _ch("cindrel", "summoner")
+	var first: Dictionary = PlayerStats.compute(_ch("demon", "summoner"), {"in_water": true})
+	var cc: Dictionary = _ch("demon", "summoner")
 	var ident: bool = true
 	for i: int in 1000:
 		var r: Dictionary = PlayerStats.compute(cc, {"in_water": true})
@@ -219,8 +219,8 @@ func _pipeline() -> void:
 	# slower CPUs.
 	_check(avg_ms < 0.5, "compute() averages %.4f ms (< 0.5 ms)" % avg_ms)
 	var ps := PlayerStats.new()
-	ps.update(_ch("vessari", "mage"))
-	_check(_near(ps.value("max_mana"), 210.0) and ps.has_flag("immune_knockback") == false, "instance update(): Vessari Mage mana (100+40)*1.5 = 210")
+	ps.update(_ch("elf", "mage"))
+	_check(_near(ps.value("max_mana"), 210.0) and ps.has_flag("immune_knockback") == false, "instance update(): Elf Mage mana (100+40)*1.5 = 210")
 
 
 # ------------------------------------------------------------ options & palettes
@@ -240,9 +240,9 @@ func _options_and_palettes() -> void:
 				or (lk["eye_colors"] as Array).size() != (0 if r == "human" else 2) or (lk["hair_colors"] as Array).size() != (0 if r == "human" else 2):
 			looks_ok = false
 	_check(looks_ok, "every race: 8 skins, 3 patterns, 4 heads x 2 genders, 4 ears, 3 features (Human 0), 4+4 colours, 2+2 race-only")
-	_check(CharacterData.allowed("eye_color", "vessari").size() == 8 and CharacterData.allowed("eye_color", "human").size() == 6,
+	_check(CharacterData.allowed("eye_color", "elf").size() == 8 and CharacterData.allowed("eye_color", "human").size() == 6,
 		"eye colours: 6 natural + 2 race-only")
-	_check(CharacterData.allowed("hair_color", "cindrel").size() == 12 and CharacterData.allowed("hair", "human").size() == 15,
+	_check(CharacterData.allowed("hair_color", "demon").size() == 12 and CharacterData.allowed("hair", "human").size() == 15,
 		"hair: 15 styles, 10 + 2 race-only colours")
 	var counts: Array = [CharacterData.allowed("eyes", "human").size(), CharacterData.allowed("brows", "human").size(),
 		CharacterData.allowed("nose", "human").size(), CharacterData.allowed("mouth", "human").size(),
@@ -308,8 +308,8 @@ func _options_and_palettes() -> void:
 	slots_ok = slots_ok and slot_shades["skin"] == 6 and slot_shades["hair"] == 6 and slot_shades["iris"] == 3 \
 		and slot_shades["cloth_main"] == 6 and slot_shades["cloth_trim"] == 4 and slot_shades["glow"] == 3
 	_check(slots_ok, "32 palette slots with the doc's shade counts")
-	var app: Dictionary = CharacterData.default_appearance("hollin", "female")
-	app["pattern"] = "hollin_veined"
+	var app: Dictionary = CharacterData.default_appearance("dwarf", "female")
+	app["pattern"] = "dwarf_veined"
 	app["hands"] = "gloves"
 	var img: Image = CharacterData.palette_image(app)
 	var skin: Array = CharacterData.ramp(app["skin"])
@@ -321,16 +321,16 @@ func _options_and_palettes() -> void:
 		"selected pattern (veined = 2nd) gets its colour; the others = skin 2-4")
 	var lth: Array = CharacterData.ramp(app["leather"])
 	_check(img.get_pixel(0, 12).to_html(false) == str(lth[0]).trim_prefix("#"), "gloves recolour the hand slot with leather")
-	var void_app: Dictionary = CharacterData.default_appearance("hushed")
-	void_app["eye_color"] = "eye_hushed_void"
+	var void_app: Dictionary = CharacterData.default_appearance("alien")
+	void_app["eye_color"] = "eye_alien_void"
 	_check(CharacterData.palette_image(void_app).get_pixel(1, 11).to_html(false) == str(CharacterData.ramp("sclera_void")[1]).trim_prefix("#"),
-		"Hushed void eyes darken the sclera")
+		"Alien void eyes darken the sclera")
 
 
 # ------------------------------------------------------------ save rules
 func _save_rules() -> void:
 	print("-- save rules")
-	var c: Dictionary = CharacterData.new_character("hollin", "female", "warrior", "Brann")
+	var c: Dictionary = CharacterData.new_character("dwarf", "female", "warrior", "Brann")
 	_check(str(c["id"]).begins_with("c_") and str(c["id"]).length() == 10, "id = c_ + 8 hex")
 	var ids: Dictionary = {}
 	for i: int in 200:
@@ -342,10 +342,10 @@ func _save_rules() -> void:
 	_check((c["appearance"] as Dictionary).keys() == Array(CharacterData.FIELDS), "appearance has all 38 fields")
 	var back: Dictionary = CharacterData.from_json(CharacterData.to_json(c))
 	_check(back["ok"] and back["character"] == c and (back["warnings"] as Array).is_empty(), "JSON round trip is exact, no warnings")
-	var missing: Dictionary = {"version": 1, "id": c["id"], "name": "Brann", "race": "hollin", "class": "warrior",
+	var missing: Dictionary = {"version": 1, "id": c["id"], "name": "Brann", "race": "dwarf", "class": "warrior",
 		"appearance": {"gender": "female", "hair": "braid"}}
 	var m: Dictionary = CharacterData.normalize(missing)
-	_check(m["ok"] and m["character"]["appearance"]["skin"] == "skin_hollin_granite" and m["character"]["appearance"]["hair"] == "braid"
+	_check(m["ok"] and m["character"]["appearance"]["skin"] == "skin_dwarf_granite" and m["character"]["appearance"]["hair"] == "braid"
 		and (m["warnings"] as Array).is_empty(), "missing fields -> defaults, kept fields stay, no warning")
 	var bad: Dictionary = missing.duplicate(true)
 	bad["appearance"]["hair"] = "spaghetti"
@@ -354,13 +354,13 @@ func _save_rules() -> void:
 		"unknown id -> default + one warning")
 	var foreign: Dictionary = missing.duplicate(true)
 	foreign["appearance"]["head"] = "human_m_oval"
-	foreign["appearance"]["skin"] = "skin_vessari_frost"
+	foreign["appearance"]["skin"] = "skin_elf_frost"
 	var f: Dictionary = CharacterData.normalize(foreign)
-	_check(f["character"]["appearance"]["head"] == "hollin_f_heavy_brow" and f["character"]["appearance"]["skin"] == "skin_hollin_granite"
+	_check(f["character"]["appearance"]["head"] == "dwarf_f_heavy_brow" and f["character"]["appearance"]["skin"] == "skin_dwarf_granite"
 		and (f["warnings"] as Array).size() == 2, "another race's ids -> this race's defaults + warnings")
 	var male_head: Dictionary = missing.duplicate(true)
-	male_head["appearance"]["head"] = "hollin_m_crag"
-	_check(CharacterData.normalize(male_head)["character"]["appearance"]["head"] == "hollin_f_heavy_brow", "a male head on a female body -> female default")
+	male_head["appearance"]["head"] = "dwarf_m_crag"
+	_check(CharacterData.normalize(male_head)["character"]["appearance"]["head"] == "dwarf_f_heavy_brow", "a male head on a female body -> female default")
 	var newer: Dictionary = missing.duplicate(true)
 	newer["version"] = 2
 	var n: Dictionary = CharacterData.normalize(newer)
@@ -396,17 +396,17 @@ func _names_and_switches() -> void:
 	app["hair"] = "mohawk"
 	app["top"] = "delver_vest"
 	app["eye_color"] = "eye_green"
-	var sw: Dictionary = CharacterData.switch_race(app, "cindrel")
+	var sw: Dictionary = CharacterData.switch_race(app, "demon")
 	_check(sw["hair"] == "mohawk" and sw["top"] == "delver_vest" and sw["eye_color"] == "eye_green", "race switch keeps shared ids")
-	_check(sw["skin"] == "skin_cindrel_basalt" and sw["head"] == "cindrel_m_angular" and sw["ears"] == "cindrel_swept_short"
-		and sw["feature"] == "cindrel_short_horns", "race switch resets skin/head/ears/feature to the new race's defaults")
-	var sw2: Dictionary = CharacterData.switch_race(CharacterData.default_appearance("hushed"), "human")
+	_check(sw["skin"] == "skin_demon_basalt" and sw["head"] == "demon_m_angular" and sw["ears"] == "demon_swept_short"
+		and sw["feature"] == "demon_short_horns", "race switch resets skin/head/ears/feature to the new race's defaults")
+	var sw2: Dictionary = CharacterData.switch_race(CharacterData.default_appearance("alien"), "human")
 	_check(sw2["eye_color"] == "eye_brown" and sw2["hair_color"] == "hair_brown" and sw2["feature"] == "none",
 		"race-only colours fall back when switching to a race without them")
-	var g: Dictionary = CharacterData.switch_gender(CharacterData.switch_race(app, "hollin"), "hollin", "female")
-	g["head"] = "hollin_m_crag"
-	g = CharacterData.switch_gender(g, "hollin", "female")
-	_check(g["head"] == "hollin_f_crag" and g["gender"] == "female", "gender switch keeps the head shape")
+	var g: Dictionary = CharacterData.switch_gender(CharacterData.switch_race(app, "dwarf"), "dwarf", "female")
+	g["head"] = "dwarf_m_crag"
+	g = CharacterData.switch_gender(g, "dwarf", "female")
+	_check(g["head"] == "dwarf_f_crag" and g["gender"] == "female", "gender switch keeps the head shape")
 	var valid: bool = true
 	var contrast: bool = true
 	var beards: int = 0
@@ -425,10 +425,10 @@ func _names_and_switches() -> void:
 	_check(valid, "1,000 randomized looks are all valid for their race")
 	_check(contrast, "1,000 randomized looks keep top/bottom lightness >= 0.15 apart")
 	_check(beards > 120 and beards < 230, "beards on ~35%% of male rolls (%d / 500)" % beards)
-	var locked: Dictionary = CharacterData.default_appearance("vessari", "male")
-	var lr: Dictionary = CharacterData.randomize(rng, locked, "vessari", {"hair": true})
+	var locked: Dictionary = CharacterData.default_appearance("elf", "male")
+	var lr: Dictionary = CharacterData.randomize(rng, locked, "elf", {"hair": true})
 	_check(lr["hair"] == locked["hair"] and lr["hair_color"] == locked["hair_color"], "a locked tab keeps every field")
-	var face_only: Dictionary = CharacterData.randomize(rng, locked, "vessari", {}, "face")
+	var face_only: Dictionary = CharacterData.randomize(rng, locked, "elf", {}, "face")
 	_check(face_only["top"] == locked["top"] and face_only["hair"] == locked["hair"] and face_only["skin"] == locked["skin"],
 		"per-tab randomize only touches that tab")
 
@@ -440,7 +440,7 @@ func _session() -> void:
 	if s == null:
 		_check(false, "GameSession autoload present")
 		return
-	var c: Dictionary = CharacterData.new_character("vessari", "female", "mage", "Ilyse")
+	var c: Dictionary = CharacterData.new_character("elf", "female", "mage", "Ilyse")
 	s.set("character", c)
 	_check(str(s.call("character_name")) == "Ilyse" and str(s.call("character_class")) == "Mage"
 		and str(s.call("character_class_id")) == "mage", "GameSession.character drives character_name() / character_class()")

@@ -88,7 +88,7 @@ var upper_i: int = 0
 var eye_state: String = ""         # "" = the frame's own state (blink/hurt override from outside)
 var mouth_state: String = ""
 var hair_sway: String = ""
-var posture_phase: float = 0.0     # seconds, drives the Hushed drift
+var posture_phase: float = 0.0     # seconds, drives the Alien drift
 
 var held_slot: Node2D
 var material_main: ShaderMaterial
@@ -439,7 +439,7 @@ func _refresh_keys() -> void:
 		gs.texture = base.texture
 		gs.region_enabled = base.region_enabled
 		gs.visible = base.visible
-	# the hand-anchored feature (Hollin ore-studs) draws over the front sleeve
+	# the hand-anchored feature (Dwarf ore-studs) draws over the front sleeve
 	var rf: Sprite2D = _sprites["RaceFeature"]
 	rf.z_as_relative = true
 	rf.z_index = 1 if _feature_anchor == "hand_front" else 0

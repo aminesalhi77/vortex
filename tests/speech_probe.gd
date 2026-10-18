@@ -145,7 +145,7 @@ func _run() -> void:
 		return
 	_menu = _sp.menu
 	_check(_menu != null and _sp.bubble != null and _sp.layer is CanvasLayer, "menu + bubble live on their own CanvasLayer")
-	_set_char("hollin", "male", "warrior")
+	_set_char("dwarf", "male", "warrior")
 	_quiet()
 
 	print("-- radial menu")
@@ -163,7 +163,7 @@ func _run() -> void:
 			no_overlap = no_overlap and not Rect2(p.position, p.size).grow(-1).intersects(Rect2(q.position, q.size).grow(-1))
 	_check(ring_ok and no_overlap, "slices sit on a circle (r %d) without overlapping" % int(_menu.radius))
 	var labels: Array = _sp.slice_labels()
-	_check(labels[0] == "Greetings" and labels[5] == "Hollin" and labels[6] == "Warrior" and labels[7] == "Here & Now",
+	_check(labels[0] == "Greetings" and labels[5] == "Dwarf" and labels[6] == "Warrior" and labels[7] == "Here & Now",
 		"slice labels: %s" % [labels])
 	var cen: Vector2 = _menu.center
 	_check(_menu.slice_at(cen + Vector2(0, -130)) == 0 and _menu.slice_at(cen + Vector2(130, 0)) == 2
@@ -207,11 +207,11 @@ func _run() -> void:
 	_check(str((PlayerSpeech.said.back() as Dictionary)["text"]) == "You hit like a Hollow Farmer." and not _menu.visible,
 		"key 2 -> says the 2nd line")
 	_quiet()
-	_set_char("hushed", "female", "mage")
+	_set_char("alien", "female", "mage")
 	_check(_sp.lines_for(5).map(func(l: Variant) -> String: return str((l as Dictionary)["text"]))
 		== ["...where was I?", "I forgot my own name again.", "The dark is friendlier than the sun."]
 		and str(_sp.lines_for(6)[0]["text"]) == "Knowledge is a weapon.",
-		"race / class slices follow the character (Hushed, Mage)")
+		"race / class slices follow the character (Alien, Mage)")
 	var surf: int = int((_player.get("world") as WorldData).get_surface_z(int(floor((_player.get("tile_pos") as Vector2).x)), 0))
 	var z0: int = int(_player.get("current_z"))
 	_player.set("current_z", surf + 1)
@@ -244,7 +244,7 @@ func _run() -> void:
 	_sp.rng.seed = 11
 	var near: int = 0
 	var other_ok: bool = true
-	var race_ids: Array = (rl["hushed"] as Array).map(func(l: Variant) -> String: return str((l as Dictionary)["id"]))
+	var race_ids: Array = (rl["alien"] as Array).map(func(l: Variant) -> String: return str((l as Dictionary)["id"]))
 	var cls_ids: Array = (cl["mage"] as Array).map(func(l: Variant) -> String: return str((l as Dictionary)["id"]))
 	for i: int in 200:
 		var l: Dictionary = _sp.auto_pick()
@@ -309,17 +309,17 @@ func _run() -> void:
 	var aq: Array = PlayerSpeech.babble_plan("What did they find?", "human")
 	var ae: Array = PlayerSpeech.babble_plan("Ow!", "human")
 	var at: Array = PlayerSpeech.babble_plan("Not... dying... today...", "human")
-	var ah: Array = PlayerSpeech.babble_plan("...where was I?", "hushed")
+	var ah: Array = PlayerSpeech.babble_plan("...where was I?", "alien")
 	_check(float(aq.back()["pitch"]) > 1.1 and float(ae[0]["pitch"]) >= 1.08 * 0.95 and float(at.back()["pitch"]) < 0.96
 		and float(ah[0]["t"]) >= 0.3, "pitch rises on ?, lifts on !, falls on ...; a leading ... waits")
-	var ho: Array = PlayerSpeech.babble_plan("The stone remembers me.", "hollin")
-	var ci: Array = PlayerSpeech.babble_plan("The stone remembers me.", "cindrel")
-	_check(float(ho.back()["t"]) > float(ci.back()["t"]) * 1.3, "Hollin talks slower than Cindrel (%.2f vs %.2f s)" % [ho.back()["t"], ci.back()["t"]])
+	var ho: Array = PlayerSpeech.babble_plan("The stone remembers me.", "dwarf")
+	var ci: Array = PlayerSpeech.babble_plan("The stone remembers me.", "demon")
+	_check(float(ho.back()["t"]) > float(ci.back()["t"]) * 1.3, "Dwarf talks slower than Demon (%.2f vs %.2f s)" % [ho.back()["t"], ci.back()["t"]])
 	_check(PlayerSpeech.babble_plan("One spell is worth a thousand swords. One spell is worth a thousand swords.", "human").size() == 16,
 		"long lines cap at 16 syllables")
 	_quiet()
-	_set_char("hollin", "male", "warrior")
-	_sp.say("race.hollin.the_stone_remembers_me")
+	_set_char("dwarf", "male", "warrior")
+	_sp.say("race.dwarf.the_stone_remembers_me")
 	_tick(0.12)
 	var bub: Control = _sp.bubble
 	var lab: Label = bub.get("label")
@@ -334,10 +334,10 @@ func _run() -> void:
 			var st: AudioStream = (p as AudioStreamPlayer).stream
 			if st != null and not heard.has(st.resource_path.get_file()):
 				heard.append(st.resource_path.get_file())
-	var all_hollin: bool = not heard.is_empty()
+	var all_dwarf: bool = not heard.is_empty()
 	for f: Variant in heard:
-		all_hollin = all_hollin and str(f).begins_with("hollin_male_syl")
-	_check(all_hollin and (_sp._pool[0] as AudioStreamPlayer).bus == &"Voice", "babble = the Hollin male syllables on the Voice bus %s" % [heard])
+		all_dwarf = all_dwarf and str(f).begins_with("dwarf_male_syl")
+	_check(all_dwarf and (_sp._pool[0] as AudioStreamPlayer).bus == &"Voice", "babble = the Dwarf male syllables on the Voice bus %s" % [heard])
 	_check(mouths.has("open") and mouths.has("neutral"), "the mouth flaps while talking")
 	var panel: PanelContainer = bub.get("panel")
 	var head: Vector2 = _player.get_global_transform_with_canvas() * Vector2(0, -float(_player.get("body_h")))
@@ -353,10 +353,10 @@ func _run() -> void:
 	sb = panel.get_theme_stylebox("panel")
 	_check((sb as StyleBoxTexture).texture.resource_path.ends_with("bubble_shout.png"), "a line ending in ! -> bubble_shout.png")
 	_quiet()
-	_set_char("hushed", "female", "mage")
-	_sp.say("race.hushed.where_was_i")
+	_set_char("alien", "female", "mage")
+	_sp.say("race.alien.where_was_i")
 	sb = panel.get_theme_stylebox("panel")
-	_check((sb as StyleBoxTexture).texture.resource_path.ends_with("bubble_whisper.png"), "Hushed speak in whisper bubbles")
+	_check((sb as StyleBoxTexture).texture.resource_path.ends_with("bubble_whisper.png"), "Alien speak in whisper bubbles")
 	_quiet()
 
 	print("-- task 14 bubble + safety")

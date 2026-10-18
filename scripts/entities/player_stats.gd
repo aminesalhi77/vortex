@@ -11,7 +11,7 @@ extends RefCounted
 #     value = (base + sum(add)) * (1 + sum(pct)) * prod(final)
 #
 # All pct mods (race, class, level, gear, buffs, situational) share ONE additive
-# pool, which is what makes a Hollin Ranger 150 * (1 - 0.12 + 0.30) = 177 px/s.
+# pool, which is what makes a Dwarf Ranger 150 * (1 - 0.12 + 0.30) = 177 px/s.
 # Flags then override numbers (immune_knockback -> knockback 0 even under a +25%
 # debuff) and the result is clamped (stats_base.json "clamp").
 #

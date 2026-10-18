@@ -79,7 +79,7 @@
    "index": 11,
    "id": "sclera",
    "shades": 2,
-   "fed_by": "white; Hushed void eye = dark"
+   "fed_by": "white; Alien void eye = dark"
   },
   {
    "index": 12,
@@ -357,94 +357,94 @@
    "skin_human_brown",
    "skin_human_dark_brown",
    "skin_human_deep",
-   "skin_hollin_grey_ochre",
-   "skin_hollin_slate",
-   "skin_hollin_sandstone",
-   "skin_hollin_granite",
-   "skin_hollin_flint",
-   "skin_hollin_rust_stone",
-   "skin_hollin_chalk",
-   "skin_hollin_basalt_grey",
-   "skin_vessari_frost",
-   "skin_vessari_lilac",
-   "skin_vessari_pale_cyan",
-   "skin_vessari_rose_quartz",
-   "skin_vessari_smoky_quartz",
-   "skin_vessari_amethyst",
-   "skin_vessari_aquamarine",
-   "skin_vessari_pearl",
-   "skin_murrow_moss",
-   "skin_murrow_fawn",
-   "skin_murrow_mushroom_grey",
-   "skin_murrow_lichen",
-   "skin_murrow_olive_pale",
-   "skin_murrow_umber_pale",
-   "skin_murrow_lavender_grey",
-   "skin_murrow_spore_cream",
-   "skin_cindrel_basalt",
-   "skin_cindrel_charcoal",
-   "skin_cindrel_ash",
-   "skin_cindrel_iron_red",
-   "skin_cindrel_rust",
-   "skin_cindrel_obsidian_violet",
-   "skin_cindrel_ember_brown",
-   "skin_cindrel_slag",
-   "skin_hushed_pale_ash",
-   "skin_hushed_bone",
-   "skin_hushed_grey_blue",
-   "skin_hushed_moon",
-   "skin_hushed_dusk_lilac",
-   "skin_hushed_smoke",
-   "skin_hushed_pale_slate",
-   "skin_hushed_paper"
+   "skin_dwarf_grey_ochre",
+   "skin_dwarf_slate",
+   "skin_dwarf_sandstone",
+   "skin_dwarf_granite",
+   "skin_dwarf_flint",
+   "skin_dwarf_rust_stone",
+   "skin_dwarf_chalk",
+   "skin_dwarf_basalt_grey",
+   "skin_elf_frost",
+   "skin_elf_lilac",
+   "skin_elf_pale_cyan",
+   "skin_elf_rose_quartz",
+   "skin_elf_smoky_quartz",
+   "skin_elf_amethyst",
+   "skin_elf_aquamarine",
+   "skin_elf_pearl",
+   "skin_orc_moss",
+   "skin_orc_fawn",
+   "skin_orc_mushroom_grey",
+   "skin_orc_lichen",
+   "skin_orc_olive_pale",
+   "skin_orc_umber_pale",
+   "skin_orc_lavender_grey",
+   "skin_orc_spore_cream",
+   "skin_demon_basalt",
+   "skin_demon_charcoal",
+   "skin_demon_ash",
+   "skin_demon_iron_red",
+   "skin_demon_rust",
+   "skin_demon_obsidian_violet",
+   "skin_demon_ember_brown",
+   "skin_demon_slag",
+   "skin_alien_pale_ash",
+   "skin_alien_bone",
+   "skin_alien_grey_blue",
+   "skin_alien_moon",
+   "skin_alien_dusk_lilac",
+   "skin_alien_smoke",
+   "skin_alien_pale_slate",
+   "skin_alien_paper"
   ],
   "pattern_color": [
    "pat_human_sienna",
    "pat_human_rose",
    "pat_human_umber",
    "pat_human_sand",
-   "pat_hollin_gold",
-   "pat_hollin_quartz",
-   "pat_hollin_copper",
-   "pat_hollin_iron",
-   "pat_vessari_prism",
-   "pat_vessari_milk",
-   "pat_vessari_violet",
-   "pat_vessari_teal",
-   "pat_murrow_spore",
-   "pat_murrow_cream",
-   "pat_murrow_teal",
-   "pat_murrow_violet",
-   "pat_cindrel_ember",
-   "pat_cindrel_gold",
-   "pat_cindrel_white_hot",
-   "pat_cindrel_violet",
-   "pat_hushed_ink",
-   "pat_hushed_violet",
-   "pat_hushed_teal",
-   "pat_hushed_ash"
+   "pat_dwarf_gold",
+   "pat_dwarf_quartz",
+   "pat_dwarf_copper",
+   "pat_dwarf_iron",
+   "pat_elf_prism",
+   "pat_elf_milk",
+   "pat_elf_violet",
+   "pat_elf_teal",
+   "pat_orc_spore",
+   "pat_orc_cream",
+   "pat_orc_teal",
+   "pat_orc_violet",
+   "pat_demon_ember",
+   "pat_demon_gold",
+   "pat_demon_white_hot",
+   "pat_demon_violet",
+   "pat_alien_ink",
+   "pat_alien_violet",
+   "pat_alien_teal",
+   "pat_alien_ash"
   ],
   "feature_color": [
-   "feat_hollin_iron",
-   "feat_hollin_quartz",
-   "feat_hollin_copper",
-   "feat_hollin_jade",
-   "feat_vessari_frost",
-   "feat_vessari_rose",
-   "feat_vessari_violet",
-   "feat_vessari_gold",
-   "feat_murrow_spore",
-   "feat_murrow_cream",
-   "feat_murrow_rust",
-   "feat_murrow_teal",
-   "feat_cindrel_bone",
-   "feat_cindrel_obsidian",
-   "feat_cindrel_ember",
-   "feat_cindrel_brass",
-   "feat_hushed_ink",
-   "feat_hushed_violet",
-   "feat_hushed_ash",
-   "feat_hushed_teal"
+   "feat_dwarf_iron",
+   "feat_dwarf_quartz",
+   "feat_dwarf_copper",
+   "feat_dwarf_jade",
+   "feat_elf_frost",
+   "feat_elf_rose",
+   "feat_elf_violet",
+   "feat_elf_gold",
+   "feat_orc_spore",
+   "feat_orc_cream",
+   "feat_orc_rust",
+   "feat_orc_teal",
+   "feat_demon_bone",
+   "feat_demon_obsidian",
+   "feat_demon_ember",
+   "feat_demon_brass",
+   "feat_alien_ink",
+   "feat_alien_violet",
+   "feat_alien_ash",
+   "feat_alien_teal"
   ],
   "eye_color": [
    "eye_brown",
@@ -453,16 +453,16 @@
    "eye_blue",
    "eye_grey",
    "eye_amber",
-   "eye_hollin_flint",
-   "eye_hollin_ochre",
-   "eye_vessari_prism",
-   "eye_vessari_violet",
-   "eye_murrow_spore_orange",
-   "eye_murrow_moss",
-   "eye_cindrel_ember",
-   "eye_cindrel_gold",
-   "eye_hushed_void",
-   "eye_hushed_ash"
+   "eye_dwarf_flint",
+   "eye_dwarf_ochre",
+   "eye_elf_prism",
+   "eye_elf_violet",
+   "eye_orc_spore_orange",
+   "eye_orc_moss",
+   "eye_demon_ember",
+   "eye_demon_gold",
+   "eye_alien_void",
+   "eye_alien_ash"
   ],
   "hair_color": [
    "hair_black",
@@ -475,16 +475,16 @@
    "hair_ash_blond",
    "hair_grey",
    "hair_white",
-   "hair_hollin_slate",
-   "hair_hollin_dust_white",
-   "hair_vessari_pale_cyan",
-   "hair_vessari_lilac",
-   "hair_murrow_moss",
-   "hair_murrow_fawn",
-   "hair_cindrel_char",
-   "hair_cindrel_ember_red",
-   "hair_hushed_ink",
-   "hair_hushed_white"
+   "hair_dwarf_slate",
+   "hair_dwarf_dust_white",
+   "hair_elf_pale_cyan",
+   "hair_elf_lilac",
+   "hair_orc_moss",
+   "hair_orc_fawn",
+   "hair_demon_char",
+   "hair_demon_ember_red",
+   "hair_alien_ink",
+   "hair_alien_white"
   ],
   "cloth": [
    "cloth_teal",
@@ -597,7 +597,7 @@
    "#785238",
    "#956f4a"
   ],
-  "skin_hollin_grey_ochre": [
+  "skin_dwarf_grey_ochre": [
    "#605145",
    "#7c6a57",
    "#99866a",
@@ -605,7 +605,7 @@
    "#beb7a2",
    "#d1cebf"
   ],
-  "skin_hollin_slate": [
+  "skin_dwarf_slate": [
    "#3a3c42",
    "#4f535b",
    "#646b75",
@@ -613,7 +613,7 @@
    "#959ca3",
    "#aeb4b8"
   ],
-  "skin_hollin_sandstone": [
+  "skin_dwarf_sandstone": [
    "#835944",
    "#a47451",
    "#b9926b",
@@ -621,7 +621,7 @@
    "#d6c8ac",
    "#e5decd"
   ],
-  "skin_hollin_granite": [
+  "skin_dwarf_granite": [
    "#514e4d",
    "#696664",
    "#817e7a",
@@ -629,7 +629,7 @@
    "#afaeaa",
    "#c6c5c3"
   ],
-  "skin_hollin_flint": [
+  "skin_dwarf_flint": [
    "#242426",
    "#3b3b3f",
    "#525257",
@@ -637,7 +637,7 @@
    "#828087",
    "#9a989d"
   ],
-  "skin_hollin_rust_stone": [
+  "skin_dwarf_rust_stone": [
    "#472b26",
    "#684035",
    "#895743",
@@ -645,7 +645,7 @@
    "#b79172",
    "#c5ae93"
   ],
-  "skin_hollin_chalk": [
+  "skin_dwarf_chalk": [
    "#a39182",
    "#b8ab9c",
    "#ccc4b6",
@@ -653,7 +653,7 @@
    "#f3f2ee",
    "#f6f6f3"
   ],
-  "skin_hollin_basalt_grey": [
+  "skin_dwarf_basalt_grey": [
    "#151617",
    "#2c2d30",
    "#424449",
@@ -661,7 +661,7 @@
    "#6f7379",
    "#878b90"
   ],
-  "skin_vessari_frost": [
+  "skin_elf_frost": [
    "#81add4",
    "#a2c9e2",
    "#c4e1ee",
@@ -669,7 +669,7 @@
    "#eff9fa",
    "#f7fcfc"
   ],
-  "skin_vessari_lilac": [
+  "skin_elf_lilac": [
    "#7963c1",
    "#9a82d1",
    "#baa2df",
@@ -677,7 +677,7 @@
    "#f0e9f7",
    "#f6f0f9"
   ],
-  "skin_vessari_pale_cyan": [
+  "skin_elf_pale_cyan": [
    "#549dc3",
    "#74b9d2",
    "#95d2e0",
@@ -685,7 +685,7 @@
    "#def4f4",
    "#f0faf9"
   ],
-  "skin_vessari_rose_quartz": [
+  "skin_elf_rose_quartz": [
    "#cd6c9b",
    "#db8cac",
    "#e8aec1",
@@ -693,7 +693,7 @@
    "#faeff1",
    "#fcf7f7"
   ],
-  "skin_vessari_smoky_quartz": [
+  "skin_elf_smoky_quartz": [
    "#5e5253",
    "#776767",
    "#907f7e",
@@ -701,7 +701,7 @@
    "#bbb3b0",
    "#d0ccca"
   ],
-  "skin_vessari_amethyst": [
+  "skin_elf_amethyst": [
    "#513c84",
    "#6b48a8",
    "#8a60bf",
@@ -709,7 +709,7 @@
    "#c4a4d8",
    "#dbc6e5"
   ],
-  "skin_vessari_aquamarine": [
+  "skin_elf_aquamarine": [
    "#429699",
    "#50b9b5",
    "#6fc9bf",
@@ -717,7 +717,7 @@
    "#b5e1d5",
    "#d7eee6"
   ],
-  "skin_vessari_pearl": [
+  "skin_elf_pearl": [
    "#bea692",
    "#d1c0ae",
    "#e2d9cb",
@@ -725,7 +725,7 @@
    "#f8f6f2",
    "#fbfbf9"
   ],
-  "skin_murrow_moss": [
+  "skin_orc_moss": [
    "#3c4d31",
    "#556c42",
    "#708a52",
@@ -733,7 +733,7 @@
    "#a6b586",
    "#bec5a4"
   ],
-  "skin_murrow_fawn": [
+  "skin_orc_fawn": [
    "#855a43",
    "#a77550",
    "#bc936b",
@@ -741,7 +741,7 @@
    "#d8c9ad",
    "#e6e0cd"
   ],
-  "skin_murrow_mushroom_grey": [
+  "skin_orc_mushroom_grey": [
    "#685c56",
    "#83746a",
    "#9a8d81",
@@ -749,7 +749,7 @@
    "#c4bfb6",
    "#d8d6d0"
   ],
-  "skin_murrow_lichen": [
+  "skin_orc_lichen": [
    "#62754a",
    "#7f945b",
    "#9bab72",
@@ -757,7 +757,7 @@
    "#c9cdae",
    "#dedfcc"
   ],
-  "skin_murrow_olive_pale": [
+  "skin_orc_olive_pale": [
    "#767a51",
    "#979862",
    "#adab7c",
@@ -765,7 +765,7 @@
    "#d1ccb7",
    "#e2e0d4"
   ],
-  "skin_murrow_umber_pale": [
+  "skin_orc_umber_pale": [
    "#58443c",
    "#765c4e",
    "#93765f",
@@ -773,7 +773,7 @@
    "#baac97",
    "#ccc4b4"
   ],
-  "skin_murrow_lavender_grey": [
+  "skin_orc_lavender_grey": [
    "#656179",
    "#7e7693",
    "#988fa8",
@@ -781,7 +781,7 @@
    "#cbc4d1",
    "#e3dfe5"
   ],
-  "skin_murrow_spore_cream": [
+  "skin_orc_spore_cream": [
    "#be9b73",
    "#cfb791",
    "#dfd0b0",
@@ -789,7 +789,7 @@
    "#f9f7f1",
    "#fcfbf8"
   ],
-  "skin_cindrel_basalt": [
+  "skin_demon_basalt": [
    "#151313",
    "#2d2a2a",
    "#464040",
@@ -797,7 +797,7 @@
    "#766e6d",
    "#8e8685"
   ],
-  "skin_cindrel_charcoal": [
+  "skin_demon_charcoal": [
    "#0d0c0c",
    "#181617",
    "#312d2e",
@@ -805,7 +805,7 @@
    "#615a5b",
    "#797171"
   ],
-  "skin_cindrel_ash": [
+  "skin_demon_ash": [
    "#403c3c",
    "#585352",
    "#716a69",
@@ -813,7 +813,7 @@
    "#9f9b98",
    "#b6b3b1"
   ],
-  "skin_cindrel_iron_red": [
+  "skin_demon_iron_red": [
    "#371b1c",
    "#582c29",
    "#7b3f36",
@@ -821,7 +821,7 @@
    "#b3755c",
    "#bf967e"
   ],
-  "skin_cindrel_rust": [
+  "skin_demon_rust": [
    "#49231f",
    "#6c362b",
    "#904c35",
@@ -829,7 +829,7 @@
    "#c18a62",
    "#cca986"
   ],
-  "skin_cindrel_obsidian_violet": [
+  "skin_demon_obsidian_violet": [
    "#0c0b0f",
    "#241e2b",
    "#3d3147",
@@ -837,7 +837,7 @@
    "#72587d",
    "#8e6e96"
   ],
-  "skin_cindrel_ember_brown": [
+  "skin_demon_ember_brown": [
    "#1b0f0e",
    "#3b231c",
    "#5d382a",
@@ -845,7 +845,7 @@
    "#9b6e49",
    "#b18b63"
   ],
-  "skin_cindrel_slag": [
+  "skin_demon_slag": [
    "#201e1c",
    "#393532",
    "#524e47",
@@ -853,7 +853,7 @@
    "#848073",
    "#9a978c"
   ],
-  "skin_hushed_pale_ash": [
+  "skin_alien_pale_ash": [
    "#988c88",
    "#aea5a0",
    "#c4beb9",
@@ -861,7 +861,7 @@
    "#efeeec",
    "#f6f5f4"
   ],
-  "skin_hushed_bone": [
+  "skin_alien_bone": [
    "#ad9780",
    "#c1b19c",
    "#d4cab8",
@@ -869,7 +869,7 @@
    "#f7f6f2",
    "#fbfaf9"
   ],
-  "skin_hushed_grey_blue": [
+  "skin_alien_grey_blue": [
    "#5e677f",
    "#738099",
    "#8d9bae",
@@ -877,7 +877,7 @@
    "#c4ced4",
    "#e0e5e8"
   ],
-  "skin_hushed_moon": [
+  "skin_alien_moon": [
    "#a0a6b7",
    "#babecc",
    "#d5d7e0",
@@ -885,7 +885,7 @@
    "#f6f7f8",
    "#fcfcfd"
   ],
-  "skin_hushed_dusk_lilac": [
+  "skin_alien_dusk_lilac": [
    "#6e6488",
    "#887ba0",
    "#a396b5",
@@ -893,7 +893,7 @@
    "#d5cddb",
    "#ede9ef"
   ],
-  "skin_hushed_smoke": [
+  "skin_alien_smoke": [
    "#545357",
    "#6b6a6f",
    "#838187",
@@ -901,7 +901,7 @@
    "#b3b1b5",
    "#cbc9cc"
   ],
-  "skin_hushed_pale_slate": [
+  "skin_alien_pale_slate": [
    "#676d79",
    "#7d8592",
    "#969fa8",
@@ -909,7 +909,7 @@
    "#cacfd2",
    "#e4e6e8"
   ],
-  "skin_hushed_paper": [
+  "skin_alien_paper": [
    "#bea895",
    "#d1c3b1",
    "#e3dbce",
@@ -937,240 +937,240 @@
    "#d8b48a",
    "#e4d9bb"
   ],
-  "pat_hollin_gold": [
+  "pat_dwarf_gold": [
    "#be7a2f",
    "#e0b44a",
    "#e1d286"
   ],
-  "pat_hollin_quartz": [
+  "pat_dwarf_quartz": [
    "#cec3b9",
    "#e8e4dc",
    "#f7f6f3"
   ],
-  "pat_hollin_copper": [
+  "pat_dwarf_copper": [
    "#964e3b",
    "#c47a4a",
    "#ccac7f"
   ],
-  "pat_hollin_iron": [
+  "pat_dwarf_iron": [
    "#2f3136",
    "#4a4e58",
    "#676f78"
   ],
-  "pat_vessari_prism": [
+  "pat_elf_prism": [
    "#94d0f6",
    "#c8f4ff",
    "#ecfdfd"
   ],
-  "pat_vessari_milk": [
+  "pat_elf_milk": [
    "#dccec7",
    "#f4f0ec",
    "#f7f6f2"
   ],
-  "pat_vessari_violet": [
+  "pat_elf_violet": [
    "#7c61de",
    "#b48cf0",
    "#e0c6f3"
   ],
-  "pat_vessari_teal": [
+  "pat_elf_teal": [
    "#44bcc0",
    "#6ad8c8",
    "#a0dfca"
   ],
-  "pat_murrow_spore": [
+  "pat_orc_spore": [
    "#badd50",
    "#e8f07a",
    "#f1eab6"
   ],
-  "pat_murrow_cream": [
+  "pat_orc_cream": [
    "#dcbf9a",
    "#efe4c4",
    "#faf8f0"
   ],
-  "pat_murrow_teal": [
+  "pat_orc_teal": [
    "#468d8e",
    "#5ab8a8",
    "#8ac5b0"
   ],
-  "pat_murrow_violet": [
+  "pat_orc_violet": [
    "#7855b7",
    "#a87ad0",
    "#ceabdc"
   ],
-  "pat_cindrel_ember": [
+  "pat_demon_ember": [
    "#da3812",
    "#ff7a2a",
    "#f4bb73"
   ],
-  "pat_cindrel_gold": [
+  "pat_demon_gold": [
    "#ed891f",
    "#ffc84a",
    "#f6e590"
   ],
-  "pat_cindrel_white_hot": [
+  "pat_demon_white_hot": [
    "#f6c994",
    "#fff0c8",
    "#fdfbec"
   ],
-  "pat_cindrel_violet": [
+  "pat_demon_violet": [
    "#732eee",
    "#b45aff",
    "#df9ff7"
   ],
-  "pat_hushed_ink": [
+  "pat_alien_ink": [
    "#0a0a0f",
    "#1e1a2c",
    "#3f3350"
   ],
-  "pat_hushed_violet": [
+  "pat_alien_violet": [
    "#3a3551",
    "#5a4a7a",
    "#81669b"
   ],
-  "pat_hushed_teal": [
+  "pat_alien_teal": [
    "#1d2e38",
    "#2e5a64",
    "#478888"
   ],
-  "pat_hushed_ash": [
+  "pat_alien_ash": [
    "#6a6870",
    "#8a8690",
    "#aaa6ad"
   ],
-  "feat_hollin_iron": [
+  "feat_dwarf_iron": [
    "#303238",
    "#454851",
    "#5a5e6a",
    "#707682",
    "#888f98"
   ],
-  "feat_hollin_quartz": [
+  "feat_dwarf_quartz": [
    "#b0a195",
    "#c4baae",
    "#d8d2c8",
    "#ebe9e3",
    "#f6f6f3"
   ],
-  "feat_hollin_copper": [
+  "feat_dwarf_copper": [
    "#6e382d",
    "#924e36",
    "#b8693e",
    "#c48c60",
    "#cdab85"
   ],
-  "feat_hollin_jade": [
+  "feat_dwarf_jade": [
    "#3c6254",
    "#4c8069",
    "#5aa07a",
    "#78b08c",
    "#97bfa2"
   ],
-  "feat_vessari_frost": [
+  "feat_elf_frost": [
    "#77b2f4",
    "#9ed2fb",
    "#c8ecff",
    "#ebf9fe",
    "#f5fdfe"
   ],
-  "feat_vessari_rose": [
+  "feat_elf_rose": [
    "#df62a7",
    "#eb83b3",
    "#f4a8c4",
    "#f8d2dd",
    "#fceef1"
   ],
-  "feat_vessari_violet": [
+  "feat_elf_violet": [
    "#5736d8",
    "#8157e6",
    "#a87af0",
    "#cba6f2",
    "#e6d0f6"
   ],
-  "feat_vessari_gold": [
+  "feat_elf_gold": [
    "#d89136",
    "#e6b457",
    "#f0d27a",
    "#f2e5a6",
    "#f6f0d0"
   ],
-  "feat_murrow_spore": [
+  "feat_orc_spore": [
    "#a7cd39",
    "#c6dc58",
    "#e0e87a",
    "#eceaa4",
    "#f2eecc"
   ],
-  "feat_murrow_cream": [
+  "feat_orc_cream": [
    "#caa77e",
    "#dac39c",
    "#e8dcbc",
    "#f3efdf",
    "#f9f8f1"
   ],
-  "feat_murrow_rust": [
+  "feat_orc_rust": [
    "#693429",
    "#8e4a33",
    "#b4643a",
    "#c48758",
    "#cca77e"
   ],
-  "feat_murrow_teal": [
+  "feat_orc_teal": [
    "#3c7070",
    "#49918b",
    "#58b0a0",
    "#7abcaa",
    "#9ac9b8"
   ],
-  "feat_cindrel_bone": [
+  "feat_demon_bone": [
    "#b4977c",
    "#c6b398",
    "#d8ccb4",
    "#e7e2d3",
    "#f7f6f1"
   ],
-  "feat_cindrel_obsidian": [
+  "feat_demon_obsidian": [
    "#0c0b10",
    "#221d2b",
    "#3a2e48",
    "#544163",
    "#6f557d"
   ],
-  "feat_cindrel_ember": [
+  "feat_demon_ember": [
    "#b8260f",
    "#ec3d09",
    "#ff6a24",
    "#f99a58",
    "#f5c089"
   ],
-  "feat_cindrel_brass": [
+  "feat_demon_brass": [
    "#81562f",
    "#a77637",
    "#c89a44",
    "#ceb56b",
    "#d7cb91"
   ],
-  "feat_hushed_ink": [
+  "feat_alien_ink": [
    "#0a0a10",
    "#101019",
    "#1a1626",
    "#312842",
    "#4a3b5d"
   ],
-  "feat_hushed_violet": [
+  "feat_alien_violet": [
    "#222035",
    "#372f53",
    "#4e3e72",
    "#69518d",
    "#8567a4"
   ],
-  "feat_hushed_ash": [
+  "feat_alien_ash": [
    "#4e4d53",
    "#65636c",
    "#7c7884",
    "#94909a",
    "#aca9af"
   ],
-  "feat_hushed_teal": [
+  "feat_alien_teal": [
    "#0c1418",
    "#1b3037",
    "#285058",
@@ -1207,52 +1207,52 @@
    "#c08a2a",
    "#d0bd61"
   ],
-  "eye_hollin_flint": [
+  "eye_dwarf_flint": [
    "#2e3035",
    "#4e525c",
    "#707881"
   ],
-  "eye_hollin_ochre": [
+  "eye_dwarf_ochre": [
    "#845835",
    "#c09040",
    "#cbbc7d"
   ],
-  "eye_vessari_prism": [
+  "eye_elf_prism": [
    "#6cbdf3",
    "#a8ecff",
    "#ecfdfd"
   ],
-  "eye_vessari_violet": [
+  "eye_elf_violet": [
    "#572dcf",
    "#9a5ce8",
    "#cfa1ea"
   ],
-  "eye_murrow_spore_orange": [
+  "eye_orc_spore_orange": [
    "#ab4d20",
    "#e88a2a",
    "#e5c274"
   ],
-  "eye_murrow_moss": [
+  "eye_orc_moss": [
    "#45612b",
    "#7a9a3a",
    "#acb962"
   ],
-  "eye_cindrel_ember": [
+  "eye_demon_ember": [
    "#c22d10",
    "#ff6a1a",
    "#f3b56d"
   ],
-  "eye_cindrel_gold": [
+  "eye_demon_gold": [
    "#c97c20",
    "#f0c040",
    "#eddc8b"
   ],
-  "eye_hushed_void": [
+  "eye_alien_void": [
    "#0b0a0f",
    "#16121e",
    "#3c2f48"
   ],
-  "eye_hushed_ash": [
+  "eye_alien_ash": [
    "#958e8b",
    "#b8b4b0",
    "#d9d8d6"
@@ -1337,7 +1337,7 @@
    "#f7f6f3",
    "#fbfbf9"
   ],
-  "hair_hollin_slate": [
+  "hair_dwarf_slate": [
    "#34373f",
    "#444752",
    "#535966",
@@ -1345,7 +1345,7 @@
    "#727e8c",
    "#86919b"
   ],
-  "hair_hollin_dust_white": [
+  "hair_dwarf_dust_white": [
    "#af9e8c",
    "#beb19f",
    "#cdc4b3",
@@ -1353,7 +1353,7 @@
    "#e8e6dd",
    "#f6f5f2"
   ],
-  "hair_vessari_pale_cyan": [
+  "hair_elf_pale_cyan": [
    "#6ab4d3",
    "#82c9de",
    "#9bdce8",
@@ -1361,7 +1361,7 @@
    "#d4f4f4",
    "#effafa"
   ],
-  "hair_vessari_lilac": [
+  "hair_elf_lilac": [
    "#8b6ccd",
    "#a583d9",
    "#bd9be3",
@@ -1369,7 +1369,7 @@
    "#e5d3f1",
    "#f5eef9"
   ],
-  "hair_murrow_moss": [
+  "hair_orc_moss": [
    "#354b26",
    "#486430",
    "#5e7d3a",
@@ -1377,7 +1377,7 @@
    "#8eaa52",
    "#a2b36b"
   ],
-  "hair_murrow_fawn": [
+  "hair_orc_fawn": [
    "#835c46",
    "#9d714f",
    "#b1885d",
@@ -1385,7 +1385,7 @@
    "#c6b38e",
    "#d0c5a7"
   ],
-  "hair_cindrel_char": [
+  "hair_demon_char": [
    "#0e0b0e",
    "#161314",
    "#221c20",
@@ -1393,7 +1393,7 @@
    "#483c41",
    "#5a4c51"
   ],
-  "hair_cindrel_ember_red": [
+  "hair_demon_ember_red": [
    "#751b1d",
    "#95221d",
    "#b7301e",
@@ -1401,7 +1401,7 @@
    "#da6940",
    "#db8a62"
   ],
-  "hair_hushed_ink": [
+  "hair_alien_ink": [
    "#0b0a0f",
    "#121018",
    "#1a1622",
@@ -1409,7 +1409,7 @@
    "#31293e",
    "#443851"
   ],
-  "hair_hushed_white": [
+  "hair_alien_white": [
    "#cac1b9",
    "#dad4cc",
    "#e9e5e0",

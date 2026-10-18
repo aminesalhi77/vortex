@@ -185,7 +185,7 @@ func _rig_basics() -> void:
 	print("-- rig")
 	var rig := CharacterRig.new()
 	root.add_child(rig)
-	var c: Dictionary = CharacterData.new_character("hollin", "female", "warrior", "Brann")
+	var c: Dictionary = CharacterData.new_character("dwarf", "female", "warrior", "Brann")
 	rig.set_character(c)
 	var nodes_ok: bool = true
 	for n: String in CharacterRig.LAYERS:
@@ -208,11 +208,11 @@ func _rig_basics() -> void:
 				pal_ok = false
 	_check(pal_ok, "the rig's palette texture matches character_palettes.json (slots 0-21)")
 	_check(rig.material_main.get_shader_parameter("palette") == rig.palette_tex, "one ShaderMaterial carries the palette")
-	_check(rig.height_delta == -4, "Hollin average height = canonical 67 - 4 rows")
+	_check(rig.height_delta == -4, "Dwarf average height = canonical 67 - 4 rows")
 	var c2: Dictionary = c.duplicate(true)
 	c2["appearance"]["height"] = "tall"
 	rig.set_character(c2)
-	_check(rig.height_delta == -1, "Hollin tall = 63 + 3 -> delta -1")
+	_check(rig.height_delta == -1, "Dwarf tall = 63 + 3 -> delta -1")
 	rig.set_frames("idle", 0, "idle", 0)
 	var hip_tall: Vector2 = rig.anchor_local("hip")
 	c2["appearance"]["height"] = "short"
@@ -340,7 +340,7 @@ func _placement() -> void:
 	print("-- placement")
 	var rig := CharacterRig.new()
 	root.add_child(rig)
-	rig.set_character(CharacterData.new_character("cindrel", "male", "mage"))
+	rig.set_character(CharacterData.new_character("demon", "male", "mage"))
 	rig.set_frames("die", 5, "die", 5)
 	var head: Sprite2D = rig.layer_sprite("Head")
 	_check(is_equal_approx(head.rotation, PI * 0.5), "die frame 6: head-space parts turn 90 degrees (doc §7.1)")

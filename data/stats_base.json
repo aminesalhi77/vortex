@@ -386,8 +386,8 @@
   "text": "1 pt = 10 life / 20 mana / 2 def / 5% damage / 2% crit / 5% move / 5% jump / 15% mining / 50% life regen / 25% mana regen / 10% light / 25% knockback (more knockback is worse)."
  },
  "class_example": {
-  "hollin_ranger_move_px": 177,
+  "dwarf_ranger_move_px": 177,
   "human_ranger_move_px": 195,
-  "hushed_ranger_move_px": 210
+  "alien_ranger_move_px": 210
  }
 }

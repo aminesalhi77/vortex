@@ -161,19 +161,19 @@ func _static_checks() -> void:
 	_scr.call("select_race", "human")
 	_scr.call("set_field", "hair", "mohawk")
 	_scr.call("set_field", "top", "padded_jacket")
-	_scr.call("select_race", "vessari")
+	_scr.call("select_race", "elf")
 	var a: Dictionary = _scr.get("app")
-	_check(a["hair"] == "mohawk" and a["top"] == "padded_jacket" and a["skin"] == "skin_vessari_frost"
-		and a["head"].begins_with("vessari_"), "race switch keeps shared ids, resets race-specific ids")
+	_check(a["hair"] == "mohawk" and a["top"] == "padded_jacket" and a["skin"] == "skin_elf_frost"
+		and a["head"].begins_with("elf_"), "race switch keeps shared ids, resets race-specific ids")
 	_scr.call("undo")
 	_check(_scr.get("race_id") == "human" and (_scr.get("app") as Dictionary)["skin"] == "skin_human_tan", "undo restores the previous look")
 	_scr.call("redo")
-	_check(_scr.get("race_id") == "vessari", "redo")
+	_check(_scr.get("race_id") == "elf", "redo")
 	for i: int in 60:
 		_scr.call("set_field", "hair", ["bob", "buzz"][i % 2])
 	_check((_scr.get("_undo") as Array).size() == 50, "undo history keeps 50")
 	_scr.call("set_gender", "female")
-	_check(str((_scr.get("app") as Dictionary)["head"]).begins_with("vessari_f_"), "Male / Female swaps to the female head of the same shape")
+	_check(str((_scr.get("app") as Dictionary)["head"]).begins_with("elf_f_"), "Male / Female swaps to the female head of the same shape")
 	var valid: bool = true
 	var contrast: bool = true
 	var races_seen: Dictionary = {}
@@ -212,16 +212,16 @@ func _static_checks() -> void:
 	name_edit.text = "Brann"
 	_scr.call("_on_name_changed", "Brann")
 	_check(not create.disabled, "a valid name enables Create")
-	_scr.call("select_race", "hollin")
+	_scr.call("select_race", "dwarf")
 	_scr.call("select_class", "ranger")
 
 
 func _flow_after_confirm() -> void:
 	var c: Dictionary = _session().get("character")
 	var n: Dictionary = CharacterData.normalize(c)
-	_check(n["ok"] and (n["warnings"] as Array).is_empty() and c["race"] == "hollin" and c["class"] == "ranger" and c["name"] == "Brann",
+	_check(n["ok"] and (n["warnings"] as Array).is_empty() and c["race"] == "dwarf" and c["class"] == "ranger" and c["name"] == "Brann",
 		"Confirm writes a schema-valid character block to GameSession.character")
-	_check(int(c["progress"]["level"]) == 0 and is_equal_approx(float(c["derived"]["move_speed"]), 1.18), "level 0, derived from PlayerStats (Hollin Ranger move 1.18)")
+	_check(int(c["progress"]["level"]) == 0 and is_equal_approx(float(c["derived"]["move_speed"]), 1.18), "level 0, derived from PlayerStats (Dwarf Ranger move 1.18)")
 	_check(str(_session().call("character_class")) == "Ranger" and str(_session().call("character_name")) == "Brann", "character_name() / character_class() still work")
 	var cur: Node = current_scene
 	_check(cur != null and cur.scene_file_path == "res://scenes/ui/world_create.tscn", "Create goes to world creation (%s)" % (cur.scene_file_path if cur else "none"))
@@ -233,7 +233,7 @@ func _flow_back() -> void:
 	var cur: Node = current_scene
 	_check(cur != null and cur.scene_file_path == SCENE, "world creation's Back returns to the character screen")
 	if cur != null:
-		_check(cur.get("race_id") == "hollin" and cur.get("class_id") == "ranger" and str(cur.get("char_name")) == "Brann"
+		_check(cur.get("race_id") == "dwarf" and cur.get("class_id") == "ranger" and str(cur.get("char_name")) == "Brann"
 			and (cur.get("app") as Dictionary) == (_saved["appearance"] as Dictionary), "Back keeps every choice")
 		cur.call("_on_back")
 

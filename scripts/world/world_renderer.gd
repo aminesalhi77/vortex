@@ -292,7 +292,7 @@ const LIGHT_MIN := 0.0
 # the setter clamps here rather than refusing.
 const PLAYER_LIGHT_MIN_MAX := 0.35
 # Task 15f light hook (doc §1.4): the player's own light radius and dark floor
-# (Vessari Inner Light, Hushed Nightsight...). Read-only; the light grid is unchanged.
+# (Elf Inner Light, Alien Nightsight...). Read-only; the light grid is unchanged.
 var player_light_radius: float = LIGHT_RADIUS:
 	set(value):
 		player_light_radius = clampf(value, 0.0, 64.0)

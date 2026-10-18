@@ -689,7 +689,7 @@
 			"spreads": false,
 			"converts": [],
 			"weakness": "",
-			"lore": "Quarry mountains; the Hollin's ancestors cut stone here.",
+			"lore": "Quarry mountains; the Dwarves' ancestors cut stone here.",
 			"layout": {
 				"width": [
 					300,
@@ -1317,7 +1317,7 @@
 				"root": "T_GRANITE_WALL"
 			},
 			"cave_style": "angular",
-			"lore": "Hollin quarry halls.",
+			"lore": "Dwarven quarry halls.",
 			"ore_bias": {
 				"iron": 1.5,
 				"silver": 1.5,
@@ -2019,7 +2019,7 @@
 				"region": ""
 			},
 			"cave_style": "tall_open",
-			"lore": "The Murrow's home (giant mushrooms in 14g).",
+			"lore": "The Orcs' home (giant mushrooms in 14g).",
 			"ore_bias": {},
 			"music": "fungal",
 			"ambience": "glowcap",
@@ -2410,7 +2410,7 @@
 				"region": "T_OBSIDIAN_WALL"
 			},
 			"cave_style": "standard",
-			"lore": "The Cindrel forge-city (halls and furnaces in 14j).",
+			"lore": "The Demons' forge-city (halls and furnaces in 14j).",
 			"ore_bias": {
 				"emberite": 2.0
 			},

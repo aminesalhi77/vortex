@@ -4,11 +4,11 @@
  "doc": "15_character_creation.md §1.3–§1.5",
  "order": [
   "human",
-  "hollin",
-  "vessari",
-  "murrow",
-  "cindrel",
-  "hushed"
+  "dwarf",
+  "elf",
+  "orc",
+  "demon",
+  "alien"
  ],
  "canonical_height": 67,
  "max_height": 71,
@@ -27,9 +27,9 @@
    "tagline": "The ones who chose to go down.",
    "lore_short": "The surface folk of the nine cities, the ones who never went down. Curious, adaptable, unremarkable — and that is their strength.",
    "lore": [
-    "The surface folk of the nine cities, the ones who never went down. Curious, adaptable, unremarkable — and that is their strength. When the Wells opened, humans were the ones who chose to go down. They have no inherited memory of the Silence, only the hunger to know what happened to their ancestors.",
-    "For two hundred years the cities kept the Wells capped with stone and story. Children were told the expeditions had found something wonderful and stayed for it; adults knew better and said nothing. Every family on the surface has a name carved on a Well-rim — a great-great-somebody who climbed down with a lamp and a rope and never pulled on it again. When the hum started and the caps cracked, the cities argued for a season. Then the curious ones packed.",
-    "Humans meet the other peoples as cousins who stayed too long in a strange house. Hollin find them quick and careless; Vessari remember their grandparents' names and say them aloud, which unsettles everyone; Murrow feed them; Cindrel test them; the Hushed simply watch them, as if a human face might remind them of something. What humans fear is not the dark. It is finding out the expeditions went down on purpose, and knowing they would have gone too."
+    "The surface folk of the nine cities, the ones who never went down. Curious, adaptable, unremarkable, and that is their strength. When the Wells opened, humans were the ones who chose to go down. They have no inherited memory of the Silence, only the hunger to know what happened to their ancestors.",
+    "For two hundred years the cities kept the Wells capped with stone and story. Every family on the surface has a name carved on a Well-rim: a great-great-somebody who climbed down with a lamp and a rope and never pulled on it again. When the hum started and the caps cracked, the curious ones packed.",
+    "Humans meet the other peoples as cousins who stayed too long in a strange house. Dwarves find them quick and careless; Elves remember their grandparents' names and say them aloud, which unsettles everyone; Orcs feed them; Demons test them; Aliens simply watch them, as if a human face might explain something. What humans fear is not the dark. It is finding out the expeditions went down on purpose, and knowing they would have gone too."
    ],
    "fear": "Learning the expeditions went down on purpose.",
    "wants": "To know what happened below, and to bring someone home.",
@@ -152,24 +152,24 @@
      "Aldo",
      "Ysolde"
     ]
-   }
+   },
+   "face": "soft oval face, medium jaw, small straight nose, two large expressive round eyes with a clear highlight, thin eyebrows, small mouth; friendly and curious"
   },
-  "hollin": {
-   "id": "hollin",
-   "name": "Hollin",
-   "plural": "Hollin",
+  "dwarf": {
+   "id": "dwarf",
+   "name": "Dwarf",
+   "plural": "Dwarves",
    "home": "Stonebeds",
    "home_short": "Stonebeds",
    "tagline": "The mountain does not flinch.",
-   "lore_short": "The quarry expedition, sealed in the Stonebeds. Stone dust settled into their skin; they feel the grain of rock like a pulse.",
+   "lore_short": "The quarry folk who stayed below when the Wells sealed. Two hundred years of stone dust in their skin; they feel the grain of rock like a pulse.",
    "lore": [
-    "The quarry expedition, sealed in the Stonebeds when the Wells closed. Two hundred years of stone dust settled into their skin. They feel the grain of rock like a pulse — they know where a fault line is before they touch it. Slow, patient, unbreakable. They sing in low notes that carry through stone.",
-    "They went down to cut the pale stone the nine cities were built from, and they were very good at it. When the Silence fell the galleries did not collapse — the Hollin made sure of that, shoring every arch by lamplight while the air went thick. They stayed because leaving meant digging up through a mountain that had stopped answering, and they had all the time in the world. Somewhere in the second century the dust stopped washing off. Their grandchildren were born the colour of the walls.",
-    "Hollin remember everything that was ever carved, and nothing that was only said. They trade with Murrow for food and with Cindrel for tools, and they do not trust Vessari, who ring when you strike them. They think humans are loud and the Hushed are an unfinished sentence. Now that the Wells are open they want one thing: to see whether the cities still stand on the stone their ancestors cut. They fear the one sound a mountain makes before it moves."
+    "The cities sent their best stonecutters down the Wells to quarry the pale rock the nine cities were built from. When the Silence fell, the Dwarves shored every arch by lamplight and stayed, because leaving meant digging up through a mountain that had stopped answering.",
+    "Two centuries later they are short, broad and patient, with stone dust pressed into their skin and beards braided with ore. They remember everything that was ever carved and nothing that was only said. Now the Wells are open, and they want to see whether the cities still stand on the stone their ancestors cut."
    ],
    "fear": "The sound a mountain makes before it moves.",
    "wants": "To see whether the cities still stand on the stone their ancestors cut.",
-   "silhouette": "broad shoulders, thick neck, low centre of gravity, slight forward lean",
+   "silhouette": "short, very broad, thick arms, big braided beard, slight forward lean",
    "avg_height": 63,
    "height_offset": -4,
    "posture": {
@@ -209,7 +209,7 @@
    "traits": [
     {
      "id": "grainsense",
-     "name": "Grainsense",
+     "name": "Stonesense",
      "kind": "positive",
      "text": "Stone has a grain, and you can feel it. Ore glints through the rock within 3 tiles, and you cut it faster than anyone alive.",
      "effect": "+30% mining speed; ore within 3 tiles glints through walls",
@@ -310,7 +310,7 @@
     },
     {
      "id": "dense",
-     "name": "Dense",
+     "name": "Sinks Like Stone",
      "kind": "negative",
      "text": "Water does not hold you up. It barely lets you through.",
      "effect": "-30% move speed in water",
@@ -336,7 +336,7 @@
     },
     {
      "id": "dull_hum",
-     "name": "Dull Hum",
+     "name": "Deaf to Magic",
      "kind": "negative",
      "text": "The Wells' hum reaches you through a mountain's worth of stone. Magic comes slow and thin.",
      "effect": "-40 max mana",
@@ -365,78 +365,78 @@
    },
    "looks": {
     "skins": [
-     "skin_hollin_grey_ochre",
-     "skin_hollin_slate",
-     "skin_hollin_sandstone",
-     "skin_hollin_granite",
-     "skin_hollin_flint",
-     "skin_hollin_rust_stone",
-     "skin_hollin_chalk",
-     "skin_hollin_basalt_grey"
+     "skin_dwarf_grey_ochre",
+     "skin_dwarf_slate",
+     "skin_dwarf_sandstone",
+     "skin_dwarf_granite",
+     "skin_dwarf_flint",
+     "skin_dwarf_rust_stone",
+     "skin_dwarf_chalk",
+     "skin_dwarf_basalt_grey"
     ],
-    "skin_default": "skin_hollin_granite",
+    "skin_default": "skin_dwarf_granite",
     "patterns": [
-     "hollin_seamed",
-     "hollin_veined",
-     "hollin_pitted"
+     "dwarf_seamed",
+     "dwarf_veined",
+     "dwarf_pitted"
     ],
     "pattern_colors": [
-     "pat_hollin_gold",
-     "pat_hollin_quartz",
-     "pat_hollin_copper",
-     "pat_hollin_iron"
+     "pat_dwarf_gold",
+     "pat_dwarf_quartz",
+     "pat_dwarf_copper",
+     "pat_dwarf_iron"
     ],
     "heads": {
      "male": [
-      "hollin_m_heavy_brow",
-      "hollin_m_blocky",
-      "hollin_m_rounded",
-      "hollin_m_crag"
+      "dwarf_m_heavy_brow",
+      "dwarf_m_blocky",
+      "dwarf_m_rounded",
+      "dwarf_m_crag"
      ],
      "female": [
-      "hollin_f_heavy_brow",
-      "hollin_f_blocky",
-      "hollin_f_rounded",
-      "hollin_f_crag"
+      "dwarf_f_heavy_brow",
+      "dwarf_f_blocky",
+      "dwarf_f_rounded",
+      "dwarf_f_crag"
      ]
     },
     "ears": [
-     "hollin_blunt",
-     "hollin_ridged",
-     "hollin_studded",
-     "hollin_broad"
+     "dwarf_blunt",
+     "dwarf_ridged",
+     "dwarf_studded",
+     "dwarf_broad"
     ],
     "features": [
-     "hollin_crag_brow",
-     "hollin_temple_stones",
-     "hollin_ore_studs"
+     "dwarf_crag_brow",
+     "dwarf_temple_stones",
+     "dwarf_ore_studs"
     ],
     "feature_colors": [
-     "feat_hollin_iron",
-     "feat_hollin_quartz",
-     "feat_hollin_copper",
-     "feat_hollin_jade"
+     "feat_dwarf_iron",
+     "feat_dwarf_quartz",
+     "feat_dwarf_copper",
+     "feat_dwarf_jade"
     ],
     "eye_colors": [
-     "eye_hollin_flint",
-     "eye_hollin_ochre"
+     "eye_dwarf_flint",
+     "eye_dwarf_ochre"
     ],
     "hair_colors": [
-     "hair_hollin_slate",
-     "hair_hollin_dust_white"
+     "hair_dwarf_slate",
+     "hair_dwarf_dust_white"
     ]
    },
    "defaults": {
-    "skin": "skin_hollin_granite",
+    "skin": "skin_dwarf_granite",
     "pattern": "none",
-    "pattern_color": "pat_hollin_gold",
-    "head_male": "hollin_m_heavy_brow",
-    "head_female": "hollin_f_heavy_brow",
-    "ears": "hollin_blunt",
-    "feature": "hollin_crag_brow",
-    "feature_color": "feat_hollin_iron",
-    "eye_color": "eye_hollin_flint",
-    "hair_color": "hair_hollin_slate"
+    "pattern_color": "pat_dwarf_gold",
+    "head_male": "dwarf_m_heavy_brow",
+    "head_female": "dwarf_f_heavy_brow",
+    "ears": "dwarf_blunt",
+    "feature": "dwarf_crag_brow",
+    "feature_color": "feat_dwarf_iron",
+    "eye_color": "eye_dwarf_flint",
+    "hair_color": "hair_dwarf_slate"
    },
    "starting_item": {
     "id": "torch",
@@ -469,32 +469,37 @@
      "rk",
      "mm",
      "ld",
-     "ga",
-     "ra",
-     "dek",
-     "sk",
-     "rn",
-     "go",
-     "the"
+     "gar",
+     "din",
+     "rim",
+     "bek",
+     "dun",
+     "grim",
+     "mund"
     ]
-   }
+   },
+   "face": "wide square face, very heavy brow shadowing small deep-set eyes, big broad nose, ruddy cheeks with faint stone flecks, thick eyebrows, mouth mostly hidden by the beard; stern but warm",
+   "lines": [
+    "The stone remembers me.",
+    "I can feel the fault line.",
+    "Two hundred years is one breath."
+   ]
   },
-  "vessari": {
-   "id": "vessari",
-   "name": "Vessari",
-   "plural": "Vessari",
+  "elf": {
+   "id": "elf",
+   "name": "Elf",
+   "plural": "Elves",
    "home": "Crystal Caverns",
    "home_short": "Crystal Caverns",
    "tagline": "The song never ended.",
-   "lore_short": "The singers' expedition. When the Silence fell their voices froze into the crystal, and the crystal grew back into them.",
+   "lore_short": "The singers sent to sound the Crystal Caverns. Their last note froze into the crystal, and the crystal grew back into them.",
    "lore": [
-    "The singers' expedition. When the Silence fell, their voices froze into the crystal around them, and the crystal grew back into their bodies. They are beautiful, brittle, and always humming a note that never ends. They remember everything — every song, every name, every death. They do not remember why they went down.",
-    "The cities sent a choir to sound the caverns: to sing into the dark and listen to what sang back. The last note they held is still held. It runs through every Vessari as a faint, endless hum, and each child is born already carrying it, the way a struck glass carries its ring. Their memory is the crystal's memory — perfect, layered, unforgiving — and the one gap in it is the reason for the descent, which sits at the centre of their history like a flaw in a gem.",
-    "Vessari recite the names of the dead to anyone who stands still long enough, including the dead's own descendants, which humans find either beautiful or unbearable. They pity the Hushed, who lost what Vessari cannot lose. They find Hollin restful and Cindrel too loud; they cannot be near Murrow spores without coughing harmonics. They want to finish the song — to find the note that answers theirs. What they fear is a clean break: one hard blow, and a voice two hundred years long goes quiet."
+    "The cities sent a choir down to sing into the dark and listen to what sang back. When the Silence fell their voices froze into the caverns, and the crystal grew back into their bodies. Their children are tall, slender and very still, with long pointed ears and eyes that glow like lit glass.",
+    "Elves remember every song, every name and every death. They do not remember why they went down. They want to find the note that answers theirs; they fear one clean break, and a voice two hundred years long going quiet."
    ],
    "fear": "One clean break, and a voice two hundred years long goes quiet.",
    "wants": "To find the note that answers theirs.",
-   "silhouette": "tall, slender limbs, very still upright stance",
+   "silhouette": "tall, slender, long limbs, very long pointed ears, perfectly upright and still",
    "avg_height": 69,
    "height_offset": 2,
    "posture": {
@@ -597,9 +602,9 @@
     },
     {
      "id": "prism_eye",
-     "name": "Prism Eye",
+     "name": "Elf Eyes",
      "kind": "positive",
-     "text": "Light splits in your eyes and shows you the seams in things — and in things that want to kill you.",
+     "text": "Light splits in your eyes and shows you the seams in things, and in things that want to kill you.",
      "effect": "+3% critical chance",
      "mods": {
       "add": {
@@ -620,9 +625,9 @@
     },
     {
      "id": "brittle",
-     "name": "Brittle",
+     "name": "Fragile",
      "kind": "negative",
-     "text": "Crystal is hard, not tough. What breaks you does not have to hit twice.",
+     "text": "Graceful is not the same as tough. What breaks you does not have to hit twice.",
      "effect": "-20 max life, -4 defense",
      "mods": {
       "add": {
@@ -648,9 +653,9 @@
     },
     {
      "id": "echoing",
-     "name": "Echoing",
+     "name": "Light Frame",
      "kind": "negative",
-     "text": "Strike a Vessari and they ring — and the ring carries them. Blows send you flying.",
+     "text": "You weigh almost nothing. Blows send you flying.",
      "effect": "+50% knockback taken",
      "mods": {
       "pct": {
@@ -677,78 +682,78 @@
    },
    "looks": {
     "skins": [
-     "skin_vessari_frost",
-     "skin_vessari_lilac",
-     "skin_vessari_pale_cyan",
-     "skin_vessari_rose_quartz",
-     "skin_vessari_smoky_quartz",
-     "skin_vessari_amethyst",
-     "skin_vessari_aquamarine",
-     "skin_vessari_pearl"
+     "skin_elf_frost",
+     "skin_elf_lilac",
+     "skin_elf_pale_cyan",
+     "skin_elf_rose_quartz",
+     "skin_elf_smoky_quartz",
+     "skin_elf_amethyst",
+     "skin_elf_aquamarine",
+     "skin_elf_pearl"
     ],
-    "skin_default": "skin_vessari_frost",
+    "skin_default": "skin_elf_frost",
     "patterns": [
-     "vessari_clear",
-     "vessari_faceted",
-     "vessari_clouded"
+     "elf_clear",
+     "elf_faceted",
+     "elf_clouded"
     ],
     "pattern_colors": [
-     "pat_vessari_prism",
-     "pat_vessari_milk",
-     "pat_vessari_violet",
-     "pat_vessari_teal"
+     "pat_elf_prism",
+     "pat_elf_milk",
+     "pat_elf_violet",
+     "pat_elf_teal"
     ],
     "heads": {
      "male": [
-      "vessari_m_narrow",
-      "vessari_m_heart",
-      "vessari_m_angular",
-      "vessari_m_long"
+      "elf_m_narrow",
+      "elf_m_heart",
+      "elf_m_angular",
+      "elf_m_long"
      ],
      "female": [
-      "vessari_f_narrow",
-      "vessari_f_heart",
-      "vessari_f_angular",
-      "vessari_f_long"
+      "elf_f_narrow",
+      "elf_f_heart",
+      "elf_f_angular",
+      "elf_f_long"
      ]
     },
     "ears": [
-     "vessari_shard_short",
-     "vessari_shard_long",
-     "vessari_shard_swept",
-     "vessari_shard_split"
+     "elf_shard_short",
+     "elf_shard_long",
+     "elf_shard_swept",
+     "elf_shard_split"
     ],
     "features": [
-     "vessari_shard_crown",
-     "vessari_shoulder_shards",
-     "vessari_brow_shard"
+     "elf_shard_crown",
+     "elf_shoulder_shards",
+     "elf_brow_shard"
     ],
     "feature_colors": [
-     "feat_vessari_frost",
-     "feat_vessari_rose",
-     "feat_vessari_violet",
-     "feat_vessari_gold"
+     "feat_elf_frost",
+     "feat_elf_rose",
+     "feat_elf_violet",
+     "feat_elf_gold"
     ],
     "eye_colors": [
-     "eye_vessari_prism",
-     "eye_vessari_violet"
+     "eye_elf_prism",
+     "eye_elf_violet"
     ],
     "hair_colors": [
-     "hair_vessari_pale_cyan",
-     "hair_vessari_lilac"
+     "hair_elf_pale_cyan",
+     "hair_elf_lilac"
     ]
    },
    "defaults": {
-    "skin": "skin_vessari_frost",
+    "skin": "skin_elf_frost",
     "pattern": "none",
-    "pattern_color": "pat_vessari_prism",
-    "head_male": "vessari_m_narrow",
-    "head_female": "vessari_f_narrow",
-    "ears": "vessari_shard_short",
-    "feature": "vessari_shard_crown",
-    "feature_color": "feat_vessari_frost",
-    "eye_color": "eye_vessari_prism",
-    "hair_color": "hair_vessari_pale_cyan"
+    "pattern_color": "pat_elf_prism",
+    "head_male": "elf_m_narrow",
+    "head_female": "elf_f_narrow",
+    "ears": "elf_shard_short",
+    "feature": "elf_shard_crown",
+    "feature_color": "feat_elf_frost",
+    "eye_color": "eye_elf_prism",
+    "hair_color": "hair_elf_pale_cyan"
    },
    "starting_item": {
     "id": "tuning_shard",
@@ -767,13 +772,13 @@
      "Sil",
      "Vae",
      "Ith",
-     "Sor",
-     "Mel",
-     "Cyr",
-     "Ise",
+     "Ela",
+     "Fae",
+     "Lir",
+     "Ny",
      "Thal",
-     "Ora",
-     "Wen"
+     "Ea",
+     "Syl"
     ],
     "second": [
      "rien",
@@ -781,32 +786,37 @@
      "lune",
      "theal",
      "wyn",
-     "ra",
-     "iel",
-     "aeth",
-     "lis",
-     "vane",
-     "ryth",
-     "elle"
+     "riel",
+     "andir",
+     "ith",
+     "ael",
+     "dra",
+     "vel",
+     "nor"
     ]
-   }
+   },
+   "face": "long narrow elegant face with a pointed chin, high cheekbones that catch light like glass, large almond-shaped eyes glowing pale violet, fine straight nose, thin arched eyebrows, small serene mouth, very long pointed ears; calm and otherworldly",
+   "lines": [
+    "I can hear the crystal hum.",
+    "The song never ended.",
+    "I remember every name."
+   ]
   },
-  "murrow": {
-   "id": "murrow",
-   "name": "Murrow",
-   "plural": "Murrow",
+  "orc": {
+   "id": "orc",
+   "name": "Orc",
+   "plural": "Orcs",
    "home": "Fungal Deeps",
    "home_short": "Fungal Deeps",
    "tagline": "Everything grows in the dark.",
-   "lore_short": "The garden expedition survived by eating what grew in the Deeps, and it grew into them.",
+   "lore_short": "The gardeners of the Fungal Deeps. They ate what grew there, and it grew into them: green, huge and almost impossible to kill.",
    "lore": [
-    "The garden expedition survived by eating what grew in the Deeps, and it grew into them. They are soft, kind, and poisonous under the skin. They out-heal wounds that should kill them. They have forgotten what silence sounds like. They have not forgotten hunger.",
-    "They were gardeners and cooks, sent to grow food for the deeper camps. When the Wells closed the deeper camps stopped calling, and the gardeners ate their seed-stock, then their rope, then the pale mushrooms that grew wherever their dead were buried. The mushrooms were good. Their children came out with mycelium threading under the skin, gills behind the ears, and a body that knits itself back together overnight. The Deeps are never quiet — they creak, drip and spore — and a Murrow alone in true silence will start humming to fill it.",
-    "Murrow feed everyone, first and without asking: it is the one law they kept. They love Hollin, who eat slowly and say thank you; they are wary of Cindrel, who smell of burning; they leave food out for the Hushed the way you would for a stray. They want the Deeps to be a place people visit rather than a place people end up. What they fear is fire — not the pain of it but the way it keeps going — and, quietly, being hungry again."
+    "They were sent down to grow food for the deeper camps. When the Wells closed and the camps stopped calling, the gardeners ate their seed-stock, then the pale mushrooms that grew in the dark. Their children came out green-skinned, broad, tusked, and with bodies that knit themselves back together overnight.",
+    "Orcs look like a war and act like a kitchen: they feed everyone, first and without asking. They want the Deeps to be a place people visit rather than a place people end up. They fear fire, the way it keeps going, and, quietly, being hungry again."
    ],
    "fear": "Fire that keeps going. And, quietly, being hungry again.",
    "wants": "For the Deeps to be a place people visit, not a place people end up.",
-   "silhouette": "soft rounded silhouette, slight hunch, long arms",
+   "silhouette": "big and heavy, very broad shoulders, long powerful arms, slight hunch",
    "avg_height": 65,
    "height_offset": -2,
    "posture": {
@@ -821,13 +831,13 @@
     "feel": "soft, rolling, slight hunch, always a little off-balance"
    },
    "add": {
-    "max_life": 20
+    "max_life": 20,
+    "max_mana": -40
    },
    "pct": {
     "life_regen": 1.0,
     "fire_taken": 0.5,
     "burn_duration": 1.0,
-    "damage": -0.1,
     "light_radius": -0.1
    },
    "final": {},
@@ -838,7 +848,7 @@
    "traits": [
     {
      "id": "mending_threads",
-     "name": "Mending Threads",
+     "name": "Regeneration",
      "kind": "positive",
      "text": "Something under your skin is always sewing. Wounds close while you watch.",
      "effect": "Life regeneration x2",
@@ -861,9 +871,9 @@
     },
     {
      "id": "sporeblood",
-     "name": "Sporeblood",
+     "name": "Iron Gut",
      "kind": "positive",
-     "text": "You are already the poison. The Deeps' toxins slide off you like rain.",
+     "text": "You grew up eating poison. The Deeps' toxins slide off you like rain.",
      "effect": "Immune to poison",
      "mods": {},
      "flags": [
@@ -882,9 +892,9 @@
     },
     {
      "id": "hardy",
-     "name": "Hardy",
+     "name": "Thick Hide",
      "kind": "positive",
-     "text": "Soft is not the same as weak. You bend where others snap.",
+     "text": "You were built to take a hit. You bend where others snap.",
      "effect": "+20 max life",
      "mods": {
       "add": {
@@ -905,7 +915,7 @@
     },
     {
      "id": "kindling",
-     "name": "Kindling",
+     "name": "Fear of Fire",
      "kind": "negative",
      "text": "Fire remembers you. It burns twice as long, twice as hot.",
      "effect": "+50% fire damage taken; burns last twice as long",
@@ -929,13 +939,13 @@
     },
     {
      "id": "soft_hands",
-     "name": "Soft Hands",
+     "name": "Thick Skull",
      "kind": "negative",
-     "text": "Gardener's hands, not a soldier's. Your blows land kindly whether you mean them to or not.",
-     "effect": "-10% damage",
+     "text": "Spellwork slides off your skull like rain off a rock.",
+     "effect": "-40 max mana",
      "mods": {
-      "pct": {
-       "damage": -0.1
+      "add": {
+       "max_mana": -40
       }
      },
      "flags": [],
@@ -944,7 +954,7 @@
      "fallback": null,
      "budget_parts": [
       [
-       "damage",
+       "max_mana",
        -2.0
       ]
      ],
@@ -995,78 +1005,78 @@
    },
    "looks": {
     "skins": [
-     "skin_murrow_moss",
-     "skin_murrow_fawn",
-     "skin_murrow_mushroom_grey",
-     "skin_murrow_lichen",
-     "skin_murrow_olive_pale",
-     "skin_murrow_umber_pale",
-     "skin_murrow_lavender_grey",
-     "skin_murrow_spore_cream"
+     "skin_orc_moss",
+     "skin_orc_fawn",
+     "skin_orc_mushroom_grey",
+     "skin_orc_lichen",
+     "skin_orc_olive_pale",
+     "skin_orc_umber_pale",
+     "skin_orc_lavender_grey",
+     "skin_orc_spore_cream"
     ],
-    "skin_default": "skin_murrow_moss",
+    "skin_default": "skin_orc_moss",
     "patterns": [
-     "murrow_threaded",
-     "murrow_spotted",
-     "murrow_mottled"
+     "orc_threaded",
+     "orc_spotted",
+     "orc_mottled"
     ],
     "pattern_colors": [
-     "pat_murrow_spore",
-     "pat_murrow_cream",
-     "pat_murrow_teal",
-     "pat_murrow_violet"
+     "pat_orc_spore",
+     "pat_orc_cream",
+     "pat_orc_teal",
+     "pat_orc_violet"
     ],
     "heads": {
      "male": [
-      "murrow_m_round",
-      "murrow_m_bulb",
-      "murrow_m_gaunt",
-      "murrow_m_wide"
+      "orc_m_round",
+      "orc_m_bulb",
+      "orc_m_gaunt",
+      "orc_m_wide"
      ],
      "female": [
-      "murrow_f_round",
-      "murrow_f_bulb",
-      "murrow_f_gaunt",
-      "murrow_f_wide"
+      "orc_f_round",
+      "orc_f_bulb",
+      "orc_f_gaunt",
+      "orc_f_wide"
      ]
     },
     "ears": [
-     "murrow_frill_short",
-     "murrow_frill_long",
-     "murrow_torn",
-     "murrow_double"
+     "orc_frill_short",
+     "orc_frill_long",
+     "orc_torn",
+     "orc_double"
     ],
     "features": [
-     "murrow_gill_crown",
-     "murrow_spore_lights",
-     "murrow_shelf_fungus"
+     "orc_gill_crown",
+     "orc_spore_lights",
+     "orc_shelf_fungus"
     ],
     "feature_colors": [
-     "feat_murrow_spore",
-     "feat_murrow_cream",
-     "feat_murrow_rust",
-     "feat_murrow_teal"
+     "feat_orc_spore",
+     "feat_orc_cream",
+     "feat_orc_rust",
+     "feat_orc_teal"
     ],
     "eye_colors": [
-     "eye_murrow_spore_orange",
-     "eye_murrow_moss"
+     "eye_orc_spore_orange",
+     "eye_orc_moss"
     ],
     "hair_colors": [
-     "hair_murrow_moss",
-     "hair_murrow_fawn"
+     "hair_orc_moss",
+     "hair_orc_fawn"
     ]
    },
    "defaults": {
-    "skin": "skin_murrow_moss",
+    "skin": "skin_orc_moss",
     "pattern": "none",
-    "pattern_color": "pat_murrow_spore",
-    "head_male": "murrow_m_round",
-    "head_female": "murrow_f_round",
-    "ears": "murrow_frill_short",
-    "feature": "murrow_gill_crown",
-    "feature_color": "feat_murrow_spore",
-    "eye_color": "eye_murrow_spore_orange",
-    "hair_color": "hair_murrow_moss"
+    "pattern_color": "pat_orc_spore",
+    "head_male": "orc_m_round",
+    "head_female": "orc_f_round",
+    "ears": "orc_frill_short",
+    "feature": "orc_gill_crown",
+    "feature_color": "feat_orc_spore",
+    "eye_color": "eye_orc_spore_orange",
+    "hair_color": "hair_orc_moss"
    },
    "starting_item": {
     "id": "mendcap",
@@ -1080,51 +1090,56 @@
    "names": {
     "style": "syllables",
     "first": [
-     "Pob",
-     "Mur",
-     "Fen",
-     "Tuft",
-     "Bram",
-     "Mos",
-     "Lop",
-     "Wim",
-     "Nub",
-     "Pell",
-     "Dob",
-     "Sorrel"
+     "Gro",
+     "Ug",
+     "Mak",
+     "Dra",
+     "Zug",
+     "Kro",
+     "Bor",
+     "Gna",
+     "Ur",
+     "Tuk",
+     "Rag",
+     "Sho"
     ],
     "second": [
-     "ble",
-     "kin",
-     "rew",
-     "wort",
-     "cap",
-     "ny",
-     "low",
-     "sel",
-     "bit",
-     "moss",
-     "ling",
-     "y"
+     "nak",
+     "gash",
+     "dur",
+     "thak",
+     "ra",
+     "mok",
+     "gul",
+     "bag",
+     "zul",
+     "rok",
+     "gar",
+     "na"
     ]
-   }
+   },
+   "face": "broad heavy jaw with two lower tusks, flat wide nose, small fierce yellow-orange eyes under a thick brow ridge, short pointed ears, a few glowing spore freckles on the cheeks; looks fierce but grins kindly",
+   "lines": [
+    "Everything grows in the dark.",
+    "Eat first. Fight after.",
+    "The rot knows me."
+   ]
   },
-  "cindrel": {
-   "id": "cindrel",
-   "name": "Cindrel",
-   "plural": "Cindrel",
+  "demon": {
+   "id": "demon",
+   "name": "Demon",
+   "plural": "Demons",
    "home": "Ash Halls",
    "home_short": "Ash Halls",
    "tagline": "The forge still burns.",
-   "lore_short": "The forge expedition went deepest before the Silence. Ember-hot blood under basalt skin.",
+   "lore_short": "The smiths who kept the Wells' great fires burning. Ember-blood runs under their basalt skin, and horns grew from their heads like cooling slag.",
    "lore": [
-    "The forge expedition went deepest before the Silence. They stoked the Wells' fires and stayed to keep them burning. Ember-blood runs under basalt skin. They are hot-tempered, generous, and afraid of nothing except water. They will not go near the ocean.",
-    "The cities sent smiths down to tend the great fires that drove the Wells' machinery, and when everything else stopped, the fires did not — the Cindrel would not let them. Two hundred years of breathing forge-air turned their blood to slow embers and their skin to cooling stone. A Cindrel's cracks glow brighter when they are angry, which is often, and dimmer when they are ashamed, which they will deny. They count their history in rekindlings: every time the great fire nearly died and someone fed it.",
-    "Cindrel give gifts loudly and take offence quickly, and both pass like weather. They respect Hollin, who make things that last, and quarrel with Murrow, whose halls they once tried to light. They think Vessari are beautiful and too easily broken, and they are oddly gentle with the Hushed. They want the world above to know who kept the fires burning while it slept. They fear water: the hiss of it, the way it steals heat, the way an ember goes black and does not come back."
+    "The cities sent smiths to tend the great fires that drove the Wells' machinery, and when everything else stopped, the fires did not: the Demons would not let them. Two hundred years of forge-air turned their blood to slow embers, their skin to charcoal stone, and grew horns from their brows.",
+    "Their cracks glow brighter when they are angry, which is often. They give gifts loudly and take offence quickly, and both pass like weather. They want the world above to know who kept the fires burning while it slept. They fear water, and the ember that goes black and does not come back."
    ],
    "fear": "Water. The hiss of it, and the ember that goes black and does not come back.",
    "wants": "For the world above to know who kept the fires burning.",
-   "silhouette": "angular, squared shoulders, heavy forearms",
+   "silhouette": "angular, squared shoulders, heavy forearms, curved horns",
    "avg_height": 68,
    "height_offset": 1,
    "posture": {
@@ -1166,7 +1181,7 @@
    "traits": [
     {
      "id": "ember_blood",
-     "name": "Ember Blood",
+     "name": "Hellfire Blood",
      "kind": "positive",
      "text": "Your blood is slow fire. Flame cannot burn what is already burning, and lava is merely very warm.",
      "effect": "Immune to burning; half lava damage",
@@ -1218,7 +1233,7 @@
     },
     {
      "id": "warm_glow",
-     "name": "Warm Glow",
+     "name": "Ember Glow",
      "kind": "positive",
      "text": "Your cracks shed a little light of their own. The dark keeps a polite distance.",
      "effect": "+10% light radius",
@@ -1309,7 +1324,7 @@
      "id": "slow_mend",
      "name": "Slow Mend",
      "kind": "negative",
-     "text": "Stone cools slowly and heals slower. A Cindrel wears a wound for a long time.",
+     "text": "Stone cools slowly and heals slower. A Demon wears a wound for a long time.",
      "effect": "-50% life regeneration",
      "mods": {
       "pct": {
@@ -1336,78 +1351,78 @@
    },
    "looks": {
     "skins": [
-     "skin_cindrel_basalt",
-     "skin_cindrel_charcoal",
-     "skin_cindrel_ash",
-     "skin_cindrel_iron_red",
-     "skin_cindrel_rust",
-     "skin_cindrel_obsidian_violet",
-     "skin_cindrel_ember_brown",
-     "skin_cindrel_slag"
+     "skin_demon_basalt",
+     "skin_demon_charcoal",
+     "skin_demon_ash",
+     "skin_demon_iron_red",
+     "skin_demon_rust",
+     "skin_demon_obsidian_violet",
+     "skin_demon_ember_brown",
+     "skin_demon_slag"
     ],
-    "skin_default": "skin_cindrel_basalt",
+    "skin_default": "skin_demon_basalt",
     "patterns": [
-     "cindrel_cracked",
-     "cindrel_ash_scaled",
-     "cindrel_ember_freckles"
+     "demon_cracked",
+     "demon_ash_scaled",
+     "demon_ember_freckles"
     ],
     "pattern_colors": [
-     "pat_cindrel_ember",
-     "pat_cindrel_gold",
-     "pat_cindrel_white_hot",
-     "pat_cindrel_violet"
+     "pat_demon_ember",
+     "pat_demon_gold",
+     "pat_demon_white_hot",
+     "pat_demon_violet"
     ],
     "heads": {
      "male": [
-      "cindrel_m_angular",
-      "cindrel_m_square",
-      "cindrel_m_hawk",
-      "cindrel_m_long"
+      "demon_m_angular",
+      "demon_m_square",
+      "demon_m_hawk",
+      "demon_m_long"
      ],
      "female": [
-      "cindrel_f_angular",
-      "cindrel_f_square",
-      "cindrel_f_hawk",
-      "cindrel_f_long"
+      "demon_f_angular",
+      "demon_f_square",
+      "demon_f_hawk",
+      "demon_f_long"
      ]
     },
     "ears": [
-     "cindrel_swept_short",
-     "cindrel_swept_long",
-     "cindrel_split",
-     "cindrel_hooked"
+     "demon_swept_short",
+     "demon_swept_long",
+     "demon_split",
+     "demon_hooked"
     ],
     "features": [
-     "cindrel_short_horns",
-     "cindrel_swept_horns",
-     "cindrel_ember_crest"
+     "demon_short_horns",
+     "demon_swept_horns",
+     "demon_ember_crest"
     ],
     "feature_colors": [
-     "feat_cindrel_bone",
-     "feat_cindrel_obsidian",
-     "feat_cindrel_ember",
-     "feat_cindrel_brass"
+     "feat_demon_bone",
+     "feat_demon_obsidian",
+     "feat_demon_ember",
+     "feat_demon_brass"
     ],
     "eye_colors": [
-     "eye_cindrel_ember",
-     "eye_cindrel_gold"
+     "eye_demon_ember",
+     "eye_demon_gold"
     ],
     "hair_colors": [
-     "hair_cindrel_char",
-     "hair_cindrel_ember_red"
+     "hair_demon_char",
+     "hair_demon_ember_red"
     ]
    },
    "defaults": {
-    "skin": "skin_cindrel_basalt",
+    "skin": "skin_demon_basalt",
     "pattern": "none",
-    "pattern_color": "pat_cindrel_ember",
-    "head_male": "cindrel_m_angular",
-    "head_female": "cindrel_f_angular",
-    "ears": "cindrel_swept_short",
-    "feature": "cindrel_short_horns",
-    "feature_color": "feat_cindrel_bone",
-    "eye_color": "eye_cindrel_ember",
-    "hair_color": "hair_cindrel_char"
+    "pattern_color": "pat_demon_ember",
+    "head_male": "demon_m_angular",
+    "head_female": "demon_f_angular",
+    "ears": "demon_swept_short",
+    "feature": "demon_short_horns",
+    "feature_color": "feat_demon_bone",
+    "eye_color": "eye_demon_ember",
+    "hair_color": "hair_demon_char"
    },
    "starting_item": {
     "id": "ember_flask",
@@ -1425,47 +1440,52 @@
      "Kal",
      "Vor",
      "Tyr",
-     "Bra",
-     "Ign",
-     "Sco",
-     "Har",
-     "Ember",
+     "Mal",
+     "Zar",
+     "Bel",
+     "Ira",
+     "Kae",
+     "Sol",
      "Ruk",
-     "Sev",
-     "Ka"
+     "Nyx"
     ],
     "second": [
      "ka",
      "rek",
      "dra",
      "ix",
-     "tor",
-     "ven",
-     "ssa",
-     "rin",
-     "ash",
-     "gar",
-     "ra",
-     "zen"
+     "zar",
+     "eth",
+     "goth",
+     "ira",
+     "mon",
+     "rax",
+     "is",
+     "ul"
     ]
-   }
+   },
+   "face": "sharp angular face, strong jaw, hawk-like nose, narrow fierce eyes glowing ember-gold, thick angled eyebrows, glowing orange cracks running from the eyes down the cheeks, small fangs in a confident half-grin, curved horns from the brow",
+   "lines": [
+    "The heat doesn't bother me.",
+    "Water is for other people.",
+    "The forge still burns."
+   ]
   },
-  "hushed": {
-   "id": "hushed",
-   "name": "Hushed",
-   "plural": "Hushed",
+  "alien": {
+   "id": "alien",
+   "name": "Alien",
+   "plural": "Aliens",
    "home": "The Mouth",
    "home_short": "The Mouth",
    "tagline": "...where was I?",
-   "lore_short": "Not descendants: people standing at a Well the night it sealed, swallowed and spat back out by the hum, unaged and memoryless.",
+   "lore_short": "Not from the Wells, and not from the world. On the night the Wells sealed, something came up out of the Mouth wearing borrowed shapes. They still are.",
    "lore": [
-    "Not descendants. People standing at a Well the night it sealed, swallowed and spat back out by the hum. Unaged, memoryless. They do not remember their names. They do not remember why they are here. They see in the dark better than anyone, and they are uncomfortable in the sun. They are kind, quiet, and something is missing from them that will never come back.",
-    "They come up out of the Mouth one at a time, years apart, wearing clothes two centuries out of fashion, with ink-dark veins and eyes that have learned the dark too well. Some carry a ring or a letter they cannot read the meaning of. None of them carry a name, so they take one — from an object, a word they like the sound of, the first thing someone calls them. They are the same age they were the night the Well sealed. They will not say what they saw inside, because they do not know, and the not-knowing has a shape they can feel.",
-    "Every other people treats the Hushed as a question. Humans search their faces for family resemblance. Vessari try to sing the missing memory back and fail. Murrow feed them, Cindrel guard them, Hollin set them to work, because work is a kind of remembering. The Hushed want to find the moment they lost — or, failing that, to make enough new moments that the gap stops mattering. What they fear is the sun, which shows them too clearly, and the hum, which sometimes says their old name."
+    "Nobody sent them. On the night the Wells sealed, the hum swallowed something from far away and spat it out at the bottom of the Mouth. They come up one at a time, years apart: grey-skinned, large-headed, with huge dark eyes that see in the dark better than anything alive, wearing whatever they found on the way.",
+    "They have no names, so they take one: a word they like the sound of, the first thing someone calls them. They are kind, curious and quiet, and something about them is never quite here. They want to find out where they came from; they fear the sun, which shows them too clearly, and the hum, which sometimes says their real name."
    ],
-   "fear": "The sun, which shows them too clearly. And the hum, which sometimes says their old name.",
-   "wants": "To find the moment they lost — or to make enough new ones that the gap stops mattering.",
-   "silhouette": "thin, light, drifting posture",
+   "fear": "The sun, which shows them too clearly. And the hum, which sometimes says their real name.",
+   "wants": "To find out where they came from, or to make enough new memories that it stops mattering.",
+   "silhouette": "thin, light, large rounded head, long fingers, drifting posture",
    "avg_height": 67,
    "height_offset": 0,
    "posture": {
@@ -1505,7 +1525,7 @@
    "traits": [
     {
      "id": "nightsight",
-     "name": "Nightsight",
+     "name": "Darkvision",
      "kind": "positive",
      "text": "The dark is not a stranger to you. Unlit places stay bright.",
      "effect": "Unlit tiles stay at least 70% bright for you",
@@ -1545,7 +1565,7 @@
      "id": "quiet_step",
      "name": "Quiet Step",
      "kind": "positive",
-     "text": "You were swallowed by the hum and it left no sound on you. Things notice you late.",
+     "text": "Things notice you late. You move like you are not quite here.",
      "effect": "Enemies notice you at 70% of their usual range",
      "mods": {
       "pct": {
@@ -1568,7 +1588,7 @@
      "id": "light_footed",
      "name": "Light-footed",
      "kind": "positive",
-     "text": "You weigh less than you should, as if part of you never came back up.",
+     "text": "You weigh less than you should, as if part of you never arrived.",
      "effect": "+10% move speed",
      "mods": {
       "pct": {
@@ -1670,78 +1690,78 @@
    },
    "looks": {
     "skins": [
-     "skin_hushed_pale_ash",
-     "skin_hushed_bone",
-     "skin_hushed_grey_blue",
-     "skin_hushed_moon",
-     "skin_hushed_dusk_lilac",
-     "skin_hushed_smoke",
-     "skin_hushed_pale_slate",
-     "skin_hushed_paper"
+     "skin_alien_pale_ash",
+     "skin_alien_bone",
+     "skin_alien_grey_blue",
+     "skin_alien_moon",
+     "skin_alien_dusk_lilac",
+     "skin_alien_smoke",
+     "skin_alien_pale_slate",
+     "skin_alien_paper"
     ],
-    "skin_default": "skin_hushed_pale_ash",
+    "skin_default": "skin_alien_pale_ash",
     "patterns": [
-     "hushed_ink_veined",
-     "hushed_clear_pale",
-     "hushed_hollow_shadows"
+     "alien_ink_veined",
+     "alien_clear_pale",
+     "alien_hollow_shadows"
     ],
     "pattern_colors": [
-     "pat_hushed_ink",
-     "pat_hushed_violet",
-     "pat_hushed_teal",
-     "pat_hushed_ash"
+     "pat_alien_ink",
+     "pat_alien_violet",
+     "pat_alien_teal",
+     "pat_alien_ash"
     ],
     "heads": {
      "male": [
-      "hushed_m_gaunt",
-      "hushed_m_oval",
-      "hushed_m_narrow",
-      "hushed_m_soft"
+      "alien_m_gaunt",
+      "alien_m_oval",
+      "alien_m_narrow",
+      "alien_m_soft"
      ],
      "female": [
-      "hushed_f_gaunt",
-      "hushed_f_oval",
-      "hushed_f_narrow",
-      "hushed_f_soft"
+      "alien_f_gaunt",
+      "alien_f_oval",
+      "alien_f_narrow",
+      "alien_f_soft"
      ]
     },
     "ears": [
-     "hushed_round_small",
-     "hushed_round_large",
-     "hushed_lobed",
-     "hushed_notched"
+     "alien_round_small",
+     "alien_round_large",
+     "alien_lobed",
+     "alien_notched"
     ],
     "features": [
-     "hushed_ink_mask",
-     "hushed_hollow_eyes",
-     "hushed_veil_mark"
+     "alien_ink_mask",
+     "alien_hollow_eyes",
+     "alien_veil_mark"
     ],
     "feature_colors": [
-     "feat_hushed_ink",
-     "feat_hushed_violet",
-     "feat_hushed_ash",
-     "feat_hushed_teal"
+     "feat_alien_ink",
+     "feat_alien_violet",
+     "feat_alien_ash",
+     "feat_alien_teal"
     ],
     "eye_colors": [
-     "eye_hushed_void",
-     "eye_hushed_ash"
+     "eye_alien_void",
+     "eye_alien_ash"
     ],
     "hair_colors": [
-     "hair_hushed_ink",
-     "hair_hushed_white"
+     "hair_alien_ink",
+     "hair_alien_white"
     ]
    },
    "defaults": {
-    "skin": "skin_hushed_pale_ash",
+    "skin": "skin_alien_pale_ash",
     "pattern": "none",
-    "pattern_color": "pat_hushed_ink",
-    "head_male": "hushed_m_gaunt",
-    "head_female": "hushed_f_gaunt",
-    "ears": "hushed_round_small",
-    "feature": "hushed_ink_mask",
-    "feature_color": "feat_hushed_ink",
-    "eye_color": "eye_hushed_void",
-    "hair_color": "hair_hushed_ink"
+    "pattern_color": "pat_alien_ink",
+    "head_male": "alien_m_gaunt",
+    "head_female": "alien_f_gaunt",
+    "ears": "alien_round_small",
+    "feature": "alien_ink_mask",
+    "feature_color": "feat_alien_ink",
+    "eye_color": "eye_alien_void",
+    "hair_color": "hair_alien_ink"
    },
    "starting_item": {
     "id": "hum_stone",
@@ -1777,10 +1797,16 @@
      "Margin",
      "Nobody",
      "Ink",
-     "Ash",
-     "Hem"
+     "Orbit",
+     "Zenith"
     ]
-   }
+   },
+   "face": "large smooth bald dome head, narrow chin, very large glossy black almond eyes with a faint pale point of light, tiny slit nostrils instead of a nose, small thin mouth, no visible ears, faint dark veins at the temples; curious and calm",
+   "lines": [
+    "...where was I?",
+    "This planet is very loud.",
+    "The dark is friendlier than the sun."
+   ]
   }
  }
 }

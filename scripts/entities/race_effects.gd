@@ -8,13 +8,13 @@ extends Node2D
 # touches a stat (race_probe checks the stats are identical with it on or off).
 #
 #   Human    a small Well-sigil glows on the palm when near a Well
-#   Hollin   ore glints pulse through nearby stone as they walk past
+#   Dwarf   ore glints pulse through nearby stone as they walk past
 #            (+ Grainsense: ore within 3 tiles always glints faintly, through walls)
-#   Vessari  crystal shards drift into an orbit during a long idle
+#   Elf  crystal shards drift into an orbit during a long idle
 #            (+ Tuning Shard carried: crystal ore within 8 tiles pulses)
-#   Murrow   mushrooms sprout at their feet when they stand still too long
-#   Cindrel  ember sparks drift off them in water
-#   Hushed   their shadow lags 0.2 s behind them
+#   Orc   mushrooms sprout at their feet when they stand still too long
+#   Demon  ember sparks drift off them in water
+#   Alien   their shadow lags 0.2 s behind them
 #   Ember Flask held: a small flame at the hand.  Hum-Stone held: an arrow to the nearest Well.
 #
 # Wells do not exist yet: until they do (task 14e), the world spawn stands in for
@@ -49,7 +49,7 @@ var _sigil: Sprite2D
 var _flame: Sprite2D
 var _arrow: Sprite2D
 var _sparks: CPUParticles2D
-var _history: Array = []            # [[time, global_position]] for the Hushed shadow
+var _history: Array = []            # [[time, global_position]] for the Alien shadow
 var _shadow_base: Vector2 = Vector2.ZERO
 var _walk_pulse: float = 0.0
 var _well_cache: Variant = null
@@ -191,14 +191,14 @@ func nearest_well() -> Vector2:
 	return _well_cache
 
 
-# ------------------------------------------------------------ Hollin / Vessari: glints
+# ------------------------------------------------------------ Dwarf / Elf: glints
 func _scan() -> void:
 	_glint_cells.clear()
 	var w: Object = _world()
 	if w == null:
 		return
 	var center: Vector2i = Constants.screen_to_tile(player.position + Vector2(0, -22))
-	var ore: bool = _stats_flag("ore_sense") or race_id == "hollin"
+	var ore: bool = _stats_flag("ore_sense") or race_id == "dwarf"
 	var tuning: bool = _carries("tuning_shard") or _holding("tuning_shard")
 	var rad: int = TUNING_RADIUS if tuning else (ORE_RADIUS if ore else 0)
 	if rad == 0:
@@ -232,7 +232,7 @@ func _update_glints() -> void:
 		var base: float = 0.35 + 0.25 * sin(ph)
 		var pulse: float = _walk_pulse * (0.5 + 0.5 * sin(_t * 6.0 - float(absi(cell.x) % 5)))
 		g.modulate = (Color(0.6, 0.95, 1.0) if kind == "crystal" else Color(1.0, 0.86, 0.45))
-		g.modulate.a = clampf(base + (pulse * 0.5 if race_id == "hollin" else 0.0), 0.0, 1.0)
+		g.modulate.a = clampf(base + (pulse * 0.5 if race_id == "dwarf" else 0.0), 0.0, 1.0)
 
 
 # ------------------------------------------------------------ Human: palm sigil near a Well
@@ -244,9 +244,9 @@ func _update_sigil() -> void:
 		_sigil.modulate.a = 0.55 + 0.45 * sin(_t * 3.0)
 
 
-# ------------------------------------------------------------ Vessari: orbiting shards on a long idle
+# ------------------------------------------------------------ Elf: orbiting shards on a long idle
 func _update_shards() -> void:
-	var on: bool = race_id == "vessari" and _idle_t >= IDLE_SHARDS
+	var on: bool = race_id == "elf" and _idle_t >= IDLE_SHARDS
 	var k: float = clampf((_idle_t - IDLE_SHARDS) / 1.5, 0.0, 1.0)
 	for i: int in _shards.size():
 		var s: Sprite2D = _shards[i]
@@ -258,13 +258,13 @@ func _update_shards() -> void:
 			s.modulate.a = k * (0.75 + 0.25 * sin(_t * 2.0 + float(i)))
 
 
-# ------------------------------------------------------------ Murrow: mushrooms when still
+# ------------------------------------------------------------ Orc: mushrooms when still
 func _update_mushrooms(delta: float, moving: bool) -> void:
-	var murrow: bool = race_id == "murrow"
+	var orc: bool = race_id == "orc"
 	for i: int in _mushrooms.size():
 		var m: Sprite2D = _mushrooms[i]
 		var start: float = IDLE_MUSHROOMS + float(i) * 0.9
-		var grow: float = clampf((_idle_t - start) / 0.8, 0.0, 1.0) if murrow and not moving else 0.0
+		var grow: float = clampf((_idle_t - start) / 0.8, 0.0, 1.0) if orc and not moving else 0.0
 		m.visible = grow > 0.0
 		m.scale = Vector2.ONE * grow
 		var off: Array = [-11.0, 8.0, -4.0, 13.0]
@@ -280,14 +280,14 @@ func mushrooms_shown() -> int:
 	return n
 
 
-# ------------------------------------------------------------ Cindrel: sparks in water
+# ------------------------------------------------------------ Demon: sparks in water
 func _update_sparks() -> void:
 	var rt: Node = player.get_node_or_null("StatsRuntime")
 	var wet: bool = rt != null and bool((rt.get("ctx") as Dictionary).get("in_water", false))
-	_sparks.emitting = race_id == "cindrel" and wet
+	_sparks.emitting = race_id == "demon" and wet
 
 
-# ------------------------------------------------------------ Hushed: the late shadow
+# ------------------------------------------------------------ Alien: the late shadow
 func _update_shadow() -> void:
 	var sh: Variant = player.get("shadow")
 	if not (sh is Node2D):
@@ -296,7 +296,7 @@ func _update_shadow() -> void:
 	_history.append([now, player.global_position])
 	while _history.size() > 2 and float(_history[1][0]) <= now - SHADOW_LAG:
 		_history.pop_front()
-	if race_id != "hushed":
+	if race_id != "alien":
 		return
 	var past: Vector2 = player.global_position
 	if not _history.is_empty() and float(_history[0][0]) <= now - SHADOW_LAG + 0.02:

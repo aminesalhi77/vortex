@@ -6,7 +6,7 @@ extends SceneTree
 
 const TEST_SEED := 20260227
 const DT := 1.0 / 60.0
-const RACES := ["human", "hollin", "vessari", "murrow", "cindrel", "hushed"]
+const RACES := ["human", "dwarf", "elf", "orc", "demon", "alien"]
 const GENDERS := ["male", "female"]
 const CATS := ["hurt_light", "hurt_heavy", "death", "attack_light", "attack_heavy", "dodge", "land", "jump", "mine",
 	"level_up", "boss_taunt", "idle_breath", "idle_sigh"]
@@ -164,10 +164,10 @@ func _run() -> void:
 	var ld := func(set_id: String, c: String) -> float:
 		var st2: AudioStream = PlayerVoice.stream_for(PlayerVoice.file_for(set_id, c))
 		return st2.get_length() if st2 != null else 0.0
-	_check(ld.call("hollin_male", "death") > ld.call("cindrel_male", "death"),
-		"Hollin speaks slower than Cindrel (death %.2f s vs %.2f s)" % [ld.call("hollin_male", "death"), ld.call("cindrel_male", "death")])
-	_check(ld.call("hushed_female", "land") > ld.call("human_female", "land"),
-		"Hushed is delayed (land %.2f s vs Human %.2f s)" % [ld.call("hushed_female", "land"), ld.call("human_female", "land")])
+	_check(ld.call("dwarf_male", "death") > ld.call("demon_male", "death"),
+		"Dwarf speaks slower than Demon (death %.2f s vs %.2f s)" % [ld.call("dwarf_male", "death"), ld.call("demon_male", "death")])
+	_check(ld.call("alien_female", "land") > ld.call("human_female", "land"),
+		"Alien is delayed (land %.2f s vs Human %.2f s)" % [ld.call("alien_female", "land"), ld.call("human_female", "land")])
 
 	print("-- the Voice node")
 	_voice = _player.get_node_or_null("Voice") as PlayerVoice
@@ -181,11 +181,11 @@ func _run() -> void:
 	var ch: Dictionary = (_player.get("character") as Dictionary).duplicate(true)
 	var stats_before: Dictionary = (_player.get("stats") as PlayerStats).values.duplicate()
 	var c2: Dictionary = ch.duplicate(true)
-	c2["race"] = "hushed"
+	c2["race"] = "alien"
 	(c2["appearance"] as Dictionary)["gender"] = "female"
 	_player.set("character", c2)
 	_voice.refresh_set()
-	_check(_voice.voice_set == "hushed_female", "a Hushed female character -> hushed_female voice set")
+	_check(_voice.voice_set == "alien_female", "a Alien female character -> alien_female voice set")
 	_player.set("character", ch)
 	_voice.refresh_set()
 	_voice.deterministic = true
@@ -420,16 +420,16 @@ func _run() -> void:
 	var host := Control.new()
 	root.add_child(host)
 	n0 = _n()
-	var ok_prev: bool = PlayerVoice.preview(host, "vessari", "female")
+	var ok_prev: bool = PlayerVoice.preview(host, "elf", "female")
 	var last: Dictionary = PlayerVoice.history.back()
-	_check(ok_prev and str(last["set"]) == "vessari_female" and host.get_node_or_null("VoicePreview") != null,
+	_check(ok_prev and str(last["set"]) == "elf_female" and host.get_node_or_null("VoicePreview") != null,
 		"PlayerVoice.preview(owner, race, gender) plays that race's sample")
 	var scr: Control = (load("res://scenes/ui/character_select.tscn") as PackedScene).instantiate()
 	host.add_child(scr)
 	scr.call("set_gender", "female")
-	scr.call("select_race", "cindrel", true)
+	scr.call("select_race", "demon", true)
 	last = PlayerVoice.history.back()
-	_check(str(last["set"]) == "cindrel_female", "creation screen: clicking a race plays its voice (%s)" % last["set"])
+	_check(str(last["set"]) == "demon_female", "creation screen: clicking a race plays its voice (%s)" % last["set"])
 	var amb: AudioStreamPlayer = scr.get_node_or_null("Ambience") as AudioStreamPlayer
 	_check(amb != null and amb.stream is AudioStreamOggVorbis and (amb.stream as AudioStreamOggVorbis).loop
 		and amb.stream.get_length() > 10.0, "creation screen: a looping ambience bed (hum, drips, breath)")

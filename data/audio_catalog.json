@@ -1027,7 +1027,7 @@
    "bus": "SFX",
    "volume_db": -14,
    "pitch_jitter": 0.05,
-   "when": "Hollin Grainsense: ore glints nearby"
+   "when": "Dwarf Grainsense: ore glints nearby"
   },
   "well_hum": {
    "files": [

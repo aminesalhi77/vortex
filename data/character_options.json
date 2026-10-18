@@ -91,59 +91,59 @@
      "human_freckled",
      "human_weathered"
     ],
-    "hollin": [
-     "hollin_seamed",
-     "hollin_veined",
-     "hollin_pitted"
+    "dwarf": [
+     "dwarf_seamed",
+     "dwarf_veined",
+     "dwarf_pitted"
     ],
-    "vessari": [
-     "vessari_clear",
-     "vessari_faceted",
-     "vessari_clouded"
+    "elf": [
+     "elf_clear",
+     "elf_faceted",
+     "elf_clouded"
     ],
-    "murrow": [
-     "murrow_threaded",
-     "murrow_spotted",
-     "murrow_mottled"
+    "orc": [
+     "orc_threaded",
+     "orc_spotted",
+     "orc_mottled"
     ],
-    "cindrel": [
-     "cindrel_cracked",
-     "cindrel_ash_scaled",
-     "cindrel_ember_freckles"
+    "demon": [
+     "demon_cracked",
+     "demon_ash_scaled",
+     "demon_ember_freckles"
     ],
-    "hushed": [
-     "hushed_ink_veined",
-     "hushed_clear_pale",
-     "hushed_hollow_shadows"
+    "alien": [
+     "alien_ink_veined",
+     "alien_clear_pale",
+     "alien_hollow_shadows"
     ]
    },
    "color": "pattern_color",
    "glows": [
-    "hollin_veined",
-    "vessari_faceted",
-    "murrow_spotted",
-    "cindrel_cracked",
-    "cindrel_ember_freckles"
+    "dwarf_veined",
+    "elf_faceted",
+    "orc_spotted",
+    "demon_cracked",
+    "demon_ember_freckles"
    ],
    "names": {
     "human_clear": "clear",
     "human_freckled": "freckled",
     "human_weathered": "weathered",
-    "hollin_seamed": "seamed (crack lines)",
-    "hollin_veined": "veined (mineral flecks that glint)",
-    "hollin_pitted": "pitted",
-    "vessari_clear": "clear",
-    "vessari_faceted": "faceted (geometric light planes, glow)",
-    "vessari_clouded": "clouded (milky inclusions)",
-    "murrow_threaded": "threaded (mycelium lines)",
-    "murrow_spotted": "spotted (glowing spore spots)",
-    "murrow_mottled": "mottled",
-    "cindrel_cracked": "cracked (glowing cracks)",
-    "cindrel_ash_scaled": "ash-scaled",
-    "cindrel_ember_freckles": "smooth basalt with ember freckles",
-    "hushed_ink_veined": "ink-veined",
-    "hushed_clear_pale": "clear pale",
-    "hushed_hollow_shadows": "hollow shadows"
+    "dwarf_seamed": "seamed (crack lines)",
+    "dwarf_veined": "veined (mineral flecks that glint)",
+    "dwarf_pitted": "pitted",
+    "elf_clear": "clear",
+    "elf_faceted": "faceted (geometric light planes, glow)",
+    "elf_clouded": "clouded (milky inclusions)",
+    "orc_threaded": "threaded (mycelium lines)",
+    "orc_spotted": "spotted (glowing spore spots)",
+    "orc_mottled": "mottled",
+    "demon_cracked": "cracked (glowing cracks)",
+    "demon_ash_scaled": "ash-scaled",
+    "demon_ember_freckles": "smooth basalt with ember freckles",
+    "alien_ink_veined": "ink-veined",
+    "alien_clear_pale": "clear pale",
+    "alien_hollow_shadows": "hollow shadows"
    },
    "layers": [
     "BodyLower",
@@ -174,74 +174,74 @@
       "human_f_long"
      ]
     },
-    "hollin": {
+    "dwarf": {
      "male": [
-      "hollin_m_heavy_brow",
-      "hollin_m_blocky",
-      "hollin_m_rounded",
-      "hollin_m_crag"
+      "dwarf_m_heavy_brow",
+      "dwarf_m_blocky",
+      "dwarf_m_rounded",
+      "dwarf_m_crag"
      ],
      "female": [
-      "hollin_f_heavy_brow",
-      "hollin_f_blocky",
-      "hollin_f_rounded",
-      "hollin_f_crag"
+      "dwarf_f_heavy_brow",
+      "dwarf_f_blocky",
+      "dwarf_f_rounded",
+      "dwarf_f_crag"
      ]
     },
-    "vessari": {
+    "elf": {
      "male": [
-      "vessari_m_narrow",
-      "vessari_m_heart",
-      "vessari_m_angular",
-      "vessari_m_long"
+      "elf_m_narrow",
+      "elf_m_heart",
+      "elf_m_angular",
+      "elf_m_long"
      ],
      "female": [
-      "vessari_f_narrow",
-      "vessari_f_heart",
-      "vessari_f_angular",
-      "vessari_f_long"
+      "elf_f_narrow",
+      "elf_f_heart",
+      "elf_f_angular",
+      "elf_f_long"
      ]
     },
-    "murrow": {
+    "orc": {
      "male": [
-      "murrow_m_round",
-      "murrow_m_bulb",
-      "murrow_m_gaunt",
-      "murrow_m_wide"
+      "orc_m_round",
+      "orc_m_bulb",
+      "orc_m_gaunt",
+      "orc_m_wide"
      ],
      "female": [
-      "murrow_f_round",
-      "murrow_f_bulb",
-      "murrow_f_gaunt",
-      "murrow_f_wide"
+      "orc_f_round",
+      "orc_f_bulb",
+      "orc_f_gaunt",
+      "orc_f_wide"
      ]
     },
-    "cindrel": {
+    "demon": {
      "male": [
-      "cindrel_m_angular",
-      "cindrel_m_square",
-      "cindrel_m_hawk",
-      "cindrel_m_long"
+      "demon_m_angular",
+      "demon_m_square",
+      "demon_m_hawk",
+      "demon_m_long"
      ],
      "female": [
-      "cindrel_f_angular",
-      "cindrel_f_square",
-      "cindrel_f_hawk",
-      "cindrel_f_long"
+      "demon_f_angular",
+      "demon_f_square",
+      "demon_f_hawk",
+      "demon_f_long"
      ]
     },
-    "hushed": {
+    "alien": {
      "male": [
-      "hushed_m_gaunt",
-      "hushed_m_oval",
-      "hushed_m_narrow",
-      "hushed_m_soft"
+      "alien_m_gaunt",
+      "alien_m_oval",
+      "alien_m_narrow",
+      "alien_m_soft"
      ],
      "female": [
-      "hushed_f_gaunt",
-      "hushed_f_oval",
-      "hushed_f_narrow",
-      "hushed_f_soft"
+      "alien_f_gaunt",
+      "alien_f_oval",
+      "alien_f_narrow",
+      "alien_f_soft"
      ]
     }
    },
@@ -262,35 +262,35 @@
      "human_lobed",
      "human_notched"
     ],
-    "hollin": [
-     "hollin_blunt",
-     "hollin_ridged",
-     "hollin_studded",
-     "hollin_broad"
+    "dwarf": [
+     "dwarf_blunt",
+     "dwarf_ridged",
+     "dwarf_studded",
+     "dwarf_broad"
     ],
-    "vessari": [
-     "vessari_shard_short",
-     "vessari_shard_long",
-     "vessari_shard_swept",
-     "vessari_shard_split"
+    "elf": [
+     "elf_shard_short",
+     "elf_shard_long",
+     "elf_shard_swept",
+     "elf_shard_split"
     ],
-    "murrow": [
-     "murrow_frill_short",
-     "murrow_frill_long",
-     "murrow_torn",
-     "murrow_double"
+    "orc": [
+     "orc_frill_short",
+     "orc_frill_long",
+     "orc_torn",
+     "orc_double"
     ],
-    "cindrel": [
-     "cindrel_swept_short",
-     "cindrel_swept_long",
-     "cindrel_split",
-     "cindrel_hooked"
+    "demon": [
+     "demon_swept_short",
+     "demon_swept_long",
+     "demon_split",
+     "demon_hooked"
     ],
-    "hushed": [
-     "hushed_round_small",
-     "hushed_round_large",
-     "hushed_lobed",
-     "hushed_notched"
+    "alien": [
+     "alien_round_small",
+     "alien_round_large",
+     "alien_lobed",
+     "alien_notched"
     ]
    },
    "layers": [
@@ -306,122 +306,122 @@
    "race_specific": true,
    "per_race": {
     "human": [],
-    "hollin": [
-     "hollin_crag_brow",
-     "hollin_temple_stones",
-     "hollin_ore_studs"
+    "dwarf": [
+     "dwarf_crag_brow",
+     "dwarf_temple_stones",
+     "dwarf_ore_studs"
     ],
-    "vessari": [
-     "vessari_shard_crown",
-     "vessari_shoulder_shards",
-     "vessari_brow_shard"
+    "elf": [
+     "elf_shard_crown",
+     "elf_shoulder_shards",
+     "elf_brow_shard"
     ],
-    "murrow": [
-     "murrow_gill_crown",
-     "murrow_spore_lights",
-     "murrow_shelf_fungus"
+    "orc": [
+     "orc_gill_crown",
+     "orc_spore_lights",
+     "orc_shelf_fungus"
     ],
-    "cindrel": [
-     "cindrel_short_horns",
-     "cindrel_swept_horns",
-     "cindrel_ember_crest"
+    "demon": [
+     "demon_short_horns",
+     "demon_swept_horns",
+     "demon_ember_crest"
     ],
-    "hushed": [
-     "hushed_ink_mask",
-     "hushed_hollow_eyes",
-     "hushed_veil_mark"
+    "alien": [
+     "alien_ink_mask",
+     "alien_hollow_eyes",
+     "alien_veil_mark"
     ]
    },
    "color": "feature_color",
    "names": {
-    "hollin_crag_brow": "crag-brow ridge",
-    "hollin_temple_stones": "temple stones",
-    "hollin_ore_studs": "knuckle ore-studs",
-    "vessari_shard_crown": "shard crown",
-    "vessari_shoulder_shards": "shoulder shards",
-    "vessari_brow_shard": "single brow shard",
-    "murrow_gill_crown": "gill crown",
-    "murrow_spore_lights": "spore lights",
-    "murrow_shelf_fungus": "temple shelf-fungus",
-    "cindrel_short_horns": "short horns",
-    "cindrel_swept_horns": "swept horns",
-    "cindrel_ember_crest": "ember crest",
-    "hushed_ink_mask": "ink mask",
-    "hushed_hollow_eyes": "hollow eyes",
-    "hushed_veil_mark": "veil-mark"
+    "dwarf_crag_brow": "crag-brow ridge",
+    "dwarf_temple_stones": "temple stones",
+    "dwarf_ore_studs": "knuckle ore-studs",
+    "elf_shard_crown": "shard crown",
+    "elf_shoulder_shards": "shoulder shards",
+    "elf_brow_shard": "single brow shard",
+    "orc_gill_crown": "gill crown",
+    "orc_spore_lights": "spore lights",
+    "orc_shelf_fungus": "temple shelf-fungus",
+    "demon_short_horns": "short horns",
+    "demon_swept_horns": "swept horns",
+    "demon_ember_crest": "ember crest",
+    "alien_ink_mask": "ink mask",
+    "alien_hollow_eyes": "hollow eyes",
+    "alien_veil_mark": "veil-mark"
    },
    "anchors": {
-    "hollin_crag_brow": {
+    "dwarf_crag_brow": {
      "anchor": "head",
      "back": false,
      "glow": false
     },
-    "hollin_temple_stones": {
+    "dwarf_temple_stones": {
      "anchor": "head",
      "back": true,
      "glow": false
     },
-    "hollin_ore_studs": {
+    "dwarf_ore_studs": {
      "anchor": "hand",
      "back": false,
      "glow": true
     },
-    "vessari_shard_crown": {
+    "elf_shard_crown": {
      "anchor": "head",
      "back": true,
      "glow": true
     },
-    "vessari_shoulder_shards": {
+    "elf_shoulder_shards": {
      "anchor": "back",
      "back": false,
      "glow": true
     },
-    "vessari_brow_shard": {
+    "elf_brow_shard": {
      "anchor": "head",
      "back": false,
      "glow": true
     },
-    "murrow_gill_crown": {
+    "orc_gill_crown": {
      "anchor": "head",
      "back": true,
      "glow": false
     },
-    "murrow_spore_lights": {
+    "orc_spore_lights": {
      "anchor": "head",
      "back": false,
      "glow": true
     },
-    "murrow_shelf_fungus": {
+    "orc_shelf_fungus": {
      "anchor": "head",
      "back": true,
      "glow": false
     },
-    "cindrel_short_horns": {
+    "demon_short_horns": {
      "anchor": "head",
      "back": true,
      "glow": false
     },
-    "cindrel_swept_horns": {
+    "demon_swept_horns": {
      "anchor": "head",
      "back": true,
      "glow": false
     },
-    "cindrel_ember_crest": {
+    "demon_ember_crest": {
      "anchor": "head",
      "back": false,
      "glow": true
     },
-    "hushed_ink_mask": {
+    "alien_ink_mask": {
      "anchor": "head",
      "back": false,
      "glow": false
     },
-    "hushed_hollow_eyes": {
+    "alien_hollow_eyes": {
      "anchor": "head",
      "back": false,
      "glow": false
     },
-    "hushed_veil_mark": {
+    "alien_veil_mark": {
      "anchor": "head",
      "back": false,
      "glow": false
@@ -1102,55 +1102,55 @@
      "skin_human_dark_brown",
      "skin_human_deep"
     ],
-    "hollin": [
-     "skin_hollin_grey_ochre",
-     "skin_hollin_slate",
-     "skin_hollin_sandstone",
-     "skin_hollin_granite",
-     "skin_hollin_flint",
-     "skin_hollin_rust_stone",
-     "skin_hollin_chalk",
-     "skin_hollin_basalt_grey"
+    "dwarf": [
+     "skin_dwarf_grey_ochre",
+     "skin_dwarf_slate",
+     "skin_dwarf_sandstone",
+     "skin_dwarf_granite",
+     "skin_dwarf_flint",
+     "skin_dwarf_rust_stone",
+     "skin_dwarf_chalk",
+     "skin_dwarf_basalt_grey"
     ],
-    "vessari": [
-     "skin_vessari_frost",
-     "skin_vessari_lilac",
-     "skin_vessari_pale_cyan",
-     "skin_vessari_rose_quartz",
-     "skin_vessari_smoky_quartz",
-     "skin_vessari_amethyst",
-     "skin_vessari_aquamarine",
-     "skin_vessari_pearl"
+    "elf": [
+     "skin_elf_frost",
+     "skin_elf_lilac",
+     "skin_elf_pale_cyan",
+     "skin_elf_rose_quartz",
+     "skin_elf_smoky_quartz",
+     "skin_elf_amethyst",
+     "skin_elf_aquamarine",
+     "skin_elf_pearl"
     ],
-    "murrow": [
-     "skin_murrow_moss",
-     "skin_murrow_fawn",
-     "skin_murrow_mushroom_grey",
-     "skin_murrow_lichen",
-     "skin_murrow_olive_pale",
-     "skin_murrow_umber_pale",
-     "skin_murrow_lavender_grey",
-     "skin_murrow_spore_cream"
+    "orc": [
+     "skin_orc_moss",
+     "skin_orc_fawn",
+     "skin_orc_mushroom_grey",
+     "skin_orc_lichen",
+     "skin_orc_olive_pale",
+     "skin_orc_umber_pale",
+     "skin_orc_lavender_grey",
+     "skin_orc_spore_cream"
     ],
-    "cindrel": [
-     "skin_cindrel_basalt",
-     "skin_cindrel_charcoal",
-     "skin_cindrel_ash",
-     "skin_cindrel_iron_red",
-     "skin_cindrel_rust",
-     "skin_cindrel_obsidian_violet",
-     "skin_cindrel_ember_brown",
-     "skin_cindrel_slag"
+    "demon": [
+     "skin_demon_basalt",
+     "skin_demon_charcoal",
+     "skin_demon_ash",
+     "skin_demon_iron_red",
+     "skin_demon_rust",
+     "skin_demon_obsidian_violet",
+     "skin_demon_ember_brown",
+     "skin_demon_slag"
     ],
-    "hushed": [
-     "skin_hushed_pale_ash",
-     "skin_hushed_bone",
-     "skin_hushed_grey_blue",
-     "skin_hushed_moon",
-     "skin_hushed_dusk_lilac",
-     "skin_hushed_smoke",
-     "skin_hushed_pale_slate",
-     "skin_hushed_paper"
+    "alien": [
+     "skin_alien_pale_ash",
+     "skin_alien_bone",
+     "skin_alien_grey_blue",
+     "skin_alien_moon",
+     "skin_alien_dusk_lilac",
+     "skin_alien_smoke",
+     "skin_alien_pale_slate",
+     "skin_alien_paper"
     ]
    },
    "slot": "skin",
@@ -1168,35 +1168,35 @@
      "pat_human_umber",
      "pat_human_sand"
     ],
-    "hollin": [
-     "pat_hollin_gold",
-     "pat_hollin_quartz",
-     "pat_hollin_copper",
-     "pat_hollin_iron"
+    "dwarf": [
+     "pat_dwarf_gold",
+     "pat_dwarf_quartz",
+     "pat_dwarf_copper",
+     "pat_dwarf_iron"
     ],
-    "vessari": [
-     "pat_vessari_prism",
-     "pat_vessari_milk",
-     "pat_vessari_violet",
-     "pat_vessari_teal"
+    "elf": [
+     "pat_elf_prism",
+     "pat_elf_milk",
+     "pat_elf_violet",
+     "pat_elf_teal"
     ],
-    "murrow": [
-     "pat_murrow_spore",
-     "pat_murrow_cream",
-     "pat_murrow_teal",
-     "pat_murrow_violet"
+    "orc": [
+     "pat_orc_spore",
+     "pat_orc_cream",
+     "pat_orc_teal",
+     "pat_orc_violet"
     ],
-    "cindrel": [
-     "pat_cindrel_ember",
-     "pat_cindrel_gold",
-     "pat_cindrel_white_hot",
-     "pat_cindrel_violet"
+    "demon": [
+     "pat_demon_ember",
+     "pat_demon_gold",
+     "pat_demon_white_hot",
+     "pat_demon_violet"
     ],
-    "hushed": [
-     "pat_hushed_ink",
-     "pat_hushed_violet",
-     "pat_hushed_teal",
-     "pat_hushed_ash"
+    "alien": [
+     "pat_alien_ink",
+     "pat_alien_violet",
+     "pat_alien_teal",
+     "pat_alien_ash"
     ]
    },
    "slot": "pattern",
@@ -1209,35 +1209,35 @@
    "race_specific": true,
    "per_race": {
     "human": [],
-    "hollin": [
-     "feat_hollin_iron",
-     "feat_hollin_quartz",
-     "feat_hollin_copper",
-     "feat_hollin_jade"
+    "dwarf": [
+     "feat_dwarf_iron",
+     "feat_dwarf_quartz",
+     "feat_dwarf_copper",
+     "feat_dwarf_jade"
     ],
-    "vessari": [
-     "feat_vessari_frost",
-     "feat_vessari_rose",
-     "feat_vessari_violet",
-     "feat_vessari_gold"
+    "elf": [
+     "feat_elf_frost",
+     "feat_elf_rose",
+     "feat_elf_violet",
+     "feat_elf_gold"
     ],
-    "murrow": [
-     "feat_murrow_spore",
-     "feat_murrow_cream",
-     "feat_murrow_rust",
-     "feat_murrow_teal"
+    "orc": [
+     "feat_orc_spore",
+     "feat_orc_cream",
+     "feat_orc_rust",
+     "feat_orc_teal"
     ],
-    "cindrel": [
-     "feat_cindrel_bone",
-     "feat_cindrel_obsidian",
-     "feat_cindrel_ember",
-     "feat_cindrel_brass"
+    "demon": [
+     "feat_demon_bone",
+     "feat_demon_obsidian",
+     "feat_demon_ember",
+     "feat_demon_brass"
     ],
-    "hushed": [
-     "feat_hushed_ink",
-     "feat_hushed_violet",
-     "feat_hushed_ash",
-     "feat_hushed_teal"
+    "alien": [
+     "feat_alien_ink",
+     "feat_alien_violet",
+     "feat_alien_ash",
+     "feat_alien_teal"
     ]
    },
    "slot": "feature",
@@ -1257,25 +1257,25 @@
    ],
    "race_only": {
     "human": [],
-    "hollin": [
-     "eye_hollin_flint",
-     "eye_hollin_ochre"
+    "dwarf": [
+     "eye_dwarf_flint",
+     "eye_dwarf_ochre"
     ],
-    "vessari": [
-     "eye_vessari_prism",
-     "eye_vessari_violet"
+    "elf": [
+     "eye_elf_prism",
+     "eye_elf_violet"
     ],
-    "murrow": [
-     "eye_murrow_spore_orange",
-     "eye_murrow_moss"
+    "orc": [
+     "eye_orc_spore_orange",
+     "eye_orc_moss"
     ],
-    "cindrel": [
-     "eye_cindrel_ember",
-     "eye_cindrel_gold"
+    "demon": [
+     "eye_demon_ember",
+     "eye_demon_gold"
     ],
-    "hushed": [
-     "eye_hushed_void",
-     "eye_hushed_ash"
+    "alien": [
+     "eye_alien_void",
+     "eye_alien_ash"
     ]
    },
    "slot": "iris",
@@ -1353,25 +1353,25 @@
    ],
    "race_only": {
     "human": [],
-    "hollin": [
-     "hair_hollin_slate",
-     "hair_hollin_dust_white"
+    "dwarf": [
+     "hair_dwarf_slate",
+     "hair_dwarf_dust_white"
     ],
-    "vessari": [
-     "hair_vessari_pale_cyan",
-     "hair_vessari_lilac"
+    "elf": [
+     "hair_elf_pale_cyan",
+     "hair_elf_lilac"
     ],
-    "murrow": [
-     "hair_murrow_moss",
-     "hair_murrow_fawn"
+    "orc": [
+     "hair_orc_moss",
+     "hair_orc_fawn"
     ],
-    "cindrel": [
-     "hair_cindrel_char",
-     "hair_cindrel_ember_red"
+    "demon": [
+     "hair_demon_char",
+     "hair_demon_ember_red"
     ],
-    "hushed": [
-     "hair_hushed_ink",
-     "hair_hushed_white"
+    "alien": [
+     "hair_alien_ink",
+     "hair_alien_white"
     ]
    },
    "slot": "hair",

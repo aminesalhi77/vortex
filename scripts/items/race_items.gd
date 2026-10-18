@@ -6,11 +6,11 @@ extends RefCounted
 # ============================================================
 # 15_character_creation.md §1.3 "Starting item"; brief §13.
 #   Human    nothing
-#   Hollin   15 Torches (already an item)
-#   Vessari  Tuning Shard  - held or carried: crystal ore within 8 tiles pulses (RaceEffects)
-#   Murrow   5 Mendcaps    - use: +20 life over 5 s (needs task 11A's Health to heal)
-#   Cindrel  Ember Flask   - held: a light (+35% light radius), works underwater
-#   Hushed   Hum-Stone     - held: an arrow points to the nearest Well (the spawn until Wells exist)
+#   Dwarf   15 Torches (already an item)
+#   Elf  Tuning Shard  - held or carried: crystal ore within 8 tiles pulses (RaceEffects)
+#   Orc   5 Mendcaps    - use: +20 life over 5 s (needs task 11A's Health to heal)
+#   Demon  Ember Flask   - held: a light (+35% light radius), works underwater
+#   Alien   Hum-Stone     - held: an arrow points to the nearest Well (the spawn until Wells exist)
 #
 # grant_once(player): adds the race's item on the first world load only. The flag
 # lives on the player (`starting_items_given`) so task 07's save keeps it.
