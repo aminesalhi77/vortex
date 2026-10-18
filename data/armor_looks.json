@@ -1,0 +1,307 @@
+{
+ "format": "vortex.armor_looks",
+ "version": 1,
+ "doc": "SB pack task SB-03b. How armor LOOKS on the HD characters (stats, set bonuses and icons are unchanged). Each set uses the look of its class x style (the same 4 x 5 grid the old overlays used: warrior_0 .. summoner_4), recoloured with the set's own icon colours. A look is an OUTFIT generated like the clothing outfits: body sheets 'armor_<class>_<style>' for every race x gender, plus its helmet in the headwear sheets. Missing art falls back: armor_<class>_<style> -> armor_<class>_0 -> the character's own outfit recoloured. special_sets may get a unique look later (unique_<set_id>), with the same fallback. Looks follow the game's own armor icons (assets/items/<set>_<piece>.png); art/armor_refs/<look>.png shows the 4 icons of each look to attach to the prompt.",
+ "looks": {
+  "warrior_0": {
+   "name": "Kettle Plate",
+   "desc": "polished plate armor: rounded breastplate with big rounded pauldrons, brown leather belt, segmented plate greaves, heavy plate boots",
+   "helmet": "kettle helmet: round dome with a wide flat brim and a dark face gap",
+   "reference": "cline_tasks/starbound_pack/art/armor_refs/warrior_0.png"
+  },
+  "warrior_1": {
+   "name": "Dome Plate",
+   "desc": "polished plate armor: rounded breastplate with big rounded pauldrons, brown leather belt, segmented plate greaves, heavy plate boots",
+   "helmet": "closed onion-dome helm with a small spike on top and a narrow eye slit",
+   "reference": "cline_tasks/starbound_pack/art/armor_refs/warrior_1.png"
+  },
+  "warrior_2": {
+   "name": "Spiked Plate",
+   "desc": "plate armor with spiked pauldrons and a red gem set in the breastplate, plate greaves, plate boots with spurs",
+   "helmet": "horned great helm with two curved horns and a red gem on the brow",
+   "reference": "cline_tasks/starbound_pack/art/armor_refs/warrior_2.png"
+  },
+  "warrior_3": {
+   "name": "Harness Plate",
+   "desc": "plate armor with crossed brown leather straps over the chest, pauldrons, a chainmail skirt over plate greaves, heavy plate boots",
+   "helmet": "winged helm with small spikes and a dark visor",
+   "reference": "cline_tasks/starbound_pack/art/armor_refs/warrior_3.png"
+  },
+  "warrior_4": {
+   "name": "Knight Plate",
+   "desc": "smooth knight plate armor with layered pauldrons, plate greaves, heavy plate boots",
+   "helmet": "round knight helm with a grille visor",
+   "reference": "cline_tasks/starbound_pack/art/armor_refs/warrior_4.png"
+  },
+  "ranger_0": {
+   "name": "Feathered Hunter",
+   "desc": "brown leather vest with a diagonal strap and a quiver on the back, brown trousers with green knee patches, leather boots with green cuffs",
+   "helmet": "wide-brimmed brown leather hat with a green feather",
+   "reference": "cline_tasks/starbound_pack/art/armor_refs/ranger_0.png"
+  },
+  "ranger_1": {
+   "name": "Hooded Hunter",
+   "desc": "brown leather vest with a diagonal strap and a green orb charm, brown trousers with green knee patches, leather boots with green cuffs",
+   "helmet": "brown hood with a dark shadowed face opening",
+   "reference": "cline_tasks/starbound_pack/art/armor_refs/ranger_1.png"
+  },
+  "ranger_2": {
+   "name": "Green-Sleeved Hunter",
+   "desc": "brown leather jacket with green sleeves, a diagonal strap and a quiver, brown trousers with green knees, leather boots with green cuffs",
+   "helmet": "brown hood with green lining and a feather",
+   "reference": "cline_tasks/starbound_pack/art/armor_refs/ranger_2.png"
+  },
+  "ranger_3": {
+   "name": "Strapped Hunter",
+   "desc": "leather vest with a green collar and crossed straps, green trousers with brown panels, leather boots with green cuffs",
+   "helmet": "wide-brimmed hat with a green feather",
+   "reference": "cline_tasks/starbound_pack/art/armor_refs/ranger_3.png"
+  },
+  "ranger_4": {
+   "name": "Woven Hunter",
+   "desc": "woven netted leather chest piece with a quiver, brown trousers wrapped with green bands, laced leather boots",
+   "helmet": "green hood with two leaf-shaped points like ears and a dark face opening",
+   "reference": "cline_tasks/starbound_pack/art/armor_refs/ranger_4.png"
+  },
+  "mage_0": {
+   "name": "Pointed-Hat Robe",
+   "desc": "long mage robe with a gem at the collar and wide sleeves, matching trousers, curled-toe slippers",
+   "helmet": "tall pointed wizard hat with a bent tip",
+   "reference": "cline_tasks/starbound_pack/art/armor_refs/mage_0.png"
+  },
+  "mage_1": {
+   "name": "Hooded Robe",
+   "desc": "buttoned robe coat with a high collar, matching trousers, curled-toe slippers",
+   "helmet": "deep hood with a dark shadowed face",
+   "reference": "cline_tasks/starbound_pack/art/armor_refs/mage_1.png"
+  },
+  "mage_2": {
+   "name": "Gem-Crowned Robe",
+   "desc": "robe with a fur collar and a red gem, red gem studs down the front, trousers with gem studs, slippers with a red gem",
+   "helmet": "deep hood with a crown of red gems",
+   "reference": "cline_tasks/starbound_pack/art/armor_refs/mage_2.png"
+  },
+  "mage_3": {
+   "name": "Scholar Coat",
+   "desc": "long buttoned coat with a high collar, a robe skirt, tall boots",
+   "helmet": "wide-brimmed hat with a quill feather",
+   "reference": "cline_tasks/starbound_pack/art/armor_refs/mage_3.png"
+  },
+  "mage_4": {
+   "name": "Laced Robe",
+   "desc": "robe with a laced front panel, crossed laced trousers, laced slippers",
+   "helmet": "small pointed hat with a green gem",
+   "reference": "cline_tasks/starbound_pack/art/armor_refs/mage_4.png"
+  },
+  "summoner_0": {
+   "name": "Ribcage Tabard",
+   "desc": "dark tabard painted with a white ribcage, tattered hem, trousers banded with bone-white straps, strapped boots",
+   "helmet": "hood with a white skull face",
+   "reference": "cline_tasks/starbound_pack/art/armor_refs/summoner_0.png"
+  },
+  "summoner_1": {
+   "name": "Horned Ribcage",
+   "desc": "ribcage tabard with a green gem, tattered hem, bone-strapped trousers, strapped boots",
+   "helmet": "horned skull helm",
+   "reference": "cline_tasks/starbound_pack/art/armor_refs/summoner_1.png"
+  },
+  "summoner_2": {
+   "name": "Skull Lord",
+   "desc": "ribcage robe with small skulls on the shoulders and a green gem, tattered hem, bone-strapped trousers, strapped boots",
+   "helmet": "horned skull mask with a tattered veil",
+   "reference": "cline_tasks/starbound_pack/art/armor_refs/summoner_2.png"
+  },
+  "summoner_3": {
+   "name": "Plague Herald",
+   "desc": "ribcage tabard hanging from a wooden yoke across the shoulders, plain skirt, strapped boots",
+   "helmet": "plague-doctor beak mask with a hood",
+   "reference": "cline_tasks/starbound_pack/art/armor_refs/summoner_3.png"
+  },
+  "summoner_4": {
+   "name": "Occult Robe",
+   "desc": "robe with a fur collar and a glowing occult sigil on the chest, dark trousers, strapped boots",
+   "helmet": "hood with a glowing eye sigil",
+   "reference": "cline_tasks/starbound_pack/art/armor_refs/summoner_4.png"
+  }
+ },
+ "set_look": {
+  "berserkers_harness": "warrior_0",
+  "vanguards_bulwark": "warrior_1",
+  "pit_fighters_rig": "warrior_3",
+  "battleworn_leathers": "warrior_4",
+  "ironclad_guard": "warrior_0",
+  "warlords_legacy": "warrior_1",
+  "forge_scarred_plate": "warrior_2",
+  "throne_bound_armor": "warrior_3",
+  "blackguards_chitin": "warrior_4",
+  "silver_warden": "warrior_0",
+  "gladiators_glory": "warrior_1",
+  "spartan_discipline": "warrior_2",
+  "runeplate_guard": "warrior_3",
+  "banner_bearers_harness": "warrior_4",
+  "grove_warden_bark": "warrior_0",
+  "stonebound_colossus": "warrior_1",
+  "bladesingers_coat": "warrior_2",
+  "warcallers_mantle": "warrior_3",
+  "embered_forgeplate": "warrior_4",
+  "chained_titan": "warrior_0",
+  "colossus_shell": "warrior_1",
+  "siegebreaker_plate": "warrior_2",
+  "pyre_knight_armor": "warrior_3",
+  "ashen_guard_harness": "warrior_4",
+  "void_chained_warlord": "warrior_0",
+  "ironhold_eternal": "warrior_1",
+  "deep_wardens_shell": "warrior_2",
+  "stone_pact_armor": "warrior_3",
+  "warlords_chosen": "warrior_4",
+  "the_ninth_city": "warrior_2",
+  "scholars_patience": "mage_0",
+  "ink_stained_robes": "mage_1",
+  "apprentices_first_set": "mage_3",
+  "winterkin_robes": "mage_4",
+  "arcanists_vestments": "mage_0",
+  "spellweavers_robes": "mage_1",
+  "frostbound_scholar": "mage_2",
+  "pyromancers_mantle": "mage_3",
+  "geomancers_coat": "mage_4",
+  "storm_callers_robe": "mage_0",
+  "runebinders_vestments": "mage_1",
+  "emberweavers_robes": "mage_2",
+  "prism_sages_robe": "mage_3",
+  "wellkeepers_vestments": "mage_4",
+  "bloomtenders_robe": "mage_0",
+  "wildheart_vestments": "mage_1",
+  "plaguebearers_coat": "mage_2",
+  "soulbound_mage": "mage_3",
+  "mirror_mage_armor": "mage_4",
+  "starcallers_mantle": "mage_0",
+  "deep_readers_robe": "mage_1",
+  "void_scholar_vestments": "mage_2",
+  "ink_sages_robe": "mage_3",
+  "chrono_fracture_armor": "mage_4",
+  "hymn_singers_robe": "mage_0",
+  "mouth_touched_vestments": "mage_1",
+  "star_woven_robe": "mage_2",
+  "chronomancers_loop": "mage_3",
+  "voidcallers_crown": "mage_4",
+  "unmade_robes": "mage_2",
+  "hush_hide_leathers": "ranger_0",
+  "trailwalkers_wrap": "ranger_1",
+  "hunters_first_kill": "ranger_3",
+  "moss_cloak_leathers": "ranger_4",
+  "deadeyes_focus": "ranger_0",
+  "falconers_harness": "ranger_1",
+  "rootbound_cloak": "ranger_2",
+  "thornes_wrap": "ranger_3",
+  "longshots_vest": "ranger_4",
+  "marksmans_coat": "ranger_0",
+  "beaststalkers_hide": "ranger_1",
+  "bramble_archers_vest": "ranger_2",
+  "windrunners_leathers": "ranger_3",
+  "ranger_captains_coat": "ranger_4",
+  "packleaders_pelts": "ranger_0",
+  "silentfoot_wraps": "ranger_1",
+  "trailblazers_kit": "ranger_2",
+  "warden_of_woods_vest": "ranger_3",
+  "pit_snipers_rig": "ranger_4",
+  "ash_walkers_cloak": "ranger_0",
+  "duskhunters_leathers": "ranger_1",
+  "throat_cutters_wrap": "ranger_2",
+  "windstep_coat": "ranger_3",
+  "deepsight_vest": "ranger_4",
+  "perfect_shot_focus": "ranger_0",
+  "ghoststep_cloak": "ranger_1",
+  "star_hunters_rig": "ranger_2",
+  "silent_watchers_mantle": "ranger_3",
+  "fang_armor": "ranger_4",
+  "well_forged_hunter": "ranger_2",
+  "bone_charm_robes": "summoner_0",
+  "whisper_bound_leathers": "summoner_1",
+  "hive_tenders_wrap": "summoner_3",
+  "rot_priests_robes": "summoner_4",
+  "necromancers_vestments": "summoner_0",
+  "beastmasters_hide": "summoner_1",
+  "sporebound_robes": "summoner_2",
+  "rootcallers_mantle": "summoner_3",
+  "bone_whisperers_coat": "summoner_4",
+  "ember_keepers_robes": "summoner_0",
+  "hive_mind_vestments": "summoner_1",
+  "wraithcallers_mantle": "summoner_2",
+  "runeswarm_robes": "summoner_3",
+  "chitterlords_mantle": "summoner_4",
+  "drowned_conductors_robes": "summoner_0",
+  "ash_shaman_vestments": "summoner_1",
+  "wisp_binders_coat": "summoner_2",
+  "fungal_lord_vestments": "summoner_3",
+  "throng_lord_armor": "summoner_4",
+  "swarm_callers_robes": "summoner_0",
+  "gate_keeper_vestments": "summoner_1",
+  "eggkeepers_wrap": "summoner_2",
+  "well_tenders_robes": "summoner_3",
+  "soulbound_summoner": "summoner_4",
+  "legions_crown": "summoner_0",
+  "titan_caller_armor": "summoner_1",
+  "choirs_heir_robes": "summoner_2",
+  "void_shepherd_vestments": "summoner_3",
+  "voidswarm_mantle": "summoner_4",
+  "the_return_robes": "summoner_2"
+ },
+ "special_sets": [
+  "void_chained_warlord",
+  "ironhold_eternal",
+  "deep_wardens_shell",
+  "stone_pact_armor",
+  "warlords_chosen",
+  "the_ninth_city",
+  "hymn_singers_robe",
+  "mouth_touched_vestments",
+  "star_woven_robe",
+  "chronomancers_loop",
+  "voidcallers_crown",
+  "unmade_robes",
+  "perfect_shot_focus",
+  "ghoststep_cloak",
+  "star_hunters_rig",
+  "silent_watchers_mantle",
+  "fang_armor",
+  "well_forged_hunter",
+  "legions_crown",
+  "titan_caller_armor",
+  "choirs_heir_robes",
+  "void_shepherd_vestments",
+  "voidswarm_mantle",
+  "the_return_robes"
+ ],
+ "recolor": {
+  "chest": {
+   "main": "cloth_main",
+   "accent": "cloth_trim"
+  },
+  "legs": {
+   "main": "cloth_bottom"
+  },
+  "boots": {
+   "main": "leather"
+  },
+  "helmet": {
+   "main": "metal",
+   "accent": "cloth_trim"
+  }
+ },
+ "helmet_hair_mode": {
+  "default": "hidden",
+  "partial": [
+   "warrior_0",
+   "ranger_0",
+   "ranger_3",
+   "mage_0",
+   "mage_3",
+   "mage_4"
+  ],
+  "doc": "partial = hat (short hair shows under it); hidden = hood / full helm"
+ },
+ "basic_armor": {
+  "doc": "Armor items that are not in a set (copper, iron, adamantite ... from items.json) use this look, recoloured with their own icon colours.",
+  "look": "warrior_0"
+ }
+}

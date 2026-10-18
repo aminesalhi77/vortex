@@ -1,0 +1,11 @@
+Vortex SB pack - how to install
+
+1. Commit or back up your project first.
+2. Extract this zip INTO your project's root folder (the folder with project.godot), merging folders.
+   It adds new files and replaces only one existing file: .clinerules (a new skill-doc row and a progress note).
+3. Open cline_tasks/starbound_pack/START_HERE.md, then give your agent the SB-00 prompt from
+   cline_tasks/starbound_pack/PROMPTS.md (one task per new chat, in order).
+4. For the character art: read cline_tasks/starbound_pack/ART_PROMPTS.md and start generating
+   the Human male sheets with an image AI; save them in art_src/generated/ and tell the agent "process new art".
+   Run task SB-01b (race rename: Dwarf, Elf, Orc, Demon, Alien) BEFORE generating art for the other races.
+   Armor: ART_PROMPTS.md section 10 + the reference cards in cline_tasks/starbound_pack/art/armor_refs/ (task SB-03b wires them in).

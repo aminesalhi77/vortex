@@ -1,0 +1,60 @@
+{
+ "format": "vortex.movement_feel",
+ "version": 1,
+ "doc": "SB pack task SB-05. Every movement number in one place (Starbound-like: you RUN by default, hold Walk to walk). Speeds px/s, accelerations px/s^2. Race and gear multiply move speed / jump through PlayerStats as before.",
+ "run_speed": 180.0,
+ "walk_speed": 100.0,
+ "ground_accel": 1500.0,
+ "ground_decel": 1900.0,
+ "turn_accel": 2600.0,
+ "air_accel": 950.0,
+ "air_decel": 420.0,
+ "gravity": 1350.0,
+ "max_fall": 760.0,
+ "fall_gravity_mult": 1.15,
+ "jump_speed": 370.0,
+ "jump_hold_time": 0.16,
+ "jump_hold_gravity_mult": 0.55,
+ "jump_release_gravity_mult": 1.9,
+ "coyote_time": 0.1,
+ "jump_buffer": 0.12,
+ "land_anim_fall_px": 40.0,
+ "hard_land_fall_px": 160.0,
+ "hard_land_shake": 0.15,
+ "hard_land_slow": 0.12,
+ "run_anim_speed": 140.0,
+ "anim_fps_reference": {
+  "walk": 100.0,
+  "run": 180.0,
+  "crawl": 50.0
+ },
+ "dust": {
+  "run_every_px": 22.0,
+  "jump": true,
+  "land": true,
+  "turn_skid_speed": 120.0
+ },
+ "crawl_speed_mult": 0.5,
+ "camera": {
+  "run_lookahead": 0.1,
+  "lookahead_max": 40.0
+ },
+ "dodge": {
+  "granted_by": "any equipped piece with stats.dash_distance > 0, or an item with grants_dodge: true",
+  "base_distance": 96.0,
+  "time": 0.32,
+  "iframes": 0.26,
+  "cooldown": 0.8,
+  "distance_bonus_stat": "dash_distance"
+ },
+ "checks": {
+  "max_jump_height_px": [
+   68.0,
+   80.0
+  ],
+  "tap_jump_height_px": [
+   20.0,
+   34.0
+  ]
+ }
+}

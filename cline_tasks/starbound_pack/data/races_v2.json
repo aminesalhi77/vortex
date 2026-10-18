@@ -1,0 +1,538 @@
+{
+ "format": "vortex.sb_races_v2",
+ "version": 1,
+ "doc": "SB pack task SB-01b. The new race identities. tools/rename_races.py renames the ids everywhere; this file then overwrites the text fields of data/races.json (and the race lines of data/player_speech.json). Stats, traits' mechanics, budgets, homes and starting items stay as they are, except the one Orc trait swap below.",
+ "rename": {
+  "hollin": "dwarf",
+  "vessari": "elf",
+  "murrow": "orc",
+  "cindrel": "demon",
+  "hushed": "alien"
+ },
+ "display": {
+  "Hollin": "Dwarf",
+  "Vessari": "Elf",
+  "Murrow": "Orc",
+  "Cindrel": "Demon",
+  "Hushed": "Alien"
+ },
+ "races": {
+  "human": {
+   "face": "soft oval face, medium jaw, small straight nose, two large expressive round eyes with a clear highlight, thin eyebrows, small mouth; friendly and curious",
+   "lore": [
+    "The surface folk of the nine cities, the ones who never went down. Curious, adaptable, unremarkable, and that is their strength. When the Wells opened, humans were the ones who chose to go down. They have no inherited memory of the Silence, only the hunger to know what happened to their ancestors.",
+    "For two hundred years the cities kept the Wells capped with stone and story. Every family on the surface has a name carved on a Well-rim: a great-great-somebody who climbed down with a lamp and a rope and never pulled on it again. When the hum started and the caps cracked, the curious ones packed.",
+    "Humans meet the other peoples as cousins who stayed too long in a strange house. Dwarves find them quick and careless; Elves remember their grandparents' names and say them aloud, which unsettles everyone; Orcs feed them; Demons test them; Aliens simply watch them, as if a human face might explain something. What humans fear is not the dark. It is finding out the expeditions went down on purpose, and knowing they would have gone too."
+   ]
+  },
+  "dwarf": {
+   "name": "Dwarf",
+   "plural": "Dwarves",
+   "tagline": "The mountain does not flinch.",
+   "lore_short": "The quarry folk who stayed below when the Wells sealed. Two hundred years of stone dust in their skin; they feel the grain of rock like a pulse.",
+   "lore": [
+    "The cities sent their best stonecutters down the Wells to quarry the pale rock the nine cities were built from. When the Silence fell, the Dwarves shored every arch by lamplight and stayed, because leaving meant digging up through a mountain that had stopped answering.",
+    "Two centuries later they are short, broad and patient, with stone dust pressed into their skin and beards braided with ore. They remember everything that was ever carved and nothing that was only said. Now the Wells are open, and they want to see whether the cities still stand on the stone their ancestors cut."
+   ],
+   "fear": "The sound a mountain makes before it moves.",
+   "wants": "To see whether the cities still stand on the stone their ancestors cut.",
+   "silhouette": "short, very broad, thick arms, big braided beard, slight forward lean",
+   "face": "wide square face, very heavy brow shadowing small deep-set eyes, big broad nose, ruddy cheeks with faint stone flecks, thick eyebrows, mouth mostly hidden by the beard; stern but warm",
+   "signature": {
+    "name": "Grain-pulse",
+    "text": "Ore glints pulse through nearby stone as they walk past."
+   },
+   "traits": {
+    "grainsense": {
+     "name": "Stonesense",
+     "text": "Stone has a grain, and you can feel it. Ore glints through the rock within 3 tiles, and you cut it faster than anyone alive."
+    },
+    "rooted": {
+     "name": "Rooted",
+     "text": "You do not move when struck. The mountain does not flinch."
+    },
+    "stonehide": {
+     "name": "Stonehide",
+     "text": "Two hundred years of dust, pressed into skin. Blades find it harder going than they expect."
+    },
+    "heavy": {
+     "name": "Heavy",
+     "text": "You were built to stand, not to leap. Every step lands like a dropped block."
+    },
+    "dense": {
+     "name": "Sinks Like Stone",
+     "text": "Water does not hold you up. It barely lets you through."
+    },
+    "dull_hum": {
+     "name": "Deaf to Magic",
+     "text": "The Wells' hum reaches you through a mountain's worth of stone. Magic comes slow and thin."
+    }
+   },
+   "lines": [
+    "The stone remembers me.",
+    "I can feel the fault line.",
+    "Two hundred years is one breath."
+   ],
+   "names": {
+    "style": "syllables",
+    "first": [
+     "Bra",
+     "Gri",
+     "Ko",
+     "Tam",
+     "Hul",
+     "Dur",
+     "Mor",
+     "Ska",
+     "Gra",
+     "Ol",
+     "Thra",
+     "Bo"
+    ],
+    "second": [
+     "nn",
+     "st",
+     "rk",
+     "mm",
+     "ld",
+     "gar",
+     "din",
+     "rim",
+     "bek",
+     "dun",
+     "grim",
+     "mund"
+    ]
+   }
+  },
+  "elf": {
+   "name": "Elf",
+   "plural": "Elves",
+   "tagline": "The song never ended.",
+   "lore_short": "The singers sent to sound the Crystal Caverns. Their last note froze into the crystal, and the crystal grew back into them.",
+   "lore": [
+    "The cities sent a choir down to sing into the dark and listen to what sang back. When the Silence fell their voices froze into the caverns, and the crystal grew back into their bodies. Their children are tall, slender and very still, with long pointed ears and eyes that glow like lit glass.",
+    "Elves remember every song, every name and every death. They do not remember why they went down. They want to find the note that answers theirs; they fear one clean break, and a voice two hundred years long going quiet."
+   ],
+   "fear": "One clean break, and a voice two hundred years long goes quiet.",
+   "wants": "To find the note that answers theirs.",
+   "silhouette": "tall, slender, long limbs, very long pointed ears, perfectly upright and still",
+   "face": "long narrow elegant face with a pointed chin, high cheekbones that catch light like glass, large almond-shaped eyes glowing pale violet, fine straight nose, thin arched eyebrows, small serene mouth, very long pointed ears; calm and otherworldly",
+   "signature": {
+    "name": "Held note",
+    "text": "Crystal shards drift into a slow orbit around them during a long idle."
+   },
+   "traits": {
+    "resonance": {
+     "name": "Resonance",
+     "text": "The note in you never stops. Mana gathers to it like dew on glass."
+    },
+    "inner_light": {
+     "name": "Inner Light",
+     "text": "You carry a little of the caverns' glow with you. The dark gives way a few steps further."
+    },
+    "prism_eye": {
+     "name": "Elf Eyes",
+     "text": "Light splits in your eyes and shows you the seams in things, and in things that want to kill you."
+    },
+    "brittle": {
+     "name": "Fragile",
+     "text": "Graceful is not the same as tough. What breaks you does not have to hit twice."
+    },
+    "echoing": {
+     "name": "Light Frame",
+     "text": "You weigh almost nothing. Blows send you flying."
+    }
+   },
+   "lines": [
+    "I can hear the crystal hum.",
+    "The song never ended.",
+    "I remember every name."
+   ],
+   "names": {
+    "style": "syllables",
+    "first": [
+     "Ae",
+     "Ly",
+     "Sil",
+     "Vae",
+     "Ith",
+     "Ela",
+     "Fae",
+     "Lir",
+     "Ny",
+     "Thal",
+     "Ea",
+     "Syl"
+    ],
+    "second": [
+     "rien",
+     "ssa",
+     "lune",
+     "theal",
+     "wyn",
+     "riel",
+     "andir",
+     "ith",
+     "ael",
+     "dra",
+     "vel",
+     "nor"
+    ]
+   }
+  },
+  "orc": {
+   "name": "Orc",
+   "plural": "Orcs",
+   "tagline": "Everything grows in the dark.",
+   "lore_short": "The gardeners of the Fungal Deeps. They ate what grew there, and it grew into them: green, huge and almost impossible to kill.",
+   "lore": [
+    "They were sent down to grow food for the deeper camps. When the Wells closed and the camps stopped calling, the gardeners ate their seed-stock, then the pale mushrooms that grew in the dark. Their children came out green-skinned, broad, tusked, and with bodies that knit themselves back together overnight.",
+    "Orcs look like a war and act like a kitchen: they feed everyone, first and without asking. They want the Deeps to be a place people visit rather than a place people end up. They fear fire, the way it keeps going, and, quietly, being hungry again."
+   ],
+   "fear": "Fire that keeps going. And, quietly, being hungry again.",
+   "wants": "For the Deeps to be a place people visit, not a place people end up.",
+   "silhouette": "big and heavy, very broad shoulders, long powerful arms, slight hunch",
+   "face": "broad heavy jaw with two lower tusks, flat wide nose, small fierce yellow-orange eyes under a thick brow ridge, short pointed ears, a few glowing spore freckles on the cheeks; looks fierce but grins kindly",
+   "signature": {
+    "name": "Sprouting",
+    "text": "Little mushrooms sprout at their feet when they stand still too long."
+   },
+   "traits": {
+    "mending_threads": {
+     "name": "Regeneration",
+     "text": "Something under your skin is always sewing. Wounds close while you watch."
+    },
+    "sporeblood": {
+     "name": "Iron Gut",
+     "text": "You grew up eating poison. The Deeps' toxins slide off you like rain."
+    },
+    "hardy": {
+     "name": "Thick Hide",
+     "text": "You were built to take a hit. You bend where others snap."
+    },
+    "kindling": {
+     "name": "Fear of Fire",
+     "text": "Fire remembers you. It burns twice as long, twice as hot."
+    },
+    "soft_hands": {
+     "name": "Thick Skull",
+     "text": "Spellwork slides off your skull like rain off a rock.",
+     "effect": "-40 max mana",
+     "mods": {
+      "add": {
+       "max_mana": -40
+      }
+     },
+     "budget_parts": [
+      [
+       "max_mana",
+       -2.0
+      ]
+     ],
+     "budget": -2.0
+    },
+    "dim_eyed": {
+     "name": "Dim-eyed",
+     "text": "Your eyes grew up by spore-light. Lamps never seem to reach quite as far for you."
+    }
+   },
+   "mechanics_change": {
+    "doc": "Soft Hands (-10% damage) becomes Thick Skull (-40 max mana): an orc that hits softly would feel wrong. Same budget (-2).",
+    "remove_pct": {
+     "damage": -0.1
+    },
+    "add_add": {
+     "max_mana": -40
+    }
+   },
+   "lines": [
+    "Everything grows in the dark.",
+    "Eat first. Fight after.",
+    "The rot knows me."
+   ],
+   "names": {
+    "style": "syllables",
+    "first": [
+     "Gro",
+     "Ug",
+     "Mak",
+     "Dra",
+     "Zug",
+     "Kro",
+     "Bor",
+     "Gna",
+     "Ur",
+     "Tuk",
+     "Rag",
+     "Sho"
+    ],
+    "second": [
+     "nak",
+     "gash",
+     "dur",
+     "thak",
+     "ra",
+     "mok",
+     "gul",
+     "bag",
+     "zul",
+     "rok",
+     "gar",
+     "na"
+    ]
+   }
+  },
+  "demon": {
+   "name": "Demon",
+   "plural": "Demons",
+   "tagline": "The forge still burns.",
+   "lore_short": "The smiths who kept the Wells' great fires burning. Ember-blood runs under their basalt skin, and horns grew from their heads like cooling slag.",
+   "lore": [
+    "The cities sent smiths to tend the great fires that drove the Wells' machinery, and when everything else stopped, the fires did not: the Demons would not let them. Two hundred years of forge-air turned their blood to slow embers, their skin to charcoal stone, and grew horns from their brows.",
+    "Their cracks glow brighter when they are angry, which is often. They give gifts loudly and take offence quickly, and both pass like weather. They want the world above to know who kept the fires burning while it slept. They fear water, and the ember that goes black and does not come back."
+   ],
+   "fear": "Water. The hiss of it, and the ember that goes black and does not come back.",
+   "wants": "For the world above to know who kept the fires burning.",
+   "silhouette": "angular, squared shoulders, heavy forearms, curved horns",
+   "face": "sharp angular face, strong jaw, hawk-like nose, narrow fierce eyes glowing ember-gold, thick angled eyebrows, glowing orange cracks running from the eyes down the cheeks, small fangs in a confident half-grin, curved horns from the brow",
+   "signature": {
+    "name": "Steam and sparks",
+    "text": "Ember sparks drift off them while they are in water."
+   },
+   "traits": {
+    "ember_blood": {
+     "name": "Hellfire Blood",
+     "text": "Your blood is slow fire. Flame cannot burn what is already burning, and lava is merely very warm."
+    },
+    "forge_temper": {
+     "name": "Forge Temper",
+     "text": "Two centuries of hammer-work in your shoulders. You hit like the anvil hits back."
+    },
+    "warm_glow": {
+     "name": "Ember Glow",
+     "text": "Your cracks shed a little light of their own. The dark keeps a polite distance."
+    },
+    "quenched": {
+     "name": "Quenched",
+     "text": "Water steals your heat. In it you slow, hiss, and hurt."
+    },
+    "ashen_mind": {
+     "name": "Ashen Mind",
+     "text": "The forge burned the patience for spellwork out of you."
+    },
+    "slow_mend": {
+     "name": "Slow Mend",
+     "text": "Stone cools slowly and heals slower. A Demon wears a wound for a long time."
+    }
+   },
+   "lines": [
+    "The heat doesn't bother me.",
+    "Water is for other people.",
+    "The forge still burns."
+   ],
+   "names": {
+    "style": "syllables",
+    "first": [
+     "Ash",
+     "Kal",
+     "Vor",
+     "Tyr",
+     "Mal",
+     "Zar",
+     "Bel",
+     "Ira",
+     "Kae",
+     "Sol",
+     "Ruk",
+     "Nyx"
+    ],
+    "second": [
+     "ka",
+     "rek",
+     "dra",
+     "ix",
+     "zar",
+     "eth",
+     "goth",
+     "ira",
+     "mon",
+     "rax",
+     "is",
+     "ul"
+    ]
+   }
+  },
+  "alien": {
+   "name": "Alien",
+   "plural": "Aliens",
+   "tagline": "...where was I?",
+   "lore_short": "Not from the Wells, and not from the world. On the night the Wells sealed, something came up out of the Mouth wearing borrowed shapes. They still are.",
+   "lore": [
+    "Nobody sent them. On the night the Wells sealed, the hum swallowed something from far away and spat it out at the bottom of the Mouth. They come up one at a time, years apart: grey-skinned, large-headed, with huge dark eyes that see in the dark better than anything alive, wearing whatever they found on the way.",
+    "They have no names, so they take one: a word they like the sound of, the first thing someone calls them. They are kind, curious and quiet, and something about them is never quite here. They want to find out where they came from; they fear the sun, which shows them too clearly, and the hum, which sometimes says their real name."
+   ],
+   "fear": "The sun, which shows them too clearly. And the hum, which sometimes says their real name.",
+   "wants": "To find out where they came from, or to make enough new memories that it stops mattering.",
+   "silhouette": "thin, light, large rounded head, long fingers, drifting posture",
+   "face": "large smooth bald dome head, narrow chin, very large glossy black almond eyes with a faint pale point of light, tiny slit nostrils instead of a nose, small thin mouth, no visible ears, faint dark veins at the temples; curious and calm",
+   "signature": {
+    "name": "Late shadow",
+    "text": "Their shadow lags 0.2 seconds behind them."
+   },
+   "traits": {
+    "nightsight": {
+     "name": "Darkvision",
+     "text": "The dark is not a stranger to you. Unlit places stay bright."
+    },
+    "quiet_step": {
+     "name": "Quiet Step",
+     "text": "Things notice you late. You move like you are not quite here."
+    },
+    "light_footed": {
+     "name": "Light-footed",
+     "text": "You weigh less than you should, as if part of you never arrived."
+    },
+    "hollow": {
+     "name": "Hollow",
+     "text": "Something is missing from you, and it was holding some of your life."
+    },
+    "sunshy": {
+     "name": "Sunshy",
+     "text": "Under open sky you feel watched, and you flinch from your own blows. Nothing mends up here."
+    },
+    "unanchored": {
+     "name": "Unanchored",
+     "text": "Nothing holds you to the ground but habit. A hard blow moves you further than it should."
+    }
+   },
+   "lines": [
+    "...where was I?",
+    "This planet is very loud.",
+    "The dark is friendlier than the sun."
+   ],
+   "names": {
+    "style": "list",
+    "list": [
+     "Moth",
+     "Vesper",
+     "Quill",
+     "Lull",
+     "Wick",
+     "Seam",
+     "Murmur",
+     "Dusk",
+     "Pale",
+     "Thread",
+     "Echo",
+     "Still",
+     "Lantern",
+     "Seventh",
+     "Thimble",
+     "Grey",
+     "Later",
+     "Hush",
+     "Keep",
+     "Margin",
+     "Nobody",
+     "Ink",
+     "Orbit",
+     "Zenith"
+    ]
+   }
+  }
+ },
+ "text_fixes": {
+  "doc": "Exact replacements applied after the display-name pass, to fix plurals in prose outside races.json.",
+  "pairs": [
+   [
+    "the Dwarf's ancestors",
+    "the Dwarves' ancestors"
+   ],
+   [
+    "The Orc's home",
+    "The Orcs' home"
+   ],
+   [
+    "The Demon forge-city",
+    "The Demons' forge-city"
+   ],
+   [
+    "Dwarf quarry halls",
+    "Dwarven quarry halls"
+   ],
+   [
+    "Dwarf find",
+    "Dwarves find"
+   ],
+   [
+    "Elf remember",
+    "Elves remember"
+   ],
+   [
+    "Orc feed",
+    "Orcs feed"
+   ],
+   [
+    "Demon test",
+    "Demons test"
+   ],
+   [
+    "the Alien simply",
+    "Aliens simply"
+   ],
+   [
+    "the Alien as a",
+    "the Aliens as a"
+   ],
+   [
+    "Elf try",
+    "Elves try"
+   ],
+   [
+    "Dwarf remember",
+    "Dwarves remember"
+   ],
+   [
+    "Orc feed everyone",
+    "Orcs feed everyone"
+   ],
+   [
+    "Demon give",
+    "Demons give"
+   ],
+   [
+    "They respect Dwarf",
+    "They respect Dwarves"
+   ],
+   [
+    "They love Dwarf",
+    "They love Dwarves"
+   ],
+   [
+    "with Orc",
+    "with Orcs"
+   ],
+   [
+    "with Demon",
+    "with Demons"
+   ],
+   [
+    "of Demon",
+    "of Demons"
+   ],
+   [
+    "the Elf",
+    "the Elves"
+   ],
+   [
+    "Elf recite",
+    "Elves recite"
+   ],
+   [
+    "Elf find",
+    "Elves find"
+   ]
+  ]
+ }
+}
