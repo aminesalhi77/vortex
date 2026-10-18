@@ -13,9 +13,9 @@ const IDS: Dictionary = {
 	"deep_worm": {"hp": 50, "damage": 14, "defense": 2, "box": Vector2(40.0, 20.0), "speed": 180.0},
 }
 
-const AGGRO_RANGE := 700.0
+const AGGRO_RANGE := 300.0
 ## Give-up range (1.6x notice): once aggroed, enemy chases until player is this far.
-const LOSE_RANGE := AGGRO_RANGE * 1.6
+const LOSE_RANGE := 500.0
 const TRAVEL_SPEED := 180.0
 const WINDUP_TIME := 0.3
 const STRIKE_TIME := 0.15
@@ -159,14 +159,14 @@ func _emerge_ai(pc: Node2D) -> void:
 	_hidden = false
 	_modulate_hidden(false)
 	global_position = Vector2(pc.global_position.x, pc.global_position.y + 16.0)
-	velocity = Vector2.ZERO
+	velocity = Vector2(0.0, -250.0)
 	ai_state = State.WINDUP
 	_state_t = 0.0
 	_play("emerge")
 
 
 func _windup_ai() -> void:
-	velocity = Vector2.ZERO
+	velocity.x = 0.0
 	_face_player()
 	if _state_t < WINDUP_TIME:
 		return

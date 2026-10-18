@@ -13,9 +13,9 @@ const IDS: Dictionary = {
 	"prism_bat": {"hp": 30, "damage": 12, "defense": 0, "box": Vector2(26.0, 20.0), "speed": 120.0},
 }
 
-const AGGRO_RANGE := 800.0
+const AGGRO_RANGE := 300.0
 ## Give-up range (1.6x notice): once aggroed, enemy chases until player is this far.
-const LOSE_RANGE := AGGRO_RANGE * 1.6
+const LOSE_RANGE := 500.0
 const HOVER_HEIGHT := 90.0
 const HOVER_SPEED := 120.0
 const DIVE_TRIGGER := 150.0

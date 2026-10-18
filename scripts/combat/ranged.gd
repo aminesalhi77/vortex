@@ -19,9 +19,9 @@ const IDS: Dictionary = {
 	"bone_thrower": {"hp": 30, "damage": 10, "defense": 0, "box": Vector2(26.0, 30.0), "speed": 50.0, "reach": 0.0},
 }
 
-const AGGRO_RANGE := 800.0
+const AGGRO_RANGE := 300.0
 ## Give-up range (1.6x notice): once aggroed, enemy chases until player is this far.
-const LOSE_RANGE := AGGRO_RANGE * 1.6
+const LOSE_RANGE := 500.0
 ## Shared 0.4 s "!" pause before the first attack (ENEMY_DESIGN §1).
 const SPOT_TIME := 0.4
 const PACE_MIN := 100.0
@@ -203,7 +203,7 @@ func _fire_ai() -> void:
 		var dir: Vector2 = (pc.global_position - global_position).normalized()
 		var p := Projectile.new()
 		p.team = DamageInfo.Team.ENEMY
-		p.velocity = dir * 300.0  # arbitrary speed, tune later
+		p.velocity = dir * 450.0  # increased by 50% so projectiles reach the player
 		p.damage = hit_damage
 		p.color = Color(0.8, 0.6, 0.4)  # bone color
 		p.element = ""
@@ -212,7 +212,7 @@ func _fire_ai() -> void:
 		p.frames = 1
 		p.glow = false
 		p.radius = 4.0
-		p.lifetime = 1.4
+		p.lifetime = 3.0  # extended so projectiles don't despawn mid-air
 		Combat.root().add_child(p)
 		p.global_position = global_position + Vector2(0.0, -box_size.y * 0.5)
 	# After firing, go to reload.

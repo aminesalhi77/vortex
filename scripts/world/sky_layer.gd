@@ -21,7 +21,7 @@ const PARALLAX := 0.1
 const BG_OVERSCAN := 1.6
 const FADE_SPEED := 2.5
 const CROSSFADE_TIME := 0.6
-const BG_CANVAS_LAYER := -50
+const BG_CANVAS_LAYER := -100
 
 # Biome name → painterly background file.
 const BIOME_FILES := {
@@ -133,6 +133,7 @@ func _make_bg_rect(n: String) -> TextureRect:
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	r.stretch_mode = TextureRect.STRETCH_SCALE
+	r.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	r.visible = false
 	_bg_root.add_child(r)
 	return r

@@ -20,9 +20,9 @@ const IDS: Dictionary = {
 	"burrow_rat": {"hp": 16, "damage": 5, "defense": 0, "box": Vector2(26.0, 18.0), "speed": 85.0, "reach": 28.0},
 }
 
-const AGGRO_RANGE := 800.0
+const AGGRO_RANGE := 300.0
 ## Give-up range (1.6x notice): once aggroed, enemy chases until player is this far.
-const LOSE_RANGE := AGGRO_RANGE * 1.6
+const LOSE_RANGE := 500.0
 ## Shared 0.4 s "!" pause before the first attack (ENEMY_DESIGN §1).
 const SPOT_TIME := 0.4
 const WINDUP_TIME := 0.36

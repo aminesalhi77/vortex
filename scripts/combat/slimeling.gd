@@ -19,9 +19,9 @@ const ENEMY_ID := "slimeling"
 const BOX := Vector2(28.0, 28.0)
 
 ## Aggro radius in pixels: a player this close starts the next hop early.
-const AGGRO_RANGE := 700.0
+const AGGRO_RANGE := 300.0
 ## Give-up range (1.6x notice): once aggroed, enemy chases until player is this far.
-const LOSE_RANGE := AGGRO_RANGE * 1.6
+const LOSE_RANGE := 500.0
 ## How long the crouch wind-up plays before the hop launches (seconds).
 const CROUCH_TIME := 0.25
 ## How long the landing squash plays before the next idle (seconds).

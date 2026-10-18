@@ -10,7 +10,7 @@ const IDS: Dictionary = {
 	"iron_sentinel": {"hp": 70, "damage": 14, "defense": 6, "box": Vector2(40.0, 56.0), "speed": 0.0},
 }
 
-const AGGRO_RANGE := 400.0
+const AGGRO_RANGE := 300.0
 const ATTACK_RANGE := 60.0
 const ATTACK_TIME := 0.3
 const COOLDOWN_TIME := 0.8

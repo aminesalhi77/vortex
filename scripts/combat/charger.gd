@@ -24,9 +24,9 @@ const IDS: Dictionary = {
 }
 
 const CELL := 64.0
-const AGGRO_RANGE := 800.0
+const AGGRO_RANGE := 300.0
 ## Give-up range (1.6x notice): once aggroed, enemy chases until player is this far.
-const LOSE_RANGE := AGGRO_RANGE * 1.6
+const LOSE_RANGE := 500.0
 ## Stop stalking and commit when the player is this close (9.4 tiles).
 const DASH_RANGE := 150.0
 const SPOT_TIME := 0.4

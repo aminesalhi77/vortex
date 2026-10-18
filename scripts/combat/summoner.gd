@@ -9,9 +9,9 @@ const IDS: Dictionary = {
 	"hollow_shepherd": {"hp": 55, "damage": 0, "defense": 2, "box": Vector2(40.0, 56.0), "speed": 60.0},
 }
 
-const AGGRO_RANGE := 800.0
+const AGGRO_RANGE := 300.0
 ## Give-up range (1.6x notice): once aggroed, enemy chases until player is this far.
-const LOSE_RANGE := AGGRO_RANGE * 1.6
+const LOSE_RANGE := 500.0
 const SPOT_TIME := 0.4
 const PACE_MIN := 200.0
 const PACE_MAX := 300.0

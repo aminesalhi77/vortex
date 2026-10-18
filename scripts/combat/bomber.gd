@@ -10,9 +10,9 @@ const IDS: Dictionary = {
 	"pebble_crab": {"hp": 22, "damage": 28, "defense": 0, "box": Vector2(26.0, 26.0), "speed": 130.0},
 }
 
-const AGGRO_RANGE := 600.0
+const AGGRO_RANGE := 300.0
 ## Give-up range (1.6x notice): once aggroed, enemy chases until player is this far.
-const LOSE_RANGE := AGGRO_RANGE * 1.6
+const LOSE_RANGE := 500.0
 const BLAST_RANGE := 40.0
 const FUSE_TIME := 0.8
 const CHASE_SPEED := 130.0
