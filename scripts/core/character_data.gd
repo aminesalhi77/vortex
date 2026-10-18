@@ -283,6 +283,19 @@ static func normalize(d: Variant) -> Dictionary:
 	c["name"] = clean_name(str(src.get("name", DEFAULT_NAME)))
 	c["created"] = str(src.get("created", now_iso()))
 	var race_id: String = str(src.get("race", "human"))
+	# SB-01b: migrate old race ids from saved characters
+	const RACE_RENAME := {"hollin": "dwarf", "vessari": "elf", "murrow": "orc", "cindrel": "demon", "hushed": "alien"}
+	if RACE_RENAME.has(race_id):
+		race_id = RACE_RENAME[race_id]
+		# Also migrate appearance values that embed the old race id
+		var app_in_raw: Dictionary = src.get("appearance", {}) if src.get("appearance", {}) is Dictionary else {}
+		for key: Variant in app_in_raw.keys():
+			var old_val: String = str(app_in_raw[key])
+			var new_val: String = old_val
+			for old_id: String in RACE_RENAME.keys():
+				new_val = new_val.replace(old_id, RACE_RENAME[old_id])
+			if new_val != old_val:
+				app_in_raw[key] = new_val
 	if race(race_id).is_empty():
 		warnings.append("unknown race '%s' -> human" % race_id)
 		race_id = "human"
@@ -398,7 +411,7 @@ static func switch_race(app: Dictionary, new_race: String) -> Dictionary:
 	return out
 
 
-# Keeps the head SHAPE: hollin_m_crag -> hollin_f_crag.
+# Keeps the head SHAPE: dwarf_m_crag -> dwarf_f_crag.
 static func switch_gender(app: Dictionary, race_id: String, new_gender: String) -> Dictionary:
 	var out: Dictionary = app.duplicate()
 	out["gender"] = new_gender
@@ -618,7 +631,7 @@ static func palette_rows(app: Dictionary) -> Array:
 	rows[SLOT.facial_hair] = _pick_shades(_hair_ramp_for(str(app.get("facial_hair_color", "match_hair")), hair_id), _derive("facial_hair").get("pick", [0, 1, 3, 4]))
 	var eye: String = str(app.get("eye_color", "eye_brown"))
 	rows[SLOT.iris] = ramp(eye) if not ramp(eye).is_empty() else ramp("eye_brown")
-	rows[SLOT.sclera] = ramp("sclera_void" if eye == "eye_hushed_void" else "sclera_white")
+	rows[SLOT.sclera] = ramp("sclera_void" if eye == "eye_alien_void" else "sclera_white")
 	var leather: Array = ramp(str(app.get("leather", "leather_brown")))
 	var metal: Array = ramp(str(app.get("metal", "metal_iron")))
 	var hand_bare: Array = _pick_shades(skin, _derive("hand_bare").get("pick", [1, 2, 3, 4]))

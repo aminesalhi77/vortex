@@ -7,7 +7,7 @@ extends SceneTree
 
 const TEST_SEED := 20260227
 const DT := 1.0 / 60.0
-const RACES: Array = ["human", "hollin", "vessari", "murrow", "cindrel", "hushed"]
+const RACES: Array = ["human", "dwarf", "elf", "orc", "demon", "alien"]
 
 var _pass: int = 0
 var _fail: int = 0
@@ -33,7 +33,7 @@ func _initialize() -> void:
 func _boot(race: String) -> void:
 	var s: Node = root.get_node("GameSession")
 	s.set("world_draft", {"name": "T", "seed_text": str(TEST_SEED), "seed_value": TEST_SEED})
-	s.set("character", CharacterData.new_character(race, "female" if race in ["vessari", "murrow"] else "male", "warrior", "Probe"))
+	s.set("character", CharacterData.new_character(race, "female" if race in ["elf", "orc"] else "male", "warrior", "Probe"))
 	_main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	root.add_child(_main)
 	_boot_frame = _frame
@@ -122,26 +122,26 @@ func _run(race: String) -> void:
 	_check(bool(rt.ctx["in_water"]), "%s: standing in water sets ctx.in_water" % race)
 	var wv: Dictionary = st.values
 	match race:
-		"hollin":
-			_check(is_equal_approx(wv["move_speed"], 0.58), "Dense: Hollin in water moves at 0.58")
-		"cindrel":
-			_check(is_equal_approx(wv["move_speed"], 0.70) and is_equal_approx(wv["hazard_dps"], 2.0), "Quenched: Cindrel in water 0.70 move, 2 dmg/s")
+		"dwarf":
+			_check(is_equal_approx(wv["move_speed"], 0.58), "Dense: Dwarf in water moves at 0.58")
+		"demon":
+			_check(is_equal_approx(wv["move_speed"], 0.70) and is_equal_approx(wv["hazard_dps"], 2.0), "Quenched: Demon in water 0.70 move, 2 dmg/s")
 			fx._process(DT)
-			_check(bool(fx.state()["sparks"]), "Cindrel signature: ember sparks drift off them in water")
+			_check(bool(fx.state()["sparks"]), "Demon signature: ember sparks drift off them in water")
 		_:
 			_check(is_equal_approx(wv["hazard_dps"], 0.0), "%s: water is harmless" % race)
 	_flat(world, x0, base)
 	player.call("set_tile_pos", Vector2(float(x0) + 2.5, float(base)))
 	rt.tick(DT)
 	_check(not bool(rt.ctx["in_water"]), "%s: out of the water" % race)
-	if race == "cindrel":
+	if race == "demon":
 		fx._process(DT)
-		_check(not bool(fx.state()["sparks"]), "Cindrel: no sparks out of water")
+		_check(not bool(fx.state()["sparks"]), "Demon: no sparks out of water")
 	# surface / underground (Sunshy)
 	var surf: bool = not bool(rt.ctx["underground"])
-	if race == "hushed":
+	if race == "alien":
 		_check(surf and is_equal_approx(st.value("damage"), 0.9) and is_equal_approx(st.value("life_regen"), 0.0),
-			"Sunshy: Hushed on the surface -10% damage, no regen")
+			"Sunshy: Alien on the surface -10% damage, no regen")
 		_check(is_equal_approx(st.value("dark_floor"), 0.20) and is_equal_approx(st.value("notice_range"), 0.70), "Nightsight 0.20, Quiet Step 70%")
 	# crawling ctx
 	PlayerMotion.set_crawl(player, true)
@@ -151,11 +151,14 @@ func _run(race: String) -> void:
 	PlayerMotion.set_crawl(player, false)
 	rt.tick(DT)
 	# immunities (flags beat numbers)
-	_check(rt.accepts_status("poison") == (race != "murrow"), "%s: poison %s" % [race, "rejected (Sporeblood)" if race == "murrow" else "accepted"])
-	_check(rt.accepts_status("burn") == (race != "cindrel"), "%s: burning %s" % [race, "rejected (Ember Blood)" if race == "cindrel" else "accepted"])
+	_check(rt.accepts_status("poison") == (race != "orc"), "%s: poison %s" % [race, "rejected (Sporeblood)" if race == "orc" else "accepted"])
+	_check(rt.accepts_status("burn") == (race != "demon"), "%s: burning %s" % [race, "rejected (Ember Blood)" if race == "demon" else "accepted"])
 	var kb: Vector2 = rt.scale_knockback(Vector2(100, -50))
-	var want_kb: float = {"hollin": 0.0, "vessari": 1.5, "hushed": 1.25}.get(race, 1.0)
+	var want_kb: float = {"dwarf": 0.0, "elf": 1.5, "alien": 1.25}.get(race, 1.0)
 	_check(kb.is_equal_approx(Vector2(100, -50) * want_kb), "%s: knockback x%.2f" % [race, want_kb])
+	# Orc: Thick Skull −40 max mana (replacing Soft Hands −10% damage)
+	if race == "orc":
+		_check(is_equal_approx(st.value("max_mana"), 60.0), "Orc: Thick Skull −40 max mana (100 → 60)")
 	# starting item, once
 	var inv: PlayerInventory = player.get("inventory")
 	var si: Dictionary = RaceItems.starting_item(race)
@@ -175,21 +178,21 @@ func _run(race: String) -> void:
 		fx._process(DT)
 	var s1: Dictionary = fx.state()
 	match race:
-		"vessari":
-			_check(int(s1["shards"]) == 3, "Vessari signature: 3 crystal shards orbit after a long idle")
-		"murrow":
-			_check(int(s1["mushrooms"]) >= 2, "Murrow signature: mushrooms sprout when standing still (%d)" % int(s1["mushrooms"]))
+		"elf":
+			_check(int(s1["shards"]) == 3, "Elf signature: 3 crystal shards orbit after a long idle")
+		"orc":
+			_check(int(s1["mushrooms"]) >= 2, "Orc signature: mushrooms sprout when standing still (%d)" % int(s1["mushrooms"]))
 			player.set("velocity", Vector2(150, 0))
 			fx._process(DT)
-			_check(fx.mushrooms_shown() == 0, "Murrow: they vanish when the Murrow moves on")
-		"hushed":
+			_check(fx.mushrooms_shown() == 0, "Orc: they vanish when the Orc moves on")
+		"alien":
 			player.set("velocity", Vector2(150, 0))
 			for i: int in 30:
 				player.position.x += 2.5
 				fx._process(DT)
 			var lag: Vector2 = s1["shadow_lag"]
 			lag = fx.shadow_lag_offset()
-			_check(absf(lag.x + 30.0) <= 3.0, "Hushed signature: the shadow lags 0.2 s behind (offset %.1f px at 150 px/s)" % lag.x)
+			_check(absf(lag.x + 30.0) <= 3.0, "Alien signature: the shadow lags 0.2 s behind (offset %.1f px at 150 px/s)" % lag.x)
 		"human":
 			player.global_position = fx.nearest_well() + Vector2(16, 0)
 			fx._process(DT)
@@ -197,7 +200,7 @@ func _run(race: String) -> void:
 			player.global_position += Vector2(16 * 40, 0)
 			fx._process(DT)
 			_check(not bool(fx.state()["sigil"]), "Human: no sigil far from a Well")
-		"hollin":
+		"dwarf":
 			var hx: int = spawn.x + 300 + _ri * 20
 			var hbase: int = world.get_top_solid_z(hx, 0)
 			world.edits[Vector3i(hx, 0, hbase)] = Constants.T_COPPER
@@ -212,22 +215,22 @@ func _run(race: String) -> void:
 			_check(int(fx.state()["glints"]) > 0, "Grainsense: ore within 3 tiles glints through walls (%d glints)" % int(fx.state()["glints"]))
 	_check(st.values == before, "%s: the signature moment is cosmetic (stats unchanged)" % race)
 	# race items held
-	if race == "hushed":
+	if race == "alien":
 		player.call("set_held", "hum_stone", false)
 		fx._process(DT)
 		var d: Vector2 = fx.hum_direction()
 		var want_d: Vector2 = (fx.nearest_well() - player.global_position).normalized()
 		_check(bool(fx.state()["arrow"]) and d.is_equal_approx(want_d), "Hum-Stone held: an arrow points to the nearest Well (spawn)")
 		player.call("set_held", "", false)
-	if race == "cindrel":
+	if race == "demon":
 		player.call("set_held", "ember_flask", false)
 		rt.tick(DT)
 		fx._process(DT)
 		_check(bool(fx.state()["flame"]) and is_equal_approx(st.value("light_radius"), 1.1 * 1.35), "Ember Flask held: a flame and +35% light radius")
 		player.call("set_held", "", false)
-	if race == "vessari":
-		_check(inv.count_item("tuning_shard") == 1, "Vessari carries the Tuning Shard")
-	if race == "murrow":
+	if race == "elf":
+		_check(inv.count_item("tuning_shard") == 1, "Elf carries the Tuning Shard")
+	if race == "orc":
 		_check(RaceItems.use(player, "mendcap") and not rt.buffs.is_empty() and is_equal_approx(float(rt.buffs[0]["heal_per_sec"]), 4.0),
 			"Mendcap: +20 life over 5 s (4/s buff; heals through 11A's Health)")
 		for i: int in 320:
