@@ -24,11 +24,14 @@ const FRONT_LAYERS: Array[String] = ["ArmFront", "SleeveFront", "ArmorArmFront",
 # Tests: pretend no character art is installed.
 static var force_fallback: bool = false
 
+var look: CharacterSprite = null
 var rig: CharacterRig = null
 var anim := PlayerAnimation.new()
 var player: Node2D = null
 var active: bool = false
 var character: Dictionary = {}
+var _flash_t: float = 0.0
+var _glow_sprite: Sprite2D = null
 
 
 func _init() -> void:
@@ -51,32 +54,43 @@ func _ready() -> void:
 
 func setup(c: Dictionary) -> void:
 	character = c
-	active = CharacterRig.has_art() and not force_fallback
+	active = CharacterSprite.has_art() and not force_fallback
 	var spr: Variant = player.get("sprite") if player != null else null
 	if not active:
+		if look != null:
+			look.queue_free()
+			look = null
 		if rig != null:
 			rig.queue_free()
 			rig = null
 		if spr is CanvasItem:
 			(spr as CanvasItem).visible = true
 		return
-	if rig == null:
-		rig = CharacterRig.new()
-		add_child(rig)
-		rig.scale = Vector2(WORLD_SCALE, WORLD_SCALE)
-		for n: String in FRONT_LAYERS:
-			var s: Node = rig.get_node_or_null(n)
-			if s is CanvasItem:
-				(s as CanvasItem).z_as_relative = true
-				(s as CanvasItem).z_index = 1
-	rig.set_character(c)
-	anim.set_race_posture(rig.posture)
+	# Build CharacterSprite (HD art)
+	if look == null:
+		look = CharacterSprite.new()
+		look.name = "Sprite"
+		add_child(look)
+		# Position: (0, _step_offset) like the rig, origin at feet
+		look.position = Vector2(0.0, _step_offset)
+		# Scale is handled internally by CharacterSprite via set_data.scale
+	if rig != null:
+		rig.queue_free()
+		rig = null
+	look.set_look(character["race"], character["appearance"]["gender"], character["appearance"])
+	anim.set_race_posture(look.posture)
 	if spr is CanvasItem:
 		(spr as CanvasItem).visible = false
 	# draw before the held item (the arms come back on top through z_index)
 	var held: Node = player.get("_held_pivot") if player != null else null
 	if held != null and held.get_parent() == player and get_index() > held.get_index():
 		player.move_child(self, held.get_index())
+	# Hurt flash setup
+	if look.material_main != null:
+		look.material_main.set_shader_parameter("flash", 0.0)
+	# Race glow (Elf glass sheen, Demon ember cracks)
+	if look.material_main != null and look.material_main.get_shader_parameter("glow").length() > 0:
+		_setup_glow()
 
 
 func set_character(c: Dictionary) -> void:
@@ -104,6 +118,7 @@ func _hook_health() -> void:
 func on_damaged() -> void:
 	if player != null and player.get("hurt_time") != null:
 		player.set("hurt_time", 0.0)
+	_flash_t = 0.12
 
 
 func on_died() -> void:
@@ -170,26 +185,69 @@ func _update_action(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
-	if not active or rig == null or player == null:
+	if not active or look == null or player == null:
 		return
 	_hook_health()
 	_update_action(delta)
 	anim.step(player, delta)
-	rig.posture_phase += delta
 	var f: Variant = player.get("facing")
 	var right: bool = not (f is Vector2 and (f as Vector2).x < 0.0)
-	rig.set_facing(right)
-	rig.set_face(anim.eyes, anim.mouth, anim.sway)
-	rig.set_frames(anim.lower, anim.lower_frame, anim.upper, anim.upper_frame)
+	look.set_facing(right)
+	look.set_frame(anim.lower, anim.lower_frame)
 	var step: Variant = player.get("_step_offset")
 	position = Vector2(0.0, float(step) if step != null else 0.0)
+	# Held item: follow weapon anchor when available, else rest at hand
 	var held: Variant = player.get("_held_pivot")
 	if held is Node2D and (held as Node2D).get_parent() == player:
-		(held as Node2D).position = hand_in_player()
+		var wp: Dictionary = look.weapon_in_parent()
+		if not wp.is_empty():
+			(held as Node2D).global_position = wp["grip"]
+			(held as Node2D).global_rotation = wp["angle"]
+		else:
+			var head: Vector2 = look.head_in_parent()
+			var fx: float = -1.0 if look.facing.x < 0.0 else 1.0
+			(held as Node2D).position = head + Vector2(6.0 * fx, 18.0) * absf(look.scale.y)
+	(held as Node2D).scale = Vector2(right ? 1.0 : -1.0, 1.0) if held is Node2D else null
+
+	# Step offset visual easing
+	_apply_step_offset(delta)
+
+	# Hurt flash
+	if _flash_t > 0.0:
+		_flash_t -= delta
+		if look.material_main != null:
+			look.material_main.set_shader_parameter("flash", _flash_t / 0.12)
+
+	# Race glow sprite follows body
+	if _glow_sprite != null and look != null:
+		_glow_sprite.global_position = global_position + look.head_in_parent()
+		_glow_sprite.global_rotation = global_rotation
+		_glow_sprite.scale = look.scale
 
 
-# The hand_front anchor in the player's space (world px, facing included).
-func hand_in_player() -> Vector2:
-	if rig == null:
-		return Vector2.ZERO
-	return position + rig.transform * rig.hand_front_local()
+# Returns the head position in world space (for speech bubbles, sparks, RaceEffects).
+func head_world() -> Vector2:
+	if look != null:
+		return global_position + look.head_in_parent()
+	return global_position
+
+
+# Race glow (Elf glass sheen, Demon ember cracks): uses the glow palette slot.
+func _setup_glow() -> void:
+	if look == null or look.material_main == null:
+		return
+	var glow_tex: Texture2D = look.material_main.get_shader_parameter("glow")
+	if glow_tex == null:
+		return
+	if _glow_sprite != null:
+		_glow_sprite.queue_free()
+	_glow_sprite = Sprite2D.new()
+	_glow_sprite.name = "Glow"
+	_glow_sprite.texture = glow_tex
+	_glow_sprite.material = look.material_main.duplicate()
+	_glow_sprite.material.set_shader_parameter("glow_only", true)
+	_glow_sprite.z_as_relative = true
+	_glow_sprite.z_index = 2  # above body
+	add_child(_glow_sprite)
+	# Mirror body/parts positioning by copying transform each frame
+	# (handled in _process by copying position/rotation/scale from look's body sprite)
