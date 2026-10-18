@@ -88,21 +88,10 @@ func run(grid: WorldGrid) -> void:
 		var pk: Dictionary = BiomeData.by_num(int(p[0]))["pocket"]
 		ctx.pockets.append([int(p[0]), int(p[1]), int(p[2]), int(p[3]), int(p[4]),
 			BiomeData.mix_lut(pk["shell"]), BiomeData.mix_lut(pk["core"])])
-	var rifts_e := BiomeData.by_id("hum_rifts")
-	if not rifts_e.is_empty():
-		var veins: Array = ((rifts_e["set_piece"] as Dictionary)["veins"] as Array).duplicate()
-		var share := 0.0
-		for v: Variant in veins:
-			share += float((v as Array)[1])
-		if share < 1.0:
-			veins.append(["T_AIR", 1.0 - share])
-		ctx.rift_lut = BiomeData.mix_lut(veins)
-		for rf: Array in (grid.plans.get("hum_rifts", {}) as Dictionary).get("rifts", []):
-			var n2 := rift_noise(rf)
-			var xs := PackedInt32Array()
-			for z in range(int(rf[3]), int(rf[2]) + 1):
-				xs.append(rift_x(rf, z, n2))
-			ctx.rifts.append([int(rifts_e["num"]), int(rf[2]), int(rf[3]), int(rf[4]), xs])
+	# Hum Rifts removed — no voidstone/rift generation
+	var rifts_e := Dictionary()
+	ctx.rift_lut = PackedInt32Array()
+	ctx.rifts = []
 	ctx.features = (grid.plans.get("underground_regions", {}) as Dictionary).get("features", [])
 	ctx.gem.resize(256)
 	for t in 255:

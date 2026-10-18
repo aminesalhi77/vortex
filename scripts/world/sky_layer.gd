@@ -70,7 +70,15 @@ var _world = null
 
 var _width: float = 1152.0
 var _height: float = 648.0
+var _visibility: float = 1.0
 var _last_biome_change_t: float = -BIOME_CHANGE_COOLDOWN_SEC
+
+func set_visibility(v: float) -> void:
+	var clamped: float = clampf(v, 0.0, 1.0)
+	if is_equal_approx(clamped, _visibility):
+		return
+	_visibility = clamped
+	queue_redraw()
 
 func _ready() -> void:
 	z_index = -100
