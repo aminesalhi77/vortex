@@ -244,6 +244,857 @@
      ]
     }
    }
+  },
+  "human_male_wanderer": {
+   "race": "human",
+   "gender": "male",
+   "outfit": "wanderer",
+   "cell": 64,
+   "origin": [
+    32,
+    64
+   ],
+   "art_height": 38,
+   "scale": 1.2632,
+   "has_hair": false,
+   "palette": {
+    "skin": [
+     "#e98d70",
+     "#e8997e",
+     "#f9bb94",
+     "#fcbb93",
+     "#fbc19d",
+     "#fccbaa",
+     "#fccbaa",
+     "#fccbaa"
+    ],
+    "cloth_main": [
+     "#012b2a",
+     "#194e43",
+     "#225b51",
+     "#397648",
+     "#458579",
+     "#5e8da7",
+     "#5e8da7",
+     "#5e8da7"
+    ],
+    "leather": [
+     "#441b16",
+     "#582924",
+     "#652e26",
+     "#6f3a2f",
+     "#914c3a",
+     "#9a5845",
+     "#9a5845",
+     "#9a5845"
+    ],
+    "cloth_bottom": [
+     "#143032",
+     "#193032",
+     "#1e3133",
+     "#243c44",
+     "#364e4e",
+     "#496157",
+     "#496157",
+     "#496157"
+    ],
+    "cloth_trim": [
+     "#d88a73",
+     "#d88a73",
+     "#d88a73",
+     "#d88a73",
+     "#d88a73",
+     "#d88a73",
+     "#d88a73",
+     "#d88a73"
+    ],
+    "metal": [
+     "#183a3f",
+     "#183a3f",
+     "#183a3f",
+     "#183a3f",
+     "#183a3f",
+     "#183a3f",
+     "#183a3f",
+     "#183a3f"
+    ],
+    "outline": [
+     "#212122",
+     "#ffffff",
+     "#212122",
+     "#212122",
+     "#212122",
+     "#212122",
+     "#212122",
+     "#212122"
+    ]
+   },
+   "anims": {
+    "idle": {
+     "frames": 4,
+     "fps": 6,
+     "loop": true,
+     "anchors": [
+      {
+       "head": [
+        32,
+        37
+       ]
+      },
+      {
+       "head": [
+        33,
+        37
+       ]
+      },
+      {
+       "head": [
+        32,
+        37
+       ]
+      },
+      {
+       "head": [
+        32,
+        37
+       ]
+      }
+     ]
+    },
+    "walk": {
+     "frames": 6,
+     "fps": 10,
+     "loop": true,
+     "anchors": [
+      {
+       "head": [
+        33,
+        37
+       ]
+      },
+      {
+       "head": [
+        33,
+        37
+       ]
+      },
+      {
+       "head": [
+        33,
+        37
+       ]
+      },
+      {
+       "head": [
+        33,
+        37
+       ]
+      },
+      {
+       "head": [
+        33,
+        37
+       ]
+      },
+      {
+       "head": [
+        33,
+        37
+       ]
+      }
+     ]
+    },
+    "run": {
+     "frames": 5,
+     "fps": 13,
+     "loop": true,
+     "anchors": [
+      {
+       "head": [
+        34,
+        39
+       ]
+      },
+      {
+       "head": [
+        35,
+        37
+       ]
+      },
+      {
+       "head": [
+        35,
+        34
+       ]
+      },
+      {
+       "head": [
+        34,
+        37
+       ]
+      },
+      {
+       "head": [
+        35,
+        39
+       ]
+      }
+     ]
+    },
+    "row3": {
+     "frames": 3,
+     "fps": 10,
+     "loop": false,
+     "anchors": [
+      {
+       "head": [
+        35,
+        47
+       ],
+       "weapon": {
+        "grip": [
+         30,
+         57
+        ],
+        "angle": 23.1,
+        "length": 5.4
+       }
+      },
+      {
+       "head": [
+        35,
+        47
+       ],
+       "weapon": {
+        "grip": [
+         29,
+         56
+        ],
+        "angle": 30.1,
+        "length": 5.8
+       }
+      },
+      {
+       "head": [
+        35,
+        47
+       ],
+       "weapon": {
+        "grip": [
+         33,
+         59
+        ],
+        "angle": -153.4,
+        "length": 8.9
+       }
+      }
+     ]
+    },
+    "jump": {
+     "frames": 4,
+     "fps": 10,
+     "loop": false,
+     "anchors": [
+      {
+       "head": [
+        32,
+        39
+       ]
+      },
+      {
+       "head": [
+        32,
+        38
+       ]
+      },
+      {
+       "head": [
+        31,
+        37
+       ]
+      },
+      {
+       "head": [
+        32,
+        35
+       ]
+      }
+     ]
+    },
+    "fall": {
+     "frames": 3,
+     "fps": 8,
+     "loop": true,
+     "anchors": [
+      {
+       "head": [
+        28,
+        37
+       ]
+      },
+      {
+       "head": [
+        29,
+        38
+       ]
+      },
+      {
+       "head": [
+        30,
+        37
+       ]
+      }
+     ]
+    },
+    "land": {
+     "frames": 2,
+     "fps": 16,
+     "loop": false,
+     "anchors": [
+      {
+       "head": [
+        33,
+        43
+       ]
+      },
+      {
+       "head": [
+        34,
+        41
+       ]
+      }
+     ]
+    },
+    "crouch": {
+     "frames": 1,
+     "fps": 1,
+     "loop": false,
+     "anchors": [
+      {
+       "head": [
+        33,
+        39
+       ]
+      }
+     ]
+    },
+    "crawl": {
+     "frames": 4,
+     "fps": 10,
+     "loop": true,
+     "anchors": [
+      {
+       "head": [
+        34,
+        38
+       ]
+      },
+      {
+       "head": [
+        34,
+        38
+       ]
+      },
+      {
+       "head": [
+        33,
+        38
+       ]
+      },
+      {
+       "head": [
+        34,
+        38
+       ]
+      }
+     ]
+    },
+    "swing": {
+     "frames": 3,
+     "fps": 14,
+     "loop": false,
+     "anchors": [
+      {
+       "head": [
+        33,
+        47
+       ]
+      },
+      {
+       "head": [
+        33,
+        48
+       ],
+       "weapon": {
+        "grip": [
+         38,
+         49
+        ],
+        "angle": -90.0,
+        "length": 4.0
+       }
+      },
+      {
+       "head": [
+        33,
+        47
+       ],
+       "weapon": {
+        "grip": [
+         26,
+         56
+        ],
+        "angle": 26.6,
+        "length": 11.2
+       }
+      }
+     ]
+    },
+    "thrust": {
+     "frames": 3,
+     "fps": 14,
+     "loop": false,
+     "anchors": [
+      {
+       "head": [
+        33,
+        47
+       ],
+       "weapon": {
+        "grip": [
+         27,
+         59
+        ],
+        "angle": -19.0,
+        "length": 16.4
+       }
+      },
+      {
+       "head": [
+        32,
+        48
+       ],
+       "weapon": {
+        "grip": [
+         28,
+         59
+        ],
+        "angle": -54.5,
+        "length": 15.6
+       }
+      },
+      {
+       "head": [
+        32,
+        47
+       ],
+       "weapon": {
+        "grip": [
+         28,
+         61
+        ],
+        "angle": -63.5,
+        "length": 17.9
+       }
+      }
+     ]
+    },
+    "slam": {
+     "frames": 3,
+     "fps": 12,
+     "loop": false,
+     "anchors": [
+      {
+       "head": [
+        34,
+        47
+       ],
+       "weapon": {
+        "grip": [
+         30,
+         58
+        ],
+        "angle": 30.4,
+        "length": 5.8
+       }
+      },
+      {
+       "head": [
+        35,
+        45
+       ],
+       "weapon": {
+        "grip": [
+         32,
+         58
+        ],
+        "angle": -143.8,
+        "length": 10.0
+       }
+      },
+      {
+       "head": [
+        35,
+        47
+       ],
+       "weapon": {
+        "grip": [
+         26,
+         55
+        ],
+        "angle": 36.4,
+        "length": 10.0
+       }
+      }
+     ]
+    },
+    "aim": {
+     "frames": 3,
+     "fps": 1,
+     "loop": false,
+     "anchors": [
+      {
+       "head": [
+        35,
+        51
+       ],
+       "weapon": {
+        "grip": [
+         30,
+         58
+        ],
+        "angle": -45.3,
+        "length": 14.9
+       }
+      },
+      {
+       "head": [
+        35,
+        51
+       ]
+      },
+      {
+       "head": [
+        34,
+        51
+       ]
+      }
+     ]
+    },
+    "bow": {
+     "frames": 4,
+     "fps": 10,
+     "loop": false,
+     "anchors": [
+      {
+       "head": [
+        34,
+        50
+       ]
+      },
+      {
+       "head": [
+        34,
+        50
+       ],
+       "weapon": {
+        "grip": [
+         40,
+         57
+        ],
+        "angle": -90.0,
+        "length": 11.0
+       }
+      },
+      {
+       "head": [
+        34,
+        50
+       ],
+       "weapon": {
+        "grip": [
+         40,
+         60
+        ],
+        "angle": -89.1,
+        "length": 18.0
+       }
+      },
+      {
+       "head": [
+        34,
+        50
+       ],
+       "weapon": {
+        "grip": [
+         37,
+         60
+        ],
+        "angle": -79.3,
+        "length": 13.1
+       }
+      }
+     ]
+    },
+    "cast": {
+     "frames": 5,
+     "fps": 12,
+     "loop": false,
+     "anchors": [
+      {
+       "head": [
+        37,
+        52
+       ],
+       "weapon": {
+        "grip": [
+         23,
+         53
+        ],
+        "angle": -43.6,
+        "length": 15.6
+       }
+      },
+      {
+       "head": [
+        36,
+        52
+       ],
+       "weapon": {
+        "grip": [
+         23,
+         52
+        ],
+        "angle": -40.9,
+        "length": 15.6
+       }
+      },
+      {
+       "head": [
+        36,
+        52
+       ],
+       "weapon": {
+        "grip": [
+         23,
+         48
+        ],
+        "angle": -23.2,
+        "length": 13.9
+       }
+      },
+      {
+       "head": [
+        35,
+        51
+       ],
+       "weapon": {
+        "grip": [
+         35,
+         57
+        ],
+        "angle": -45.0,
+        "length": 8.5
+       }
+      },
+      {
+       "head": [
+        35,
+        52
+       ],
+       "weapon": {
+        "grip": [
+         35,
+         56
+        ],
+        "angle": -47.6,
+        "length": 8.5
+       }
+      }
+     ]
+    },
+    "whip": {
+     "frames": 4,
+     "fps": 14,
+     "loop": false,
+     "anchors": [
+      {
+       "head": [
+        37,
+        52
+       ],
+       "weapon": {
+        "grip": [
+         30,
+         48
+        ],
+        "angle": -155.6,
+        "length": 7.6
+       }
+      },
+      {
+       "head": [
+        37,
+        52
+       ]
+      },
+      {
+       "head": [
+        35,
+        51
+       ]
+      },
+      {
+       "head": [
+        37,
+        52
+       ]
+      }
+     ]
+    },
+    "hurt": {
+     "frames": 2,
+     "fps": 10,
+     "loop": false,
+     "anchors": [
+      {
+       "head": [
+        29,
+        38
+       ]
+      },
+      {
+       "head": [
+        36,
+        38
+       ]
+      }
+     ]
+    },
+    "die": {
+     "frames": 6,
+     "fps": 8,
+     "loop": false,
+     "anchors": [
+      {
+       "head": [
+        36,
+        36
+       ]
+      },
+      {
+       "head": [
+        36,
+        40
+       ]
+      },
+      {
+       "head": [
+        28,
+        44
+       ]
+      },
+      {
+       "head": [
+        27,
+        49
+       ]
+      },
+      {
+       "head": [
+        29,
+        49
+       ]
+      },
+      {
+       "head": [
+        24,
+        61
+       ]
+      }
+     ]
+    },
+    "climb": {
+     "frames": 6,
+     "fps": 8,
+     "loop": true,
+     "anchors": [
+      {
+       "head": [
+        36,
+        37
+       ]
+      },
+      {
+       "head": [
+        36,
+        37
+       ]
+      },
+      {
+       "head": [
+        35,
+        37
+       ]
+      },
+      {
+       "head": [
+        36,
+        37
+       ]
+      },
+      {
+       "head": [
+        35,
+        35
+       ]
+      },
+      {
+       "head": [
+        35,
+        37
+       ]
+      }
+     ]
+    },
+    "swim": {
+     "frames": 5,
+     "fps": 8,
+     "loop": true,
+     "anchors": [
+      {
+       "head": [
+        39,
+        45
+       ]
+      },
+      {
+       "head": [
+        39,
+        45
+       ]
+      },
+      {
+       "head": [
+        39,
+        47
+       ]
+      },
+      {
+       "head": [
+        39,
+        45
+       ]
+      },
+      {
+       "head": [
+        39,
+        44
+       ]
+      }
+     ]
+    }
+   }
   }
  },
  "parts": {},
