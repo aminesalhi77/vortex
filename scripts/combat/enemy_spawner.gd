@@ -71,6 +71,8 @@ func _process(delta: float) -> void:
 		match archetype:
 			"slimeling":
 				spawn_slimeling(spawn_at)
+			"slime":
+				spawn_slime(spawn_at)
 			"brawler":
 				spawn_brawler(id, spawn_at)
 			"charger":

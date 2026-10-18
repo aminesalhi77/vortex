@@ -174,7 +174,7 @@ func current_biome(player_x: int, player_z: int) -> String:
 	if _world == null:
 		return "verdant_hills"
 	var depth: int = depth_at(player_x, player_z)
-	if depth < SURFACE_BAND_DEPTH:
+	if depth < 0:
 		var id: int = int(_world._pick_biome(player_x, 0))
 		if id >= 0 and id < SURFACE_BIOME_NAMES.size():
 			return String(SURFACE_BIOME_NAMES[id])
