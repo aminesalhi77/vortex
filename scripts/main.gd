@@ -472,7 +472,7 @@ func _update_sky() -> void:
 		return
 	var surface: int = world.get_surface_z(int(floor(player.get_tile_pos().x)), 0)
 	var below: float = float(surface - player.current_z)
-	sky.set_visibility(1.0 - clampf(below / float(SkyLayer.HIDE_DEPTH), 0.0, 1.0))
+	sky.set_visibility(1.0 - clampf(below / float(SkyLayer.SURFACE_BUFFER_BLOCKS), 0.0, 1.0))
 
 
 # ============================================================

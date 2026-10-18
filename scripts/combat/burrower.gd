@@ -106,7 +106,7 @@ func _ai(delta: float) -> void:
 		State.EMERGE:
 			_emerge_ai(pc)
 		State.WINDUP:
-			_windup_ai()
+			_windup_ai(delta)
 		State.STRIKE:
 			_strike_ai()
 		State.RETREAT:
@@ -167,7 +167,7 @@ func _emerge_ai(pc: Node2D) -> void:
 	_play("emerge")
 
 
-func _windup_ai() -> void:
+func _windup_ai(delta: float) -> void:
 	velocity.x = 0.0
 	_face_player()
 	_air_t += delta

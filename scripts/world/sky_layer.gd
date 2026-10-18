@@ -4,18 +4,11 @@ extends Node2D
 # ============================================================
 #	SkyLayer — painted biome backgrounds only
 # ============================================================
-# The ONLY thing this layer draws is the Texture2D loaded from BIOME_FILES,
-# stretched to cover the screen. When the player goes underground (Z < SEA_LEVEL),
-# the sprite is tinted dark: Color(0.2, 0.2, 0.25). No procedural clouds, sun,
-# moon, or gradient gradient — just painted biome plates.
 
 const SEA_LEVEL := 3600
-
-# Depth below the local surface at which the sky is considered underground.
-const HIDE_DEPTH := 14
-
-# Dark tint applied when the player is underground.
+const SURFACE_BUFFER_BLOCKS := 15
 const UNDERGROUND_TINT := Color(0.2, 0.2, 0.25)
+const BIOME_CHANGE_COOLDOWN_SEC := 1.0
 
 const PARALLAX := 0.1
 const BG_OVERSCAN := 1.6
@@ -23,21 +16,21 @@ const FADE_SPEED := 2.5
 const CROSSFADE_TIME := 0.6
 const BG_CANVAS_LAYER := -100
 
-# Biome name → painterly background file.
+# ALL keys MUST match the strings returned by WorldData.biome_id_at()
 const BIOME_FILES := {
-	"verdant": "biome_01_verdant_hills.jpeg",
+	"verdant_hills": "biome_01_verdant_hills.jpeg",
 	"wildwood": "biome_02_forest.jpeg",
 	"dunes": "biome_03_desert.jpeg",
 	"frostreach": "biome_04_tundra.jpeg",
+	"mirefen": "biome_11_mirefen.jpeg",
+	"crag": "biome_12_crag.jpeg",
+	"coast": "biome_13_coast.jpeg",
 	"topsoil": "biome_05_topsoil.jpeg",
 	"stonebeds": "biome_06_stonebeds.jpeg",
 	"crystal": "biome_07_crystal.jpeg",
 	"fungal": "biome_08_fungal.jpeg",
 	"ash": "biome_09_ash.jpeg",
 	"mouth": "biome_10_mouth.jpeg",
-	"mirefen": "biome_11_mirefen.jpeg",
-	"crag": "biome_12_crag.jpeg",
-	"coast": "biome_13_coast.jpeg",
 	"sky_islands": "biome_14_sky_islands.jpeg",
 	"space": "biome_15_space.jpeg",
 	"hollow_roots": "biome_16_hollow_roots.jpeg",
@@ -65,17 +58,6 @@ const BIOME_FILES := {
 	"void_reefs": "biome_38_void_reefs.jpeg"
 }
 
-# _pick_biome() id → name, for the surface band only.
-const SURFACE_BIOME_NAMES := ["verdant_hills", "forest", "desert", "tundra"]
-
-# Depth bands below the surface, matching the spec:
-#   6-120 topsoil · 120-600 stonebeds · 600-1400 crystal
-#   1400-2400 fungal · 2400-3200 ash · 3200+ mouth
-const DEPTH_BANDS: Array[int] = [6, 120, 600, 1400, 2400, 3200]
-const DEPTH_BAND_ART: Array[String] = [
-	"topsoil", "stonebeds", "crystal", "fungal", "ash", "mouth",
-]
-
 var _textures: Dictionary = {}
 var _bg_root: CanvasLayer = null
 var _back: TextureRect = null
@@ -88,7 +70,7 @@ var _world = null
 
 var _width: float = 1152.0
 var _height: float = 648.0
-var _visibility: float = 1.0
+var _last_biome_change_t: float = -BIOME_CHANGE_COOLDOWN_SEC
 
 func _ready() -> void:
 	z_index = -100
@@ -100,23 +82,19 @@ func _ready() -> void:
 		vp.size_changed.connect(_on_resize)
 	_on_resize()
 
-
-# Every painterly background is loaded once at boot.
 func _load_backgrounds() -> void:
 	_textures.clear()
 	for key: Variant in BIOME_FILES:
 		var name: String = String(key)
-		var path: String = String(BIOME_FILES[key])
-		var tex: Texture2D = null
-		if ResourceLoader.exists(path):
-			tex = load(path) as Texture2D
-		if tex == null:
-			print("[SkyLayer] MISSING background '%s' (%s)" % [name, path])
+		var rel_path: String = String(BIOME_FILES[key])
+		var full_path: String = "res://assets/backgrounds/" + rel_path
+		
+		if ResourceLoader.exists(full_path):
+			_textures[name] = load(full_path) as Texture2D
+			print("[SkyLayer] Loaded background '%s'" % name)
 		else:
-			_textures[name] = tex
+			print("[SkyLayer] MISSING background '%s' at '%s'" % [name, full_path])
 
-
-# Two overlapping rects for crossfade between biomes.
 func _build_background_layer() -> void:
 	_bg_root = CanvasLayer.new()
 	_bg_root.name = "BackgroundLayer"
@@ -125,7 +103,6 @@ func _build_background_layer() -> void:
 
 	_back = _make_bg_rect("Back")
 	_front = _make_bg_rect("Front")
-
 
 func _make_bg_rect(n: String) -> TextureRect:
 	var r := TextureRect.new()
@@ -138,8 +115,6 @@ func _make_bg_rect(n: String) -> TextureRect:
 	_bg_root.add_child(r)
 	return r
 
-
-# Read player and world references off the parent (main.gd is off-limits).
 func _resolve_owner() -> void:
 	var root := get_parent()
 	if root == null:
@@ -151,7 +126,6 @@ func _resolve_owner() -> void:
 	if w != null:
 		_world = w
 
-
 func _on_resize() -> void:
 	var vp := get_viewport()
 	if vp == null:
@@ -159,53 +133,6 @@ func _on_resize() -> void:
 	_width = vp.get_visible_rect().size.x
 	_height = vp.get_visible_rect().size.y
 	_layout_backgrounds()
-	queue_redraw()
-
-
-func set_visibility(v: float) -> void:
-	var clamped: float = clampf(v, 0.0, 1.0)
-	if is_equal_approx(clamped, _visibility):
-		return
-	_visibility = clamped
-	queue_redraw()
-
-
-# Determine which background biome the player is standing in.
-func current_biome(player_x: int, player_z: int) -> String:
-	if _world == null:
-		return "verdant_hills"
-	var depth: int = depth_at(player_x, player_z)
-	if depth < 0:
-		var id: int = int(_world._pick_biome(player_x, 0))
-		if id >= 0 and id < SURFACE_BIOME_NAMES.size():
-			return String(SURFACE_BIOME_NAMES[id])
-		return "verdant_hills"
-	var band: int = DEPTH_BANDS.size() - 1
-	for i in DEPTH_BANDS.size():
-		if depth < DEPTH_BANDS[i]:
-			band = i - 1
-			break
-	if band < 0:
-		band = 0
-	return DEPTH_BAND_ART[band]
-
-
-# Tiles below the local surface. Negative above ground.
-func depth_at(player_x: int, player_z: int) -> int:
-	if _world == null:
-		return 0
-	return int(_world.get_surface_z(player_x, 0)) - player_z
-
-
-# Is the player underground (below surface)?
-func _is_underground() -> bool:
-	if _player == null or _world == null:
-		return false
-	var tile: Vector2 = _player.get_tile_pos()
-	var px: int = int(floor(tile.x))
-	var pz: int = int(_player.current_z)
-	return pz < SEA_LEVEL
-
 
 func _process(delta: float) -> void:
 	if _front == null or _back == null:
@@ -217,14 +144,24 @@ func _process(delta: float) -> void:
 
 	var tile: Vector2 = _player.get_tile_pos()
 	var px: int = int(floor(tile.x))
-	var pz: int = int(_player.current_z)
+	var pz: int = int(_player.get_tile_pos().y)
+	
+	var surface_z: int = int(_world.get_surface_z(px, 0))
+	var depth_blocks: int = surface_z - pz
 
-	var biome: String = current_biome(px, pz)
+	var biome: String
+	if depth_blocks < SURFACE_BUFFER_BLOCKS:
+		biome = _world.biome_id_at(px, surface_z)
+	else:
+		biome = _world.biome_id_at(px, pz)
+
+	var now_sec: float = Time.get_ticks_msec() / 1000.0
 	if biome != _current_biome:
-		var path: String = BIOME_FILES.get(biome, "(missing)")
-		print("[SkyLayer] Current Biome: ", biome, " | Texture Path: ", path)
-		_current_biome = biome
-		_begin_crossfade(biome)
+		if now_sec - _last_biome_change_t >= BIOME_CHANGE_COOLDOWN_SEC:
+			_last_biome_change_t = now_sec
+			_current_biome = biome
+			print("[SkyLayer] Current Biome: ", biome)
+			_begin_crossfade(biome)
 
 	_biome_strength = move_toward(_biome_strength, 1.0, FADE_SPEED * delta)
 	if _fade_t < 1.0:
@@ -232,17 +169,19 @@ func _process(delta: float) -> void:
 	_apply_crossfade()
 	_layout_backgrounds()
 
-	# Apply underground tint: dark below SEA_LEVEL, white above.
-	var under: bool = _is_underground()
+	var under: bool = depth_blocks >= SURFACE_BUFFER_BLOCKS
 	var tint: Color = UNDERGROUND_TINT if under else Color(1, 1, 1)
-	_back.modulate = tint * Color(1.0, 1.0, 1.0, _back.modulate.a) if _back != null else Color(1, 1, 1)
-	_front.modulate = tint * Color(1.0, 1.0, 1.0, _front.modulate.a) if _front != null else Color(1, 1, 1)
+	if _back != null:
+		_back.self_modulate = tint
+	if _front != null:
+		_front.self_modulate = tint
 
-
-# Push the outgoing art to _back and the incoming art to _front.
 func _begin_crossfade(biome: String) -> void:
 	var prev: Texture2D = _front.texture
 	var new_tex: Texture2D = _textures.get(biome, null) as Texture2D
+	if new_tex == null:
+		new_tex = _textures.get("topsoil", null) as Texture2D
+		
 	_set_tex(_back, prev)
 	_set_tex(_front, new_tex)
 	_fade_t = 0.0
@@ -250,7 +189,6 @@ func _begin_crossfade(biome: String) -> void:
 		_fade_t = 1.0
 	_back.z_index = 0
 	_front.z_index = 1
-
 
 func _apply_crossfade() -> void:
 	var a: float = _biome_strength
@@ -262,13 +200,10 @@ func _apply_crossfade() -> void:
 	_front.modulate = Color(1.0, 1.0, 1.0, a * t)
 	_back.modulate = Color(1.0, 1.0, 1.0, a * (1.0 - t))
 
-
 func _set_tex(r: TextureRect, tex: Texture2D) -> void:
 	r.texture = tex
 	r.visible = tex != null and _biome_strength > 0.001
 
-
-# Scale-to-cover with parallax offset.
 func _layout_backgrounds() -> void:
 	if _front == null or _back == null:
 		return
@@ -279,7 +214,6 @@ func _layout_backgrounds() -> void:
 	_fit_rect(_front, cam_x)
 	_fit_rect(_back, cam_x)
 	_apply_crossfade()
-
 
 func _fit_rect(r: TextureRect, cam_x: float) -> void:
 	var tex: Texture2D = r.texture
@@ -298,7 +232,3 @@ func _fit_rect(r: TextureRect, cam_x: float) -> void:
 	var offset: float = clampf(cam_x * PARALLAX, 0.0, runway)
 	r.position = Vector2(-offset, (_height - drawn.y) * 0.5)
 	r.visible = _biome_strength > 0.001 and r.modulate.a > 0.001
-
-
-func _draw() -> void:
-	return
