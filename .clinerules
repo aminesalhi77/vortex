@@ -131,7 +131,8 @@ Skill doc > this file > guesses, when they conflict.
 - Gameplay:    godot --headless -s res://tests/gameplay_probe.gd  → PASS=28 FAIL=0 (number grows as tasks add checks)
 - UI/art:      godot --headless -s res://tests/ui_probe.gd        → PASS=26 FAIL=0
 - Performance: godot --headless -s res://tests/perf_walk.gd       → PERF PASS
-- Everything:  GODOT=godot bash cline_tasks/tools/run_tests.sh  → ALL GREEN (one table for all tests)
+- Character art:   godot --headless -s res://tests/character_art_probe.gd → PASS=33 FAIL=0 (SB-02)
+- Everything:      GODOT=godot bash cline_tasks/tools/run_tests.sh → ALL GREEN (one table for all tests)
 - Boot:        godot --headless --path . res://scenes/main.tscn --quit-after 400 → no SCRIPT ERROR
 - Test scripts run with -s cannot see autoloads at compile time: never type a variable as
   VortexPlayer / DroppedItem / TreasureChest / PauseMenu in tests/*.gd; use Node2D + get()/call().
