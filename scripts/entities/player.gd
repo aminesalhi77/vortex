@@ -103,6 +103,8 @@ var camera: Camera2D
 var facing: Vector2 = Vector2.RIGHT
 
 var anim: PlayerAnimation
+var jump_started: bool = false
+var landed_fall_px: float = 0.0
 
 # The selected hotbar item, drawn in the front hand and swung while mining.
 # HAND is the hand's position relative to the feet when facing right.
@@ -278,6 +280,7 @@ func _reset_locomotion_state() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	jump_started = false
 	# Ghost mode replaces the whole step: no gravity, no move_and_slide, no tile
 	# resolver. It is checked first so nothing below can pull the player back.
 	if bool(get_meta(GHOST_MODE_META, false)):
@@ -430,6 +433,7 @@ func _vertical(delta: float) -> void:
 		_coyote = maxf(_coyote - delta, 0.0)
 
 	if _jump_buffer > 0.0 and _coyote > 0.0 and jump_k > 0.0 and not crawling and not dodging:
+		jump_started = true
 		velocity.y = -JUMP_SPEED * sqrt(jump_k) * PlayerMotion.jump_mult(self)
 		_jump_buffer = 0.0
 		_coyote = 0.0

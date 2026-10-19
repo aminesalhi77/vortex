@@ -72,7 +72,7 @@ func setup(c: Dictionary) -> void:
 		look.name = "Sprite"
 		add_child(look)
 		# Position: (0, _step_offset) like the rig, origin at feet
-		look.position = Vector2(0.0, _step_offset)
+		look.position = Vector2(0.0, 0.0)
 		# Scale is handled internally by CharacterSprite via set_data.scale
 	if rig != null:
 		rig.queue_free()
@@ -207,10 +207,10 @@ func _process(delta: float) -> void:
 			var head: Vector2 = look.head_in_parent()
 			var fx: float = -1.0 if look.facing.x < 0.0 else 1.0
 			(held as Node2D).position = head + Vector2(6.0 * fx, 18.0) * absf(look.scale.y)
-	(held as Node2D).scale = Vector2(right ? 1.0 : -1.0, 1.0) if held is Node2D else null
+	(held as Node2D).scale = Vector2(1.0 if right else -1.0, 1.0) if held is Node2D else null
 
 	# Step offset visual easing
-	_apply_step_offset(delta)
+	player._apply_step_offset(delta)
 
 	# Hurt flash
 	if _flash_t > 0.0:
