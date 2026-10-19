@@ -51,7 +51,7 @@ save_probe:86:07
 character_probe:60:15a
 rig_probe:40:15b
 player_rig_probe:30:15c
-creation_probe:25:15d
+creation_v4_probe:45:SB-09
 anim_probe:20:15e
 race_probe:30:15f
 voice_probe:40:15g
@@ -61,7 +61,8 @@ armor_equip_probe:47:37
 lighting_probe:18:43
 enemy_anim_probe:2116:17
 enemy_ai_probe:49:18
-character_art_probe:33:SB-02"
+character_art_probe:33:SB-02
+appearance_v4_probe:54:SB-08"
 
 FAILED=0
 printf "\n%-18s %-6s %-22s %s\n" "TEST" "TASK" "RESULT" "EXPECTED"

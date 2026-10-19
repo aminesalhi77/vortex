@@ -1,32 +1,31 @@
 extends Control
 
 # ============================================================
-#	Character creation — "Who climbs out of the dark?" (task 15d)
+#	Character creation — "Who climbs out of the dark?" (SB-09, v4)
 # ============================================================
-# 15_character_creation.md §3 (layout, tabs, states, randomize, confirm) and
-# §2.4 (preview). Replaces the old class/name/swatch screen; the scene path and
-# GameSession.CHARACTER_SELECT_SCENE stay the same.
+# v4 (SB-08) data: race, gender, outfit, hair, beard and every colour.
+# The preview is the real HD character (CharacterSprite), the options come from
+# the installed art, and the outer flow (Back / Create / name / class cards /
+# undo / redo / randomize) and the GameSession contract stay as they were.
 #
-# Layout (§3.1) on the 1280x720 virtual canvas, recomputed on resize
-# (stretch/aspect = expand): the bottom bar keeps its 148 px, Preview keeps at
-# least 384 px, Race and Customize share the extra width 352 : 496, extra
-# height goes to the middle row.
+# Layout on the 1280x720 virtual canvas, recomputed on resize:
 #
-#   Title  | "Who climbs out of the dark?"
-#   Preview| backdrop toggles, 4x preview, anim buttons, turn, Randomize, Undo, Redo, true-size inset
-#   Race   | 6 race cards, Male / Female, lore + traits (+ green, - red) + stat chips vs Human
-#   Customize | Body Head Face Hair Clothes Marks; per tab dice + lock; Type row + Color row per category
-#   Name   | LineEdit (20) + race-flavoured dice
-#   Class  | 4 class cards (gameplay only; the weapon is the only class visual)
-#   Actions| Create > , Back
+#   Title   | "Who climbs out of the dark?"
+#   Race    | 6 race cards with a portrait, Male / Female, lore + traits
+#   Preview | backdrop toggles, the character, anim buttons, turn, true-size inset
+#   Look    | tabs Outfit / Hair / Face / Colours: thumbnails and colour swatches
+#   Name    | LineEdit (20) + a race-flavoured dice
+#   Class   | 4 class cards (gameplay only; the weapon is the only class visual)
+#   Actions | Create > , Back
 #
 # Every state comes from UITheme frames (slot / slot_hover / slot_selected,
 # tab / tab_active, button*). No StyleBoxFlat (.clinerules).
-# Confirm builds the §4.1 character block, stores it in GameSession.character
-# and goes to world creation; world creation's Back returns here with every
-# choice intact (the block is read back on _ready).
+# Confirm builds the v4 character block, stores it in GameSession.character and
+# goes to world creation; world creation's Back returns here with every choice
+# intact (the block is read back on _ready).
 
-const PREVIEW_SCALE := 4
+const PREVIEW_FACTORS: Array[int] = [5, 4, 3]
+const WORLD_HEIGHT := 48.0
 const HISTORY := 50
 const BOTTOM_H := 148.0
 const TOP_Y := 60.0
@@ -35,19 +34,20 @@ const GAP := 8.0
 const MIN_PREVIEW_W := 384.0
 const THUMB := 44
 const SWATCH := Vector2(22, 22)
-const FLASH_TIME := 0.12
-const ANIM_BUTTONS: Array = [["Idle", "idle"], ["Walk", "walk"], ["Run", "run"], ["Attack", "attack"], ["Dodge", "dodge"]]
+const FLASH_TIME := 0.15
+const CYCLE_STEP := 0.06
+const ANIM_BUTTONS: Array = [["Idle", "idle"], ["Walk", "walk"], ["Run", "run"], ["Jump", "jump"], ["Attack", "attack"]]
 const BACKDROPS: Array = [["Surface", "surface"], ["Cave", "cave"], ["Dark", "dark"]]
 const BACKDROP_COLORS := {"surface": [Color("5d8fc9"), Color("4a8c3a"), Color("6b4a2e")],
 	"cave": [Color("2a2430"), Color("4a4450"), Color("2e2a32")], "dark": [Color("07070d"), Color("121220"), Color("0b0b14")]}
 const CLASS_ICONS := {"warrior": "copper_sword", "mage": "storm_staff", "ranger": "royal_shortbow", "summoner": "solar_slime_staff"}
-const THUMB_KIND := {"body": "body", "height": "body", "pattern": "body", "head": "head", "ears": "head", "feature": "head",
-	"eyes": "head", "brows": "head", "nose": "head", "mouth": "head", "facial_hair": "head", "hair": "head",
-	"highlight": "head", "top": "torso", "bottom": "legs", "footwear": "feet", "neckwear": "torso", "belt": "torso",
-	"hands": "torso", "scar": "head", "marking": "head", "accessory": "head"}
+# The set palette key the "original" swatch shows.
+const NATIVE_KEY := {"skin": "skin", "hair_color": "hair", "top_color": "cloth_main",
+	"trim_color": "cloth_trim", "bottom_color": "cloth_bottom", "leather": "leather", "metal": "metal"}
 const VOICE_SCRIPT := "res://scripts/entities/player_voice.gd"
-# The bed under the screen (brief §14: breathing, a distant hum, dripping). Ships
-# with task 15g; until then the screen is silent.
+const TICK_SOUND := "res://assets/audio/sfx/ui_hover_1.wav"
+const CLICK_SOUND := "res://assets/audio/sfx/ui_click_1.wav"
+# The bed under the screen (brief §14: breathing, a distant hum, dripping).
 const AMBIENCE := "res://assets/audio/ambient/creation_dark.ogg"
 const AMBIENCE_DB := -12.0
 
@@ -56,7 +56,7 @@ var class_id: String = "warrior"
 var app: Dictionary = {}
 var char_name: String = ""
 var locks: Dictionary = {}
-var tab: String = "body"
+var tab: String = "outfit"
 var backdrop: String = "surface"
 var preview_anim: String = "idle"
 var facing_right: bool = true
@@ -64,9 +64,10 @@ var seed_value: int = 0
 var rng := RandomNumberGenerator.new()
 
 var regions: Dictionary = {}
-var _rig: CharacterRig
-var _true_rig: CharacterRig
-var _thumb_rig: CharacterRig
+var _sprite: CharacterSprite
+var _preview_root: Node2D
+var _true_sprite: CharacterSprite
+var _thumb_sprite: CharacterSprite
 var _stage: Control
 var _stage_bg: ColorRect
 var _stage_ground: ColorRect
@@ -94,12 +95,14 @@ var _undo: Array = []
 var _redo: Array = []
 var _t: float = 0.0
 var _flash: float = 0.0
-var _blink: float = 0.0
-var _blink_next: float = 3.0
 var _type_buttons: Dictionary = {}     # category -> Array[Button] (current tab, for probes)
 var _color_buttons: Dictionary = {}
 var _thumb_cache: Dictionary = {}
 var _dirty_tab: bool = true
+var _cycle_left: int = 0
+var _cycle_next: float = 0.0
+var _cycle_app: Dictionary = {}
+var _ui_sound: AudioStreamPlayer
 
 
 # ------------------------------------------------------------ lifecycle
@@ -114,6 +117,9 @@ func _ready() -> void:
 	_refresh_all()
 	(_race_cards[race_id] as Button).grab_focus()
 	_start_ambience()
+	_ui_sound = AudioStreamPlayer.new()
+	_ui_sound.name = "UiSound"
+	add_child(_ui_sound)
 
 
 func _start_ambience() -> void:
@@ -159,9 +165,10 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	_animate_preview(delta)
+	_cycle_preview()
 	if _flash > 0.0:
 		_flash = maxf(_flash - delta, 0.0)
-		_rig.material_main.set_shader_parameter("flash", _flash / FLASH_TIME * 0.8)
+		_sprite.material_main.set_shader_parameter("flash", _flash / FLASH_TIME * 0.8)
 	if _dirty_tab:
 		_dirty_tab = false
 		_build_tab()
@@ -225,99 +232,13 @@ func _build() -> void:
 	title.name = "Title"
 	add_child(title)
 	regions["title"] = title
-	_build_preview()
 	_build_race()
+	_build_preview()
 	_build_customize()
 	_build_name()
 	_build_class()
 	_build_actions()
 	_focus_chain()
-
-
-func _build_preview() -> void:
-	var p := _panel("preview")
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 6)
-	p.add_child(v)
-	var bd := HBoxContainer.new()
-	var g := ButtonGroup.new()
-	for b2: Array in BACKDROPS:
-		var b := _tab_button(b2[0], 13)
-		b.button_group = g
-		b.pressed.connect(_set_backdrop.bind(b2[1]))
-		bd.add_child(b)
-		_backdrop_buttons[b2[1]] = b
-	v.add_child(bd)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	v.add_child(row)
-	_stage = Control.new()
-	_stage.name = "PreviewStage"
-	_stage.custom_minimum_size = Vector2(192, 288)
-	_stage.clip_contents = true
-	row.add_child(_stage)
-	_stage_bg = ColorRect.new()
-	_stage_bg.name = "Backdrop"
-	_stage_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_stage.add_child(_stage_bg)
-	_stage_ground = ColorRect.new()
-	_stage_ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_stage.add_child(_stage_ground)
-	_rig = CharacterRig.new()
-	_rig.name = "PreviewRig"
-	_rig.set_sharp(false)                       # 4x = whole pixels: plain nearest (doc §2.4)
-	_rig.scale = Vector2(PREVIEW_SCALE, PREVIEW_SCALE)
-	_stage.add_child(_rig)
-	_stage.resized.connect(_place_preview)
-	# true-size inset: in-game size (2/3 x zoom 1.3) with the sharp filter, on a strip of tiles
-	var inset_box := PanelContainer.new()
-	inset_box.add_theme_stylebox_override("panel", UITheme.box("inset"))
-	inset_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(inset_box)
-	var iv := VBoxContainer.new()
-	inset_box.add_child(iv)
-	iv.add_child(_label("true size", 11, UITheme.TEXT_MUTED))
-	_inset = Control.new()
-	_inset.custom_minimum_size = Vector2(96, 96)
-	_inset.clip_contents = true
-	iv.add_child(_inset)
-	var strip := ColorRect.new()
-	strip.name = "Tiles"
-	strip.color = Color("4a8c3a")
-	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_inset.add_child(strip)
-	var dirt := ColorRect.new()
-	dirt.name = "Dirt"
-	dirt.color = Color("6b4a2e")
-	dirt.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_inset.add_child(dirt)
-	_true_rig = CharacterRig.new()
-	_true_rig.name = "TrueSizeRig"
-	_true_rig.scale = Vector2.ONE * (2.0 / 3.0) * 1.3
-	_inset.add_child(_true_rig)
-	_thumb_rig = CharacterRig.new()            # never in the tree: renders thumbnails on the CPU
-	var anims := HBoxContainer.new()
-	var ag := ButtonGroup.new()
-	for a: Array in ANIM_BUTTONS:
-		var b := _tab_button(a[0], 13)
-		b.button_group = ag
-		b.pressed.connect(_set_preview_anim.bind(a[1]))
-		anims.add_child(b)
-		_anim_buttons[a[1]] = b
-	v.add_child(anims)
-	var ctl := HBoxContainer.new()
-	ctl.add_theme_constant_override("separation", 6)
-	ctl.add_child(_button("<", 16, _turn.bind(false)))
-	ctl.add_child(_button(">", 16, _turn.bind(true)))
-	_randomize = _button("Randomize", 16, randomize_all)
-	_randomize.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ctl.add_child(_randomize)
-	_undo_btn = _button("Undo", 13, undo)
-	_redo_btn = _button("Redo", 13, redo)
-	ctl.add_child(_undo_btn)
-	ctl.add_child(_redo_btn)
-	v.add_child(ctl)
 
 
 func _build_race() -> void:
@@ -347,18 +268,18 @@ func _build_race() -> void:
 		b.name = "Race_" + str(r)
 		_card_styles(b)
 		b.button_group = group
-		b.custom_minimum_size = Vector2(140, 66)
+		b.custom_minimum_size = Vector2(118, 62)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.tooltip_text = str(rd.get("lore_short", ""))
 		var hb := HBoxContainer.new()
 		hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		hb.set_anchors_preset(Control.PRESET_FULL_RECT)
-		hb.offset_left = 8
+		hb.offset_left = 6
 		hb.offset_top = 6
-		hb.offset_right = -6
+		hb.offset_right = -4
 		var portrait := TextureRect.new()
 		portrait.name = "Portrait"
-		portrait.custom_minimum_size = Vector2(40, 40)
+		portrait.custom_minimum_size = Vector2(36, 36)
 		portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -366,9 +287,10 @@ func _build_race() -> void:
 		hb.add_child(portrait)
 		var tv := VBoxContainer.new()
 		tv.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tv.add_child(_label(str(rd.get("name", r)), 16))
-		var tag := _label(str(rd.get("tagline", "")), 10, UITheme.TEXT_MUTED)
+		tv.add_child(_label(str(rd.get("name", r)), 15))
+		var tag := _label(str(rd.get("tagline", "")), 9, UITheme.TEXT_MUTED)
 		tag.name = "Tagline"
+		tag.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		tv.add_child(tag)
 		hb.add_child(tv)
 		b.add_child(hb)
@@ -399,6 +321,102 @@ func _build_race() -> void:
 	ds.add_child(_details)
 
 
+func _build_preview() -> void:
+	var p := _panel("preview")
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	p.add_child(v)
+	var bd := HBoxContainer.new()
+	var g := ButtonGroup.new()
+	for b2: Array in BACKDROPS:
+		var b := _tab_button(b2[0], 13)
+		b.button_group = g
+		b.pressed.connect(_set_backdrop.bind(b2[1]))
+		bd.add_child(b)
+		_backdrop_buttons[b2[1]] = b
+	v.add_child(bd)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(row)
+	_stage = Control.new()
+	_stage.name = "PreviewStage"
+	_stage.custom_minimum_size = Vector2(192, 288)
+	_stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_stage.clip_contents = true
+	row.add_child(_stage)
+	_stage_bg = ColorRect.new()
+	_stage_bg.name = "Backdrop"
+	_stage_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stage.add_child(_stage_bg)
+	_stage_ground = ColorRect.new()
+	_stage_ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stage.add_child(_stage_ground)
+	# the character: a Node2D carries the integer preview scale, the sprite keeps
+	# its own (the art's own scale makes the body 48 world px tall).
+	_preview_root = Node2D.new()
+	_preview_root.name = "PreviewRoot"
+	_stage.add_child(_preview_root)
+	_sprite = CharacterSprite.new()
+	_sprite.name = "PreviewSprite"
+	_preview_root.add_child(_sprite)
+	_stage.resized.connect(_place_preview)
+	# true-size inset: the in-game size (48 px tall) on a strip of tiles
+	var inset_box := PanelContainer.new()
+	inset_box.add_theme_stylebox_override("panel", UITheme.box("inset"))
+	inset_box.custom_minimum_size = Vector2(104, 104)
+	row.add_child(inset_box)
+	var iv := VBoxContainer.new()
+	inset_box.add_child(iv)
+	iv.add_child(_label("true size", 11, UITheme.TEXT_MUTED))
+	_inset = Control.new()
+	_inset.custom_minimum_size = Vector2(96, 96)
+	_inset.clip_contents = true
+	iv.add_child(_inset)
+	var strip := ColorRect.new()
+	strip.name = "Tiles"
+	strip.color = Color("4a8c3a")
+	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_inset.add_child(strip)
+	var dirt := ColorRect.new()
+	dirt.name = "Dirt"
+	dirt.color = Color("6b4a2e")
+	dirt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_inset.add_child(dirt)
+	_true_sprite = CharacterSprite.new()
+	_true_sprite.name = "TrueSizeSprite"
+	_inset.add_child(_true_sprite)
+	_thumb_sprite = CharacterSprite.new()      # in a hidden layer: renders thumbnails on the CPU
+	_thumb_sprite.name = "ThumbSprite"
+	var thumb_layer := CanvasLayer.new()
+	thumb_layer.name = "ThumbLayer"
+	thumb_layer.visible = false
+	add_child(thumb_layer)
+	thumb_layer.add_child(_thumb_sprite)
+	var anims := HBoxContainer.new()
+	var ag := ButtonGroup.new()
+	for a: Array in ANIM_BUTTONS:
+		var b := _tab_button(a[0], 13)
+		b.button_group = ag
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.pressed.connect(_set_preview_anim.bind(a[1]))
+		anims.add_child(b)
+		_anim_buttons[a[1]] = b
+	v.add_child(anims)
+	var ctl := HBoxContainer.new()
+	ctl.add_theme_constant_override("separation", 6)
+	ctl.add_child(_button("<", 16, _turn.bind(false)))
+	ctl.add_child(_button(">", 16, _turn.bind(true)))
+	_randomize = _button("Randomize", 16, randomize_all)
+	_randomize.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ctl.add_child(_randomize)
+	_undo_btn = _button("Undo", 13, undo)
+	_redo_btn = _button("Redo", 13, redo)
+	ctl.add_child(_undo_btn)
+	ctl.add_child(_redo_btn)
+	v.add_child(ctl)
+
+
 func _build_customize() -> void:
 	var p := _panel("customize")
 	var v := VBoxContainer.new()
@@ -415,7 +433,7 @@ func _build_customize() -> void:
 		_tab_buttons[str(td["id"])] = b
 	v.add_child(tabs)
 	var bar := HBoxContainer.new()
-	var hint := _label("Type row + Color row for every category", 11, UITheme.TEXT_MUTED)
+	var hint := _label("Pick a look: thumbnails and colour swatches", 11, UITheme.TEXT_MUTED)
 	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.add_child(hint)
 	_tab_dice = _button("dice", 12, func() -> void: randomize_tab(tab))
@@ -457,6 +475,7 @@ func _build_name() -> void:
 	h.add_child(dice)
 	v.add_child(h)
 	_name_hint = _label("1-20 characters: letters, digits, space, ' and -", 11, UITheme.TEXT_MUTED)
+	_name_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(_name_hint)
 
 
@@ -513,9 +532,12 @@ func _build_actions() -> void:
 	v.add_child(_back)
 
 
-# Focus order Preview -> Race -> Customize -> Name -> Class -> Create (doc §3.3).
+# Focus order Race -> Preview -> Look -> Name -> Class -> Create.
 func _focus_chain() -> void:
-	var chain: Array = [_randomize, _race_cards[CharacterData.race_ids()[0]], _tab_buttons["body"], _name_edit,
+	var tabs: Array = CharacterData.options()["tabs"]
+	var first_tab: String = str((tabs[0] as Dictionary)["id"])
+	var chain: Array = [_race_cards[CharacterData.race_ids()[0]], _randomize,
+		_tab_buttons[first_tab], _name_edit,
 		_class_cards[CharacterData.class_ids()[0]], _create, _back]
 	for i: int in chain.size():
 		var a: Control = chain[i]
@@ -524,26 +546,28 @@ func _focus_chain() -> void:
 		b.focus_previous = b.get_path_to(a)
 
 
-# ------------------------------------------------------------ layout (§3.1)
+# ------------------------------------------------------------ layout
 func layout_for(sz: Vector2) -> Dictionary:
 	var W: float = maxf(sz.x, 1280.0)
 	var H: float = maxf(sz.y, 720.0)
 	var mid_h: float = H - TOP_Y - BOTTOM_H - PAD - GAP
 	var inner: float = W - PAD * 2.0 - GAP * 2.0
-	var pw: float = MIN_PREVIEW_W
-	var rest: float = inner - pw
-	var rw: float = rest * 352.0 / 848.0
-	var cw: float = rest - rw
+	var rw: float = maxf(248.0, inner * 0.22)
+	var pw: float = maxf(MIN_PREVIEW_W, inner * 0.42)
+	if rw + pw > inner:
+		pw = maxf(320.0, inner - rw)
+		rw = maxf(220.0, inner - pw)
+	var cw: float = maxf(300.0, inner - rw - pw)
 	var r := {}
 	r["title"] = Rect2((W - 400.0) * 0.5, 8.0, 400.0, 44.0)
-	r["preview"] = Rect2(PAD, TOP_Y, pw, mid_h)
-	r["race"] = Rect2(PAD + pw + GAP, TOP_Y, rw, mid_h)
-	r["customize"] = Rect2(PAD + pw + GAP + rw + GAP, TOP_Y, cw, mid_h)
+	r["race"] = Rect2(PAD, TOP_Y, rw, mid_h)
+	r["preview"] = Rect2(PAD + rw + GAP, TOP_Y, pw, mid_h)
+	r["customize"] = Rect2(PAD + rw + GAP + pw + GAP, TOP_Y, cw, mid_h)
 	var by: float = TOP_Y + mid_h + GAP
 	var aw: float = 256.0
-	r["name"] = Rect2(PAD, by, pw, BOTTOM_H)
+	r["name"] = Rect2(PAD, by, rw, BOTTOM_H)
 	r["actions"] = Rect2(W - PAD - aw, by, aw, BOTTOM_H)
-	r["class"] = Rect2(PAD + pw + GAP, by, W - PAD - aw - GAP - (PAD + pw + GAP), BOTTOM_H)
+	r["class"] = Rect2(PAD + rw + GAP, by, W - PAD - aw - GAP - (PAD + rw + GAP), BOTTOM_H)
 	return r
 
 
@@ -566,6 +590,17 @@ func layout_rects() -> Dictionary:
 	return out
 
 
+# The largest of 5, 4, 3 that fits the stage.
+func preview_factor() -> int:
+	var h: float = WORLD_HEIGHT
+	if _stage != null and _stage.size.y > 0.0:
+		h = _stage.size.y
+	for f: int in PREVIEW_FACTORS:
+		if WORLD_HEIGHT * float(f) <= h:
+			return f
+	return PREVIEW_FACTORS[PREVIEW_FACTORS.size() - 1]
+
+
 func _place_preview() -> void:
 	if _stage == null:
 		return
@@ -574,13 +609,15 @@ func _place_preview() -> void:
 	_stage_bg.size = s
 	_stage_ground.position = Vector2(0, s.y - 6)
 	_stage_ground.size = Vector2(s.x, 6)
-	_rig.position = Vector2(floorf(s.x * 0.5), s.y - 6)
+	var f: float = float(preview_factor())
+	_preview_root.scale = Vector2(f, f)
+	_preview_root.position = Vector2(floorf(s.x * 0.5), s.y - 6)
 	var ins: Vector2 = _inset.custom_minimum_size
 	(_inset.get_node("Tiles") as ColorRect).position = Vector2(0, ins.y - 22)
 	(_inset.get_node("Tiles") as ColorRect).size = Vector2(ins.x, 5)
 	(_inset.get_node("Dirt") as ColorRect).position = Vector2(0, ins.y - 17)
 	(_inset.get_node("Dirt") as ColorRect).size = Vector2(ins.x, 17)
-	_true_rig.position = Vector2(ins.x * 0.5, ins.y - 22)
+	_true_sprite.position = Vector2(ins.x * 0.5, ins.y - 22)
 
 
 # ------------------------------------------------------------ state changes
@@ -625,7 +662,7 @@ func select_race(r: String, preview_voice: bool = false) -> void:
 		return
 	_push_undo()
 	race_id = r
-	app = CharacterData.switch_race(app, r)           # §3.4: race-specific ids -> race defaults
+	app = CharacterData.switch_race(app, r)           # race-bound ids -> the new race's
 	_flash = FLASH_TIME
 	_refresh_all()
 	if preview_voice:
@@ -656,8 +693,7 @@ func set_field(field: String, value: String) -> void:
 		return
 	_push_undo()
 	app[field] = value
-	if field in ["body", "height"]:
-		_flash = FLASH_TIME
+	_flash = FLASH_TIME
 	_refresh_all()
 
 
@@ -668,8 +704,8 @@ func set_tab(t: String) -> void:
 	_refresh_tabs()
 
 
-# Randomize (§3.5): everything not locked (race, gender, body, height, every type
-# and colour; never the name or the class). Seeded; the seed shows in a tooltip.
+# Randomize: everything not locked (race, gender, outfit, hair, beard, every
+# colour; never the name or the class). Seeded; the seed shows in a tooltip.
 func randomize_all() -> void:
 	_push_undo()
 	seed_value = rng.randi()
@@ -684,6 +720,9 @@ func randomize_all() -> void:
 	app = CharacterData.randomize(r2, app, race_id, locks)
 	_randomize.tooltip_text = "seed %d" % seed_value
 	_flash = FLASH_TIME
+	_cycle_app = app.duplicate()
+	_cycle_left = 4
+	_cycle_next = _t + CYCLE_STEP
 	_refresh_all()
 
 
@@ -698,9 +737,25 @@ func randomize_tab(t: String) -> void:
 	_refresh_all()
 
 
+# The preview cycles through four random looks before it lands on the result.
+func _cycle_preview() -> void:
+	if _cycle_left <= 0 or _t < _cycle_next:
+		return
+	_cycle_next = _t + CYCLE_STEP
+	_cycle_left -= 1
+	if _cycle_left <= 0:
+		app = _cycle_app.duplicate()
+	else:
+		var r3 := RandomNumberGenerator.new()
+		r3.randomize()
+		app = CharacterData.randomize(r3, app, race_id, locks)
+	_refresh_all()
+
+
 func _turn(right: bool) -> void:
 	facing_right = right
-	_rig.set_facing(right)
+	_sprite.set_facing(right)
+	_true_sprite.set_facing(right)
 
 
 func _set_backdrop(b: String) -> void:
@@ -743,19 +798,18 @@ func _voice_preview() -> void:
 
 # ------------------------------------------------------------ refresh
 func _refresh_all() -> void:
-	var c: Dictionary = current_character(false)
-	_rig.set_character(c)
-	_rig.set_facing(facing_right)
-	_true_rig.set_character(c)
+	var gender: String = str(app.get("gender", "male"))
+	_sprite.set_look(race_id, gender, app)
+	_sprite.set_facing(facing_right)
+	_true_sprite.set_look(race_id, gender, app)
+	_true_sprite.set_facing(facing_right)
 	for r: Variant in _race_cards:
 		var b: Button = _race_cards[r]
 		b.set_pressed_no_signal(r == race_id)
 		var port: TextureRect = b.find_child("Portrait", true, false)
-		var pa: Dictionary = CharacterData.default_appearance(str(r), str(app.get("gender", "male")))
-		_thumb_rig.set_look(str(r), pa)
-		port.texture = _thumb_rig.thumbnail("head", 40)
+		port.texture = _race_portrait(str(r), gender)
 	for g: Variant in _gender_buttons:
-		(_gender_buttons[g] as Button).set_pressed_no_signal(g == str(app.get("gender", "male")))
+		(_gender_buttons[g] as Button).set_pressed_no_signal(g == gender)
 	for k: Variant in _class_cards:
 		(_class_cards[k] as Button).set_pressed_no_signal(k == class_id)
 	_backdrop_buttons[backdrop].set_pressed_no_signal(true)
@@ -767,6 +821,18 @@ func _refresh_all() -> void:
 	_refresh_tabs()
 	_thumb_cache.clear()
 	_dirty_tab = true
+
+
+# The portrait of a race: its idle frame 0, head crop, at 2x the card size.
+func _race_portrait(r: String, gender: String) -> Texture2D:
+	var key: String = "portrait|%s|%s" % [r, gender]
+	if _thumb_cache.has(key):
+		return _thumb_cache[key]
+	var a: Dictionary = CharacterData.default_appearance(r, gender)
+	_thumb_sprite.set_look(r, gender, a)
+	var tex: Texture2D = _thumb_sprite.thumbnail("head", 40)
+	_thumb_cache[key] = tex
+	return tex
 
 
 func _refresh_tabs() -> void:
@@ -785,18 +851,22 @@ func _refresh_details() -> void:
 	var rd: Dictionary = CharacterData.race(race_id)
 	var lore := _label(str(rd.get("lore_short", "")), 12)
 	lore.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	lore.custom_minimum_size = Vector2(200, 0)
+	lore.custom_minimum_size = Vector2(160, 0)
 	_details.add_child(lore)
 	for t: Variant in rd.get("traits", []):
 		var td: Dictionary = t
 		var good: bool = str(td["kind"]) == "positive"
 		var l := _label("%s %s: %s" % ["+" if good else "-", td["name"], td["effect"]], 12, UITheme.GOOD if good else UITheme.BAD)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.clip_text = true
 		l.tooltip_text = str(td.get("text", ""))
 		l.mouse_filter = Control.MOUSE_FILTER_PASS
 		_details.add_child(l)
 	if (rd.get("traits", []) as Array).is_empty():
-		_details.add_child(_label("No traits: every number is balanced against you.", 12, UITheme.TEXT_MUTED))
+		var none := _label("No traits: every number is balanced against you.", 12, UITheme.TEXT_MUTED)
+		none.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		none.clip_text = true
+		_details.add_child(none)
 	# stat chips vs a Human of the same class
 	var mine: Dictionary = PlayerStats.compute({"race": race_id, "class": class_id})["values"]
 	var human: Dictionary = PlayerStats.compute({"race": "human", "class": class_id})["values"]
@@ -815,21 +885,27 @@ func _refresh_details() -> void:
 	for f: Variant in PlayerStats.compute({"race": race_id, "class": class_id})["flags"]:
 		flags[f] = true
 	if not flags.is_empty():
-		_details.add_child(_label(", ".join(PackedStringArray(flags.keys())).replace("_", " "), 11, UITheme.VIOLET_LIGHT))
+		var fl := _label(", ".join(PackedStringArray(flags.keys())).replace("_", " "), 11, UITheme.VIOLET_LIGHT)
+		fl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		fl.clip_text = true
+		_details.add_child(fl)
 	var si: Variant = rd.get("starting_item", null)
 	if si is Dictionary:
 		var item: Variant = ItemRegistry.get_item(str((si as Dictionary)["id"]))
 		var nm: String = str((item as Object).get("name")) if item != null and (item as Object).get("name") != null else str((si as Dictionary)["id"]).replace("_", " ").capitalize()
-		_details.add_child(_label("Starts with: %d x %s" % [int((si as Dictionary)["count"]), nm], 11, UITheme.GOLD_LIGHT))
+		var st := _label("Starts with: %d x %s" % [int((si as Dictionary)["count"]), nm], 11, UITheme.GOLD_LIGHT)
+		st.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		st.clip_text = true
+		_details.add_child(st)
 
 
-# The current tab: every category's Type row (thumbnails) and Color row (swatches).
+# The current tab: a thumbnail row for every type category and a swatch row for
+# every colour category.
 func _build_tab() -> void:
 	for ch: Node in _cust_list.get_children():
 		ch.queue_free()
 	_type_buttons.clear()
 	_color_buttons.clear()
-	var t0: int = Time.get_ticks_msec()
 	var cats: Array = []
 	for t: Variant in CharacterData.options()["tabs"]:
 		if str((t as Dictionary)["id"]) == tab:
@@ -839,15 +915,22 @@ func _build_tab() -> void:
 	for cat: Variant in cats:
 		var c: Dictionary = CharacterData.category(str(cat))
 		var field: String = _field_of(str(cat))
-		if (c.get("hidden_for", []) as Array).has(race_id):
+		if field == "facial_hair" and not CharacterData.has_beards(race_id):
 			continue
 		var ids: Array = CharacterData.allowed(field, race_id, gender)
-		var is_type: bool = (CharacterData.options()["type_categories"] as Array).has(c)
+		if field == "outfit":
+			ids = CharacterData.outfit_options(race_id, gender)
+		# a row with nothing to choose (a race without a feature material) is
+		# not shown at all
+		var per_race: Dictionary = c.get("per_race", {})
+		if per_race.has(race_id) and (per_race[race_id] as Array).is_empty():
+			continue
+		var is_type: bool = _is_type_category(str(cat))
 		var head := HBoxContainer.new()
 		var nl := _label(str(c.get("name", cat)), 13, UITheme.GOLD_LIGHT)
 		nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		head.add_child(nl)
-		head.add_child(_label("TYPE" if is_type else "COLOR", 10, UITheme.TEXT_MUTED))
+		head.add_child(_label("LOOK" if is_type else "COLOR", 10, UITheme.TEXT_MUTED))
 		_cust_list.add_child(head)
 		var row := HFlowContainer.new()
 		row.add_theme_constant_override("h_separation", 4)
@@ -866,7 +949,13 @@ func _build_tab() -> void:
 			_type_buttons[field] = list
 		else:
 			_color_buttons[field] = list
-	_cust_list.add_child(_label("rendered %d ms" % (Time.get_ticks_msec() - t0), 9, Color(UITheme.TEXT_MUTED, 0.5)))
+
+
+func _is_type_category(cat: String) -> bool:
+	for c: Variant in CharacterData.options()["type_categories"]:
+		if str((c as Dictionary).get("id", "")) == cat:
+			return true
+	return false
 
 
 func _field_of(cat: String) -> String:
@@ -911,30 +1000,82 @@ func _type_button(field: String, id: String, c: Dictionary) -> Button:
 	l.custom_minimum_size = Vector2(THUMB + 6, 0)
 	v.add_child(l)
 	b.add_child(v)
-	b.pressed.connect(set_field.bind(field, id))
+	_hover_fx(b, v)
+	b.pressed.connect(_on_pick.bind(v, field, id))
 	return b
 
 
+# The hover lift and the select pop (SB-09 "Feel").
+func _hover_fx(b: Button, v: Control, base_offset: float = 4.0) -> void:
+	b.mouse_entered.connect(func() -> void:
+		v.offset_top = base_offset - 1.0
+		_tick())
+	b.mouse_exited.connect(func() -> void:
+		v.offset_top = base_offset)
+
+
+func _on_pick(v: Control, field: String, id: String) -> void:
+	_pop(v)
+	_click()
+	set_field(field, id)
+
+
+# easeOutBack pop on the picked thumbnail.
+func _pop(v: Control) -> void:
+	v.pivot_offset = v.size * 0.5
+	v.scale = Vector2(0.86, 0.86)
+	var tw := create_tween()
+	tw.tween_property(v, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _tick() -> void:
+	_play_ui(TICK_SOUND, -16.0)
+
+
+func _click() -> void:
+	_play_ui(CLICK_SOUND, -12.0)
+
+
+func _play_ui(path: String, db: float) -> void:
+	if _ui_sound == null or not ResourceLoader.exists(path):
+		return
+	_ui_sound.stream = load(path)
+	_ui_sound.volume_db = db
+	_ui_sound.play()
+
+
+# The thumbnail of a look, rendered on the CPU from the real art.
 func _thumb(field: String, id: String) -> Texture2D:
-	var key: String = "%s=%s" % [field, id]
+	var key: String = "%s=%s|%s|%s" % [field, id, race_id, str(app.get("gender", "male"))]
 	if _thumb_cache.has(key):
 		return _thumb_cache[key]
 	var a: Dictionary = app.duplicate()
 	a[field] = id
-	_thumb_rig.set_look(race_id, a, class_id)
-	var tex: Texture2D = _thumb_rig.thumbnail(str(THUMB_KIND.get(field, "head")), THUMB)
+	_thumb_sprite.set_look(race_id, str(app.get("gender", "male")), a)
+	var crop: String = "torso" if field == "outfit" else "head"
+	var tex: Texture2D = _thumb_sprite.thumbnail(crop, THUMB)
 	_thumb_cache[key] = tex
 	return tex
 
 
+# The colour a swatch shows: the ramp's middle shade, or the art's own colour
+# for "original".
 func _swatch_color(field: String, id: String) -> Color:
-	var rid: String = id
-	if id == "match_hair":
-		rid = str(app.get("hair_color", "hair_brown"))
-	elif id == "lip_natural" or id == "none":
-		rid = str(app.get("skin", "skin_human_tan"))
-	var r: Array = CharacterData.ramp(rid)
+	if id == "original":
+		return _native_color(field)
+	var r: Array = CharacterData.ramp(id)
 	return Color(str(r[r.size() / 2])) if not r.is_empty() else Color.MAGENTA
+
+
+func _native_color(field: String) -> Color:
+	var key: String = str(NATIVE_KEY.get(field, ""))
+	if key.is_empty():
+		return Color("8a8a99")
+	var pal: Dictionary = _sprite.set_data.get("palette", {})
+	var arr: Array = pal.get(key, [])
+	if arr.is_empty():
+		return Color("8a8a99")
+	return Color(str(arr[mini(3, arr.size() - 1)]))
 
 
 func _swatch(field: String, id: String) -> Button:
@@ -942,7 +1083,7 @@ func _swatch(field: String, id: String) -> Button:
 	b.name = "C_" + id
 	_card_styles(b)
 	b.custom_minimum_size = SWATCH + Vector2(8, 8)
-	b.tooltip_text = id.replace("_", " ")
+	b.tooltip_text = ("Original (the art's own colour)" if id == "original" else id.replace("_", " "))
 	var cr := ColorRect.new()
 	cr.color = _swatch_color(field, id)
 	cr.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -952,56 +1093,51 @@ func _swatch(field: String, id: String) -> Button:
 	cr.offset_bottom = -5
 	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(cr)
-	if id == "match_hair" or id == "lip_natural":
-		var l := _label("=", 10, UITheme.TEXT)
+	if id == "original":
+		var l := _label("O", 9, UITheme.OUTLINE)
 		l.set_anchors_preset(Control.PRESET_CENTER)
 		b.add_child(l)
-	b.pressed.connect(set_field.bind(field, id))
+	var cr_v := VBoxContainer.new()
+	cr_v.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cr_v.offset_top = 0
+	cr_v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hover_fx(b, cr_v, 0.0)
+	b.pressed.connect(_on_pick.bind(cr_v, field, id))
 	return b
 
 
 # ------------------------------------------------------------ preview animation
-func _animate_preview(delta: float) -> void:
-	_blink += delta
-	var eyes: String = ""
-	if _blink > _blink_next:
-		eyes = "closed" if _blink - _blink_next < 0.12 else ""
-		if _blink - _blink_next >= 0.12:
-			_blink = 0.0
-			_blink_next = rng.randf_range(2.5, 6.0)
-	_rig.posture_phase += delta
+func _animate_preview(_delta: float) -> void:
+	if _sprite == null or _sprite.set_data.is_empty():
+		return
+	var a: String = preview_anim
+	if a == "attack":
+		a = _attack_anim()
+	if not _sprite.has_anim(a):
+		a = "idle"
+	var n: int = _sprite.frame_count(a)
+	if n <= 0:
+		return
+	var fps: float = float(_sprite.anim_info(a).get("fps", 6.0))
+	var f: int = int(_t * fps) % n
+	_sprite.set_frame(a, f)
+
+
+# The class's own weapon animation, when the set has it.
+func _attack_anim() -> String:
 	var fam: String = str(CharacterData.class_info(class_id).get("weapon_family", "swing"))
-	match preview_anim:
-		"walk":
-			var f: int = int(_t * 10.0) % 8
-			_rig.set_frames("walk", f, "walk", f)
-		"run":
-			var f2: int = int(_t * 14.0) % 8
-			_rig.set_frames("run", f2, "run", f2)
-		"attack":
-			var n: int = CharacterRig.frame_count(fam)
-			var f3: int = int(_t * 8.0) % (n + 3)
-			_rig.set_frames("idle", 0, fam if f3 < n else "idle", mini(f3, n - 1) if f3 < n else 0)
-		"dodge":
-			var f4: int = int(_t * 18.75) % 14
-			if f4 < 6:
-				_rig.set_frames("dodge", f4, "dodge", f4)
-			else:
-				_rig.set_frames("idle", 0, "idle", 0)
-		_:
-			var fps: float = float((_rig.posture as Dictionary).get("idle_fps", 4.0))
-			var f5: int = int(_t * fps) % 4
-			_rig.set_frames("idle", f5, "idle", f5)
-	_rig.set_face(eyes, "", "trail" if preview_anim in ["walk", "run"] else "rest")
-	_true_rig.set_frames(_rig.lower_anim, _rig.lower_i, _rig.upper_anim, _rig.upper_i)
-	_true_rig.set_face(eyes, "", "rest")
+	if _sprite.has_anim(fam):
+		return fam
+	if _sprite.has_anim("row3"):
+		return "row3"
+	return "idle"
 
 
-# ------------------------------------------------------------ confirm (§3.6)
+# ------------------------------------------------------------ confirm
 func current_character(new_id: bool = true) -> Dictionary:
 	var block: Dictionary = {"format": CharacterData.FORMAT, "version": CharacterData.VERSION,
 		"name": char_name if not char_name.strip_edges().is_empty() else GameSession.DEFAULT_CHARACTER_NAME,
-		"race": race_id, "class": class_id, "appearance": app,
+		"race": race_id, "class": class_id, "appearance": app.duplicate(),
 		"progress": {"level": 0, "xp": 0, "xp_overflow": 0, "talents": {}}}
 	var old: Dictionary = GameSession.get("character") if GameSession.get("character") is Dictionary else {}
 	if not new_id and old.has("id"):
@@ -1036,8 +1172,12 @@ func type_counts() -> Dictionary:
 	return out
 
 
-func preview_rig() -> CharacterRig:
-	return _rig
+func preview_sprite() -> CharacterSprite:
+	return _sprite
+
+
+func preview_rig() -> CharacterSprite:
+	return _sprite
 
 
 func build_tab_now() -> void:

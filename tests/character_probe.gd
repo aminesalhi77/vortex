@@ -122,9 +122,10 @@ func _races() -> void:
 	var lore_ok: bool = true
 	for r: Variant in ids:
 		var rd2: Dictionary = CharacterData.race(r)
-		if (rd2["lore"] as Array).size() < 3 or str(rd2.get("fear", "")).is_empty() or not (rd2.get("posture") is Dictionary):
+		var paras: int = (rd2["lore"] as Array).size() + (1 if not str(rd2.get("lore_short", "")).is_empty() else 0)
+		if paras < 3 or str(rd2.get("fear", "")).is_empty() or not (rd2.get("posture") is Dictionary):
 			lore_ok = false
-	_check(lore_ok, "every race has 3 lore paragraphs, a fear and a posture block")
+	_check(lore_ok, "every race has 3 lore paragraphs (the short one + 2), a fear and a posture block")
 	var items: Array = []
 	for r: Variant in ids:
 		var si: Variant = CharacterData.race(r)["starting_item"]
@@ -191,9 +192,6 @@ func _pipeline() -> void:
 	var c: Dictionary = _ch("orc", "mage")
 	for i: int in 1000:
 		var app: Dictionary = CharacterData.randomize(rng, c["appearance"], "orc")
-		app["gender"] = "female" if rng.randf() < 0.5 else "male"
-		app["body"] = ["skinny", "average", "muscular", "fat"][rng.randi() % 4]
-		app["height"] = ["short", "average", "tall"][rng.randi() % 3]
 		c["appearance"] = app
 		if PlayerStats.compute(c)["values"] != ref:
 			same = false
@@ -227,8 +225,12 @@ func _pipeline() -> void:
 func _options_and_palettes() -> void:
 	print("-- options and palettes")
 	var o: Dictionary = CharacterData.options()
-	_check((o["type_categories"] as Array).size() == 22 and (o["color_categories"] as Array).size() == 15,
-		"22 type categories, 15 color categories")
+	_check((o["type_categories"] as Array).size() == 3 and (o["color_categories"] as Array).size() == 10,
+		"3 type categories, 10 color categories (v4)")
+	var legacy: Dictionary = o.get("legacy", {})
+	_check((legacy.get("type_categories", []) as Array).size() == 22
+		and (legacy.get("color_categories", []) as Array).size() == 5,
+		"the v3 categories (22 + 5) live under legacy")
 	var looks_ok: bool = true
 	for r: Variant in CharacterData.race_ids():
 		var lk: Dictionary = CharacterData.race(r)["looks"]
@@ -240,10 +242,12 @@ func _options_and_palettes() -> void:
 				or (lk["eye_colors"] as Array).size() != (0 if r == "human" else 2) or (lk["hair_colors"] as Array).size() != (0 if r == "human" else 2):
 			looks_ok = false
 	_check(looks_ok, "every race: 8 skins, 3 patterns, 4 heads x 2 genders, 4 ears, 3 features (Human 0), 4+4 colours, 2+2 race-only")
-	_check(CharacterData.allowed("eye_color", "elf").size() == 8 and CharacterData.allowed("eye_color", "human").size() == 6,
-		"eye colours: 6 natural + 2 race-only")
-	_check(CharacterData.allowed("hair_color", "demon").size() == 12 and CharacterData.allowed("hair", "human").size() == 15,
-		"hair: 15 styles, 10 + 2 race-only colours")
+	_check(CharacterData.allowed("eye_color", "elf").size() == 9 and CharacterData.allowed("eye_color", "human").size() == 7,
+		"eye colours: 6 natural + Original (+ 2 race-only)")
+	_check(CharacterData.allowed("hair_color", "demon").size() == 13 and CharacterData.allowed("hair", "human").size() == 9,
+		"hair: 8 styles + Bald, 10 + 2 race-only colours + Original")
+	_check(CharacterData.allowed("skin", "human").size() == 9 and CharacterData.allowed("feature_color", "elf").size() == 5,
+		"skin: 8 + Original; race feature: 4 + Original")
 	var counts: Array = [CharacterData.allowed("eyes", "human").size(), CharacterData.allowed("brows", "human").size(),
 		CharacterData.allowed("nose", "human").size(), CharacterData.allowed("mouth", "human").size(),
 		CharacterData.allowed("facial_hair", "human").size(), CharacterData.allowed("top", "human").size(),
@@ -251,7 +255,7 @@ func _options_and_palettes() -> void:
 		CharacterData.allowed("neckwear", "human").size(), CharacterData.allowed("belt", "human").size(),
 		CharacterData.allowed("hands", "human").size(), CharacterData.allowed("scar", "human").size(),
 		CharacterData.allowed("marking", "human").size(), CharacterData.allowed("accessory", "human").size()]
-	_check(counts == [6, 6, 6, 6, 6, 6, 5, 4, 4, 4, 3, 7, 7, 9], "shared type counts match §2.1 %s" % str(counts))
+	_check(counts == [6, 6, 6, 6, 7, 6, 5, 4, 4, 4, 3, 7, 7, 9], "shared type counts match §2.1 %s" % str(counts))
 	# unique ids, every id a string
 	var unique: bool = true
 	var strings: bool = true
@@ -296,7 +300,7 @@ func _options_and_palettes() -> void:
 	for cat: Variant in o["color_categories"]:
 		for r: Variant in CharacterData.race_ids():
 			for cid: Variant in CharacterData.allowed(str(cat["id"]), r):
-				if cid in ["match_hair", "lip_natural", "none"]:
+				if cid in ["match_hair", "lip_natural", "none", "original"]:
 					continue
 				if CharacterData.ramp(str(cid)).is_empty():
 					color_ids_ok = false
@@ -309,18 +313,18 @@ func _options_and_palettes() -> void:
 		and slot_shades["cloth_main"] == 6 and slot_shades["cloth_trim"] == 4 and slot_shades["glow"] == 3
 	_check(slots_ok, "32 palette slots with the doc's shade counts")
 	var app: Dictionary = CharacterData.default_appearance("dwarf", "female")
-	app["pattern"] = "dwarf_veined"
-	app["hands"] = "gloves"
+	app["skin"] = "skin_dwarf_granite"
+	app["leather"] = "leather_black"
+	app["metal"] = "metal_iron"
 	var img: Image = CharacterData.palette_image(app)
 	var skin: Array = CharacterData.ramp(app["skin"])
 	_check(img.get_width() == 8 and img.get_height() == 32, "palette texture is 8x32")
 	_check(img.get_pixel(3, 1).to_html(false) == str(skin[3]).trim_prefix("#") and img.get_pixel(7, 1).to_html(false) == str(skin[5]).trim_prefix("#"),
 		"palette row 1 = the skin ramp, unused columns repeat the last shade")
-	var pc: Array = CharacterData.ramp(app["pattern_color"])
-	_check(img.get_pixel(0, 3).to_html(false) == str(pc[0]).trim_prefix("#") and img.get_pixel(0, 2).to_html(false) == str(skin[2]).trim_prefix("#"),
-		"selected pattern (veined = 2nd) gets its colour; the others = skin 2-4")
 	var lth: Array = CharacterData.ramp(app["leather"])
-	_check(img.get_pixel(0, 12).to_html(false) == str(lth[0]).trim_prefix("#"), "gloves recolour the hand slot with leather")
+	_check(img.get_pixel(0, 17).to_html(false) == str(lth[0]).trim_prefix("#"), "the leather ramp fills the leather slot")
+	var met: Array = CharacterData.ramp(app["metal"])
+	_check(img.get_pixel(0, 18).to_html(false) == str(met[0]).trim_prefix("#"), "the metal ramp fills the metal slot")
 	var void_app: Dictionary = CharacterData.default_appearance("alien")
 	void_app["eye_color"] = "eye_alien_void"
 	_check(CharacterData.palette_image(void_app).get_pixel(1, 11).to_html(false) == str(CharacterData.ramp("sclera_void")[1]).trim_prefix("#"),
@@ -339,28 +343,35 @@ func _save_rules() -> void:
 	var keys: Array = c.keys()
 	_check(keys == ["format", "version", "id", "name", "created", "race", "class", "appearance", "progress", "derived"],
 		"block has the §4.1 keys in order")
-	_check((c["appearance"] as Dictionary).keys() == Array(CharacterData.FIELDS), "appearance has all 38 fields")
+	_check((c["appearance"] as Dictionary).keys() == ["version"] + Array(CharacterData.FIELDS),
+		"appearance has the version + all 14 v4 fields")
 	var back: Dictionary = CharacterData.from_json(CharacterData.to_json(c))
 	_check(back["ok"] and back["character"] == c and (back["warnings"] as Array).is_empty(), "JSON round trip is exact, no warnings")
 	var missing: Dictionary = {"version": 1, "id": c["id"], "name": "Brann", "race": "dwarf", "class": "warrior",
-		"appearance": {"gender": "female", "hair": "braid"}}
+		"appearance": {"gender": "female", "hair": "topknot"}}
 	var m: Dictionary = CharacterData.normalize(missing)
-	_check(m["ok"] and m["character"]["appearance"]["skin"] == "skin_dwarf_granite" and m["character"]["appearance"]["hair"] == "braid"
-		and (m["warnings"] as Array).is_empty(), "missing fields -> defaults, kept fields stay, no warning")
+	_check(m["ok"] and m["character"]["appearance"]["skin"] == "original" and m["character"]["appearance"]["hair"] == "topknot"
+		and int(m["character"]["appearance"]["version"]) == 4 and (m["warnings"] as Array).is_empty(),
+		"missing fields -> defaults, kept fields stay, no warning")
 	var bad: Dictionary = missing.duplicate(true)
 	bad["appearance"]["hair"] = "spaghetti"
 	var b: Dictionary = CharacterData.normalize(bad)
-	_check(b["ok"] and b["character"]["appearance"]["hair"] == "windswept" and (b["warnings"] as Array).size() == 1,
+	_check(b["ok"] and b["character"]["appearance"]["hair"] == "topknot" and (b["warnings"] as Array).size() == 1,
 		"unknown id -> default + one warning")
 	var foreign: Dictionary = missing.duplicate(true)
-	foreign["appearance"]["head"] = "human_m_oval"
+	foreign["appearance"]["hair"] = "long_flowing"
 	foreign["appearance"]["skin"] = "skin_elf_frost"
 	var f: Dictionary = CharacterData.normalize(foreign)
-	_check(f["character"]["appearance"]["head"] == "dwarf_f_heavy_brow" and f["character"]["appearance"]["skin"] == "skin_dwarf_granite"
+	_check(f["character"]["appearance"]["skin"] == "original" and f["character"]["appearance"]["hair"] == "topknot"
 		and (f["warnings"] as Array).size() == 2, "another race's ids -> this race's defaults + warnings")
-	var male_head: Dictionary = missing.duplicate(true)
-	male_head["appearance"]["head"] = "dwarf_m_crag"
-	_check(CharacterData.normalize(male_head)["character"]["appearance"]["head"] == "dwarf_f_heavy_brow", "a male head on a female body -> female default")
+	var male: Dictionary = missing.duplicate(true)
+	male["appearance"]["gender"] = "male"
+	_check(CharacterData.normalize(male)["character"]["appearance"]["gender"] == "male", "the gender is kept")
+	var older: Dictionary = {"version": 1, "id": c["id"], "name": "Brann", "race": "dwarf", "class": "warrior",
+		"appearance": {"version": 3, "gender": "male", "hair": "windswept", "top": "padded_jacket", "skin": "skin_dwarf_granite"}}
+	var o2: Dictionary = CharacterData.normalize(older)
+	_check(o2["ok"] and o2["character"]["appearance"]["outfit"] == "miner" and o2["character"]["appearance"]["hair"] == "topknot",
+		"a v3 appearance migrates on load")
 	var newer: Dictionary = missing.duplicate(true)
 	newer["version"] = 2
 	var n: Dictionary = CharacterData.normalize(newer)
@@ -393,20 +404,18 @@ func _names_and_switches() -> void:
 				names_ok = false
 	_check(names_ok, "180 race-flavoured random names are all valid")
 	var app: Dictionary = CharacterData.default_appearance("human", "male")
-	app["hair"] = "mohawk"
-	app["top"] = "delver_vest"
+	app["hair"] = "topknot"
+	app["outfit"] = "wanderer"
 	app["eye_color"] = "eye_green"
-	var sw: Dictionary = CharacterData.switch_race(app, "demon")
-	_check(sw["hair"] == "mohawk" and sw["top"] == "delver_vest" and sw["eye_color"] == "eye_green", "race switch keeps shared ids")
-	_check(sw["skin"] == "skin_demon_basalt" and sw["head"] == "demon_m_angular" and sw["ears"] == "demon_swept_short"
-		and sw["feature"] == "demon_short_horns", "race switch resets skin/head/ears/feature to the new race's defaults")
+	var sw: Dictionary = CharacterData.switch_race(app, "dwarf")
+	_check(sw["hair"] == "topknot" and sw["outfit"] == "wanderer" and sw["eye_color"] == "eye_green", "race switch keeps shared ids")
+	_check(sw["skin"] == "original" and sw["facial_hair"] == "none",
+		"race switch resets the race-only ids to the new race's defaults")
 	var sw2: Dictionary = CharacterData.switch_race(CharacterData.default_appearance("alien"), "human")
-	_check(sw2["eye_color"] == "eye_brown" and sw2["hair_color"] == "hair_brown" and sw2["feature"] == "none",
+	_check(sw2["eye_color"] == "original" and sw2["hair_color"] == "original" and sw2["feature_color"] == "original",
 		"race-only colours fall back when switching to a race without them")
 	var g: Dictionary = CharacterData.switch_gender(CharacterData.switch_race(app, "dwarf"), "dwarf", "female")
-	g["head"] = "dwarf_m_crag"
-	g = CharacterData.switch_gender(g, "dwarf", "female")
-	_check(g["head"] == "dwarf_f_crag" and g["gender"] == "female", "gender switch keeps the head shape")
+	_check(g["hair"] == "topknot" and g["gender"] == "female", "gender switch keeps the hair style")
 	var valid: bool = true
 	var contrast: bool = true
 	var beards: int = 0
@@ -424,12 +433,12 @@ func _names_and_switches() -> void:
 			beards += 1
 	_check(valid, "1,000 randomized looks are all valid for their race")
 	_check(contrast, "1,000 randomized looks keep top/bottom lightness >= 0.15 apart")
-	_check(beards > 120 and beards < 230, "beards on ~35%% of male rolls (%d / 500)" % beards)
+	_check(beards > 90 and beards < 150, "beards on ~35%% of the male rolls of the 4 bearded races (%d / 500)" % beards)
 	var locked: Dictionary = CharacterData.default_appearance("elf", "male")
 	var lr: Dictionary = CharacterData.randomize(rng, locked, "elf", {"hair": true})
 	_check(lr["hair"] == locked["hair"] and lr["hair_color"] == locked["hair_color"], "a locked tab keeps every field")
 	var face_only: Dictionary = CharacterData.randomize(rng, locked, "elf", {}, "face")
-	_check(face_only["top"] == locked["top"] and face_only["hair"] == locked["hair"] and face_only["skin"] == locked["skin"],
+	_check(face_only["outfit"] == locked["outfit"] and face_only["hair"] == locked["hair"] and face_only["skin"] == locked["skin"],
 		"per-tab randomize only touches that tab")
 
 

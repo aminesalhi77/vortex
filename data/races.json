@@ -153,7 +153,26 @@
      "Ysolde"
     ]
    },
-   "face": "soft oval face, medium jaw, small straight nose, two large expressive round eyes with a clear highlight, thin eyebrows, small mouth; friendly and curious"
+   "face": "soft oval face, medium jaw, small straight nose, two large expressive round eyes with a clear highlight, thin eyebrows, small mouth; friendly and curious",
+   "outfit_default": "wanderer",
+   "hair_list": [
+    "windswept",
+    "cropped",
+    "long_loose",
+    "ponytail",
+    "braid",
+    "topknot",
+    "undercut",
+    "curly_crown"
+   ],
+   "beard_list": [
+    "stubble",
+    "mustache",
+    "goatee",
+    "short_beard",
+    "full_beard",
+    "braided_beard"
+   ]
   },
   "dwarf": {
    "id": "dwarf",
@@ -483,6 +502,25 @@
     "The stone remembers me.",
     "I can feel the fault line.",
     "Two hundred years is one breath."
+   ],
+   "outfit_default": "miner",
+   "hair_list": [
+    "topknot",
+    "mane",
+    "crest",
+    "braided_hair",
+    "short_crop",
+    "double_braids",
+    "slicked_back",
+    "side_tufts"
+   ],
+   "beard_list": [
+    "stubble",
+    "mustache",
+    "goatee",
+    "short_beard",
+    "full_beard",
+    "braided_beard"
    ]
   },
   "elf": {
@@ -800,7 +838,19 @@
     "I can hear the crystal hum.",
     "The song never ended.",
     "I remember every name."
-   ]
+   ],
+   "outfit_default": "robe",
+   "hair_list": [
+    "long_flowing",
+    "braided_crown",
+    "ponytail",
+    "silver_waves",
+    "side_swept",
+    "half_up_braids",
+    "short_crop",
+    "crystal_braids"
+   ],
+   "beard_list": []
   },
   "orc": {
    "id": "orc",
@@ -1123,6 +1173,25 @@
     "Everything grows in the dark.",
     "Eat first. Fight after.",
     "The rot knows me."
+   ],
+   "outfit_default": "tribal",
+   "hair_list": [
+    "mohawk",
+    "war_topknot",
+    "shaved_braids",
+    "dreadlocks",
+    "bristle",
+    "tied_back_mane",
+    "side_shaved_braid",
+    "mossy_tangle"
+   ],
+   "beard_list": [
+    "stubble",
+    "mustache",
+    "goatee",
+    "short_beard",
+    "full_beard",
+    "braided_beard"
    ]
   },
   "demon": {
@@ -1469,6 +1538,25 @@
     "The heat doesn't bother me.",
     "Water is for other people.",
     "The forge still burns."
+   ],
+   "outfit_default": "smith",
+   "hair_list": [
+    "flame_mane",
+    "ash_braids",
+    "burnt_crop",
+    "flame_crest",
+    "ember_mohawk",
+    "smouldering_topknot",
+    "singed_shaggy",
+    "char_braid"
+   ],
+   "beard_list": [
+    "stubble",
+    "mustache",
+    "goatee",
+    "short_beard",
+    "full_beard",
+    "braided_beard"
    ]
   },
   "alien": {
@@ -1806,7 +1894,19 @@
     "...where was I?",
     "This planet is very loud.",
     "The dark is friendlier than the sun."
-   ]
+   ],
+   "outfit_default": "voidsuit",
+   "hair_list": [
+    "bald_dome",
+    "head_ridges",
+    "antenna_stalks",
+    "bio_fronds",
+    "crystal_crest",
+    "head_fins",
+    "light_pattern",
+    "silver_fuzz"
+   ],
+   "beard_list": []
   }
  }
 }

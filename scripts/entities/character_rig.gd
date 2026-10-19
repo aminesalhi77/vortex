@@ -331,7 +331,8 @@ func set_character(c: Dictionary) -> void:
 func set_look(race: String, appearance: Dictionary, class_name_id: String = "warrior") -> void:
 	race_id = race
 	class_id = class_name_id
-	app = appearance.duplicate()
+	# the rig draws the v3 layers: the v4 block is mapped onto them
+	app = CharacterData.legacy_appearance(appearance, race, str(appearance.get("gender", "male")))
 	if app.is_empty():
 		app = CharacterData.default_appearance(race_id, "male")
 	fit = "%s_%s" % [str(app.get("gender", "male")), str(app.get("body", "average"))]

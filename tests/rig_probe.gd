@@ -201,7 +201,7 @@ func _rig_basics() -> void:
 		prev = i
 	_check(order_ok, "draw order = §2.3 back to front")
 	var pal_ok: bool = true
-	var want: Image = CharacterData.palette_image(c["appearance"])
+	var want: Image = CharacterData.palette_image(CharacterData.legacy_appearance(c["appearance"], "dwarf", "female"))
 	for y: int in 22:
 		for x: int in 8:
 			if rig.palette.get_pixel(x, y) != want.get_pixel(x, y):

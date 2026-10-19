@@ -2,19 +2,25 @@ class_name CharacterData
 extends RefCounted
 
 # ============================================================
-#	CharacterData — the character block, its rules and its palette (task 15a)
+#	CharacterData — the character block, its rules and its palette
 # ============================================================
-# 15_character_creation.md §2 (options, palettes) and §4 (save format).
-# Everything is static: the character is a plain Dictionary so it survives
-# scene changes inside GameSession and goes straight into a save file.
+# v4 (SB-08): the appearance block is race + gender + outfit + hair + beard +
+# every colour. Colours are "original" (the art's own colours) or a ramp id
+# from data/character_palettes.json.
 #
-#   new_character(race, gender, class_id, name) -> full block (§4.1)
-#   normalize(d)        -> { ok, character, warnings, error }   (§4.2 rules)
-#   to_json(c) / from_json(text)
+#   {"version": 4, "gender": "male", "outfit": "wanderer", "hair": "windswept",
+#    "facial_hair": "none", "skin": "original", "hair_color": "original",
+#    "highlight_color": "original", "eye_color": "original", "top_color": "original",
+#    "trim_color": "original", "bottom_color": "original", "leather": "original",
+#    "metal": "original", "feature_color": "original"}
+#
+#   new_character(race, gender, class_id, name) -> full block
+#   normalize(d)        -> { ok, character, warnings, error }   (migrates v1-v3)
+#   default_appearance(race, gender) -> a fresh v4 block
 #   allowed(field, race, gender) -> Array of ids this field accepts
-#   switch_race(app, race) / switch_gender(app, gender)          (§3.4)
-#   randomize(rng, app, race, locks, tab)                        (§3.5)
-#   palette_image(app) -> Image 8x32 RGBA8                       (§2.2)
+#   switch_race(app, race) / switch_gender(app, race, gender)
+#   randomize(rng, app, race, locks, tab)
+#   palette_image(app) -> Image 8x32 RGBA8   (procedural fallback rig only)
 #   random_name(rng, race)
 #
 # Every id is a string. Indices are never stored, so reordering or adding an
@@ -22,12 +28,32 @@ extends RefCounted
 
 const FORMAT := "vortex.character"
 const VERSION := 1
+const APPEARANCE_VERSION := 4
 const OPTIONS_PATH := "res://data/character_options.json"
 const RACES_PATH := "res://data/races.json"
 const CLASSES_PATH := "res://data/classes.json"
 const PALETTES_PATH := "res://data/character_palettes.json"
+const ART_PATH := "res://data/character_art.json"
 const DEFAULT_NAME := "Wanderer"
 const NAME_MAX := 20
+
+# The v4 outfit ids (ART_PROMPTS §4). Every race may wear every outfit; the
+# creator only offers the ones with an installed set for that race x gender.
+const OUTFITS: Array[String] = ["wanderer", "miner", "robe", "tribal", "smith", "voidsuit"]
+
+# The appearance block, in save order.
+const FIELDS: Array[String] = ["gender", "outfit", "hair", "facial_hair", "skin", "hair_color",
+	"highlight_color", "eye_color", "top_color", "trim_color", "bottom_color", "leather", "metal",
+	"feature_color"]
+const TYPE_FIELDS: Array[String] = ["outfit", "hair", "facial_hair"]
+const COLOUR_FIELDS: Array[String] = ["skin", "hair_color", "highlight_color", "eye_color",
+	"top_color", "trim_color", "bottom_color", "leather", "metal", "feature_color"]
+# The v3 top ids -> the closest v4 outfit.
+const OUTFIT_FROM_TOP := {"wanderer_tunic": "wanderer", "delver_vest": "wanderer",
+	"padded_jacket": "miner", "robe_top": "robe", "wrap_shirt": "tribal", "sleeveless_jerkin": "smith"}
+# Race-bound fields: a value of another race is not valid here.
+const RACE_SPECIFIC: Array[String] = ["skin", "feature_color", "pattern", "pattern_color", "head",
+	"ears", "feature"]
 
 const SLOT := {
 	"fixed": 0, "skin": 1, "pattern_a": 2, "pattern_b": 3, "pattern_c": 4, "lips": 5, "hair": 6,
@@ -38,19 +64,13 @@ const SLOT := {
 	"armor_boots_accent": 29, "hair_back": 30,
 }
 
-# The appearance block, in save order (§4.1).
-const FIELDS: Array[String] = ["gender", "body", "height", "skin", "pattern", "pattern_color", "head", "ears",
-	"feature", "feature_color", "eyes", "eye_color", "brows", "brow_color", "nose", "mouth", "lip_color",
-	"facial_hair", "facial_hair_color", "hair", "hair_color", "highlight", "highlight_color", "top", "top_color",
-	"trim_color", "bottom", "bottom_color", "footwear", "leather", "neckwear", "belt", "metal", "hands", "scar",
-	"marking", "ink", "accessory"]
-const RACE_SPECIFIC: Array[String] = ["skin", "pattern", "pattern_color", "head", "ears", "feature", "feature_color"]
-
 static var _options: Dictionary = {}
 static var _races: Dictionary = {}
 static var _classes: Dictionary = {}
 static var _palettes: Dictionary = {}
+static var _art: Dictionary = {}
 static var _cats: Dictionary = {}          # category id -> category dict (types and colors)
+static var _legacy_cats: Dictionary = {}    # the v3 categories only (the fallback rig)
 static var _allowed_cache: Dictionary = {}
 static var _name_re: RegEx = null
 
@@ -72,6 +92,16 @@ static func ensure_loaded() -> void:
 	_races = _load_json(RACES_PATH)
 	_classes = _load_json(CLASSES_PATH)
 	_palettes = _load_json(PALETTES_PATH)
+	_art = _load_json(ART_PATH)
+	# the v3 categories (the procedural fallback rig still reads them)
+	var legacy: Dictionary = _options.get("legacy", {})
+	for c: Variant in legacy.get("type_categories", []):
+		_cats[(c as Dictionary)["id"]] = c
+		_legacy_cats[(c as Dictionary)["id"]] = c
+	for c: Variant in legacy.get("color_categories", []):
+		_cats[(c as Dictionary)["id"]] = c
+		_legacy_cats[(c as Dictionary)["id"]] = c
+	# the v4 categories win
 	for c: Variant in _options.get("type_categories", []):
 		_cats[(c as Dictionary)["id"]] = c
 	for c: Variant in _options.get("color_categories", []):
@@ -83,7 +113,9 @@ static func reload() -> void:
 	_races = {}
 	_classes = {}
 	_palettes = {}
+	_art = {}
 	_cats = {}
+	_legacy_cats = {}
 	_allowed_cache = {}
 	ensure_loaded()
 
@@ -96,6 +128,11 @@ static func options() -> Dictionary:
 static func palettes() -> Dictionary:
 	ensure_loaded()
 	return _palettes
+
+
+static func art_manifest() -> Dictionary:
+	ensure_loaded()
+	return _art
 
 
 static func category(cat_id: String) -> Dictionary:
@@ -147,11 +184,113 @@ static func height_delta(race_id: String, height: String) -> int:
 	return height_px(race_id, height) - int(_races.get("canonical_height", 67))
 
 
+# ------------------------------------------------------------ the installed art
+
+# The art files a set under its own name; the v4 outfit id is the canonical
+# one, so the art name is mapped onto it.
+const OUTFIT_ALIAS: Dictionary = {"emberplate": "smith"}
+
+# The outfits with an installed set for this race x gender.
+static func installed_outfits(race_id: String, gender: String = "male") -> Array:
+	ensure_loaded()
+	var out: Array = []
+	var sets: Dictionary = (_art.get("sets", {}) as Dictionary)
+	for k: String in sets:
+		var s: Dictionary = sets[k]
+		if str(s.get("race", "")) != race_id or str(s.get("gender", "")) != gender:
+			continue
+		var raw: String = str(s.get("outfit", ""))
+		if raw.is_empty() or raw == "male" or raw == "female" or raw == "hero":
+			continue
+		if k.contains("_armor_") or k.contains("_unique_"):
+			continue
+		var o: String = str(OUTFIT_ALIAS.get(raw, raw))
+		if not out.has(o):
+			out.append(o)
+	return out
+
+
+# The outfits the creator offers for this race x gender: the installed ones plus
+# the race's own default (its art may be filed under another name).
+static func outfit_options(race_id: String, gender: String = "male") -> Array:
+	ensure_loaded()
+	var out: Array = []
+	var d: String = default_outfit_for(race_id)
+	if not d.is_empty():
+		out.append(d)
+	for o: Variant in installed_outfits(race_id, gender):
+		if not out.has(str(o)):
+			out.append(str(o))
+	return out
+
+
+# The race's own default outfit (data/character_art.json -> default_outfit).
+static func default_outfit_for(race_id: String) -> String:
+	ensure_loaded()
+	var d: String = str((_art.get("default_outfit", {}) as Dictionary).get(race_id, ""))
+	if d.is_empty():
+		d = str(race(race_id).get("outfit_default", ""))
+	return d if OUTFITS.has(d) else "wanderer"
+
+
+# The hair ids of a race: the installed hair parts when they exist, else the
+# race's own list (races.json -> hair_list, ART_PROMPTS §6). "bald" is always
+# on the list.
+static func hair_options(race_id: String, gender: String = "male") -> Array:
+	ensure_loaded()
+	var out: Array = []
+	var parts: Dictionary = ((_art.get("parts", {}) as Dictionary).get("hair", {}) as Dictionary)
+	var g: Dictionary = (parts.get("%s_%s" % [race_id, gender], {}) as Dictionary)
+	if not g.is_empty():
+		out = (g.get("ids", []) as Array).duplicate()
+	if out.is_empty():
+		out = (race(race_id).get("hair_list", []) as Array).duplicate()
+	if not out.has("bald"):
+		out.append("bald")
+	return out
+
+
+static func default_hair_for(race_id: String, gender: String = "male") -> String:
+	ensure_loaded()
+	var opts: Array = hair_options(race_id, gender)
+	return str(opts[0]) if not opts.is_empty() else "bald"
+
+
+# The beard ids of a race: the installed beard parts when they exist, else the
+# race's own list (races.json -> beard_list, ART_PROMPTS §7). Races without a
+# beard sheet only have "none".
+static func beard_options(race_id: String) -> Array:
+	ensure_loaded()
+	var out: Array = ["none"]
+	var parts: Dictionary = ((_art.get("parts", {}) as Dictionary).get("beard", {}) as Dictionary)
+	var g: Dictionary = (parts.get(race_id, {}) as Dictionary)
+	var ids: Array = []
+	if not g.is_empty():
+		ids = (g.get("ids", []) as Array).duplicate()
+	if ids.is_empty():
+		ids = (race(race_id).get("beard_list", []) as Array).duplicate()
+	for i: Variant in ids:
+		if not out.has(str(i)):
+			out.append(str(i))
+	return out
+
+
+# The race has beards at all (the Face tab shows a beard row).
+static func has_beards(race_id: String) -> bool:
+	return beard_options(race_id).size() > 1
+
+
 # ------------------------------------------------------------ allowed ids per field
 
 static func field_category(field: String) -> String:
 	ensure_loaded()
-	return str((_options.get("fields", {}) as Dictionary).get(field, field))
+	var f: Dictionary = _options.get("fields", {})
+	if f.has(field):
+		return str(f[field])
+	var lf: Dictionary = (_options.get("legacy", {}) as Dictionary).get("fields", {})
+	if lf.has(field):
+		return str(lf[field])
+	return field
 
 
 static func _ids(list: Variant) -> Array:
@@ -168,24 +307,33 @@ static func allowed(field: String, race_id: String, gender: String = "male") -> 
 	if _allowed_cache.has(key):
 		return _allowed_cache[key]
 	var out: Array = []
-	if field == "gender":
-		out = genders()
-	else:
-		var c: Dictionary = category(field_category(field))
-		if c.has("options"):
-			out = _ids(c["options"])
-		elif c.has("per_race_gender"):
-			out = (((c["per_race_gender"] as Dictionary).get(race_id, {}) as Dictionary).get(gender, []) as Array).duplicate()
-		elif c.has("per_race"):
-			out = ((c["per_race"] as Dictionary).get(race_id, []) as Array).duplicate()
-			if c.has("none"):
-				out.push_front(str(c["none"]))
-			if out.is_empty():
-				out = ["none"]
-		elif c.has("shared"):
-			out = (c["shared"] as Array).duplicate()
-			if c.has("race_only"):
-				out += ((c["race_only"] as Dictionary).get(race_id, []) as Array)
+	match field:
+		"gender":
+			out = genders()
+		"outfit":
+			out = OUTFITS.duplicate()
+		"hair":
+			out = hair_options(race_id, gender)
+		"facial_hair":
+			out = beard_options(race_id)
+		_:
+			var c: Dictionary = category(field_category(field))
+			if c.has("options"):
+				out = _ids(c["options"])
+			elif c.has("per_race_gender"):
+				out = (((c["per_race_gender"] as Dictionary).get(race_id, {}) as Dictionary).get(gender, []) as Array).duplicate()
+			elif c.has("per_race"):
+				out = ((c["per_race"] as Dictionary).get(race_id, []) as Array).duplicate()
+				if c.has("none"):
+					out.push_front(str(c["none"]))
+				if out.is_empty():
+					out = ["none"]
+			elif c.has("shared"):
+				out = (c["shared"] as Array).duplicate()
+				if c.has("race_only"):
+					out += ((c["race_only"] as Dictionary).get(race_id, []) as Array)
+			if bool(c.get("allow_original", false)):
+				out.push_front("original")
 	_allowed_cache[key] = out
 	return out
 
@@ -194,11 +342,19 @@ static func is_race_specific(field: String) -> bool:
 	return RACE_SPECIFIC.has(field)
 
 
-# The default for one field: ★ from character_options, "race" = races.json defaults.
+# The default for one field: "original" for a v4 colour, the race's own default
+# for a race-bound field, the category default otherwise.
 static func default_for(field: String, race_id: String, gender: String = "male") -> String:
 	ensure_loaded()
 	if field == "gender":
 		return str(_options.get("default_gender", "male"))
+	match field:
+		"outfit":
+			return default_outfit_for(race_id)
+		"hair":
+			return default_hair_for(race_id, gender)
+		"facial_hair":
+			return "none"
 	var rd: Dictionary = race(race_id).get("defaults", {})
 	if field == "head":
 		return str(rd.get("head_" + gender, ""))
@@ -212,10 +368,14 @@ static func default_for(field: String, race_id: String, gender: String = "male")
 	return d
 
 
+# A fresh v4 appearance block for a race and gender.
 static func default_appearance(race_id: String = "human", gender: String = "male") -> Dictionary:
-	var app: Dictionary = {}
+	ensure_loaded()
+	var app: Dictionary = {"version": APPEARANCE_VERSION, "gender": gender}
 	for f: String in FIELDS:
-		app[f] = default_for(f, race_id, gender) if f != "gender" else gender
+		if f == "gender":
+			continue
+		app[f] = default_for(f, race_id, gender)
 	return app
 
 
@@ -258,9 +418,9 @@ static func derived(c: Dictionary) -> Dictionary:
 	return d
 
 
-# Applies every §4.2 rule. Never crashes on bad input: missing -> default,
-# unknown -> race default + warning, foreign race id -> race default + warning,
-# newer version -> refused.
+# Applies every rule. Never crashes on bad input: missing -> default,
+# unknown -> the default + a warning, foreign race id -> the default + a warning,
+# newer version -> refused. A v1-v3 appearance is migrated to v4.
 static func normalize(d: Variant) -> Dictionary:
 	ensure_loaded()
 	var warnings: Array = []
@@ -314,21 +474,29 @@ static func normalize(d: Variant) -> Dictionary:
 	if not genders().has(gender):
 		warnings.append("unknown gender '%s' -> male" % gender)
 		gender = "male"
-	var app: Dictionary = {}
+	var app: Dictionary = default_appearance(race_id, gender)
+	var legacy: Dictionary = {}
+	var src_app: Dictionary = app_in
+	var app_ver: int = int(app_in.get("version", 1))
+	if app_ver < APPEARANCE_VERSION:
+		var mig: Dictionary = migrate_appearance(app_in, race_id, gender)
+		src_app = mig["appearance"]
+		legacy = mig["legacy"]
+		for w: Variant in mig["warnings"]:
+			warnings.append(w)
 	for f: String in FIELDS:
 		if f == "gender":
-			app[f] = gender
 			continue
-		var dflt: String = default_for(f, race_id, gender)
-		if not app_in.has(f):
-			app[f] = dflt
+		if not src_app.has(f):
 			continue
-		var v: String = str(app_in[f])
+		var v: String = str(src_app[f])
 		if allowed(f, race_id, gender).has(v):
 			app[f] = v
 		else:
-			warnings.append("%s '%s' is not valid for %s %s -> '%s'" % [f, v, race_id, gender, dflt])
-			app[f] = dflt
+			warnings.append("%s '%s' is not valid for %s %s -> '%s'" % [f, v, race_id, gender, str(app[f])])
+	app["version"] = APPEARANCE_VERSION
+	if not legacy.is_empty():
+		app["legacy"] = legacy
 	c["appearance"] = app
 	var p_in: Dictionary = src.get("progress", {}) if src.get("progress", {}) is Dictionary else {}
 	c["progress"] = {"level": maxi(int(p_in.get("level", 0)), 0), "xp": maxi(int(p_in.get("xp", 0)), 0),
@@ -338,6 +506,48 @@ static func normalize(d: Variant) -> Dictionary:
 	for w: Variant in warnings:
 		push_warning("[CharacterData] " + str(w))
 	return {"ok": true, "character": c, "warnings": warnings, "error": ""}
+
+
+# A v1-v3 appearance -> v4. Colours that still exist are kept, the old top id
+# becomes the closest outfit, an unknown hair style becomes the race's own, and
+# everything that has no v4 twin is kept under appearance.legacy.
+static func migrate_appearance(old: Dictionary, race_id: String, gender: String) -> Dictionary:
+	ensure_loaded()
+	var out: Dictionary = default_appearance(race_id, gender)
+	out["gender"] = gender
+	var warnings: Array = []
+	for f: String in COLOUR_FIELDS:
+		var v: String = str(old.get(f, ""))
+		if v.is_empty() or v == "original":
+			continue
+		if allowed(f, race_id, gender).has(v):
+			out[f] = v
+		else:
+			warnings.append("%s '%s' is not valid for %s %s -> 'original'" % [f, v, race_id, gender])
+	var top: String = str(old.get("top", ""))
+	if OUTFIT_FROM_TOP.has(top):
+		out["outfit"] = str(OUTFIT_FROM_TOP[top])
+	elif OUTFITS.has(top):
+		out["outfit"] = top
+	var hair: String = str(old.get("hair", ""))
+	if not hair.is_empty():
+		if allowed("hair", race_id, gender).has(hair):
+			out["hair"] = hair
+		else:
+			warnings.append("hair '%s' is not valid for %s %s -> '%s'" % [hair, race_id, gender, str(out["hair"])])
+	var beard: String = str(old.get("facial_hair", ""))
+	if not beard.is_empty() and beard != "none":
+		if allowed("facial_hair", race_id).has(beard):
+			out["facial_hair"] = beard
+		else:
+			warnings.append("facial_hair '%s' is not valid for %s -> 'none'" % [beard, race_id])
+	var legacy: Dictionary = {}
+	for k: Variant in old.keys():
+		var key: String = str(k)
+		if key == "version" or out.has(key):
+			continue
+		legacy[key] = old[k]
+	return {"appearance": out, "legacy": legacy, "warnings": warnings}
 
 
 static func to_json(c: Dictionary) -> String:
@@ -396,32 +606,95 @@ static func random_name(rng: RandomNumberGenerator, race_id: String) -> String:
 	return clean_name(str(l[rng.randi() % l.size()]))
 
 
-# ------------------------------------------------------------ race / gender switch (§3.4)
+# ------------------------------------------------------------ race / gender switch
 
+# The v3 top the v4 outfit stands for (the fallback rig draws the v3 layers).
+const OUTFIT_TO_TOP: Dictionary = {"wanderer": "wanderer_tunic", "miner": "padded_jacket",
+	"robe": "robe_top", "tribal": "wrap_shirt", "smith": "sleeveless_jerkin", "voidsuit": "delver_vest"}
+# The colour the fallback rig uses when the v4 value is "original".
+const LEGACY_COLOUR: Dictionary = {"top_color": "cloth_teal", "trim_color": "cloth_bone",
+	"bottom_color": "cloth_umber", "leather": "leather_brown", "metal": "metal_iron"}
+
+
+# The v3 default of one field for a race (the legacy categories).
+static func legacy_default(field: String, race_id: String, gender: String = "male") -> String:
+	ensure_loaded()
+	var rd: Dictionary = race(race_id).get("defaults", {})
+	if field == "head":
+		return str(rd.get("head_" + gender, ""))
+	var c: Dictionary = _legacy_cats.get(field, {})
+	var d: String = str(c.get("default", ""))
+	if d == "race":
+		return str(rd.get(field, ""))
+	return d
+
+
+# The ids the v3 art has for one field.
+static func legacy_ids(field: String) -> Array:
+	ensure_loaded()
+	var c: Dictionary = _legacy_cats.get(field, {})
+	return _ids(c.get("options", []))
+
+
+# The v4 block -> the v3 fields the procedural fallback rig draws. A field the
+# block already has is kept, the rest get the race's v3 defaults.
+static func legacy_appearance(app: Dictionary, race_id: String, gender: String = "male") -> Dictionary:
+	ensure_loaded()
+	var out: Dictionary = app.duplicate()
+	out["gender"] = gender
+	for c: Variant in _options.get("legacy", {}).get("type_categories", []):
+		var f: String = str((c as Dictionary)["id"])
+		if f == "hair" or f == "facial_hair" or f == "top":
+			continue
+		if str(out.get(f, "")).is_empty():
+			out[f] = legacy_default(f, race_id, gender)
+	# the hair and the beard: a v4 id the v3 art does not have falls back
+	var hair: String = str(app.get("hair", ""))
+	out["hair"] = hair if legacy_ids("hair").has(hair) else legacy_default("hair", race_id, gender)
+	var beard: String = str(app.get("facial_hair", "none"))
+	out["facial_hair"] = beard if legacy_ids("facial_hair").has(beard) else "none"
+	# the outfit: the v3 top it stands for
+	if str(out.get("top", "")).is_empty():
+		out["top"] = str(OUTFIT_TO_TOP.get(str(app.get("outfit", "")), legacy_default("top", race_id, gender)))
+	# the colours: "original" means the art's own colour
+	var rd: Dictionary = race(race_id).get("defaults", {})
+	for f: String in ["skin", "hair_color", "eye_color", "top_color", "trim_color", "bottom_color",
+			"leather", "metal", "feature_color"]:
+		var v: String = str(app.get(f, ""))
+		if v.is_empty() or v == "original":
+			v = str(rd.get(f, LEGACY_COLOUR.get(f, "")))
+		out[f] = v
+	for f: String in ["pattern_color", "brow_color", "lip_color", "facial_hair_color", "ink"]:
+		if str(out.get(f, "")).is_empty():
+			out[f] = legacy_default(f, race_id, gender)
+	return out
+
+
+# Keeps every id the new race also has; a race-bound id becomes the new race's.
 static func switch_race(app: Dictionary, new_race: String) -> Dictionary:
 	var out: Dictionary = app.duplicate()
 	var gender: String = str(app.get("gender", "male"))
 	for f: String in FIELDS:
 		if f == "gender":
 			continue
-		if is_race_specific(f):
-			out[f] = default_for(f, new_race, gender)
-		elif not allowed(f, new_race, gender).has(str(out.get(f, ""))):
+		if not allowed(f, new_race, gender).has(str(out.get(f, ""))):
 			out[f] = default_for(f, new_race, gender)
 	return out
 
 
-# Keeps the head SHAPE: dwarf_m_crag -> dwarf_f_crag.
+# Keeps every id the new gender also has.
 static func switch_gender(app: Dictionary, race_id: String, new_gender: String) -> Dictionary:
 	var out: Dictionary = app.duplicate()
 	out["gender"] = new_gender
-	var head: String = str(app.get("head", ""))
-	var swapped: String = head.replace("_m_", "_f_") if new_gender == "female" else head.replace("_f_", "_m_")
-	out["head"] = swapped if allowed("head", race_id, new_gender).has(swapped) else default_for("head", race_id, new_gender)
+	for f: String in FIELDS:
+		if f == "gender":
+			continue
+		if not allowed(f, race_id, new_gender).has(str(out.get(f, ""))):
+			out[f] = default_for(f, race_id, new_gender)
 	return out
 
 
-# ------------------------------------------------------------ randomize (§3.5)
+# ------------------------------------------------------------ randomize
 
 # Fields each tab owns (randomize per tab / lock per tab).
 static func tab_fields(tab: String) -> Array:
@@ -475,36 +748,18 @@ static func randomize(rng: RandomNumberGenerator, app: Dictionary, race_id: Stri
 			continue
 		free[f] = true
 	var wild: bool = rng.randf() < float(rules.get("wild", 0.04))
-	for f: Variant in free:
-		out[f] = _pick(rng, allowed(f, race_id, gender))
-	# weighted rules
-	if free.has("pattern"):
-		out["pattern"] = _pick(rng, allowed("pattern", race_id, gender).slice(1)) if rng.randf() < float(rules.get("pattern", 0.55)) else "none"
-	if free.has("hair_color"):
-		var nat: Array = category("hair_color").get("shared", [])
-		var race_only: Array = ((category("hair_color").get("race_only", {}) as Dictionary).get(race_id, []) as Array)
-		if wild or rng.randf() >= float(rules.get("hair_color_natural", 0.8)):
-			out["hair_color"] = _pick(rng, race_only if not race_only.is_empty() and rng.randf() < 0.6 else nat)
-		else:
-			out["hair_color"] = _pick(rng, nat if race_only.is_empty() or rng.randf() < 0.35 else race_only)
-	if free.has("eye_color"):
-		var race_eyes: Array = ((category("eye_color").get("race_only", {}) as Dictionary).get(race_id, []) as Array)
-		if not race_eyes.is_empty() and rng.randf() < 0.7:
-			out["eye_color"] = _pick(rng, race_eyes)
-	if free.has("brow_color"):
-		out["brow_color"] = "match_hair" if rng.randf() < 0.85 else _pick(rng, allowed("brow_color", race_id))
-	if free.has("facial_hair_color"):
-		out["facial_hair_color"] = "match_hair" if rng.randf() < 0.85 else _pick(rng, allowed("facial_hair_color", race_id))
+	var original_chance: float = float(rules.get("original", 0.5))
+	# the installed look: an outfit with art, a hair style, a beard
+	if free.has("outfit"):
+		var outfits: Array = outfit_options(race_id, gender)
+		out["outfit"] = _pick(rng, outfits) if not outfits.is_empty() else default_outfit_for(race_id)
+	if free.has("hair"):
+		out["hair"] = _pick(rng, hair_options(race_id, gender))
 	if free.has("facial_hair"):
+		var beards: Array = beard_options(race_id)
+		beards.erase("none")
 		var p: float = float(rules.get("beard_male" if gender == "male" else "beard_female", 0.35))
-		out["facial_hair"] = _pick(rng, allowed("facial_hair", race_id).slice(1)) if rng.randf() < p else "none"
-	for k: String in ["scar", "marking", "accessory", "highlight"]:
-		if free.has(k):
-			out[k] = _pick(rng, allowed(k, race_id).slice(1)) if rng.randf() < float(rules.get(k, 0.2)) else "none"
-	if free.has("lip_color"):
-		out["lip_color"] = "lip_natural" if rng.randf() < 0.75 else _pick(rng, allowed("lip_color", race_id))
-	if free.has("feature") and str(race_id) != "human":
-		out["feature"] = _pick(rng, allowed("feature", race_id).slice(1)) if rng.randf() < 0.85 else "none"
+		out["facial_hair"] = _pick(rng, beards) if (not beards.is_empty() and rng.randf() < p) else "none"
 	# clothes: one base hue -> complementary or analogous main/trim/bottom,
 	# top and bottom lightness differ by >= 0.15
 	var cloth_fields: Array = ["top_color", "trim_color", "bottom_color"]
@@ -513,6 +768,19 @@ static func randomize(rng: RandomNumberGenerator, app: Dictionary, race_id: Stri
 		any_cloth = any_cloth or free.has(k)
 	if any_cloth:
 		_scheme(rng, out, free, wild, float(rules.get("top_bottom_lightness_gap", 0.15)))
+	# every colour: half the time the art's own colour ("original"), else the
+	# scheme above or a ramp of that slot
+	for f: String in COLOUR_FIELDS:
+		if not free.has(f):
+			continue
+		if rng.randf() < original_chance:
+			out[f] = "original"
+			continue
+		if f in cloth_fields:
+			continue
+		var ids: Array = (allowed(f, race_id, gender) as Array).duplicate()
+		ids.erase("original")
+		out[f] = _pick(rng, ids) if not ids.is_empty() else "original"
 	return out
 
 
@@ -531,8 +799,10 @@ static func _hue_dist(a: float, b: float) -> float:
 
 static func _scheme(rng: RandomNumberGenerator, out: Dictionary, free: Dictionary, wild: bool, gap: float) -> void:
 	var cloth: Array = category("top_color").get("shared", [])
-	var main: String = str(out["top_color"])
-	if free.has("top_color"):
+	if cloth.is_empty():
+		return
+	var main: String = str(out.get("top_color", ""))
+	if free.has("top_color") or main.is_empty() or main == "original":
 		main = _pick(rng, cloth)
 	var h: float = ramp_hue(main)
 	var complementary: bool = rng.randf() < 0.5
@@ -560,13 +830,19 @@ static func _scheme(rng: RandomNumberGenerator, out: Dictionary, free: Dictionar
 	out["top_color"] = main
 
 
+# The top and the trousers must not be the same lightness (0.15 apart). A colour
+# left at "original" cannot be measured, so it always passes.
 static func contrast_ok(app: Dictionary) -> bool:
 	ensure_loaded()
 	var gap: float = float((_options.get("randomize", {}) as Dictionary).get("top_bottom_lightness_gap", 0.15))
-	return absf(ramp_lightness(str(app.get("top_color", ""))) - ramp_lightness(str(app.get("bottom_color", "")))) >= gap - 0.0001
+	var top: String = str(app.get("top_color", ""))
+	var bottom: String = str(app.get("bottom_color", ""))
+	if top.is_empty() or bottom.is_empty() or top == "original" or bottom == "original":
+		return true
+	return absf(ramp_lightness(top) - ramp_lightness(bottom)) >= gap - 0.0001
 
 
-# ------------------------------------------------------------ palette (§2.2)
+# ------------------------------------------------------------ palette (fallback rig)
 
 static func _pick_shades(r: Array, picks: Array) -> Array:
 	var out: Array = []
@@ -590,25 +866,40 @@ static func _lighten(hex_list: Array, amt: float) -> Array:
 	return out
 
 
+# The ramp of a colour slot, with "original" and empty ids resolved to the
+# fallback rig's own default.
+static func _slot_ramp(app: Dictionary, key: String, fallback: String, race_id: String = "") -> Array:
+	var id: String = str(app.get(key, ""))
+	var r: Array = ramp(id)
+	if not r.is_empty():
+		return r
+	if key == "skin" and not race_id.is_empty():
+		var looks: Dictionary = race(race_id).get("looks", {})
+		var sd: String = str(looks.get("skin_default", ""))
+		if not sd.is_empty():
+			r = ramp(sd)
+			if not r.is_empty():
+				return r
+	return ramp(fallback)
+
+
 # One row per slot, darkest shade in column 0. Unused columns repeat the last
 # shade so a stray index can never show garbage.
-static func palette_rows(app: Dictionary) -> Array:
+static func palette_rows(app: Dictionary, race_id: String = "") -> Array:
 	ensure_loaded()
 	var rows: Array = []
 	rows.resize(32)
 	for i: int in 32:
 		rows[i] = []
-	var skin: Array = ramp(str(app.get("skin", "")))
-	if skin.is_empty():
-		skin = ramp("skin_human_tan")
-	var hair: Array = ramp(str(app.get("hair_color", "hair_brown")))
-	if hair.is_empty():
-		hair = ramp("hair_brown")
+	var skin: Array = _slot_ramp(app, "skin", "skin_human_tan", race_id)
+	var hair: Array = _slot_ramp(app, "hair_color", "hair_brown")
 	rows[SLOT.fixed] = ramp("fixed")
 	rows[SLOT.skin] = skin
 	# patterns: the selected one (by its position in the race list) gets the colour
-	var race_id: String = str(app.get("skin", "skin_human_tan")).get_slice("_", 1)
-	var pats: Array = (race(race_id).get("looks", {}) as Dictionary).get("patterns", [])
+	var rid: String = race_id
+	if rid.is_empty():
+		rid = str(app.get("skin", "skin_human_tan")).get_slice("_", 1)
+	var pats: Array = (race(rid).get("looks", {}) as Dictionary).get("patterns", [])
 	var unsel: Array = _pick_shades(skin, _derive("pattern_unselected").get("pick", [2, 3, 4]))
 	var pat_col: Array = ramp(str(app.get("pattern_color", "")))
 	var sel: int = pats.find(str(app.get("pattern", "none")))
@@ -632,8 +923,8 @@ static func palette_rows(app: Dictionary) -> Array:
 	var eye: String = str(app.get("eye_color", "eye_brown"))
 	rows[SLOT.iris] = ramp(eye) if not ramp(eye).is_empty() else ramp("eye_brown")
 	rows[SLOT.sclera] = ramp("sclera_void" if eye == "eye_alien_void" else "sclera_white")
-	var leather: Array = ramp(str(app.get("leather", "leather_brown")))
-	var metal: Array = ramp(str(app.get("metal", "metal_iron")))
+	var leather: Array = _slot_ramp(app, "leather", "leather_brown")
+	var metal: Array = _slot_ramp(app, "metal", "metal_iron")
 	var hand_bare: Array = _pick_shades(skin, _derive("hand_bare").get("pick", [1, 2, 3, 4]))
 	match str(app.get("hands", "bare")):
 		"gloves":
@@ -645,10 +936,10 @@ static func palette_rows(app: Dictionary) -> Array:
 		_:
 			rows[SLOT.hand] = hand_bare
 			rows[SLOT.wrist] = hand_bare
-	var top: Array = ramp(str(app.get("top_color", "cloth_teal")))
+	var top: Array = _slot_ramp(app, "top_color", "cloth_teal")
 	rows[SLOT.cloth_main] = top
-	rows[SLOT.cloth_trim] = _pick_shades(ramp(str(app.get("trim_color", "cloth_bone"))), _derive("cloth_trim").get("pick", [1, 2, 4, 5]))
-	rows[SLOT.cloth_bottom] = _pick_shades(ramp(str(app.get("bottom_color", "cloth_umber"))), _derive("cloth_bottom").get("pick", [0, 1, 2, 4, 5]))
+	rows[SLOT.cloth_trim] = _pick_shades(_slot_ramp(app, "trim_color", "cloth_bone"), _derive("cloth_trim").get("pick", [1, 2, 4, 5]))
+	rows[SLOT.cloth_bottom] = _pick_shades(_slot_ramp(app, "bottom_color", "cloth_umber"), _derive("cloth_bottom").get("pick", [0, 1, 2, 4, 5]))
 	rows[SLOT.leather] = leather
 	rows[SLOT.metal] = metal
 	rows[SLOT.ink] = ramp(str(app.get("ink", "ink_soot")))
@@ -671,8 +962,8 @@ static func glow_ramp(app: Dictionary, skin: Array, pat_col: Array, feat_col: Ar
 	return _pick_shades(skin, [3, 4, 5])
 
 
-static func palette_image(app: Dictionary) -> Image:
-	var rows: Array = palette_rows(app)
+static func palette_image(app: Dictionary, race_id: String = "") -> Image:
+	var rows: Array = palette_rows(app, race_id)
 	var img: Image = Image.create(8, 32, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0, 0, 0, 0))
 	for y: int in 32:

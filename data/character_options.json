@@ -1,7 +1,7 @@
 {
  "format": "vortex.character_options",
- "version": 1,
- "doc": "15_character_creation.md §2.1. Every id is a string. 'race' as a default = the race's own default (races.json defaults).",
+ "version": 4,
+ "doc": "v4 (SB-08): race, gender, outfit, hair, beard and every colour. Colours are 'original' or a ramp id from character_palettes.json. The v3 type/colour categories live under 'legacy' for the procedural fallback rig.",
  "genders": [
   "male",
   "female"
@@ -17,1071 +17,56 @@
  },
  "type_categories": [
   {
-   "id": "body",
-   "tab": "body",
-   "name": "Body type",
+   "id": "outfit",
+   "tab": "outfit",
+   "name": "Outfit",
    "options": [
     {
-     "id": "skinny",
-     "name": "Skinny"
+     "id": "wanderer",
+     "name": "Wanderer"
     },
     {
-     "id": "average",
-     "name": "Average"
+     "id": "miner",
+     "name": "Miner"
     },
     {
-     "id": "muscular",
-     "name": "Muscular"
+     "id": "robe",
+     "name": "Robe"
     },
     {
-     "id": "fat",
-     "name": "Fat"
+     "id": "tribal",
+     "name": "Tribal"
+    },
+    {
+     "id": "smith",
+     "name": "Smith"
+    },
+    {
+     "id": "voidsuit",
+     "name": "Void suit"
     }
    ],
-   "default": "average",
-   "race_specific": false,
-   "layers": [
-    "BodyLower",
-    "BodyUpper",
-    "ArmBack",
-    "ArmFront"
-   ]
-  },
-  {
-   "id": "height",
-   "tab": "body",
-   "name": "Height",
-   "options": [
-    {
-     "id": "short",
-     "name": "Short"
-    },
-    {
-     "id": "average",
-     "name": "Average"
-    },
-    {
-     "id": "tall",
-     "name": "Tall"
-    }
-   ],
-   "default": "average",
-   "race_specific": false,
-   "delta": {
-    "short": -4,
-    "average": 0,
-    "tall": 3
-   },
-   "layers": [
-    "BodyLower",
-    "Footwear",
-    "Bottom"
-   ]
-  },
-  {
-   "id": "pattern",
-   "tab": "body",
-   "name": "Skin pattern",
-   "none": "none",
-   "default": "none",
-   "race_specific": true,
-   "per_race": {
-    "human": [
-     "human_clear",
-     "human_freckled",
-     "human_weathered"
-    ],
-    "dwarf": [
-     "dwarf_seamed",
-     "dwarf_veined",
-     "dwarf_pitted"
-    ],
-    "elf": [
-     "elf_clear",
-     "elf_faceted",
-     "elf_clouded"
-    ],
-    "orc": [
-     "orc_threaded",
-     "orc_spotted",
-     "orc_mottled"
-    ],
-    "demon": [
-     "demon_cracked",
-     "demon_ash_scaled",
-     "demon_ember_freckles"
-    ],
-    "alien": [
-     "alien_ink_veined",
-     "alien_clear_pale",
-     "alien_hollow_shadows"
-    ]
-   },
-   "color": "pattern_color",
-   "glows": [
-    "dwarf_veined",
-    "elf_faceted",
-    "orc_spotted",
-    "demon_cracked",
-    "demon_ember_freckles"
-   ],
-   "names": {
-    "human_clear": "clear",
-    "human_freckled": "freckled",
-    "human_weathered": "weathered",
-    "dwarf_seamed": "seamed (crack lines)",
-    "dwarf_veined": "veined (mineral flecks that glint)",
-    "dwarf_pitted": "pitted",
-    "elf_clear": "clear",
-    "elf_faceted": "faceted (geometric light planes, glow)",
-    "elf_clouded": "clouded (milky inclusions)",
-    "orc_threaded": "threaded (mycelium lines)",
-    "orc_spotted": "spotted (glowing spore spots)",
-    "orc_mottled": "mottled",
-    "demon_cracked": "cracked (glowing cracks)",
-    "demon_ash_scaled": "ash-scaled",
-    "demon_ember_freckles": "smooth basalt with ember freckles",
-    "alien_ink_veined": "ink-veined",
-    "alien_clear_pale": "clear pale",
-    "alien_hollow_shadows": "hollow shadows"
-   },
-   "layers": [
-    "BodyLower",
-    "BodyUpper",
-    "ArmBack",
-    "ArmFront",
-    "Head"
-   ]
-  },
-  {
-   "id": "head",
-   "tab": "head",
-   "name": "Head shape",
-   "default": "race",
-   "race_specific": true,
-   "per_race_gender": {
-    "human": {
-     "male": [
-      "human_m_oval",
-      "human_m_round",
-      "human_m_square",
-      "human_m_long"
-     ],
-     "female": [
-      "human_f_oval",
-      "human_f_round",
-      "human_f_square",
-      "human_f_long"
-     ]
-    },
-    "dwarf": {
-     "male": [
-      "dwarf_m_heavy_brow",
-      "dwarf_m_blocky",
-      "dwarf_m_rounded",
-      "dwarf_m_crag"
-     ],
-     "female": [
-      "dwarf_f_heavy_brow",
-      "dwarf_f_blocky",
-      "dwarf_f_rounded",
-      "dwarf_f_crag"
-     ]
-    },
-    "elf": {
-     "male": [
-      "elf_m_narrow",
-      "elf_m_heart",
-      "elf_m_angular",
-      "elf_m_long"
-     ],
-     "female": [
-      "elf_f_narrow",
-      "elf_f_heart",
-      "elf_f_angular",
-      "elf_f_long"
-     ]
-    },
-    "orc": {
-     "male": [
-      "orc_m_round",
-      "orc_m_bulb",
-      "orc_m_gaunt",
-      "orc_m_wide"
-     ],
-     "female": [
-      "orc_f_round",
-      "orc_f_bulb",
-      "orc_f_gaunt",
-      "orc_f_wide"
-     ]
-    },
-    "demon": {
-     "male": [
-      "demon_m_angular",
-      "demon_m_square",
-      "demon_m_hawk",
-      "demon_m_long"
-     ],
-     "female": [
-      "demon_f_angular",
-      "demon_f_square",
-      "demon_f_hawk",
-      "demon_f_long"
-     ]
-    },
-    "alien": {
-     "male": [
-      "alien_m_gaunt",
-      "alien_m_oval",
-      "alien_m_narrow",
-      "alien_m_soft"
-     ],
-     "female": [
-      "alien_f_gaunt",
-      "alien_f_oval",
-      "alien_f_narrow",
-      "alien_f_soft"
-     ]
-    }
-   },
-   "layers": [
-    "Head"
-   ]
-  },
-  {
-   "id": "ears",
-   "tab": "head",
-   "name": "Ears",
-   "default": "race",
-   "race_specific": true,
-   "per_race": {
-    "human": [
-     "human_round_small",
-     "human_round_large",
-     "human_lobed",
-     "human_notched"
-    ],
-    "dwarf": [
-     "dwarf_blunt",
-     "dwarf_ridged",
-     "dwarf_studded",
-     "dwarf_broad"
-    ],
-    "elf": [
-     "elf_shard_short",
-     "elf_shard_long",
-     "elf_shard_swept",
-     "elf_shard_split"
-    ],
-    "orc": [
-     "orc_frill_short",
-     "orc_frill_long",
-     "orc_torn",
-     "orc_double"
-    ],
-    "demon": [
-     "demon_swept_short",
-     "demon_swept_long",
-     "demon_split",
-     "demon_hooked"
-    ],
-    "alien": [
-     "alien_round_small",
-     "alien_round_large",
-     "alien_lobed",
-     "alien_notched"
-    ]
-   },
-   "layers": [
-    "Ears"
-   ]
-  },
-  {
-   "id": "feature",
-   "tab": "head",
-   "name": "Race feature",
-   "none": "none",
-   "default": "race",
-   "race_specific": true,
-   "per_race": {
-    "human": [],
-    "dwarf": [
-     "dwarf_crag_brow",
-     "dwarf_temple_stones",
-     "dwarf_ore_studs"
-    ],
-    "elf": [
-     "elf_shard_crown",
-     "elf_shoulder_shards",
-     "elf_brow_shard"
-    ],
-    "orc": [
-     "orc_gill_crown",
-     "orc_spore_lights",
-     "orc_shelf_fungus"
-    ],
-    "demon": [
-     "demon_short_horns",
-     "demon_swept_horns",
-     "demon_ember_crest"
-    ],
-    "alien": [
-     "alien_ink_mask",
-     "alien_hollow_eyes",
-     "alien_veil_mark"
-    ]
-   },
-   "color": "feature_color",
-   "names": {
-    "dwarf_crag_brow": "crag-brow ridge",
-    "dwarf_temple_stones": "temple stones",
-    "dwarf_ore_studs": "knuckle ore-studs",
-    "elf_shard_crown": "shard crown",
-    "elf_shoulder_shards": "shoulder shards",
-    "elf_brow_shard": "single brow shard",
-    "orc_gill_crown": "gill crown",
-    "orc_spore_lights": "spore lights",
-    "orc_shelf_fungus": "temple shelf-fungus",
-    "demon_short_horns": "short horns",
-    "demon_swept_horns": "swept horns",
-    "demon_ember_crest": "ember crest",
-    "alien_ink_mask": "ink mask",
-    "alien_hollow_eyes": "hollow eyes",
-    "alien_veil_mark": "veil-mark"
-   },
-   "anchors": {
-    "dwarf_crag_brow": {
-     "anchor": "head",
-     "back": false,
-     "glow": false
-    },
-    "dwarf_temple_stones": {
-     "anchor": "head",
-     "back": true,
-     "glow": false
-    },
-    "dwarf_ore_studs": {
-     "anchor": "hand",
-     "back": false,
-     "glow": true
-    },
-    "elf_shard_crown": {
-     "anchor": "head",
-     "back": true,
-     "glow": true
-    },
-    "elf_shoulder_shards": {
-     "anchor": "back",
-     "back": false,
-     "glow": true
-    },
-    "elf_brow_shard": {
-     "anchor": "head",
-     "back": false,
-     "glow": true
-    },
-    "orc_gill_crown": {
-     "anchor": "head",
-     "back": true,
-     "glow": false
-    },
-    "orc_spore_lights": {
-     "anchor": "head",
-     "back": false,
-     "glow": true
-    },
-    "orc_shelf_fungus": {
-     "anchor": "head",
-     "back": true,
-     "glow": false
-    },
-    "demon_short_horns": {
-     "anchor": "head",
-     "back": true,
-     "glow": false
-    },
-    "demon_swept_horns": {
-     "anchor": "head",
-     "back": true,
-     "glow": false
-    },
-    "demon_ember_crest": {
-     "anchor": "head",
-     "back": false,
-     "glow": true
-    },
-    "alien_ink_mask": {
-     "anchor": "head",
-     "back": false,
-     "glow": false
-    },
-    "alien_hollow_eyes": {
-     "anchor": "head",
-     "back": false,
-     "glow": false
-    },
-    "alien_veil_mark": {
-     "anchor": "head",
-     "back": false,
-     "glow": false
-    }
-   },
-   "hidden_for": [
-    "human"
-   ],
-   "layers": [
-    "RaceFeature",
-    "RaceBack",
-    "Glow"
-   ]
-  },
-  {
-   "id": "eyes",
-   "tab": "face",
-   "name": "Eyes",
-   "options": [
-    {
-     "id": "round",
-     "name": "Round"
-    },
-    {
-     "id": "narrow",
-     "name": "Narrow"
-    },
-    {
-     "id": "hooded",
-     "name": "Hooded"
-    },
-    {
-     "id": "wide",
-     "name": "Wide"
-    },
-    {
-     "id": "sharp",
-     "name": "Sharp"
-    },
-    {
-     "id": "tired",
-     "name": "Tired"
-    }
-   ],
-   "default": "round",
-   "states": [
-    "open",
-    "half",
-    "closed"
-   ],
-   "color": "eye_color",
-   "layers": [
-    "Eyes"
-   ]
-  },
-  {
-   "id": "brows",
-   "tab": "face",
-   "name": "Eyebrows",
-   "options": [
-    {
-     "id": "straight",
-     "name": "Straight"
-    },
-    {
-     "id": "arched",
-     "name": "Arched"
-    },
-    {
-     "id": "thick",
-     "name": "Thick"
-    },
-    {
-     "id": "thin",
-     "name": "Thin"
-    },
-    {
-     "id": "scarred",
-     "name": "Scarred"
-    },
-    {
-     "id": "angled",
-     "name": "Angled"
-    }
-   ],
-   "default": "straight",
-   "color": "brow_color",
-   "layers": [
-    "Brows"
-   ]
-  },
-  {
-   "id": "nose",
-   "tab": "face",
-   "name": "Nose",
-   "options": [
-    {
-     "id": "straight",
-     "name": "Straight"
-    },
-    {
-     "id": "button",
-     "name": "Button"
-    },
-    {
-     "id": "hooked",
-     "name": "Hooked"
-    },
-    {
-     "id": "broad",
-     "name": "Broad"
-    },
-    {
-     "id": "long",
-     "name": "Long"
-    },
-    {
-     "id": "flat",
-     "name": "Flat"
-    }
-   ],
-   "default": "straight",
-   "layers": [
-    "Nose"
-   ]
-  },
-  {
-   "id": "mouth",
-   "tab": "face",
-   "name": "Mouth",
-   "options": [
-    {
-     "id": "neutral",
-     "name": "Neutral"
-    },
-    {
-     "id": "thin",
-     "name": "Thin"
-    },
-    {
-     "id": "full",
-     "name": "Full"
-    },
-    {
-     "id": "wide",
-     "name": "Wide"
-    },
-    {
-     "id": "smirk",
-     "name": "Smirk"
-    },
-    {
-     "id": "stern",
-     "name": "Stern"
-    }
-   ],
-   "default": "neutral",
-   "states": [
-    "neutral",
-    "grimace"
-   ],
-   "color": "lip_color",
-   "layers": [
-    "Mouth"
-   ]
-  },
-  {
-   "id": "facial_hair",
-   "tab": "face",
-   "name": "Facial hair",
-   "options": [
-    {
-     "id": "none",
-     "name": "None"
-    },
-    {
-     "id": "stubble",
-     "name": "Stubble"
-    },
-    {
-     "id": "mustache",
-     "name": "Mustache"
-    },
-    {
-     "id": "goatee",
-     "name": "Goatee"
-    },
-    {
-     "id": "short_beard",
-     "name": "Short beard"
-    },
-    {
-     "id": "full_beard",
-     "name": "Full beard"
-    }
-   ],
-   "default": "none",
-   "none": "none",
-   "color": "facial_hair_color",
-   "layers": [
-    "FacialHair"
-   ]
+   "default": "wanderer",
+   "note": "Any race may wear any outfit; the creator offers the outfits with an installed set for this race x gender."
   },
   {
    "id": "hair",
    "tab": "hair",
    "name": "Hair style",
-   "options": [
-    {
-     "id": "windswept",
-     "name": "Windswept"
-    },
-    {
-     "id": "cropped",
-     "name": "Cropped"
-    },
-    {
-     "id": "long_loose",
-     "name": "Long loose"
-    },
-    {
-     "id": "ponytail",
-     "name": "Ponytail"
-    },
-    {
-     "id": "braid",
-     "name": "Braid"
-    },
-    {
-     "id": "topknot",
-     "name": "Topknot"
-    },
-    {
-     "id": "undercut",
-     "name": "Undercut"
-    },
-    {
-     "id": "curly_crown",
-     "name": "Curly crown"
-    },
-    {
-     "id": "buzz",
-     "name": "Buzz"
-    },
-    {
-     "id": "twin_braids",
-     "name": "Twin braids"
-    },
-    {
-     "id": "shaggy",
-     "name": "Shaggy"
-    },
-    {
-     "id": "swept_back",
-     "name": "Swept back"
-    },
-    {
-     "id": "bob",
-     "name": "Bob"
-    },
-    {
-     "id": "mohawk",
-     "name": "Mohawk"
-    },
-    {
-     "id": "bald",
-     "name": "Bald"
-    }
-   ],
-   "default": "windswept",
+   "default": "race",
    "none": "bald",
-   "color": "hair_color",
-   "sways": [
-    "rest",
-    "trail",
-    "swing"
-   ],
-   "hat_hair": {
-    "windswept": "fringe",
-    "cropped": "short",
-    "long_loose": "long",
-    "ponytail": "long",
-    "braid": "long",
-    "topknot": "short",
-    "undercut": "short",
-    "curly_crown": "fringe",
-    "buzz": "short",
-    "twin_braids": "long",
-    "shaggy": "fringe",
-    "swept_back": "short",
-    "bob": "fringe",
-    "mohawk": "short",
-    "bald": "none"
-   },
-   "layers": [
-    "HairBack",
-    "HairFront"
-   ]
+   "source": "races.json hair_list (ART_PROMPTS 6), narrowed to the installed hair parts when they exist",
+   "color": "hair_color"
   },
   {
-   "id": "highlight",
-   "tab": "hair",
-   "name": "Highlight",
-   "options": [
-    {
-     "id": "none",
-     "name": "None"
-    },
-    {
-     "id": "tips",
-     "name": "Tips"
-    },
-    {
-     "id": "streak",
-     "name": "Streak"
-    },
-    {
-     "id": "two_tone",
-     "name": "Two tone"
-    }
-   ],
+   "id": "facial_hair",
+   "tab": "face",
+   "name": "Facial hair",
    "default": "none",
    "none": "none",
-   "color": "highlight_color",
+   "source": "races.json beard_list (ART_PROMPTS 7); races without a beard sheet show no beard row",
    "layers": [
-    "HairBack",
-    "HairFront"
-   ]
-  },
-  {
-   "id": "top",
-   "tab": "clothes",
-   "name": "Top",
-   "options": [
-    {
-     "id": "wanderer_tunic",
-     "name": "Wanderer tunic"
-    },
-    {
-     "id": "delver_vest",
-     "name": "Delver vest"
-    },
-    {
-     "id": "padded_jacket",
-     "name": "Padded jacket"
-    },
-    {
-     "id": "wrap_shirt",
-     "name": "Wrap shirt"
-    },
-    {
-     "id": "robe_top",
-     "name": "Robe top"
-    },
-    {
-     "id": "sleeveless_jerkin",
-     "name": "Sleeveless jerkin"
-    }
-   ],
-   "default": "wanderer_tunic",
-   "color": "top_color",
-   "color2": "trim_color",
-   "sleeves": {
-    "wanderer_tunic": true,
-    "delver_vest": true,
-    "padded_jacket": true,
-    "wrap_shirt": true,
-    "robe_top": true,
-    "sleeveless_jerkin": false
-   },
-   "layers": [
-    "Top",
-    "SleeveFront",
-    "SleeveBack"
-   ]
-  },
-  {
-   "id": "bottom",
-   "tab": "clothes",
-   "name": "Bottom",
-   "options": [
-    {
-     "id": "trousers",
-     "name": "Trousers"
-    },
-    {
-     "id": "loose_pants",
-     "name": "Loose pants"
-    },
-    {
-     "id": "shorts",
-     "name": "Shorts"
-    },
-    {
-     "id": "skirt",
-     "name": "Skirt"
-    },
-    {
-     "id": "long_robe",
-     "name": "Long robe"
-    }
-   ],
-   "default": "trousers",
-   "color": "bottom_color",
-   "layers": [
-    "Bottom"
-   ]
-  },
-  {
-   "id": "footwear",
-   "tab": "clothes",
-   "name": "Footwear",
-   "options": [
-    {
-     "id": "tall_boots",
-     "name": "Tall boots"
-    },
-    {
-     "id": "short_boots",
-     "name": "Short boots"
-    },
-    {
-     "id": "foot_wraps",
-     "name": "Foot wraps"
-    },
-    {
-     "id": "barefoot",
-     "name": "Barefoot"
-    }
-   ],
-   "default": "tall_boots",
-   "none": "barefoot",
-   "color": "leather",
-   "over_bottom": {
-    "tall_boots": true,
-    "short_boots": false,
-    "foot_wraps": false,
-    "barefoot": false
-   },
-   "layers": [
-    "Footwear"
-   ]
-  },
-  {
-   "id": "neckwear",
-   "tab": "clothes",
-   "name": "Neckwear",
-   "options": [
-    {
-     "id": "neckerchief",
-     "name": "Neckerchief"
-    },
-    {
-     "id": "scarf",
-     "name": "Scarf"
-    },
-    {
-     "id": "cowl",
-     "name": "Cowl"
-    },
-    {
-     "id": "none",
-     "name": "None"
-    }
-   ],
-   "default": "neckerchief",
-   "none": "none",
-   "color_uses": "trim_color",
-   "sways": [
-    "rest",
-    "trail"
-   ],
-   "layers": [
-    "Neckwear"
-   ]
-  },
-  {
-   "id": "belt",
-   "tab": "clothes",
-   "name": "Belt",
-   "options": [
-    {
-     "id": "buckle_belt",
-     "name": "Buckle belt"
-    },
-    {
-     "id": "sash",
-     "name": "Sash"
-    },
-    {
-     "id": "rope_belt",
-     "name": "Rope belt"
-    },
-    {
-     "id": "none",
-     "name": "None"
-    }
-   ],
-   "default": "buckle_belt",
-   "none": "none",
-   "color_uses": "leather",
-   "color": "metal",
-   "layers": [
-    "Belt"
-   ]
-  },
-  {
-   "id": "hands",
-   "tab": "clothes",
-   "name": "Hands",
-   "options": [
-    {
-     "id": "bare",
-     "name": "Bare"
-    },
-    {
-     "id": "gloves",
-     "name": "Gloves"
-    },
-    {
-     "id": "bracers",
-     "name": "Bracers"
-    }
-   ],
-   "default": "bare",
-   "palette_only": true,
-   "color_uses": "leather",
-   "layers": [
-    "ArmFront",
-    "ArmBack"
-   ]
-  },
-  {
-   "id": "scar",
-   "tab": "marks",
-   "name": "Scar",
-   "options": [
-    {
-     "id": "none",
-     "name": "None"
-    },
-    {
-     "id": "brow_cut",
-     "name": "Brow cut"
-    },
-    {
-     "id": "cheek_line",
-     "name": "Cheek line"
-    },
-    {
-     "id": "lip_split",
-     "name": "Lip split"
-    },
-    {
-     "id": "eye_cross",
-     "name": "Eye cross"
-    },
-    {
-     "id": "burn_patch",
-     "name": "Burn patch"
-    },
-    {
-     "id": "claw_marks",
-     "name": "Claw marks"
-    }
-   ],
-   "default": "none",
-   "none": "none",
-   "layers": [
-    "Marks"
-   ]
-  },
-  {
-   "id": "marking",
-   "tab": "marks",
-   "name": "Marking",
-   "options": [
-    {
-     "id": "none",
-     "name": "None"
-    },
-    {
-     "id": "well_sigil",
-     "name": "Well sigil"
-    },
-    {
-     "id": "under_eye_lines",
-     "name": "Under eye lines"
-    },
-    {
-     "id": "jaw_lines",
-     "name": "Jaw lines"
-    },
-    {
-     "id": "freckles",
-     "name": "Freckles"
-    },
-    {
-     "id": "warpaint_band",
-     "name": "Warpaint band"
-    },
-    {
-     "id": "dotted_brow",
-     "name": "Dotted brow"
-    }
-   ],
-   "default": "none",
-   "none": "none",
-   "color": "ink",
-   "layers": [
-    "Marks"
-   ]
-  },
-  {
-   "id": "accessory",
-   "tab": "marks",
-   "name": "Accessory",
-   "options": [
-    {
-     "id": "none",
-     "name": "None"
-    },
-    {
-     "id": "headband",
-     "name": "Headband"
-    },
-    {
-     "id": "hood_down",
-     "name": "Hood down"
-    },
-    {
-     "id": "earring",
-     "name": "Earring"
-    },
-    {
-     "id": "eyepatch",
-     "name": "Eyepatch"
-    },
-    {
-     "id": "goggles",
-     "name": "Goggles"
-    },
-    {
-     "id": "circlet",
-     "name": "Circlet"
-    },
-    {
-     "id": "bandana",
-     "name": "Bandana"
-    },
-    {
-     "id": "nose_ring",
-     "name": "Nose ring"
-    }
-   ],
-   "default": "none",
-   "none": "none",
-   "color_uses": "trim_color/metal",
-   "layers": [
-    "HeadAccessory"
+    "FacialHair"
    ]
   }
  ],
@@ -1154,53 +139,8 @@
     ]
    },
    "slot": "skin",
-   "default": "race"
-  },
-  {
-   "id": "pattern_color",
-   "tab": "body",
-   "name": "Pattern colour",
-   "race_specific": true,
-   "per_race": {
-    "human": [
-     "pat_human_sienna",
-     "pat_human_rose",
-     "pat_human_umber",
-     "pat_human_sand"
-    ],
-    "dwarf": [
-     "pat_dwarf_gold",
-     "pat_dwarf_quartz",
-     "pat_dwarf_copper",
-     "pat_dwarf_iron"
-    ],
-    "elf": [
-     "pat_elf_prism",
-     "pat_elf_milk",
-     "pat_elf_violet",
-     "pat_elf_teal"
-    ],
-    "orc": [
-     "pat_orc_spore",
-     "pat_orc_cream",
-     "pat_orc_teal",
-     "pat_orc_violet"
-    ],
-    "demon": [
-     "pat_demon_ember",
-     "pat_demon_gold",
-     "pat_demon_white_hot",
-     "pat_demon_violet"
-    ],
-    "alien": [
-     "pat_alien_ink",
-     "pat_alien_violet",
-     "pat_alien_teal",
-     "pat_alien_ash"
-    ]
-   },
-   "slot": "pattern",
-   "default": "race"
+   "default": "original",
+   "allow_original": true
   },
   {
    "id": "feature_color",
@@ -1241,7 +181,8 @@
     ]
    },
    "slot": "feature",
-   "default": "race"
+   "default": "original",
+   "allow_original": true
   },
   {
    "id": "eye_color",
@@ -1279,61 +220,8 @@
     ]
    },
    "slot": "iris",
-   "default": "race"
-  },
-  {
-   "id": "brow_color",
-   "tab": "face",
-   "name": "Brow colour",
-   "shared": [
-    "match_hair",
-    "hair_black",
-    "hair_dark_brown",
-    "hair_brown",
-    "hair_chestnut",
-    "hair_auburn",
-    "hair_copper",
-    "hair_golden",
-    "hair_ash_blond",
-    "hair_grey",
-    "hair_white"
-   ],
-   "slot": "brows",
-   "default": "match_hair"
-  },
-  {
-   "id": "lip_color",
-   "tab": "face",
-   "name": "Lip colour",
-   "shared": [
-    "lip_natural",
-    "lip_rose",
-    "lip_berry",
-    "lip_umber",
-    "lip_ash"
-   ],
-   "slot": "lips",
-   "default": "lip_natural"
-  },
-  {
-   "id": "facial_hair_color",
-   "tab": "face",
-   "name": "Facial hair colour",
-   "shared": [
-    "match_hair",
-    "hair_black",
-    "hair_dark_brown",
-    "hair_brown",
-    "hair_chestnut",
-    "hair_auburn",
-    "hair_copper",
-    "hair_golden",
-    "hair_ash_blond",
-    "hair_grey",
-    "hair_white"
-   ],
-   "slot": "facial_hair",
-   "default": "match_hair"
+   "default": "original",
+   "allow_original": true
   },
   {
    "id": "hair_color",
@@ -1375,7 +263,8 @@
     ]
    },
    "slot": "hair",
-   "default": "race"
+   "default": "original",
+   "allow_original": true
   },
   {
    "id": "highlight_color",
@@ -1394,7 +283,9 @@
     "hair_white"
    ],
    "slot": "hair_highlight",
-   "default": "hair_golden"
+   "default": "original",
+   "allow_original": true,
+   "options_none": "none"
   },
   {
    "id": "top_color",
@@ -1415,7 +306,8 @@
     "cloth_sand"
    ],
    "slot": "cloth_main",
-   "default": "cloth_teal"
+   "default": "original",
+   "allow_original": true
   },
   {
    "id": "trim_color",
@@ -1436,7 +328,8 @@
     "cloth_sand"
    ],
    "slot": "cloth_trim",
-   "default": "cloth_bone"
+   "default": "original",
+   "allow_original": true
   },
   {
    "id": "bottom_color",
@@ -1457,7 +350,8 @@
     "cloth_sand"
    ],
    "slot": "cloth_bottom",
-   "default": "cloth_umber"
+   "default": "original",
+   "allow_original": true
   },
   {
    "id": "leather",
@@ -1471,7 +365,8 @@
     "leather_red"
    ],
    "slot": "leather",
-   "default": "leather_brown"
+   "default": "original",
+   "allow_original": true
   },
   {
    "id": "metal",
@@ -1484,58 +379,45 @@
     "metal_copper"
    ],
    "slot": "metal",
-   "default": "metal_iron"
-  },
-  {
-   "id": "ink",
-   "tab": "marks",
-   "name": "Ink",
-   "shared": [
-    "ink_soot",
-    "ink_woad",
-    "ink_ochre",
-    "ink_crimson",
-    "ink_verdigris",
-    "ink_chalk"
-   ],
-   "slot": "ink",
-   "default": "ink_soot"
+   "default": "original",
+   "allow_original": true
   }
  ],
  "fields": {
   "gender": "gender",
+  "outfit": "outfit",
+  "hair": "hair",
+  "facial_hair": "facial_hair",
+  "skin": "skin",
+  "hair_color": "hair_color",
+  "highlight_color": "highlight_color",
+  "eye_color": "eye_color",
+  "top_color": "top_color",
+  "trim_color": "trim_color",
+  "bottom_color": "bottom_color",
+  "leather": "leather",
+  "metal": "metal",
+  "feature_color": "feature_color",
   "body": "body",
   "height": "height",
-  "skin": "skin",
   "pattern": "pattern",
   "pattern_color": "pattern_color",
   "head": "head",
   "ears": "ears",
   "feature": "feature",
-  "feature_color": "feature_color",
   "eyes": "eyes",
-  "eye_color": "eye_color",
   "brows": "brows",
   "brow_color": "brow_color",
   "nose": "nose",
   "mouth": "mouth",
   "lip_color": "lip_color",
-  "facial_hair": "facial_hair",
   "facial_hair_color": "facial_hair_color",
-  "hair": "hair",
-  "hair_color": "hair_color",
   "highlight": "highlight",
-  "highlight_color": "highlight_color",
   "top": "top",
-  "top_color": "top_color",
-  "trim_color": "trim_color",
   "bottom": "bottom",
-  "bottom_color": "bottom_color",
   "footwear": "footwear",
-  "leather": "leather",
   "neckwear": "neckwear",
   "belt": "belt",
-  "metal": "metal",
   "hands": "hands",
   "scar": "scar",
   "marking": "marking",
@@ -1544,39 +426,10 @@
  },
  "tabs": [
   {
-   "id": "body",
-   "name": "Body",
+   "id": "outfit",
+   "name": "Outfit",
    "categories": [
-    "body",
-    "height",
-    "skin",
-    "pattern",
-    "pattern_color"
-   ]
-  },
-  {
-   "id": "head",
-   "name": "Head",
-   "categories": [
-    "head",
-    "ears",
-    "feature",
-    "feature_color"
-   ]
-  },
-  {
-   "id": "face",
-   "name": "Face",
-   "categories": [
-    "eyes",
-    "eye_color",
-    "brows",
-    "brow_color",
-    "nose",
-    "mouth",
-    "lip_color",
-    "facial_hair",
-    "facial_hair_color"
+    "outfit"
    ]
   },
   {
@@ -1584,51 +437,39 @@
    "name": "Hair",
    "categories": [
     "hair",
-    "hair_color",
-    "highlight",
-    "highlight_color"
+    "hair_color"
    ]
   },
   {
-   "id": "clothes",
-   "name": "Clothes",
+   "id": "face",
+   "name": "Face",
    "categories": [
-    "top",
+    "facial_hair",
+    "eye_color"
+   ]
+  },
+  {
+   "id": "colours",
+   "name": "Colours",
+   "categories": [
+    "skin",
     "top_color",
     "trim_color",
-    "bottom",
     "bottom_color",
-    "footwear",
     "leather",
-    "neckwear",
-    "belt",
     "metal",
-    "hands"
-   ]
-  },
-  {
-   "id": "marks",
-   "name": "Marks",
-   "categories": [
-    "scar",
-    "marking",
-    "ink",
-    "accessory"
+    "feature_color"
    ]
   }
  ],
  "race_specific_fields": [
   "skin",
-  "pattern",
-  "pattern_color",
-  "head",
-  "ears",
-  "feature",
   "feature_color"
  ],
  "race_only_colors": [
   "eye_color",
-  "hair_color"
+  "hair_color",
+  "feature_color"
  ],
  "randomize": {
   "hair_color_natural": 0.8,
@@ -1641,10 +482,1241 @@
   "highlight": 0.2,
   "top_bottom_lightness_gap": 0.15,
   "wild": 0.04,
-  "text": "15 doc §3.5; 'wild' = chance of a deliberately strange roll (any dyed hair, clashing clothes)."
+  "text": "v4: every colour is 'original' half the time, else a harmonious scheme; top vs bottom lightness differ by >= 0.15. 'wild' = a deliberately strange roll.",
+  "original": 0.5
  },
  "counts": {
-  "type_categories": 22,
-  "color_categories": 15
+  "type_categories": 3,
+  "color_categories": 10
+ },
+ "legacy": {
+  "type_categories": [
+   {
+    "id": "body",
+    "tab": "body",
+    "name": "Body type",
+    "options": [
+     {
+      "id": "skinny",
+      "name": "Skinny"
+     },
+     {
+      "id": "average",
+      "name": "Average"
+     },
+     {
+      "id": "muscular",
+      "name": "Muscular"
+     },
+     {
+      "id": "fat",
+      "name": "Fat"
+     }
+    ],
+    "default": "average",
+    "race_specific": false,
+    "layers": [
+     "BodyLower",
+     "BodyUpper",
+     "ArmBack",
+     "ArmFront"
+    ]
+   },
+   {
+    "id": "height",
+    "tab": "body",
+    "name": "Height",
+    "options": [
+     {
+      "id": "short",
+      "name": "Short"
+     },
+     {
+      "id": "average",
+      "name": "Average"
+     },
+     {
+      "id": "tall",
+      "name": "Tall"
+     }
+    ],
+    "default": "average",
+    "race_specific": false,
+    "delta": {
+     "short": -4,
+     "average": 0,
+     "tall": 3
+    },
+    "layers": [
+     "BodyLower",
+     "Footwear",
+     "Bottom"
+    ]
+   },
+   {
+    "id": "pattern",
+    "tab": "body",
+    "name": "Skin pattern",
+    "none": "none",
+    "default": "none",
+    "race_specific": true,
+    "per_race": {
+     "human": [
+      "human_clear",
+      "human_freckled",
+      "human_weathered"
+     ],
+     "dwarf": [
+      "dwarf_seamed",
+      "dwarf_veined",
+      "dwarf_pitted"
+     ],
+     "elf": [
+      "elf_clear",
+      "elf_faceted",
+      "elf_clouded"
+     ],
+     "orc": [
+      "orc_threaded",
+      "orc_spotted",
+      "orc_mottled"
+     ],
+     "demon": [
+      "demon_cracked",
+      "demon_ash_scaled",
+      "demon_ember_freckles"
+     ],
+     "alien": [
+      "alien_ink_veined",
+      "alien_clear_pale",
+      "alien_hollow_shadows"
+     ]
+    },
+    "color": "pattern_color",
+    "glows": [
+     "dwarf_veined",
+     "elf_faceted",
+     "orc_spotted",
+     "demon_cracked",
+     "demon_ember_freckles"
+    ],
+    "names": {
+     "human_clear": "clear",
+     "human_freckled": "freckled",
+     "human_weathered": "weathered",
+     "dwarf_seamed": "seamed (crack lines)",
+     "dwarf_veined": "veined (mineral flecks that glint)",
+     "dwarf_pitted": "pitted",
+     "elf_clear": "clear",
+     "elf_faceted": "faceted (geometric light planes, glow)",
+     "elf_clouded": "clouded (milky inclusions)",
+     "orc_threaded": "threaded (mycelium lines)",
+     "orc_spotted": "spotted (glowing spore spots)",
+     "orc_mottled": "mottled",
+     "demon_cracked": "cracked (glowing cracks)",
+     "demon_ash_scaled": "ash-scaled",
+     "demon_ember_freckles": "smooth basalt with ember freckles",
+     "alien_ink_veined": "ink-veined",
+     "alien_clear_pale": "clear pale",
+     "alien_hollow_shadows": "hollow shadows"
+    },
+    "layers": [
+     "BodyLower",
+     "BodyUpper",
+     "ArmBack",
+     "ArmFront",
+     "Head"
+    ]
+   },
+   {
+    "id": "head",
+    "tab": "head",
+    "name": "Head shape",
+    "default": "race",
+    "race_specific": true,
+    "per_race_gender": {
+     "human": {
+      "male": [
+       "human_m_oval",
+       "human_m_round",
+       "human_m_square",
+       "human_m_long"
+      ],
+      "female": [
+       "human_f_oval",
+       "human_f_round",
+       "human_f_square",
+       "human_f_long"
+      ]
+     },
+     "dwarf": {
+      "male": [
+       "dwarf_m_heavy_brow",
+       "dwarf_m_blocky",
+       "dwarf_m_rounded",
+       "dwarf_m_crag"
+      ],
+      "female": [
+       "dwarf_f_heavy_brow",
+       "dwarf_f_blocky",
+       "dwarf_f_rounded",
+       "dwarf_f_crag"
+      ]
+     },
+     "elf": {
+      "male": [
+       "elf_m_narrow",
+       "elf_m_heart",
+       "elf_m_angular",
+       "elf_m_long"
+      ],
+      "female": [
+       "elf_f_narrow",
+       "elf_f_heart",
+       "elf_f_angular",
+       "elf_f_long"
+      ]
+     },
+     "orc": {
+      "male": [
+       "orc_m_round",
+       "orc_m_bulb",
+       "orc_m_gaunt",
+       "orc_m_wide"
+      ],
+      "female": [
+       "orc_f_round",
+       "orc_f_bulb",
+       "orc_f_gaunt",
+       "orc_f_wide"
+      ]
+     },
+     "demon": {
+      "male": [
+       "demon_m_angular",
+       "demon_m_square",
+       "demon_m_hawk",
+       "demon_m_long"
+      ],
+      "female": [
+       "demon_f_angular",
+       "demon_f_square",
+       "demon_f_hawk",
+       "demon_f_long"
+      ]
+     },
+     "alien": {
+      "male": [
+       "alien_m_gaunt",
+       "alien_m_oval",
+       "alien_m_narrow",
+       "alien_m_soft"
+      ],
+      "female": [
+       "alien_f_gaunt",
+       "alien_f_oval",
+       "alien_f_narrow",
+       "alien_f_soft"
+      ]
+     }
+    },
+    "layers": [
+     "Head"
+    ]
+   },
+   {
+    "id": "ears",
+    "tab": "head",
+    "name": "Ears",
+    "default": "race",
+    "race_specific": true,
+    "per_race": {
+     "human": [
+      "human_round_small",
+      "human_round_large",
+      "human_lobed",
+      "human_notched"
+     ],
+     "dwarf": [
+      "dwarf_blunt",
+      "dwarf_ridged",
+      "dwarf_studded",
+      "dwarf_broad"
+     ],
+     "elf": [
+      "elf_shard_short",
+      "elf_shard_long",
+      "elf_shard_swept",
+      "elf_shard_split"
+     ],
+     "orc": [
+      "orc_frill_short",
+      "orc_frill_long",
+      "orc_torn",
+      "orc_double"
+     ],
+     "demon": [
+      "demon_swept_short",
+      "demon_swept_long",
+      "demon_split",
+      "demon_hooked"
+     ],
+     "alien": [
+      "alien_round_small",
+      "alien_round_large",
+      "alien_lobed",
+      "alien_notched"
+     ]
+    },
+    "layers": [
+     "Ears"
+    ]
+   },
+   {
+    "id": "feature",
+    "tab": "head",
+    "name": "Race feature",
+    "none": "none",
+    "default": "race",
+    "race_specific": true,
+    "per_race": {
+     "human": [],
+     "dwarf": [
+      "dwarf_crag_brow",
+      "dwarf_temple_stones",
+      "dwarf_ore_studs"
+     ],
+     "elf": [
+      "elf_shard_crown",
+      "elf_shoulder_shards",
+      "elf_brow_shard"
+     ],
+     "orc": [
+      "orc_gill_crown",
+      "orc_spore_lights",
+      "orc_shelf_fungus"
+     ],
+     "demon": [
+      "demon_short_horns",
+      "demon_swept_horns",
+      "demon_ember_crest"
+     ],
+     "alien": [
+      "alien_ink_mask",
+      "alien_hollow_eyes",
+      "alien_veil_mark"
+     ]
+    },
+    "color": "feature_color",
+    "names": {
+     "dwarf_crag_brow": "crag-brow ridge",
+     "dwarf_temple_stones": "temple stones",
+     "dwarf_ore_studs": "knuckle ore-studs",
+     "elf_shard_crown": "shard crown",
+     "elf_shoulder_shards": "shoulder shards",
+     "elf_brow_shard": "single brow shard",
+     "orc_gill_crown": "gill crown",
+     "orc_spore_lights": "spore lights",
+     "orc_shelf_fungus": "temple shelf-fungus",
+     "demon_short_horns": "short horns",
+     "demon_swept_horns": "swept horns",
+     "demon_ember_crest": "ember crest",
+     "alien_ink_mask": "ink mask",
+     "alien_hollow_eyes": "hollow eyes",
+     "alien_veil_mark": "veil-mark"
+    },
+    "anchors": {
+     "dwarf_crag_brow": {
+      "anchor": "head",
+      "back": false,
+      "glow": false
+     },
+     "dwarf_temple_stones": {
+      "anchor": "head",
+      "back": true,
+      "glow": false
+     },
+     "dwarf_ore_studs": {
+      "anchor": "hand",
+      "back": false,
+      "glow": true
+     },
+     "elf_shard_crown": {
+      "anchor": "head",
+      "back": true,
+      "glow": true
+     },
+     "elf_shoulder_shards": {
+      "anchor": "back",
+      "back": false,
+      "glow": true
+     },
+     "elf_brow_shard": {
+      "anchor": "head",
+      "back": false,
+      "glow": true
+     },
+     "orc_gill_crown": {
+      "anchor": "head",
+      "back": true,
+      "glow": false
+     },
+     "orc_spore_lights": {
+      "anchor": "head",
+      "back": false,
+      "glow": true
+     },
+     "orc_shelf_fungus": {
+      "anchor": "head",
+      "back": true,
+      "glow": false
+     },
+     "demon_short_horns": {
+      "anchor": "head",
+      "back": true,
+      "glow": false
+     },
+     "demon_swept_horns": {
+      "anchor": "head",
+      "back": true,
+      "glow": false
+     },
+     "demon_ember_crest": {
+      "anchor": "head",
+      "back": false,
+      "glow": true
+     },
+     "alien_ink_mask": {
+      "anchor": "head",
+      "back": false,
+      "glow": false
+     },
+     "alien_hollow_eyes": {
+      "anchor": "head",
+      "back": false,
+      "glow": false
+     },
+     "alien_veil_mark": {
+      "anchor": "head",
+      "back": false,
+      "glow": false
+     }
+    },
+    "hidden_for": [
+     "human"
+    ],
+    "layers": [
+     "RaceFeature",
+     "RaceBack",
+     "Glow"
+    ]
+   },
+   {
+    "id": "eyes",
+    "tab": "face",
+    "name": "Eyes",
+    "options": [
+     {
+      "id": "round",
+      "name": "Round"
+     },
+     {
+      "id": "narrow",
+      "name": "Narrow"
+     },
+     {
+      "id": "hooded",
+      "name": "Hooded"
+     },
+     {
+      "id": "wide",
+      "name": "Wide"
+     },
+     {
+      "id": "sharp",
+      "name": "Sharp"
+     },
+     {
+      "id": "tired",
+      "name": "Tired"
+     }
+    ],
+    "default": "round",
+    "states": [
+     "open",
+     "half",
+     "closed"
+    ],
+    "color": "eye_color",
+    "layers": [
+     "Eyes"
+    ]
+   },
+   {
+    "id": "brows",
+    "tab": "face",
+    "name": "Eyebrows",
+    "options": [
+     {
+      "id": "straight",
+      "name": "Straight"
+     },
+     {
+      "id": "arched",
+      "name": "Arched"
+     },
+     {
+      "id": "thick",
+      "name": "Thick"
+     },
+     {
+      "id": "thin",
+      "name": "Thin"
+     },
+     {
+      "id": "scarred",
+      "name": "Scarred"
+     },
+     {
+      "id": "angled",
+      "name": "Angled"
+     }
+    ],
+    "default": "straight",
+    "color": "brow_color",
+    "layers": [
+     "Brows"
+    ]
+   },
+   {
+    "id": "nose",
+    "tab": "face",
+    "name": "Nose",
+    "options": [
+     {
+      "id": "straight",
+      "name": "Straight"
+     },
+     {
+      "id": "button",
+      "name": "Button"
+     },
+     {
+      "id": "hooked",
+      "name": "Hooked"
+     },
+     {
+      "id": "broad",
+      "name": "Broad"
+     },
+     {
+      "id": "long",
+      "name": "Long"
+     },
+     {
+      "id": "flat",
+      "name": "Flat"
+     }
+    ],
+    "default": "straight",
+    "layers": [
+     "Nose"
+    ]
+   },
+   {
+    "id": "mouth",
+    "tab": "face",
+    "name": "Mouth",
+    "options": [
+     {
+      "id": "neutral",
+      "name": "Neutral"
+     },
+     {
+      "id": "thin",
+      "name": "Thin"
+     },
+     {
+      "id": "full",
+      "name": "Full"
+     },
+     {
+      "id": "wide",
+      "name": "Wide"
+     },
+     {
+      "id": "smirk",
+      "name": "Smirk"
+     },
+     {
+      "id": "stern",
+      "name": "Stern"
+     }
+    ],
+    "default": "neutral",
+    "states": [
+     "neutral",
+     "grimace"
+    ],
+    "color": "lip_color",
+    "layers": [
+     "Mouth"
+    ]
+   },
+   {
+    "id": "facial_hair",
+    "tab": "face",
+    "name": "Facial hair",
+    "options": [
+     {
+      "id": "none",
+      "name": "None"
+     },
+     {
+      "id": "stubble",
+      "name": "Stubble"
+     },
+     {
+      "id": "mustache",
+      "name": "Mustache"
+     },
+     {
+      "id": "goatee",
+      "name": "Goatee"
+     },
+     {
+      "id": "short_beard",
+      "name": "Short beard"
+     },
+     {
+      "id": "full_beard",
+      "name": "Full beard"
+     }
+    ],
+    "default": "none",
+    "none": "none",
+    "color": "facial_hair_color",
+    "layers": [
+     "FacialHair"
+    ]
+   },
+   {
+    "id": "hair",
+    "tab": "hair",
+    "name": "Hair style",
+    "options": [
+     {
+      "id": "windswept",
+      "name": "Windswept"
+     },
+     {
+      "id": "cropped",
+      "name": "Cropped"
+     },
+     {
+      "id": "long_loose",
+      "name": "Long loose"
+     },
+     {
+      "id": "ponytail",
+      "name": "Ponytail"
+     },
+     {
+      "id": "braid",
+      "name": "Braid"
+     },
+     {
+      "id": "topknot",
+      "name": "Topknot"
+     },
+     {
+      "id": "undercut",
+      "name": "Undercut"
+     },
+     {
+      "id": "curly_crown",
+      "name": "Curly crown"
+     },
+     {
+      "id": "buzz",
+      "name": "Buzz"
+     },
+     {
+      "id": "twin_braids",
+      "name": "Twin braids"
+     },
+     {
+      "id": "shaggy",
+      "name": "Shaggy"
+     },
+     {
+      "id": "swept_back",
+      "name": "Swept back"
+     },
+     {
+      "id": "bob",
+      "name": "Bob"
+     },
+     {
+      "id": "mohawk",
+      "name": "Mohawk"
+     },
+     {
+      "id": "bald",
+      "name": "Bald"
+     }
+    ],
+    "default": "windswept",
+    "none": "bald",
+    "color": "hair_color",
+    "sways": [
+     "rest",
+     "trail",
+     "swing"
+    ],
+    "hat_hair": {
+     "windswept": "fringe",
+     "cropped": "short",
+     "long_loose": "long",
+     "ponytail": "long",
+     "braid": "long",
+     "topknot": "short",
+     "undercut": "short",
+     "curly_crown": "fringe",
+     "buzz": "short",
+     "twin_braids": "long",
+     "shaggy": "fringe",
+     "swept_back": "short",
+     "bob": "fringe",
+     "mohawk": "short",
+     "bald": "none"
+    },
+    "layers": [
+     "HairBack",
+     "HairFront"
+    ]
+   },
+   {
+    "id": "highlight",
+    "tab": "hair",
+    "name": "Highlight",
+    "options": [
+     {
+      "id": "none",
+      "name": "None"
+     },
+     {
+      "id": "tips",
+      "name": "Tips"
+     },
+     {
+      "id": "streak",
+      "name": "Streak"
+     },
+     {
+      "id": "two_tone",
+      "name": "Two tone"
+     }
+    ],
+    "default": "none",
+    "none": "none",
+    "color": "highlight_color",
+    "layers": [
+     "HairBack",
+     "HairFront"
+    ]
+   },
+   {
+    "id": "top",
+    "tab": "clothes",
+    "name": "Top",
+    "options": [
+     {
+      "id": "wanderer_tunic",
+      "name": "Wanderer tunic"
+     },
+     {
+      "id": "delver_vest",
+      "name": "Delver vest"
+     },
+     {
+      "id": "padded_jacket",
+      "name": "Padded jacket"
+     },
+     {
+      "id": "wrap_shirt",
+      "name": "Wrap shirt"
+     },
+     {
+      "id": "robe_top",
+      "name": "Robe top"
+     },
+     {
+      "id": "sleeveless_jerkin",
+      "name": "Sleeveless jerkin"
+     }
+    ],
+    "default": "wanderer_tunic",
+    "color": "top_color",
+    "color2": "trim_color",
+    "sleeves": {
+     "wanderer_tunic": true,
+     "delver_vest": true,
+     "padded_jacket": true,
+     "wrap_shirt": true,
+     "robe_top": true,
+     "sleeveless_jerkin": false
+    },
+    "layers": [
+     "Top",
+     "SleeveFront",
+     "SleeveBack"
+    ]
+   },
+   {
+    "id": "bottom",
+    "tab": "clothes",
+    "name": "Bottom",
+    "options": [
+     {
+      "id": "trousers",
+      "name": "Trousers"
+     },
+     {
+      "id": "loose_pants",
+      "name": "Loose pants"
+     },
+     {
+      "id": "shorts",
+      "name": "Shorts"
+     },
+     {
+      "id": "skirt",
+      "name": "Skirt"
+     },
+     {
+      "id": "long_robe",
+      "name": "Long robe"
+     }
+    ],
+    "default": "trousers",
+    "color": "bottom_color",
+    "layers": [
+     "Bottom"
+    ]
+   },
+   {
+    "id": "footwear",
+    "tab": "clothes",
+    "name": "Footwear",
+    "options": [
+     {
+      "id": "tall_boots",
+      "name": "Tall boots"
+     },
+     {
+      "id": "short_boots",
+      "name": "Short boots"
+     },
+     {
+      "id": "foot_wraps",
+      "name": "Foot wraps"
+     },
+     {
+      "id": "barefoot",
+      "name": "Barefoot"
+     }
+    ],
+    "default": "tall_boots",
+    "none": "barefoot",
+    "color": "leather",
+    "over_bottom": {
+     "tall_boots": true,
+     "short_boots": false,
+     "foot_wraps": false,
+     "barefoot": false
+    },
+    "layers": [
+     "Footwear"
+    ]
+   },
+   {
+    "id": "neckwear",
+    "tab": "clothes",
+    "name": "Neckwear",
+    "options": [
+     {
+      "id": "neckerchief",
+      "name": "Neckerchief"
+     },
+     {
+      "id": "scarf",
+      "name": "Scarf"
+     },
+     {
+      "id": "cowl",
+      "name": "Cowl"
+     },
+     {
+      "id": "none",
+      "name": "None"
+     }
+    ],
+    "default": "neckerchief",
+    "none": "none",
+    "color_uses": "trim_color",
+    "sways": [
+     "rest",
+     "trail"
+    ],
+    "layers": [
+     "Neckwear"
+    ]
+   },
+   {
+    "id": "belt",
+    "tab": "clothes",
+    "name": "Belt",
+    "options": [
+     {
+      "id": "buckle_belt",
+      "name": "Buckle belt"
+     },
+     {
+      "id": "sash",
+      "name": "Sash"
+     },
+     {
+      "id": "rope_belt",
+      "name": "Rope belt"
+     },
+     {
+      "id": "none",
+      "name": "None"
+     }
+    ],
+    "default": "buckle_belt",
+    "none": "none",
+    "color_uses": "leather",
+    "color": "metal",
+    "layers": [
+     "Belt"
+    ]
+   },
+   {
+    "id": "hands",
+    "tab": "clothes",
+    "name": "Hands",
+    "options": [
+     {
+      "id": "bare",
+      "name": "Bare"
+     },
+     {
+      "id": "gloves",
+      "name": "Gloves"
+     },
+     {
+      "id": "bracers",
+      "name": "Bracers"
+     }
+    ],
+    "default": "bare",
+    "palette_only": true,
+    "color_uses": "leather",
+    "layers": [
+     "ArmFront",
+     "ArmBack"
+    ]
+   },
+   {
+    "id": "scar",
+    "tab": "marks",
+    "name": "Scar",
+    "options": [
+     {
+      "id": "none",
+      "name": "None"
+     },
+     {
+      "id": "brow_cut",
+      "name": "Brow cut"
+     },
+     {
+      "id": "cheek_line",
+      "name": "Cheek line"
+     },
+     {
+      "id": "lip_split",
+      "name": "Lip split"
+     },
+     {
+      "id": "eye_cross",
+      "name": "Eye cross"
+     },
+     {
+      "id": "burn_patch",
+      "name": "Burn patch"
+     },
+     {
+      "id": "claw_marks",
+      "name": "Claw marks"
+     }
+    ],
+    "default": "none",
+    "none": "none",
+    "layers": [
+     "Marks"
+    ]
+   },
+   {
+    "id": "marking",
+    "tab": "marks",
+    "name": "Marking",
+    "options": [
+     {
+      "id": "none",
+      "name": "None"
+     },
+     {
+      "id": "well_sigil",
+      "name": "Well sigil"
+     },
+     {
+      "id": "under_eye_lines",
+      "name": "Under eye lines"
+     },
+     {
+      "id": "jaw_lines",
+      "name": "Jaw lines"
+     },
+     {
+      "id": "freckles",
+      "name": "Freckles"
+     },
+     {
+      "id": "warpaint_band",
+      "name": "Warpaint band"
+     },
+     {
+      "id": "dotted_brow",
+      "name": "Dotted brow"
+     }
+    ],
+    "default": "none",
+    "none": "none",
+    "color": "ink",
+    "layers": [
+     "Marks"
+    ]
+   },
+   {
+    "id": "accessory",
+    "tab": "marks",
+    "name": "Accessory",
+    "options": [
+     {
+      "id": "none",
+      "name": "None"
+     },
+     {
+      "id": "headband",
+      "name": "Headband"
+     },
+     {
+      "id": "hood_down",
+      "name": "Hood down"
+     },
+     {
+      "id": "earring",
+      "name": "Earring"
+     },
+     {
+      "id": "eyepatch",
+      "name": "Eyepatch"
+     },
+     {
+      "id": "goggles",
+      "name": "Goggles"
+     },
+     {
+      "id": "circlet",
+      "name": "Circlet"
+     },
+     {
+      "id": "bandana",
+      "name": "Bandana"
+     },
+     {
+      "id": "nose_ring",
+      "name": "Nose ring"
+     }
+    ],
+    "default": "none",
+    "none": "none",
+    "color_uses": "trim_color/metal",
+    "layers": [
+     "HeadAccessory"
+    ]
+   }
+  ],
+  "color_categories": [
+   {
+    "id": "pattern_color",
+    "tab": "body",
+    "name": "Pattern colour",
+    "race_specific": true,
+    "per_race": {
+     "human": [
+      "pat_human_sienna",
+      "pat_human_rose",
+      "pat_human_umber",
+      "pat_human_sand"
+     ],
+     "dwarf": [
+      "pat_dwarf_gold",
+      "pat_dwarf_quartz",
+      "pat_dwarf_copper",
+      "pat_dwarf_iron"
+     ],
+     "elf": [
+      "pat_elf_prism",
+      "pat_elf_milk",
+      "pat_elf_violet",
+      "pat_elf_teal"
+     ],
+     "orc": [
+      "pat_orc_spore",
+      "pat_orc_cream",
+      "pat_orc_teal",
+      "pat_orc_violet"
+     ],
+     "demon": [
+      "pat_demon_ember",
+      "pat_demon_gold",
+      "pat_demon_white_hot",
+      "pat_demon_violet"
+     ],
+     "alien": [
+      "pat_alien_ink",
+      "pat_alien_violet",
+      "pat_alien_teal",
+      "pat_alien_ash"
+     ]
+    },
+    "slot": "pattern",
+    "default": "race"
+   },
+   {
+    "id": "brow_color",
+    "tab": "face",
+    "name": "Brow colour",
+    "shared": [
+     "match_hair",
+     "hair_black",
+     "hair_dark_brown",
+     "hair_brown",
+     "hair_chestnut",
+     "hair_auburn",
+     "hair_copper",
+     "hair_golden",
+     "hair_ash_blond",
+     "hair_grey",
+     "hair_white"
+    ],
+    "slot": "brows",
+    "default": "match_hair"
+   },
+   {
+    "id": "lip_color",
+    "tab": "face",
+    "name": "Lip colour",
+    "shared": [
+     "lip_natural",
+     "lip_rose",
+     "lip_berry",
+     "lip_umber",
+     "lip_ash"
+    ],
+    "slot": "lips",
+    "default": "lip_natural"
+   },
+   {
+    "id": "facial_hair_color",
+    "tab": "face",
+    "name": "Facial hair colour",
+    "shared": [
+     "match_hair",
+     "hair_black",
+     "hair_dark_brown",
+     "hair_brown",
+     "hair_chestnut",
+     "hair_auburn",
+     "hair_copper",
+     "hair_golden",
+     "hair_ash_blond",
+     "hair_grey",
+     "hair_white"
+    ],
+    "slot": "facial_hair",
+    "default": "match_hair"
+   },
+   {
+    "id": "ink",
+    "tab": "marks",
+    "name": "Ink",
+    "shared": [
+     "ink_soot",
+     "ink_woad",
+     "ink_ochre",
+     "ink_crimson",
+     "ink_verdigris",
+     "ink_chalk"
+    ],
+    "slot": "ink",
+    "default": "ink_soot"
+   }
+  ],
+  "fields": {
+   "gender": "gender",
+   "body": "body",
+   "height": "height",
+   "skin": "skin",
+   "pattern": "pattern",
+   "pattern_color": "pattern_color",
+   "head": "head",
+   "ears": "ears",
+   "feature": "feature",
+   "feature_color": "feature_color",
+   "eyes": "eyes",
+   "eye_color": "eye_color",
+   "brows": "brows",
+   "brow_color": "brow_color",
+   "nose": "nose",
+   "mouth": "mouth",
+   "lip_color": "lip_color",
+   "facial_hair": "facial_hair",
+   "facial_hair_color": "facial_hair_color",
+   "hair": "hair",
+   "hair_color": "hair_color",
+   "highlight": "highlight",
+   "highlight_color": "highlight_color",
+   "top": "top",
+   "top_color": "top_color",
+   "trim_color": "trim_color",
+   "bottom": "bottom",
+   "bottom_color": "bottom_color",
+   "footwear": "footwear",
+   "leather": "leather",
+   "neckwear": "neckwear",
+   "belt": "belt",
+   "metal": "metal",
+   "hands": "hands",
+   "scar": "scar",
+   "marking": "marking",
+   "ink": "ink",
+   "accessory": "accessory",
+   "outfit": "outfit"
+  }
  }
 }

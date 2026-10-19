@@ -392,3 +392,91 @@ func weapon_in_parent() -> Dictionary:
 
 func head_in_parent() -> Vector2:
 	return transform * head_local()
+
+
+# ------------------------------------------------------------ thumbnails
+# The body art is an index map (R = slot*8 + shade), so a thumbnail is the
+# idle frame 0 with the palette applied, cropped on the CPU. The character
+# creator uses it for the race portraits and the outfit / hair / beard grids.
+
+# The idle frame 0 of the current set, colourised with the current palette.
+func frame_image(anim_name: String = "idle", frame_index: int = 0) -> Image:
+	var body: Texture2D = texture("%ssets/%s/%s.png" % [str(art().get("art_root", "")), set_id, anim_name])
+	if body == null:
+		return null
+	var src: Image = body.get_image()
+	if src == null:
+		return null
+	if src.get_format() != Image.FORMAT_RGBA8:
+		src.convert(Image.FORMAT_RGBA8)
+	var cell: int = int(set_data.get("cell", 64))
+	var gut: int = int(art().get("gutter", 2))
+	var out: Image = Image.create(cell, cell, false, Image.FORMAT_RGBA8)
+	out.fill(Color(0, 0, 0, 0))
+	var x0: int = frame_index * (cell + 2 * gut) + gut
+	for y: int in cell:
+		for x: int in cell:
+			var c: Color = src.get_pixel(x0 + x, gut + y)
+			if c.a8 < 128:
+				continue
+			var idx: int = int(round(c.r * 255.0))
+			var slot: int = idx / 8
+			var shade: int = idx - slot * 8
+			if slot < 0 or slot >= PALETTE_SLOTS:
+				continue
+			out.set_pixel(x, y, palette.get_pixel(shade, slot))
+	return out
+
+
+# A square thumbnail of the current look. crop: full | head | torso.
+func thumbnail(crop: String = "full", size: int = 48) -> ImageTexture:
+	var img: Image = thumbnail_image(crop, size)
+	if img == null:
+		return null
+	return ImageTexture.create_from_image(img)
+
+
+func thumbnail_image(crop: String = "full", size: int = 48) -> Image:
+	var frame: Image = frame_image("idle", 0)
+	if frame == null:
+		return null
+	var cell: int = int(set_data.get("cell", 64))
+	var min_x: int = cell
+	var min_y: int = cell
+	var max_x: int = -1
+	var max_y: int = -1
+	for y: int in cell:
+		for x: int in cell:
+			if frame.get_pixel(x, y).a8 <= 8:
+				continue
+			min_x = mini(min_x, x)
+			max_x = maxi(max_x, x)
+			min_y = mini(min_y, y)
+			max_y = maxi(max_y, y)
+	if max_x < 0:
+		return null
+	var bw: int = max_x - min_x + 1
+	var bh: int = max_y - min_y + 1
+	var rect: Rect2i = Rect2i(min_x, min_y, bw, bh)
+	match crop:
+		"head":
+			var head: Array = (anim_info("idle").get("anchors", []) as Array)
+			var hx: int = int((head[0] as Dictionary).get("head", [min_x + bw / 2, min_y])[0]) if not head.is_empty() else min_x + bw / 2
+			var side: int = maxi(8, int(bh * 0.45))
+			rect = Rect2i(hx - side / 2, min_y, side, side)
+			rect = rect.intersection(Rect2i(0, 0, cell, cell))
+		"torso":
+			var th: int = maxi(8, int(bh * 0.5))
+			rect = Rect2i(min_x + bw / 2 - th / 2, min_y + int(bh * 0.32), th, th)
+			rect = rect.intersection(Rect2i(0, 0, cell, cell))
+	var sub: Image = frame.get_region(rect)
+	if sub.get_width() <= 0 or sub.get_height() <= 0:
+		return null
+	var k: float = float(size) / float(maxi(sub.get_width(), sub.get_height()))
+	var nw: int = maxi(1, int(round(float(sub.get_width()) * k)))
+	var nh: int = maxi(1, int(round(float(sub.get_height()) * k)))
+	sub.resize(nw, nh, Image.INTERPOLATE_NEAREST)
+	var canvas: Image = Image.create(size, size, false, Image.FORMAT_RGBA8)
+	canvas.fill(Color(0, 0, 0, 0))
+	canvas.blit_rect(sub, Rect2i(0, 0, nw, nh), Vector2i((size - nw) / 2, (size - nh) / 2))
+	return canvas

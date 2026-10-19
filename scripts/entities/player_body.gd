@@ -78,7 +78,7 @@ func setup(c: Dictionary) -> void:
 		rig.queue_free()
 		rig = null
 	look.set_look(character["race"], character["appearance"]["gender"], character["appearance"])
-	anim.set_race_posture(look.posture)
+	anim.set_race_posture(CharacterData.race(str(character.get("race", "human"))).get("posture", {}) as Dictionary)
 	if spr is CanvasItem:
 		(spr as CanvasItem).visible = false
 	# draw before the held item (the arms come back on top through z_index)
@@ -89,7 +89,7 @@ func setup(c: Dictionary) -> void:
 	if look.material_main != null:
 		look.material_main.set_shader_parameter("flash", 0.0)
 	# Race glow (Elf glass sheen, Demon ember cracks)
-	if look.material_main != null and look.material_main.get_shader_parameter("glow").length() > 0:
+	if look.material_main != null and look.material_main.get_shader_parameter("glow") != null:
 		_setup_glow()
 
 
@@ -205,7 +205,7 @@ func _process(delta: float) -> void:
 			(held as Node2D).global_rotation = wp["angle"]
 		else:
 			var head: Vector2 = look.head_in_parent()
-			var fx: float = -1.0 if look.facing.x < 0.0 else 1.0
+			var fx: float = -1.0 if not right else 1.0
 			(held as Node2D).position = head + Vector2(6.0 * fx, 18.0) * absf(look.scale.y)
 	(held as Node2D).scale = Vector2(1.0 if right else -1.0, 1.0) if held is Node2D else null
 
