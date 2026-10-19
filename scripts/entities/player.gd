@@ -63,6 +63,7 @@ var body: PlayerBody
 var character: Dictionary = {}
 var body_h: float = BODY_H
 var crawling: bool = false
+var _jump_hold_t: float = 0.0
 # Global speed multiplier (set from debug menu / main.gd). Multiplies horizontal
 # movement only — gravity and jump are untouched so the player never clips
 # through the floor.
@@ -334,7 +335,7 @@ func _ghost_physics(delta: float) -> void:
 	)
 	# Space lifts and Shift sinks, matching the jump and sprint bindings the
 	# player already knows, so WASD/arrows fly and Space/Shift change altitude.
-	var lift: float = Input.get_action_strength("jump") - Input.get_action_strength("sprint")
+	var lift: float = Input.get_action_strength("jump") - Input.get_action_strength("walk")
 	dir.y = clampf(dir.y - lift, -1.0, 1.0)
 	if dir.length() > 1.0:
 		dir = dir.normalized()
@@ -370,15 +371,32 @@ func move_speed() -> float:
 	return WALK_SPEED * (1.0 + float(renown.call("stat_bonus", "move_speed")))
 
 
+
+func _feel_dict() -> Dictionary:
+	var d: Dictionary = {}
+	var path: String = "res://data/movement_feel.json"
+	if FileAccess.file_exists(path):
+		var v: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if v is Dictionary:
+			d = v
+	return d
+
 func _horizontal(delta: float) -> void:
 	# A side view has one horizontal axis; up/down are jump and fall.
 	if dodging:
 		velocity.x = PlayerMotion.dodge_velocity(self, delta)
 		return
 	var input: float = Input.get_axis("move_left", "move_right")
-	var speed: float = move_speed() * PlayerMotion.move_mult(self) * game_speed_mult
-	if Input.is_action_pressed("sprint") and not crawling:
-		speed *= SPRINT_MULT
+	var _feel: Dictionary = _feel_dict()
+	var _run_speed: float = float(_feel.get("run_speed", 180.0))
+	var _walk_speed: float = float(_feel.get("walk_speed", 100.0))
+	var _ground_accel: float = float(_feel.get("ground_accel", 1500.0))
+	var _ground_decel: float = float(_feel.get("ground_decel", 1900.0))
+	var _turn_accel: float = float(_feel.get("turn_accel", 2600.0))
+	var _air_accel: float = float(_feel.get("air_accel", 950.0))
+	var _air_decel: float = float(_feel.get("air_decel", 420.0))
+	var base_speed: float = _walk_speed if (Input.is_action_pressed("walk") and not crawling) else _run_speed
+	var speed: float = base_speed * move_speed() * PlayerMotion.move_mult(self) * game_speed_mult
 	# Boss status effects (task 14): Dissonance/Seasick swap left and right,
 	# slows scale the speed, roots and freezes stop the legs.
 	# (looked up by name, not by type: tests compile this file before the autoloads exist)
@@ -390,8 +408,8 @@ func _horizontal(delta: float) -> void:
 			input = 0.0
 	# Task 14l: mud drags in Mirefen, ice slides in Frostreach.
 	var biome_name: String = _get_biome_name()
-	var accel_val: float = ACCEL
-	var friction_val: float = FRICTION
+	var accel_val: float = _ground_accel
+	var friction_val: float = _ground_decel
 	if biome_name == "mirefen":
 		speed *= 0.75
 		accel_val = 700.0
@@ -402,14 +420,23 @@ func _horizontal(delta: float) -> void:
 		if under == Constants.T_ICE or under == Constants.T_SNOW:
 			friction_val = 200.0
 	if absf(input) > 0.01:
-		velocity.x = move_toward(velocity.x, input * speed, accel_val * delta)
+		var target: float = input * speed
+		var accel: float = _ground_accel
+		if velocity.x != 0.0 and signf(input) != signf(velocity.x):
+			accel = _turn_accel
+		if not _on_floor:
+			accel = _air_accel
+		velocity.x = move_toward(velocity.x, target, accel * delta)
 		# Guard the sign: a clamped axis could otherwise produce a zero here,
 		# and dir_from_facing reads a zero X as "facing right", which would snap
 		# the sprite back the instant the axis dipped inside its deadzone.
 		var dir: float = -1.0 if input < 0.0 else 1.0
 		facing = Vector2(dir, 0.0)
 	else:
-		velocity.x = move_toward(velocity.x, 0.0, friction_val * delta)
+		var decel: float = _ground_decel
+		if not _on_floor:
+			decel = _air_decel
+		velocity.x = move_toward(velocity.x, 0.0, decel * delta)
 
 
 func _vertical(delta: float) -> void:
@@ -422,27 +449,45 @@ func _vertical(delta: float) -> void:
 		var z: int = -floori(global_position.y / 16.0)
 		if z > 3880:
 			grav_mult = 0.4
-	velocity.y = minf(velocity.y + GRAVITY * fall_k * grav_mult * delta, MAX_FALL * fall_k * grav_mult)
+	var feel: Dictionary = _feel_dict()
+	var gravity: float = float(feel.get("gravity", 1350.0))
+	var max_fall: float = float(feel.get("max_fall", 760.0))
+	var jump_speed: float = float(feel.get("jump_speed", 370.0))
+	var coyote_time: float = float(feel.get("coyote_time", 0.1))
+	var jump_buffer: float = float(feel.get("jump_buffer", 0.12))
+	var jump_hold_time: float = float(feel.get("jump_hold_time", 0.16))
+	var jump_hold_gravity_mult: float = float(feel.get("jump_hold_gravity_mult", 0.55))
+	var jump_release_gravity_mult: float = float(feel.get("jump_release_gravity_mult", 1.9))
+	var fall_gravity_mult: float = float(feel.get("fall_gravity_mult", 1.15))
+	velocity.y = minf(velocity.y + gravity * fall_k * grav_mult * delta, max_fall * fall_k * grav_mult)
 
 	if Input.is_action_just_pressed("jump"):
-		_jump_buffer = JUMP_BUFFER
+		_jump_buffer = jump_buffer
 	_jump_buffer = maxf(_jump_buffer - delta, 0.0)
 	if _on_floor:
-		_coyote = COYOTE_TIME
+		_coyote = coyote_time
 	else:
 		_coyote = maxf(_coyote - delta, 0.0)
 
 	if _jump_buffer > 0.0 and _coyote > 0.0 and jump_k > 0.0 and not crawling and not dodging:
 		jump_started = true
-		velocity.y = -JUMP_SPEED * sqrt(jump_k) * PlayerMotion.jump_mult(self)
+		velocity.y = -jump_speed * sqrt(jump_k) * PlayerMotion.jump_mult(self)
 		_jump_buffer = 0.0
 		_coyote = 0.0
 		_on_floor = false
+		_jump_hold_t = 0.0
 
-	# Releasing jump early cuts the rise, which is what makes the arc feel
-	# controllable rather than fixed.
-	if velocity.y < 0.0 and not Input.is_action_pressed("jump"):
-		velocity.y += GRAVITY * delta * 0.9
+	# variable jump
+	if velocity.y < 0.0:
+		if Input.is_action_pressed("jump") and _jump_hold_t < jump_hold_time:
+			velocity.y += gravity * delta * (jump_hold_gravity_mult - 1.0)
+			_jump_hold_t += delta
+		elif not Input.is_action_pressed("jump"):
+			velocity.y += gravity * delta * (jump_release_gravity_mult - 1.0)
+	# falling gravity
+	if velocity.y > 0.0:
+		velocity.y += gravity * delta * (fall_gravity_mult - 1.0)
+	velocity.y = minf(velocity.y, max_fall)
 
 
 func _status_force() -> Vector2:

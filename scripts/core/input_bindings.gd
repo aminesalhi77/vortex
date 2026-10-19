@@ -19,7 +19,7 @@ const DEFAULT_BINDINGS := {
 	"move_down": KEY_S,
 	"move_left": KEY_Q,
 	"move_right": KEY_D,
-	"sprint": KEY_SHIFT,
+	"walk": KEY_SHIFT,
 	"jump": KEY_SPACE,
 	"inventory": KEY_E,
 	"crafting": KEY_C,
@@ -114,6 +114,9 @@ func _load_bindings() -> void:
 	if not (saved is Dictionary):
 		return
 	var saved_d: Dictionary = saved
+	# Migration: "sprint" -> "walk"
+	if saved_d.has("sprint"):
+		saved_d["walk"] = saved_d["sprint"]
 	for action: String in DEFAULT_BINDINGS.keys():
 		var code: Variant = saved_d.get(action, null)
 		# JSON numbers come back as float, so accept both.
