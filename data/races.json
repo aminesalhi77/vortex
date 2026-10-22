@@ -156,7 +156,7 @@
   },
   "hollin": {
    "id": "hollin",
-   "name": "Hollin",
+   "name": "Dwarf",
    "plural": "Hollin",
    "home": "Stonebeds",
    "home_short": "Stonebeds",
@@ -481,7 +481,7 @@
   },
   "vessari": {
    "id": "vessari",
-   "name": "Vessari",
+   "name": "Elf",
    "plural": "Vessari",
    "home": "Crystal Caverns",
    "home_short": "Crystal Caverns",
@@ -793,7 +793,7 @@
   },
   "murrow": {
    "id": "murrow",
-   "name": "Murrow",
+   "name": "Orc",
    "plural": "Murrow",
    "home": "Fungal Deeps",
    "home_short": "Fungal Deeps",
@@ -1111,7 +1111,7 @@
   },
   "cindrel": {
    "id": "cindrel",
-   "name": "Cindrel",
+   "name": "Demon",
    "plural": "Cindrel",
    "home": "Ash Halls",
    "home_short": "Ash Halls",
@@ -1452,7 +1452,7 @@
   },
   "hushed": {
    "id": "hushed",
-   "name": "Hushed",
+   "name": "Alien",
    "plural": "Hushed",
    "home": "The Mouth",
    "home_short": "The Mouth",

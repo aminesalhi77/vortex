@@ -80,6 +80,7 @@ var speech: PlayerSpeech = null
 # Task 37: armor equipment (slots, defense, set bonuses, save/load).
 var equipment: PlayerEquipment = null
 # Task 15e: dodge roll, hurt/die and action-pose state (read by PlayerAnimation v2).
+var can_dash: bool = false
 var dodging: bool = false
 var dodge_time: float = 0.0
 var iframes: float = 0.0

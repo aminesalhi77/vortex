@@ -260,7 +260,7 @@ static func update_dodge(p: Node, delta: float) -> void:
 				p.set_meta("tap_" + side, -9.0)
 			else:
 				p.set_meta("tap_" + side, now)
-	if dir != 0.0:
+	if dir != 0.0 and bool(p.get("can_dash")):
 		start_dodge(p, dir)
 
 
