@@ -58,6 +58,10 @@ var selector_label: Label
 var coord_label: Label
 # HUD pieces the open inventory sheet covers (Terraria-style layout): hidden
 # while it is open, shown again when it closes.
+var keybind_menu: Control
+var _keybind_menu_scene: PackedScene = preload("res://scenes/ui/keybind_menu.tscn")
+var world_map: Control
+var _world_map_scene: PackedScene = preload("res://scenes/ui/world_map.tscn")
 var hud_hotbar: Hotbar
 var renown_hud: Control
 
@@ -345,6 +349,28 @@ func _build_hud() -> void:
 	renown_hud.name = "RenownHUD"
 	canvas.add_child(renown_hud)
 
+	# The keybind menu is an in-game overlay, not a scene change. It used to be
+	# reached through GameSession.go_to(), which unloaded main.tscn and rebuilt
+	# it — regenerating the world and snapping the player back to spawn every
+	# time Settings was closed. It now lives here, on top of the HUD, so the
+	# world and the player are untouched while it is open.
+	keybind_menu = _keybind_menu_scene.instantiate()
+	keybind_menu.name = "KeybindMenu"
+	add_child(keybind_menu)
+	keybind_menu.visible = false
+	# Back just hides the overlay and unpauses; it never changes the scene.
+	keybind_menu.connect("back_pressed", _on_keybind_back)
+
+	# The world map is an in-game overlay too: [M] opens it, right-click a spot
+	# and "Teleport here" warps the player. It is built after the player so it
+	# can hand the player's node to the teleport handler.
+	world_map = _world_map_scene.instantiate()
+	world_map.name = "WorldMap"
+	add_child(world_map)
+	world_map.setup(world, player)
+	world_map.visible = false
+	world_map.connect("closed", _on_map_closed)
+
 	var renown_screen: CanvasLayer = preload("res://scripts/ui/renown_screen.gd").new()
 	renown_screen.name = "RenownScreen"
 	add_child(renown_screen)
@@ -546,6 +572,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if DEV_WEAPON_KEY and event is InputEventKey and (event as InputEventKey).pressed \
 			and not (event as InputEventKey).echo and (event as InputEventKey).unicode == 42:
 		_toggle_debug_menu()
+		return
+	# [M] toggles the world map. It is checked here (not on the player) so it
+	# works while the inventory sheet is open too, and it reads through the
+	# InputMap so the binding is rebindable from the keybind menu.
+	if Input.is_action_just_pressed("map"):
+		_toggle_map()
 		return
 
 	# F9 drops a slime right next to the player, for testing contact damage.
@@ -1191,10 +1223,48 @@ func _on_inventory_toggled(open: bool) -> void:
 
 
 func _on_settings_scene_requested() -> void:
+	# The keybind menu is an in-game overlay built in _build_hud(), so opening
+	# it is just a visibility toggle + a pause. It used to be a scene change
+	# (GameSession.go_to(KEYBIND_MENU_SCENE)), which unloaded main.tscn and
+	# rebuilt it — regenerating the world and snapping the player back to
+	# spawn every time Settings was closed.
+	if inventory_ui != null:
+		inventory_ui.visible = false
+	if keybind_menu != null:
+		keybind_menu.visible = true
+	get_tree().paused = true
+
+
+func _on_keybind_back() -> void:
+	# Back just hides the overlay, unpause, and restores the inventory sheet
+	# that Settings was reached from. It never changes the scene, so the world
+	# and the player's position are untouched.
+	if keybind_menu != null:
+		keybind_menu.visible = false
+	if inventory_ui != null:
+		inventory_ui.visible = true
 	get_tree().paused = false
-	# Back from the settings has to land back in the world, not the front end.
-	GameSession.keybind_return_scene = GameSession.GAMEPLAY_SCENE
-	GameSession.go_to(GameSession.KEYBIND_MENU_SCENE)
+
+
+func _toggle_map() -> void:
+	if world_map == null:
+		return
+	if world_map.visible:
+		world_map.close()
+	else:
+		# The map pauses the world while it is open, matching every other overlay.
+		# Closing it resumes exactly where the player was.
+		if inventory_ui != null and inventory_ui.visible:
+			inventory_ui.visible = false
+		world_map.open()
+
+
+func _on_map_closed() -> void:
+	# Restoring the inventory sheet is a courtesy: the map hides it while open
+	# so its buttons cannot be clicked through the overlay.
+	if inventory_ui != null:
+		inventory_ui.visible = true
+	get_tree().paused = false
 
 
 func _on_save_requested() -> void:

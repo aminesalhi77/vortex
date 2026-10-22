@@ -3,6 +3,11 @@ extends Control
 # Keybind menu. Click a binding, then press any key. Writes through
 # InputBindings, which owns user://settings.json.
 
+# Emitted when the Back button is pressed. The parent (main.gd) owns the
+# pause state and decides what to show next — this node never changes the
+# scene itself, so closing it cannot regenerate the world.
+signal back_pressed
+
 const FONT_TITLE := 34
 const FONT_ROW := 18
 const FONT_BUTTON := 18
@@ -191,12 +196,15 @@ func _on_reset_pressed() -> void:
 
 
 func _on_back_pressed() -> void:
-	# Back closes the settings and returns to whatever opened it. The main menu
-	# does not set a target, so it falls back to itself.
-	var dest: String = GameSession.keybind_return_scene
-	if dest == "":
-		dest = GameSession.MAIN_MENU_SCENE
-	# Consume it, so a later visit that forgets to set one cannot inherit a
-	# stale destination from this one.
-	GameSession.keybind_return_scene = ""
-	GameSession.go_to(dest)
+	# When main.gd hosts this as an in-game overlay it has connected back_pressed,
+	# so just report and let it unpause / hide. When this node is the whole
+	# scene (the main menu opened Settings), nothing is connected and the old
+	# scene-change path runs instead.
+	if get_signal_connection_list("back_pressed").is_empty():
+		var dest: String = GameSession.keybind_return_scene
+		if dest == "":
+			dest = GameSession.MAIN_MENU_SCENE
+		GameSession.keybind_return_scene = ""
+		GameSession.go_to(dest)
+	else:
+		back_pressed.emit()
