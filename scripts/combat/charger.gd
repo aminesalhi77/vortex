@@ -8,16 +8,17 @@ extends Enemy
 ##
 ## The same script covers the Topsoil ceiling-hangers (web_lurker, lost_delver):
 ## `hang = true` starts it upside down under a ceiling cell — gravity is zeroed,
-## the sheet flips, and it drops when the player passes within 2 tiles
-## horizontally. The spawner picks the mode per cell (find_hang_cell).
+## the art is drawn hanging, and it drops when the player passes within 2 tiles
+## horizontally. The spawner picks the mode per cell.
 ##
 ## Contact damage belongs to the dash alone: _touch_player() is gated to the
 ## DASH state, so walking into a stalking charger is free.
+## Art: procedural (EnemyArt), drawn in _draw() — no sprite sheet.
 ##
 ## Design notes out of Phase 2 scope: pack orbit_radius, steal_and_flee and
 ## fade specials — they need ai_params rows that don't exist yet.
 
-## Stat rows by sheet id. Both Phase 2 chargers are 64 px cells (CELL).
+## Stat rows by enemy id. Both Phase 2 chargers are 64 px cells (CELL).
 const IDS: Dictionary = {
 	"web_lurker": {"hp": 35, "damage": 14, "defense": 0, "box": Vector2(46.0, 40.0), "speed": 54.0},
 	"lost_delver": {"hp": 30, "damage": 12, "defense": 0, "box": Vector2(44.0, 40.0), "speed": 60.0},
@@ -40,20 +41,35 @@ const HURT_TIME := 0.2
 ## The ceiling hold drops when the player is within 2 tiles horizontally.
 const HANG_DX := 32.0
 const DIE_FALLBACK := 1.0
+## Tiles a stalking charger hops up (Terraria-style). 0 = plain walk.
+const CLIMB_TILES := 3
+
+## Animation row -> [EnemyArt state, pose length] (lengths = state timers).
+## "hang" is drawn upside down; "drop" is the fall off the ceiling.
+const ROW_ART := {
+	"idle": ["idle", 1.0],
+	"run": ["move", 1.0],
+	"telegraph": ["windup", TELEGRAPH_TIME],
+	"dash": ["attack", DASH_TIME],
+	"skid": ["recover", SKID_TIME],
+	"hang": ["idle", 1.0],
+	"drop": ["air", 1.0],
+	"hurt": ["hurt", HURT_TIME],
+}
 
 enum State { IDLE, SPOT, STALK, TELEGRAPH, DASH, SKID, HURT, HANG, DROP, DEAD }
 
-## Sheet id + stat row. Set before add_child; _ready() reads it.
+## Enemy id + stat row. Set before add_child; _ready() reads it.
 @export var enemy_id: String = "web_lurker"
 ## Start hanging from a ceiling: the caller places the origin CELL pixels below
-## the ceiling's bottom edge, so the flipped sheet's feet grip the rock.
+## the ceiling's bottom edge, so the upside-down feet grip the rock.
 @export var hang: bool = false
 
 var ai_state: int = State.IDLE
 
-var _sprite: AnimatedSprite2D = null
 var _state_t: float = 0.0
 var _die_t: float = 0.0
+var _die_total: float = DIE_FALLBACK
 var _skid_time: float = SKID_TIME
 var _dash_dir: float = 1.0
 
@@ -61,16 +77,9 @@ var _dash_dir: float = 1.0
 func _ready() -> void:
 	_apply_stats()
 	super._ready()
-	_sprite = AnimatedSprite2D.new()
-	_sprite.name = "Sprite"
-	_sprite.sprite_frames = EnemySpriteFrames.build(enemy_id)
-	_sprite.offset = EnemySpriteFrames.offset_for(enemy_id)
-	_sprite.scale = Vector2(0.75, 0.75)
-	add_child(_sprite)
 	if hang:
 		ai_state = State.HANG
 		gravity = 0.0
-		_sprite.flip_v = true
 		_play("hang")
 	else:
 		_play("idle")
@@ -86,10 +95,13 @@ func _apply_stats() -> void:
 	contact_damage = int(row["damage"])
 	gravity = 900.0
 	velocity = Vector2.ZERO
+	climb_tiles = CLIMB_TILES
+	stride_rate = 13.0
+	blood_color = EnemyArt.palette(enemy_id)[1]
 
 
 ## While hanging the body fills the whole 4-tile block under the ceiling, so
-## the hurt box grows to the sheet cell. The bottom edge stays on the origin —
+## the hurt box grows to the cell. The bottom edge stays on the origin —
 ## that is what the base's position rewrite (r.end.y) assumes every frame.
 func hurt_rect() -> Rect2:
 	var h: float = CELL if ai_state == State.HANG else box_size.y
@@ -103,29 +115,25 @@ func _touch_player() -> void:
 		super._touch_player()
 
 
-## Plays a row of the sheet, ignoring a repeat request so a state's animation
-## is not restarted every frame it lasts.
-func _play(name: String) -> void:
-	if _sprite == null or _sprite.sprite_frames == null:
+func _draw() -> void:
+	if ai_state == State.DEAD:
+		_draw_art(enemy_id, "die", _die_total - _die_t, _die_total)
 		return
-	if not _sprite.sprite_frames.has_animation(name):
-		return
-	if _sprite.animation != name:
-		_sprite.play(name)
+	var art: Array = ROW_ART.get(_row, ROW_ART["idle"])
+	_draw_art(enemy_id, art[0], _row_t, art[1], Vector2.ZERO, ai_state == State.HANG, CELL)
 
 
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	if ai_state == State.DEAD:
 		_die_t -= delta
+		_art_dead_tick(delta)
 		if _die_t <= 0.0:
 			queue_free()
 
 
 func _ai(delta: float) -> void:
 	_state_t += delta
-	if _sprite != null:
-		_sprite.flip_h = facing < 0
 	match ai_state:
 		State.IDLE:
 			_idle_ai(delta)
@@ -188,6 +196,7 @@ func _stalk_ai(delta: float) -> void:
 		_play("telegraph")
 		return
 	velocity.x = float(facing) * 60.0
+	_chase_hop(float(facing))
 	_play("run")
 
 
@@ -294,16 +303,11 @@ func _on_died(info: DamageInfo) -> void:
 	Combat.enemy_killed.emit(self, _roll_drops())
 	ai_state = State.DEAD
 	_die_t = _die_duration()
+	_die_total = _die_t
 	_play("die")
 
 
+## Seconds the death takes — the sheet's die-row length, per id (EnemyInfo).
 func _die_duration() -> float:
-	var frames: SpriteFrames = _sprite.sprite_frames if _sprite != null else null
-	if frames != null and frames.has_animation("die"):
-		var speed: float = frames.get_animation_speed("die")
-		var total: float = 0.0
-		for i in frames.get_frame_count("die"):
-			total += float(frames.get_frame_duration("die", i))
-		if speed > 0.0 and total > 0.0:
-			return total / speed
-	return DIE_FALLBACK
+	var t: float = EnemyInfo.die_time(enemy_id)
+	return t if t > 0.0 else DIE_FALLBACK

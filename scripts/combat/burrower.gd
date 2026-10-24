@@ -6,9 +6,11 @@ extends Enemy
 ## While hidden, hurt_rect is empty so it cannot be targeted.
 ##
 ## One script serves every burrower: set `enemy_id` BEFORE add_child and
-## _ready() pulls the sheet and the stat row out of IDS.
+## _ready() pulls the stat row out of IDS.
+## Art: procedural (EnemyArt), drawn in _draw() — no sprite sheet. Hidden, it
+## is a travelling dirt mound; it rises on "emerge", bites, and sinks back.
 
-## Stat rows by sheet id. "box" is the hurt box (feet origin, x wide, y tall).
+## Stat rows by enemy id. "box" is the hurt box (feet origin, x wide, y tall).
 const IDS: Dictionary = {
 	"deep_worm": {"hp": 50, "damage": 14, "defense": 2, "box": Vector2(40.0, 20.0), "speed": 180.0},
 }
@@ -22,10 +24,25 @@ const STRIKE_TIME := 0.15
 const RETREAT_TIME := 0.4
 const HURT_TIME := 0.2
 const DIE_FALLBACK := 1.0
+## DIG_DOWN lasts this long (the 0.5 s in its state code).
+const DIG_TIME := 0.5
+## Opacity of the travelling mound while hidden (the old sprite used 0.3).
+const HIDDEN_ALPHA := 1.0
+
+## Animation row -> [EnemyArt state, pose length] (lengths = state timers).
+## "dig" sinks into the ground; "emerge" plays during WINDUP as it pops up.
+const ROW_ART := {
+	"idle": ["idle", 1.0],
+	"dig": ["recover", DIG_TIME],
+	"emerge": ["emerge", WINDUP_TIME],
+	"bite": ["attack", STRIKE_TIME],
+	"submerge": ["recover", RETREAT_TIME],
+	"hurt": ["hurt", HURT_TIME],
+}
 
 enum State { SURFACE, IDLE, DIG_DOWN, TRAVEL, EMERGE, WINDUP, STRIKE, RETREAT, HURT, DEAD }
 
-## Sheet id + stat row. Set before add_child; _ready() reads it.
+## Enemy id + stat row. Set before add_child; _ready() reads it.
 @export var enemy_id: String = "deep_worm"
 
 var hit_damage: int = 14
@@ -33,9 +50,9 @@ var walk_speed: float = 180.0
 
 var ai_state: int = State.IDLE
 
-var _sprite: AnimatedSprite2D = null
 var _state_t: float = 0.0
 var _die_t: float = 0.0
+var _die_total: float = DIE_FALLBACK
 var _hidden: bool = false
 var _air_t: float = 0.0
 
@@ -43,12 +60,6 @@ var _air_t: float = 0.0
 func _ready() -> void:
 	_apply_stats()
 	super._ready()
-	_sprite = AnimatedSprite2D.new()
-	_sprite.name = "Sprite"
-	_sprite.sprite_frames = EnemySpriteFrames.build(enemy_id)
-	_sprite.offset = EnemySpriteFrames.offset_for(enemy_id)
-	_sprite.scale = Vector2(0.75, 0.75)
-	add_child(_sprite)
 	_play("idle")
 
 
@@ -62,15 +73,22 @@ func _apply_stats() -> void:
 	contact_damage = int(row["damage"])
 	gravity = 900.0
 	velocity = Vector2.ZERO
+	blood_color = EnemyArt.palette(enemy_id)[1]
 
 
-func _play(name: String) -> void:
-	if _sprite == null or _sprite.sprite_frames == null:
+func _draw() -> void:
+	if ai_state == State.DEAD:
+		_draw_art(enemy_id, "die", _die_total - _die_t, _die_total)
 		return
-	if not _sprite.sprite_frames.has_animation(name):
+	if _hidden:
+		_draw_art(enemy_id, "hidden", _row_t, 1.0)
 		return
-	if _sprite.animation != name:
-		_sprite.play(name)
+	if _row == "dig" and _prev_row == "submerge":
+		# already under after the submerge: keep showing the mound while it digs
+		_draw_art(enemy_id, "hidden", _row_t, 1.0)
+		return
+	var art: Array = ROW_ART.get(_row, ROW_ART["idle"])
+	_draw_art(enemy_id, art[0], _row_t, art[1])
 
 
 func _physics_process(delta: float) -> void:
@@ -79,11 +97,13 @@ func _physics_process(delta: float) -> void:
 		if _flash > 0.0:
 			_flash -= delta
 		modulate = Color(1.8, 1.8, 1.8) if _flash > 0.0 else Color.WHITE
-		queue_redraw()
+		_tick_art(delta, 0.0)
+		_redraw()
 		return
 	super._physics_process(delta)
 	if ai_state == State.DEAD:
 		_die_t -= delta
+		_art_dead_tick(delta)
 		if _die_t <= 0.0:
 			queue_free()
 
@@ -93,7 +113,6 @@ func _ai(delta: float) -> void:
 	var pc: Node2D = _player()
 	if pc == null:
 		return
-	_sprite.flip_h = facing < 0
 	match ai_state:
 		State.SURFACE:
 			_surface_ai(delta)
@@ -135,7 +154,7 @@ func _idle_ai(delta: float) -> void:
 
 func _dig_down_ai() -> void:
 	velocity = Vector2.ZERO
-	if _state_t < 0.5:
+	if _state_t < DIG_TIME:
 		return
 	_hidden = true
 	_modulate_hidden(true)
@@ -212,13 +231,9 @@ func _hurt_ai() -> void:
 	_state_t = 0.0
 
 
+## Hidden = the travelling mound, drawn at HIDDEN_ALPHA.
 func _modulate_hidden(hidden: bool) -> void:
-	if _sprite == null:
-		return
-	if hidden:
-		_sprite.modulate = Color(1.0, 1.0, 1.0, 0.3)
-	else:
-		_sprite.modulate = Color.WHITE
+	self_modulate = Color(1.0, 1.0, 1.0, HIDDEN_ALPHA) if hidden else Color.WHITE
 
 
 func hurt_rect() -> Rect2:
@@ -285,16 +300,11 @@ func _on_died(info: DamageInfo) -> void:
 	Combat.enemy_killed.emit(self, _roll_drops())
 	ai_state = State.DEAD
 	_die_t = _die_duration()
+	_die_total = _die_t
 	_play("die")
 
 
+## Seconds the death takes — the sheet's die-row length, per id (EnemyInfo).
 func _die_duration() -> float:
-	var frames: SpriteFrames = _sprite.sprite_frames if _sprite != null else null
-	if frames != null and frames.has_animation("die"):
-		var speed: float = frames.get_animation_speed("die")
-		var total: float = 0.0
-		for i in frames.get_frame_count("die"):
-			total += float(frames.get_frame_duration("die", i))
-		if speed > 0.0 and total > 0.0:
-			return total / speed
-	return DIE_FALLBACK
+	var t: float = EnemyInfo.die_time(enemy_id)
+	return t if t > 0.0 else DIE_FALLBACK

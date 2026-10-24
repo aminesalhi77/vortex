@@ -1,7 +1,9 @@
 extends Node
 ## Spawns enemies just off-screen around the player. main.gd adds it as "EnemySpawner".
-## Phase 1: sprite-backed Slimelings, in the Topsoil layer only.
-## Phase 2 batch 3 + Phase 3: per-biome spawn pools, 10 archetypes.
+## Phase 1: Slimelings in the Topsoil layer. Phase 2 batch 3 + Phase 3: per-biome
+## spawn pools, 10 archetypes. Art pass: every enemy id from enemy_sheets.json
+## (113) spawns in its own biome and is drawn in code by EnemyArt — no sheets.
+## Archetype, size class and death timing come from EnemyInfo.
 
 @export var max_enemies: int = 10
 @export var interval: float = 3.5
@@ -12,27 +14,76 @@ const SLIME_COLORS := [Color(0.45, 0.85, 0.35), Color(0.3, 0.62, 1.0), Color(0.7
 ## Depth in tiles below the local surface where each slime band starts.
 const BANDS := [-9999, 25, 140, 320]
 
+## Every enemy, in the biome its art was made for. Keys are the biome ids
+## Combat.world.biome_id_at() returns (see BIOME_ALIASES for other spellings).
 const BIOME_POOLS := {
-	"topsoil_caves":  ["slimeling", "fungal_grunt", "burrow_rat",
-					   "web_lurker", "lost_delver", "bone_thrower",
-					   "prism_bat", "deep_worm"],
-	"verdant":  ["hill_wolf", "alpha_wolf", "satchel_fox",
-				   "roadside_bandit", "bramble_archer"],
-	"stonebeds":      ["rock_golem", "iron_sentinel", "stone_stalker",
-					   "boulder_thrower", "deep_worm",
-					   "sentinel_id"],
-	"crystal_caverns":["crystal_spider", "prism_bat", "crystal_brute",
-					   "shard_thrower", "summoner_id"],
-	"fungal_deeps":   ["mushroom_knight", "cap_crawler", "rot_hound",
-					   "spore_thrower", "bomber_id", "rock_golem"],
-	"ash_halls":      ["magma_hound", "ember_wisp", "cinder_knight",
-					   "molten_archer", "slag_golem", "rock_golem", "prism_bat"],
-	"the_mouth":      ["pale_echo", "voidwarden", "afterimage",
-					   "unmade_man", "deep_worm"],
+	# topsoil caves — 19
+	"topsoil_caves": [
+		"cave_troll", "fungal_grunt", "blind_prophet", "spore_caller", "bone_thrower",
+		"tunnel_scout", "rat_lord", "mother_slime", "web_lurker", "lost_delver", "rootbat_swarm",
+		"lamp_mole", "slimeling", "burrow_rat", "ghost_rat", "bramble_shaman", "crowned_gnawer",
+		"web_matron", "moldmask_crone",
+	],
+	# verdant hills — 17
+	"verdant": [
+		"roadside_bandit", "blightback_boar", "hollow_farmer", "hedge_hermit", "moss_hood",
+		"bramble_archer", "waylayer", "dusk_cutthroat", "satchel_fox", "hill_wolf",
+		"thornbee_swarm", "hollow_sheep", "hollow_shepherd", "alpha_wolf", "bandit_chief",
+		"wandering_mage", "druid_of_the_rot",
+	],
+	# stonebeds — 18
+	"stonebeds": [
+		"rock_golem", "stone_mimic", "iron_sentinel", "dust_wraith", "geomancer",
+		"boulder_thrower", "quake_archer", "shard_master", "golem_binder", "cave_assassin",
+		"stone_stalker", "deep_worm", "pebble_crab", "ironclad_golem", "mimic_mother",
+		"dust_lord", "shard_princess", "tunnel_tyrant",
+	],
+	# crystal caverns — 17
+	"crystal_caverns": [
+		"prism_golem", "crystal_brute", "choral_wisp", "crystal_mage", "refraction",
+		"shard_thrower", "prism_caller", "crystal_queen", "crystal_spider", "reflection",
+		"crystal_larva_swarm", "prism_bat", "prismatic_reflection", "wisp_choir",
+		"crystal_countess", "forgotten_king_of_crystal", "mirror_twin",
+	],
+	# fungal deeps — 17
+	"fungal_deeps": [
+		"mushroom_knight", "rot_troll", "spore_priest", "mycelium_mage", "spore_thrower",
+		"cap_sniper", "rotmother_cultist", "fungal_queen", "rot_hound", "cap_crawler",
+		"spore_wyrm", "poison_cloud", "rotfather", "great_sporeling", "mushroom_warlord",
+		"mycelium_prophet", "rotmothers_hand",
+	],
+	# ash halls — 17
+	"ash_halls": [
+		"cinder_knight", "slag_golem", "ashen_ogre", "ember_wisp", "ash_pilgrim", "soot_stalker",
+		"molten_archer", "firewhirl_adept", "ember_cultist", "smoke_shade", "magma_hound",
+		"magma_worm", "molten_knight", "fire_lord", "obsidian_king", "ash_wraith_lord",
+		"the_smoldering",
+	],
+	# the mouth — 8
+	"the_mouth": [
+		"pale_echo", "unmade_man", "afterimage", "smiling_sheet", "voidwarden",
+		"silent_archivist", "hollow_paladin", "shattered_expeditioner",
+	],
 }
 
-## Replace sentinel_id, summoner_id, bomber_id with
-## the actual ids picked in Step 0.
+## Other names a biome may be reported under -> its BIOME_POOLS key.
+const BIOME_ALIASES := {
+	"verdant_hills": "verdant",
+}
+
+## Spawn weight per size class (EnemyInfo "size"): big brutes and bosses turn
+## up less often than the rank and file. Set every value to 1.0 for a flat pick.
+const SIZE_WEIGHT := {"S": 1.0, "M": 1.0, "L": 0.8, "XL": 0.5, "BOSS": 0.25}
+
+## Chargers allowed to start hanging from a ceiling (spiders and ambushers).
+## Wolves, boars and hounds always start on the ground.
+const HANG_IDS := ["web_lurker", "lost_delver", "crystal_spider", "cap_crawler", "cave_assassin"]
+## How far above its spawn cell a hanger looks for a ceiling (tiles).
+const HANG_SEARCH_TILES := 10
+const NO_CEILING := -999999
+
+## Placeholder ids older pools used ("sentinel_id"...). Kept so a pool that
+## still names one resolves.
 const SENTINEL_ID := "iron_sentinel"
 const SUMMONER_ID := "hollow_shepherd"
 const BOMBER_ID := "pebble_crab"
@@ -58,41 +109,73 @@ func _process(delta: float) -> void:
 	if cell != null:
 		var c: Vector2i = cell
 		var biome: String = _biome_for(c.x, c.y)
-		var pool: Array = BIOME_POOLS.get(biome, BIOME_POOLS["topsoil_caves"])
+		var pool: Array = pool_for(biome)
 		if pool.is_empty():
 			return
-		var id: String = pool[Combat.rng.randi_range(0, pool.size() - 1)]
-		id = _resolve_placeholder(id)
-		if not EnemySpriteFrames.has_enemy(id):
-			push_error("[EnemySpawner] no sheet for '%s' — is the enemy pack installed?" % id)
-			return
-		var archetype: String = EnemySpriteFrames.index()[id].get("archetype", "")
+		var id: String = _resolve_placeholder(_pick(pool))
 		var spawn_at: Vector2 = Vector2((c.x + 0.5) * Combat.TILE, (c.y + 1) * Combat.TILE)
-		match archetype:
-			"slimeling":
-				spawn_slimeling(spawn_at)
-			"slime":
-				spawn_slime(spawn_at)
-			"brawler":
-				spawn_brawler(id, spawn_at)
-			"charger":
-				spawn_charger(id, spawn_at)
-			"ranged":
-				spawn_ranged(id, spawn_at)
-			"sentinel":
-				spawn_sentinel(id, spawn_at)
-			"summoner":
-				spawn_summoner(id, spawn_at)
-			"bomber":
-				spawn_bomber(id, spawn_at)
-			"brute":
-				spawn_brute(id, spawn_at)
-			"flyer":
-				spawn_flyer(id, spawn_at)
-			"burrower":
-				spawn_burrower(id, spawn_at)
-			_:
-				push_error("[EnemySpawner] unknown archetype '%s' for id '%s'" % [archetype, id])
+		spawn_enemy(id, spawn_at)
+
+
+## Spawn any enemy id at `at` (feet), with the script its archetype uses.
+func spawn_enemy(id: String, at: Vector2) -> Node2D:
+	if not EnemyInfo.has_enemy(id):
+		push_error("[EnemySpawner] unknown enemy id '%s' (not in EnemyInfo)" % id)
+		return null
+	var archetype: String = EnemyInfo.arch(id)
+	match archetype:
+		"slimeling", "slime":
+			return spawn_slimeling(at, id)
+		"brawler":
+			return spawn_brawler(id, at)
+		"charger":
+			return spawn_charger(id, at)
+		"ranged":
+			return spawn_ranged(id, at)
+		"sentinel":
+			return spawn_sentinel(id, at)
+		"summoner":
+			return spawn_summoner(id, at)
+		"bomber":
+			return spawn_bomber(id, at)
+		"brute":
+			return spawn_brute(id, at)
+		"flyer":
+			return spawn_flyer(id, at)
+		"burrower":
+			return spawn_burrower(id, at)
+		_:
+			push_error("[EnemySpawner] unknown archetype '%s' for id '%s'" % [archetype, id])
+	return null
+
+
+## The pool for a biome id (aliases resolved; Topsoil if the biome has none).
+func pool_for(biome: String) -> Array:
+	if BIOME_POOLS.has(biome):
+		return BIOME_POOLS[biome]
+	var alias: String = BIOME_ALIASES.get(biome, "")
+	if BIOME_POOLS.has(alias):
+		return BIOME_POOLS[alias]
+	return BIOME_POOLS["topsoil_caves"]
+
+
+## Weighted pick by size class (one Combat.rng draw, like the old flat pick).
+func _pick(pool: Array) -> String:
+	var total: float = 0.0
+	for id in pool:
+		total += _weight(id)
+	var r: float = Combat.rng.randf() * total
+	for id in pool:
+		r -= _weight(id)
+		if r <= 0.0:
+			return id
+	return pool[pool.size() - 1]
+
+
+func _weight(id: String) -> float:
+	if not EnemyInfo.has_enemy(id):
+		return 1.0
+	return float(SIZE_WEIGHT.get(EnemyInfo.DATA[id]["size"], 1.0))
 
 
 func _resolve_placeholder(id: String) -> String:
@@ -121,19 +204,22 @@ func _cell_in_topsoil(tx: int, ty: int) -> bool:
 	return world.layer_at(tx, -ty) == WorldGenConfig.LAYER_TOPSOIL
 
 
-func spawn_slimeling(at: Vector2) -> Node2D:
-	if not EnemySpriteFrames.has_enemy(Slimeling.ENEMY_ID):
-		push_error("[EnemySpawner] no sheet for '%s' — is the enemy pack installed?" % Slimeling.ENEMY_ID)
+## Any slime-archetype id (slimeling, mother_slime, great_sporeling,
+## crystal_larva_swarm): the Slimeling hop enemy wearing that id's art.
+func spawn_slimeling(at: Vector2, id: String = Slimeling.ENEMY_ID) -> Node2D:
+	if not EnemyInfo.has_enemy(id):
+		push_error("[EnemySpawner] unknown enemy id '%s'" % id)
 		return null
-	var s: Node2D = Slimeling.new()
+	var s: Slimeling = Slimeling.new()
+	s.enemy_id = id
 	Combat.root().add_child(s)
 	s.global_position = at
 	return s
 
 
 func spawn_brawler(id: String, at: Vector2) -> Node2D:
-	if not EnemySpriteFrames.has_enemy(id):
-		push_error("[EnemySpawner] no sheet for '%s' — is the enemy pack installed?" % id)
+	if not EnemyInfo.has_enemy(id):
+		push_error("[EnemySpawner] unknown enemy id '%s'" % id)
 		return null
 	var b: Node2D = Brawler.new()
 	b.enemy_id = id
@@ -143,16 +229,21 @@ func spawn_brawler(id: String, at: Vector2) -> Node2D:
 
 
 func spawn_charger(id: String, at: Vector2) -> Node2D:
-	if not EnemySpriteFrames.has_enemy(id):
-		push_error("[EnemySpawner] no sheet for '%s' — is the enemy pack installed?" % id)
+	if not EnemyInfo.has_enemy(id):
+		push_error("[EnemySpawner] unknown enemy id '%s'" % id)
 		return null
 	var c: Node2D = Charger.new()
 	c.enemy_id = id
 	var tx: int = floori(at.x / Combat.TILE)
-	var ty: int = floori(at.y / Combat.TILE)
-	if Combat.is_solid_tile(tx, ty - 1):
+	# `at` is the top of the floor tile, so the feet stand in the cell above it.
+	# (The sheet-era code took the floor row itself and then added a tile,
+	# which buried every charger one tile deep in the ground.)
+	var ty: int = floori(at.y / Combat.TILE) - 1
+	var ceil_ty: int = _ceiling_above(tx, ty, HANG_SEARCH_TILES)
+	if HANG_IDS.has(id) and ceil_ty != NO_CEILING and at.y - float(ceil_ty + 1) * Combat.TILE >= Charger.CELL:
+		# hang under that ceiling: origin CELL px below its bottom edge
 		c.hang = true
-		c.global_position = Vector2((tx + 0.5) * Combat.TILE, ty * Combat.TILE + Combat.CELL)
+		c.global_position = Vector2((tx + 0.5) * Combat.TILE, float(ceil_ty + 1) * Combat.TILE + Charger.CELL)
 	else:
 		c.hang = false
 		c.global_position = Vector2((tx + 0.5) * Combat.TILE, (ty + 1) * Combat.TILE)
@@ -160,9 +251,17 @@ func spawn_charger(id: String, at: Vector2) -> Node2D:
 	return c
 
 
+## Row of the nearest solid tile above cell (tx, ty), within `max_up` tiles.
+func _ceiling_above(tx: int, ty: int, max_up: int) -> int:
+	for up in range(1, max_up + 1):
+		if Combat.is_solid_tile(tx, ty - up):
+			return ty - up
+	return NO_CEILING
+
+
 func spawn_ranged(id: String, at: Vector2) -> Node2D:
-	if not EnemySpriteFrames.has_enemy(id):
-		push_error("[EnemySpawner] no sheet for '%s' — is the enemy pack installed?" % id)
+	if not EnemyInfo.has_enemy(id):
+		push_error("[EnemySpawner] unknown enemy id '%s'" % id)
 		return null
 	var r: Node2D = Ranged.new()
 	r.enemy_id = id
@@ -172,8 +271,8 @@ func spawn_ranged(id: String, at: Vector2) -> Node2D:
 
 
 func spawn_sentinel(id: String, at: Vector2) -> Node2D:
-	if not EnemySpriteFrames.has_enemy(id):
-		push_error("[EnemySpawner] no sheet for '%s' — is the enemy pack installed?" % id)
+	if not EnemyInfo.has_enemy(id):
+		push_error("[EnemySpawner] unknown enemy id '%s'" % id)
 		return null
 	var s: Node2D = load("res://scripts/combat/sentinel.gd").new()
 	s.enemy_id = id
@@ -183,8 +282,8 @@ func spawn_sentinel(id: String, at: Vector2) -> Node2D:
 
 
 func spawn_summoner(id: String, at: Vector2) -> Node2D:
-	if not EnemySpriteFrames.has_enemy(id):
-		push_error("[EnemySpawner] no sheet for '%s' — is the enemy pack installed?" % id)
+	if not EnemyInfo.has_enemy(id):
+		push_error("[EnemySpawner] unknown enemy id '%s'" % id)
 		return null
 	var s: Node2D = load("res://scripts/combat/summoner.gd").new()
 	s.enemy_id = id
@@ -194,8 +293,8 @@ func spawn_summoner(id: String, at: Vector2) -> Node2D:
 
 
 func spawn_bomber(id: String, at: Vector2) -> Node2D:
-	if not EnemySpriteFrames.has_enemy(id):
-		push_error("[EnemySpawner] no sheet for '%s' — is the enemy pack installed?" % id)
+	if not EnemyInfo.has_enemy(id):
+		push_error("[EnemySpawner] unknown enemy id '%s'" % id)
 		return null
 	var b: Node2D = load("res://scripts/combat/bomber.gd").new()
 	b.enemy_id = id
@@ -205,8 +304,8 @@ func spawn_bomber(id: String, at: Vector2) -> Node2D:
 
 
 func spawn_brute(id: String, at: Vector2) -> Node2D:
-	if not EnemySpriteFrames.has_enemy(id):
-		push_error("[EnemySpawner] no sheet for '%s' — is the enemy pack installed?" % id)
+	if not EnemyInfo.has_enemy(id):
+		push_error("[EnemySpawner] unknown enemy id '%s'" % id)
 		return null
 	var n: Node2D = (load("res://scripts/combat/brute.gd") as GDScript).new()
 	n.enemy_id = id
@@ -216,8 +315,8 @@ func spawn_brute(id: String, at: Vector2) -> Node2D:
 
 
 func spawn_flyer(id: String, at: Vector2) -> Node2D:
-	if not EnemySpriteFrames.has_enemy(id):
-		push_error("[EnemySpawner] no sheet for '%s' — is the enemy pack installed?" % id)
+	if not EnemyInfo.has_enemy(id):
+		push_error("[EnemySpawner] unknown enemy id '%s'" % id)
 		return null
 	var n: Node2D = (load("res://scripts/combat/flyer.gd") as GDScript).new()
 	n.enemy_id = id
@@ -227,8 +326,8 @@ func spawn_flyer(id: String, at: Vector2) -> Node2D:
 
 
 func spawn_burrower(id: String, at: Vector2) -> Node2D:
-	if not EnemySpriteFrames.has_enemy(id):
-		push_error("[EnemySpawner] no sheet for '%s' — is the enemy pack installed?" % id)
+	if not EnemyInfo.has_enemy(id):
+		push_error("[EnemySpawner] unknown enemy id '%s'" % id)
 		return null
 	var n: Node2D = (load("res://scripts/combat/burrower.gd") as GDScript).new()
 	n.enemy_id = id
@@ -257,6 +356,7 @@ func depth_at(at: Vector2) -> int:
 	return Combat.world.get_surface_z(tx, 0) - z
 
 
+## The code-drawn Slime (slime.gd) — debug key and probes. Not in the pools.
 func spawn_slime(at: Vector2) -> Node2D:
 	var depth: int = depth_at(at)
 	var band: int = 0

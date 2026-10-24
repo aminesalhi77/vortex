@@ -3,9 +3,11 @@ extends Enemy
 ## Suicide bomber archetype — Enemy AI Phase 2 batch 3.
 ##
 ## Runs at player. When within BLAST_RANGE, plays fuse (arm) then
-## detonates. pebble_crab rows: move / arm / fizzle / hurt. NO "idle" row.
+## detonates. Rows (as on the old sheet): move / arm / fizzle / hurt — no idle.
+## Art: procedural (EnemyArt), drawn in _draw() — no sprite sheet. The arm row
+## swells and flickers faster and faster until the blast.
 
-## Stat rows by sheet id. "box" is the hurt box (feet origin, x wide, y tall).
+## Stat rows by enemy id. "box" is the hurt box (feet origin, x wide, y tall).
 const IDS: Dictionary = {
 	"pebble_crab": {"hp": 22, "damage": 28, "defense": 0, "box": Vector2(26.0, 26.0), "speed": 130.0},
 }
@@ -18,10 +20,19 @@ const FUSE_TIME := 0.8
 const CHASE_SPEED := 130.0
 const HURT_TIME := 0.2
 const DIE_FALLBACK := 1.0
+## Tiles a chasing bomber hops up (Terraria-style). 0 = plain walk.
+const CLIMB_TILES := 2
+
+## Animation row -> [EnemyArt state, pose length] (lengths = state timers).
+const ROW_ART := {
+	"move": ["move", 1.0],
+	"arm": ["windup", FUSE_TIME],
+	"hurt": ["hurt", HURT_TIME],
+}
 
 enum State { IDLE, CHASE, FUSE, DETONATE, HURT, DEAD }
 
-## Sheet id + stat row. Set before add_child; _ready() reads it.
+## Enemy id + stat row. Set before add_child; _ready() reads it.
 @export var enemy_id: String = "pebble_crab"
 
 var walk_speed: float = 130.0
@@ -30,20 +41,14 @@ var blast_damage: int = 28
 var ai_state: int = State.IDLE
 var _fuse_committed: bool = false
 
-var _sprite: AnimatedSprite2D = null
 var _state_t: float = 0.0
 var _die_t: float = 0.0
+var _die_total: float = DIE_FALLBACK
 
 
 func _ready() -> void:
 	_apply_stats()
 	super._ready()
-	_sprite = AnimatedSprite2D.new()
-	_sprite.name = "Sprite"
-	_sprite.sprite_frames = EnemySpriteFrames.build(enemy_id)
-	_sprite.offset = EnemySpriteFrames.offset_for(enemy_id)
-	_sprite.scale = Vector2(0.75, 0.75)
-	add_child(_sprite)
 	_play("move")
 
 
@@ -56,28 +61,30 @@ func _apply_stats() -> void:
 	walk_speed = float(row["speed"])
 	contact_damage = 0
 	gravity = 900.0
+	climb_tiles = CLIMB_TILES
+	stride_rate = 13.0
+	blood_color = EnemyArt.palette(enemy_id)[1]
 
 
-func _play(name: String) -> void:
-	if _sprite == null or _sprite.sprite_frames == null:
+func _draw() -> void:
+	if ai_state == State.DEAD:
+		_draw_art(enemy_id, "die", _die_total - _die_t, _die_total)
 		return
-	if not _sprite.sprite_frames.has_animation(name):
-		return
-	if _sprite.animation != name:
-		_sprite.play(name)
+	var art: Array = ROW_ART.get(_row, ROW_ART["move"])
+	_draw_art(enemy_id, art[0], _row_t, art[1])
 
 
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	if ai_state == State.DEAD:
 		_die_t -= delta
+		_art_dead_tick(delta)
 		if _die_t <= 0.0:
 			queue_free()
 
 
 func _ai(delta: float) -> void:
 	_state_t += delta
-	_sprite.flip_h = facing < 0
 	match ai_state:
 		State.IDLE:
 			_idle_ai()
@@ -124,6 +131,7 @@ func _chase_ai(delta: float) -> void:
 		return
 	_face_player()
 	velocity.x = float(facing) * walk_speed
+	_chase_hop(float(facing))
 	_play("move")
 
 
@@ -137,7 +145,9 @@ func _fuse_ai() -> void:
 
 
 func _detonate_ai() -> void:
-	var hits: Array = Combat.query_circle(global_position, BLAST_RANGE, DamageInfo.Team.PLAYER)
+	# The third argument is the ATTACKER's team: targets on it are skipped.
+	# (The sheet-era call passed PLAYER, so the blast could never hit the player.)
+	var hits: Array = Combat.query_circle(global_position, BLAST_RANGE, DamageInfo.Team.ENEMY)
 	for t in hits:
 		if t == null:
 			continue
@@ -211,16 +221,11 @@ func _on_died(info: DamageInfo) -> void:
 	Combat.enemy_killed.emit(self, _roll_drops())
 	ai_state = State.DEAD
 	_die_t = _die_duration()
+	_die_total = _die_t
 	_play("fizzle")
 
 
+## Seconds the fizzle takes — the sheet's fizzle-row length, per id (EnemyInfo).
 func _die_duration() -> float:
-	var frames: SpriteFrames = _sprite.sprite_frames if _sprite != null else null
-	if frames != null and frames.has_animation("fizzle"):
-		var speed: float = frames.get_animation_speed("fizzle")
-		var total: float = 0.0
-		for i in frames.get_frame_count("fizzle"):
-			total += float(frames.get_frame_duration("fizzle", i))
-		if speed > 0.0 and total > 0.0:
-			return total / speed
-	return DIE_FALLBACK
+	var t: float = EnemyInfo.die_time(enemy_id)
+	return t if t > 0.0 else DIE_FALLBACK

@@ -6,9 +6,10 @@ extends Enemy
 ## Dives at player when in range, contact damage only during dive.
 ##
 ## One script serves every flyer: set `enemy_id` BEFORE add_child and
-## _ready() pulls the sheet and the stat row out of IDS.
+## _ready() pulls the stat row out of IDS.
+## Art: procedural (EnemyArt), drawn in _draw() — no sprite sheet.
 
-## Stat rows by sheet id. "box" is the hurt box (feet origin, x wide, y tall).
+## Stat rows by enemy id. "box" is the hurt box (feet origin, x wide, y tall).
 const IDS: Dictionary = {
 	"prism_bat": {"hp": 30, "damage": 12, "defense": 0, "box": Vector2(26.0, 20.0), "speed": 120.0},
 }
@@ -25,10 +26,19 @@ const RETURN_SPEED := 200.0
 const SPOT_TIME := 0.4
 const HURT_TIME := 0.2
 const DIE_FALLBACK := 1.0
+## Purely visual hover bob of the drawn body (world px); the hurt box stays put.
+const BOB_PX := 1.9
+
+## Animation row -> [EnemyArt state, pose length] (lengths = state timers).
+const ROW_ART := {
+	"fly": ["move", 1.0],
+	"swoop": ["attack", DIVE_TIME],
+	"hurt": ["hurt", HURT_TIME],
+}
 
 enum State { IDLE, SPOT, HOVER, DIVE, RETURN, HURT, DEAD }
 
-## Sheet id + stat row. Set before add_child; _ready() reads it.
+## Enemy id + stat row. Set before add_child; _ready() reads it.
 @export var enemy_id: String = "prism_bat"
 
 var hit_damage: int = 12
@@ -36,9 +46,9 @@ var walk_speed: float = 120.0
 
 var ai_state: int = State.IDLE
 
-var _sprite: AnimatedSprite2D = null
 var _state_t: float = 0.0
 var _die_t: float = 0.0
+var _die_total: float = DIE_FALLBACK
 var _dive_dir: Vector2 = Vector2.ZERO
 var _hover_target: Vector2 = Vector2.ZERO
 
@@ -46,12 +56,6 @@ var _hover_target: Vector2 = Vector2.ZERO
 func _ready() -> void:
 	_apply_stats()
 	super._ready()
-	_sprite = AnimatedSprite2D.new()
-	_sprite.name = "Sprite"
-	_sprite.sprite_frames = EnemySpriteFrames.build(enemy_id)
-	_sprite.offset = EnemySpriteFrames.offset_for(enemy_id)
-	_sprite.scale = Vector2(0.75, 0.75)
-	add_child(_sprite)
 	gravity = 0.0
 	_play("fly")
 
@@ -66,23 +70,28 @@ func _apply_stats() -> void:
 	contact_damage = int(row["damage"])
 	gravity = 0.0
 	velocity = Vector2.ZERO
+	blood_color = EnemyArt.palette(enemy_id)[1]
 
 
-func _play(name: String) -> void:
-	if _sprite == null or _sprite.sprite_frames == null:
+## A row the art has no pose for falls back to "fly" (as the old _play did).
+func _play(row: String) -> void:
+	super._play(row if ROW_ART.has(row) or row == "die" else "fly")
+
+
+func _draw() -> void:
+	if ai_state == State.DEAD:
+		_draw_art(enemy_id, "die", _die_total - _die_t, _die_total)
 		return
-	if not _sprite.sprite_frames.has_animation(name):
-		name = "fly"
-	if not _sprite.sprite_frames.has_animation(name):
-		return
-	if _sprite.animation != name:
-		_sprite.play(name)
+	var art: Array = ROW_ART.get(_row, ROW_ART["fly"])
+	var bob := Vector2(0.0, -sin(_art_t * 2.4 + _art_seed) * BOB_PX)
+	_draw_art(enemy_id, art[0], _row_t, art[1], bob)
 
 
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	if ai_state == State.DEAD:
 		_die_t -= delta
+		_art_dead_tick(delta)
 		if _die_t <= 0.0:
 			queue_free()
 
@@ -92,7 +101,6 @@ func _ai(delta: float) -> void:
 	var pc: Node2D = _player()
 	if pc == null:
 		return
-	_sprite.flip_h = facing < 0
 	match ai_state:
 		State.IDLE:
 			_idle_ai()
@@ -136,6 +144,7 @@ func _hover_ai(delta: float, pc: Node2D) -> void:
 		velocity = to_target.normalized() * HOVER_SPEED
 	else:
 		velocity = Vector2.ZERO
+	_face_player()
 	_play("fly")
 	if dist <= DIVE_TRIGGER:
 		ai_state = State.DIVE
@@ -229,16 +238,11 @@ func _on_died(info: DamageInfo) -> void:
 	Combat.enemy_killed.emit(self, _roll_drops())
 	ai_state = State.DEAD
 	_die_t = _die_duration()
+	_die_total = _die_t
 	_play("die")
 
 
+## Seconds the death takes — the sheet's die-row length, per id (EnemyInfo).
 func _die_duration() -> float:
-	var frames: SpriteFrames = _sprite.sprite_frames if _sprite != null else null
-	if frames != null and frames.has_animation("die"):
-		var speed: float = frames.get_animation_speed("die")
-		var total: float = 0.0
-		for i in frames.get_frame_count("die"):
-			total += float(frames.get_frame_duration("die", i))
-		if speed > 0.0 and total > 0.0:
-			return total / speed
-	return DIE_FALLBACK
+	var t: float = EnemyInfo.die_time(enemy_id)
+	return t if t > 0.0 else DIE_FALLBACK

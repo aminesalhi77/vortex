@@ -2,19 +2,19 @@ class_name Brawler
 extends Enemy
 ## Melee ground archetype — Enemy AI Phase 2 (ENEMY_DESIGN §1.2).
 ##
-## Walks in, winds up, swings, recovers. The sheet is the tell: WINDUP is the
-## wind-up the player reads, STRIKE is the only frames whose hitbox exists,
+## Walks in, winds up, swings, recovers. The pose is the tell: WINDUP is the
+## wind-up the player reads, STRIKE is the only window whose hitbox exists,
 ## RECOVER is the punish window. Every hit goes through Combat.hit().
 ##
 ## One script serves every melee walker: set `enemy_id` BEFORE add_child and
-## _ready() pulls the sheet and the stat row out of IDS. Phase 2 ships the two
-## Topsoil users (fungal_grunt, burrow_rat); ids missing from IDS fall back to
-## the fungal_grunt row so a new sheet never spawns a broken enemy.
+## _ready() pulls the stat row out of IDS. Ids missing from IDS fall back to
+## the fungal_grunt row so a new id never spawns a broken enemy.
+## Art: procedural (EnemyArt), drawn in _draw() — no sprite sheet.
 ##
 ## Design notes kept out of scope until ai_params rows exist (data/…): shield
 ## block_front, combo 1-3, mirror_player, FLEE and call-for-help.
 
-## Stat rows by sheet id. "box" is the hurt box (feet origin, x wide, y tall).
+## Stat rows by enemy id. "box" is the hurt box (feet origin, x wide, y tall).
 const IDS: Dictionary = {
 	"fungal_grunt": {"hp": 40, "damage": 12, "defense": 0, "box": Vector2(26.0, 40.0), "speed": 62.0, "reach": 34.0},
 	"burrow_rat": {"hp": 16, "damage": 5, "defense": 0, "box": Vector2(26.0, 18.0), "speed": 85.0, "reach": 28.0},
@@ -29,15 +29,28 @@ const WINDUP_TIME := 0.36
 const STRIKE_TIME := 0.18
 const RECOVER_TIME := 0.24
 const HURT_TIME := 0.25
-## The hitbox only exists inside this slice of the strike row (frame 2).
+## The hitbox only exists inside this slice of the strike (frame 2 of the old row).
 const STRIKE_FROM := 0.05
 const STRIKE_TO := 0.13
-## Fallback die time if the sheet ever fails to load.
+## Fallback die time if an id has no death timing.
 const DIE_FALLBACK := 1.0
+## Tiles a chasing brawler hops up (Terraria-style). 0 = plain walk.
+const CLIMB_TILES := 3
+
+## Animation row -> [EnemyArt state, pose length]. The lengths are the state
+## timers above, so the drawn swing lines up exactly with the hit window.
+const ROW_ART := {
+	"idle": ["idle", 1.0],
+	"walk": ["move", 1.0],
+	"windup": ["windup", WINDUP_TIME],
+	"strike": ["attack", STRIKE_TIME],
+	"recover": ["recover", RECOVER_TIME],
+	"hurt": ["hurt", HURT_TIME],
+}
 
 enum State { IDLE, SPOT, CHASE, WINDUP, STRIKE, RECOVER, HURT, DEAD }
 
-## Sheet id + stat row. Set before add_child; _ready() reads it.
+## Enemy id + stat row. Set before add_child; _ready() reads it.
 @export var enemy_id: String = "fungal_grunt"
 
 var hit_damage: int = 12
@@ -46,21 +59,15 @@ var reach: float = 34.0
 
 var ai_state: int = State.IDLE
 
-var _sprite: AnimatedSprite2D = null
 var _state_t: float = 0.0
 var _die_t: float = 0.0
+var _die_total: float = DIE_FALLBACK
 var _struck: bool = false
 
 
 func _ready() -> void:
 	_apply_stats()
 	super._ready()
-	_sprite = AnimatedSprite2D.new()
-	_sprite.name = "Sprite"
-	_sprite.sprite_frames = EnemySpriteFrames.build(enemy_id)
-	_sprite.offset = EnemySpriteFrames.offset_for(enemy_id)
-	_sprite.scale = Vector2(0.75, 0.75)
-	add_child(_sprite)
 	_play("idle")
 
 
@@ -74,15 +81,22 @@ func _apply_stats() -> void:
 	reach = float(row["reach"])
 	# The swing is the attack: touching a brawler's body is free, unlike the
 	# Slimeling's contact damage. Keep contact_damage at 0 so a hit can only
-	# ever come from the STRIKE frames — that is what the probe asserts.
+	# ever come from the STRIKE window — that is what the probe asserts.
 	contact_damage = 0
 	gravity = 900.0
+	climb_tiles = CLIMB_TILES
+	blood_color = EnemyArt.palette(enemy_id)[1]
 	# Drop tables arrive with data/drop_tables.json; none yet for these ids.
 
 
-## The sprite sheet draws the body; _draw only adds the shared SPOT "!" pip,
-## the player's warning that the first swing is coming.
+## The body, then the shared SPOT "!" pip — the player's warning that the
+## first swing is coming.
 func _draw() -> void:
+	if ai_state == State.DEAD:
+		_draw_art(enemy_id, "die", _die_total - _die_t, _die_total)
+		return
+	var art: Array = ROW_ART.get(_row, ROW_ART["idle"])
+	_draw_art(enemy_id, art[0], _row_t, art[1])
 	if ai_state != State.SPOT:
 		return
 	var top: float = -box_size.y - 18.0
@@ -90,31 +104,20 @@ func _draw() -> void:
 	draw_rect(Rect2(-1.5, top + 12.0, 3.0, 3.0), Color(1.0, 1.0, 1.0, 0.95))
 
 
-## Plays a row of the sheet, ignoring a repeat request so a state's animation
-## is not restarted every frame it lasts.
-func _play(name: String) -> void:
-	if _sprite == null or _sprite.sprite_frames == null:
-		return
-	if not _sprite.sprite_frames.has_animation(name):
-		return
-	if _sprite.animation != name:
-		_sprite.play(name)
-
-
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	# The base stops ticking the moment health.dead is set, so the death timer
-	# is counted here: a dying brawler hangs where it fell while its die row
-	# plays, then frees itself.
+	# is counted here: a dying brawler hangs where it fell while its die
+	# animation plays, then frees itself.
 	if ai_state == State.DEAD:
 		_die_t -= delta
+		_art_dead_tick(delta)
 		if _die_t <= 0.0:
 			queue_free()
 
 
 func _ai(delta: float) -> void:
 	_state_t += delta
-	_sprite.flip_h = facing < 0
 	match ai_state:
 		State.IDLE:
 			_idle_ai(delta)
@@ -154,7 +157,9 @@ func _spot_ai() -> void:
 
 
 func _chase_ai(delta: float) -> void:
-	if not _player_far():
+	# Give up only once the player is past LOSE_RANGE (the sheet-era script had
+	# this test inverted, which dropped every brawler out of CHASE at once).
+	if _player_far():
 		ai_state = State.IDLE
 		_state_t = 0.0
 		velocity.x = 0.0
@@ -169,6 +174,7 @@ func _chase_ai(delta: float) -> void:
 		_play("windup")
 		return
 	velocity.x = float(facing) * walk_speed
+	_chase_hop(float(facing))
 	_play("walk")
 
 
@@ -196,7 +202,7 @@ func _strike_ai() -> void:
 	_play("recover")
 
 
-## Recovery: the punish window. No attack, no tracking, just the sheet.
+## Recovery: the punish window. No attack, no tracking, just the follow-through.
 func _recover_ai() -> void:
 	velocity.x = 0.0
 	if _state_t < RECOVER_TIME:
@@ -282,27 +288,19 @@ func _on_damaged(info: DamageInfo, dealt: int) -> void:
 
 
 ## The base frees the node the instant HP hits zero; a brawler holds on for the
-## length of its die row so the death animation is actually seen. Same pattern
-## as Slimeling — the staging allowlist keeps these scripts independent.
+## length of its death animation so it is actually seen. Same pattern as
+## Slimeling — the staging allowlist keeps these scripts independent.
 func _on_died(info: DamageInfo) -> void:
 	Combat.spawn_burst(global_position + Vector2(0.0, -box_size.y * 0.5), blood_color, 18, 120.0)
 	Combat.enemy_killed.emit(self, _roll_drops())
 	ai_state = State.DEAD
 	_die_t = _die_duration()
+	_die_total = _die_t
 	_play("die")
 
 
-## Seconds the die row takes, straight from the sheet (speed 1: a frame's
-## duration IS its time in seconds). Falls back if the sheet is missing.
+## Seconds the death takes — the same length the sheet's die row had
+## (EnemyInfo carries it per id). Falls back for an unknown id.
 func _die_duration() -> float:
-	var frames: SpriteFrames = _sprite.sprite_frames if _sprite != null else null
-	if frames != null and frames.has_animation("die"):
-		var speed: float = frames.get_animation_speed("die")
-		var total: float = 0.0
-		for i in frames.get_frame_count("die"):
-			total += float(frames.get_frame_duration("die", i))
-		if speed > 0.0 and total > 0.0:
-			return total / speed
-	return DIE_FALLBACK
-
-
+	var t: float = EnemyInfo.die_time(enemy_id)
+	return t if t > 0.0 else DIE_FALLBACK
