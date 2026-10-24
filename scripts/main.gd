@@ -973,7 +973,7 @@ func _apply_renown_perks() -> void:
 # Armor equipment perks (Task 37): defense and set bonuses layered on the same
 # _combat_base so nothing stacks twice. Runs after renown so armor defense
 # adds on top of base + renown defense.
-func _apply_armor_perks() -> void:
+func _apply_armor_perks(_slot: String = "") -> void:
 	var equip: Node = player.get_node_or_null("PlayerEquipment")
 	if equip == null or player_combat == null or player_combat.health == null:
 		return
@@ -1006,14 +1006,17 @@ func _apply_set_bonuses(equip: Node) -> void:
 
 # Armor visuals (Task 38): update CharacterRig armor layers from equipped items.
 # Uses real rig sprites from assets/sprites/character/armor/ with set-based palette colors.
-func _update_armor_visuals() -> void:
+func _update_armor_visuals(_slot: String = "") -> void:
+	print("[ARMOR] called")
 	var equip: Node = player.get_node_or_null("PlayerEquipment")
 	var body: Node = player.get_node_or_null("Body")
-	if equip == null or body == null:
-		return
+	print("[ARMOR] equip=", equip, " body=", body)
+	if equip == null or body == null: return
 	var rig: Node = body.get("rig")
-	if rig == null or not rig.has_method("set_armor_piece"):
-		return
+	print("[ARMOR] rig=", rig, " has_method=", rig != null and rig.has_method("set_armor_piece"))
+	if rig == null or not rig.has_method("set_armor_piece"): return
+	for slot in equip.get_all_equipped():
+		print("[ARMOR] slot=", slot, " item=", equip.get_equipped(slot))
 	
 	# Get character fit (gender + body type) for rig sprite variants
 	# GDScript's `or` returns a bool, not the first truthy operand, so the
@@ -1134,6 +1137,7 @@ func _update_armor_visuals() -> void:
 		
 		# Verify texture exists, fall back to male_average if not
 		var tex_path: String = "res://assets/sprites/character/%s.png" % art_key
+		print("[ARMOR] art_key=", art_key, " tex_path=", tex_path, " exists=", ResourceLoader.exists(tex_path))
 		if not ResourceLoader.exists(tex_path):
 			var fallback_fit: String = "male_average"
 			if piece == "helmet":
@@ -1142,6 +1146,7 @@ func _update_armor_visuals() -> void:
 			else:
 				art_key = "armor/%s_%s_%s" % [armor_type, piece, fallback_fit]
 				tex_path = "res://assets/sprites/character/%s.png" % art_key
+				print("[ARMOR] fallback tex_path=", tex_path, " exists=", ResourceLoader.exists(tex_path))
 				if not ResourceLoader.exists(tex_path):
 					art_key = ""
 		
@@ -1231,8 +1236,10 @@ func _on_settings_scene_requested() -> void:
 	if inventory_ui != null:
 		inventory_ui.visible = false
 	if keybind_menu != null:
+		print("[SETTINGS] opening")
 		keybind_menu.visible = true
 	get_tree().paused = true
+	print("[SETTINGS] opened/pause set")
 
 
 func _on_keybind_back() -> void:
@@ -1252,11 +1259,14 @@ func _toggle_map() -> void:
 	if world_map.visible:
 		world_map.close()
 	else:
+		print("[MAP] opening")
 		# The map pauses the world while it is open, matching every other overlay.
-		# Closing it resumes exactly where the player was.
-		if inventory_ui != null and inventory_ui.visible:
+		if inventory_ui != null:
 			inventory_ui.visible = false
+		if keybind_menu != null:
+			keybind_menu.visible = false
 		world_map.open()
+		print("[MAP] opened")
 
 
 func _on_map_closed() -> void:

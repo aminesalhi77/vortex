@@ -22,6 +22,11 @@ var _image: Image
 var _texture: ImageTexture
 var _popup: PopupMenu
 var _teleport_tile: Vector2i = Vector2i.ZERO
+var _rebuild_iw: int = 0
+var _rebuild_ih: int = 0
+var _rebuild_i: int = 0
+var _rebuild_j: int = 0
+var _rebuilding: bool = false
 
 
 func _ready() -> void:
@@ -54,9 +59,12 @@ func setup(w: WorldData, p: Node) -> void:
 func open() -> void:
 	if _world == null:
 		return
+	print("[MAP] before generation")
 	_rebuild_image()
+	print("[MAP] after generation")
 	visible = true
 	get_tree().paused = true
+	print("[MAP] visible/paused")
 
 
 func close() -> void:
@@ -72,21 +80,16 @@ func _rebuild_image() -> void:
 		return
 	var w: int = _world.width
 	var d: int = _world.depth
-	# Downsample so the image fits the TextureRect. The world is 4,000 tiles
-	# deep, so a full-res image would be enormous; SAMPLE_STEP keeps it sane.
+	# Downsample so the image fits the TextureRect.
 	var iw: int = maxi(1, w / SAMPLE_STEP)
 	var ih: int = maxi(1, d / SAMPLE_STEP)
 	_image = Image.create(iw, ih, false, Image.FORMAT_RGBA8)
-
-	for i in iw:
-		var x: int = _world.min_x + i * SAMPLE_STEP
-		for j in ih:
-			var z: int = j * SAMPLE_STEP
-			var tile: int = _world.get_tile(x, 0, z)
-			_image.set_pixel(i, j, _tile_color(tile, x, z))
-
-	_texture = ImageTexture.create_from_image(_image)
-	_texture_rect.texture = _texture
+	_rebuild_iw = iw
+	_rebuild_ih = ih
+	_rebuild_i = 0
+	_rebuild_j = 0
+	_rebuilding = true
+	print("[MAP] generation started chunked %dx%d" % [iw, ih])
 
 
 func _tile_color(tile: int, x: int, z: int) -> Color:
@@ -105,7 +108,31 @@ func _tile_color(tile: int, x: int, z: int) -> Color:
 	return Color(0.5, 0.45, 0.2, 0.5)
 
 
-func _on_rect_gui_input(event: InputEvent) -> void:
+func _process(_delta: float) -> void:
+	if not _rebuilding or _world == null or _image == null:
+		return
+	var rows: int = 0
+	while _rebuilding and rows < 32 and _rebuild_i < _rebuild_iw:
+		var x: int = _world.min_x + _rebuild_i * SAMPLE_STEP
+		var j: int = _rebuild_j
+		while j < _rebuild_ih:
+			var z: int = j * SAMPLE_STEP
+			var tile: int = _world.get_tile(x, 0, z)
+			_image.set_pixel(_rebuild_i, j, _tile_color(tile, x, z))
+			j += 1
+			rows += 1
+			if rows >= 32:
+				break
+		if j >= _rebuild_ih:
+			_rebuild_i += 1
+			_rebuild_j = 0
+		else:
+			_rebuild_j = j
+	if _rebuild_i >= _rebuild_iw and _rebuilding:
+		_rebuilding = false
+		_texture = ImageTexture.create_from_image(_image)
+		_texture_rect.texture = _texture
+		print("[MAP] generation complete")
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if not mb.pressed:

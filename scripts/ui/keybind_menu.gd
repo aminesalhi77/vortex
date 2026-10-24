@@ -23,8 +23,10 @@ var _capturing: String = ""
 
 
 func _ready() -> void:
+	print("[SETTINGS] ready start")
 	_build()
 	_refresh_labels()
+	print("[SETTINGS] ready end")
 
 
 func _build() -> void:
