@@ -22,6 +22,7 @@ var is_open: bool = false
 
 var _root: Control
 var _options: VBoxContainer
+var _options_scroll: ScrollContainer
 var _give_section: VBoxContainer
 var _give_edit: LineEdit
 
@@ -121,7 +122,12 @@ func _build() -> void:
 
 	_options = VBoxContainer.new()
 	_options.add_theme_constant_override("separation", 6)
-	column.add_child(_options)
+
+	_options_scroll = ScrollContainer.new()
+	_options_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_options_scroll.custom_minimum_size = Vector2(0, 200)
+	_options_scroll.add_child(_options)
+	column.add_child(_options_scroll)
 
 	_give_section = _build_give_section()
 	column.add_child(_give_section)
