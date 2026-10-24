@@ -1,0 +1,9 @@
+{
+ "kind": "beard",
+ "size": 64,
+ "anchor": [
+  32,
+  32
+ ],
+ "parts": {}
+}

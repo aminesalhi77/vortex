@@ -1,0 +1,206 @@
+{
+ "doc": "Per frame: head = [nose_x, chin_y] (hair, beards, helmets hang here); weapon = grip pixel, angle (degrees, 0 = right, 90 = down) and stand-in length. 'manual': true entries are never overwritten.",
+ "cell": 32,
+ "anims": {
+  "swing": [
+   {
+    "head": [
+     16,
+     19
+    ],
+    "weapon": {
+     "grip": [
+      13,
+      16
+     ],
+     "angle": -149.9,
+     "length": 6.7
+    }
+   },
+   {
+    "head": [
+     15,
+     19
+    ],
+    "weapon": {
+     "grip": [
+      16,
+      21
+     ],
+     "angle": -135.0,
+     "length": 12.7
+    }
+   },
+   {
+    "head": [
+     16,
+     18
+    ],
+    "weapon": {
+     "grip": [
+      20,
+      25
+     ],
+     "angle": 39.3,
+     "length": 5.0
+    }
+   },
+   {
+    "head": [
+     15,
+     19
+    ],
+    "weapon": {
+     "grip": [
+      22,
+      20
+     ],
+     "angle": -53.9,
+     "length": 5.0
+    }
+   },
+   {
+    "head": [
+     15,
+     19
+    ],
+    "weapon": {
+     "grip": [
+      23,
+      20
+     ],
+     "angle": -7.5,
+     "length": 5.1
+    }
+   },
+   {
+    "head": [
+     15,
+     19
+    ],
+    "weapon": {
+     "grip": [
+      21,
+      20
+     ],
+     "angle": -52.5,
+     "length": 6.4
+    }
+   },
+   {
+    "head": [
+     16,
+     19
+    ]
+   }
+  ],
+  "thrust": [
+   {
+    "head": [
+     15,
+     19
+    ],
+    "weapon": {
+     "grip": [
+      21,
+      26
+     ],
+     "angle": 180.0,
+     "length": 12.0
+    }
+   },
+   {
+    "head": [
+     16,
+     20
+    ],
+    "weapon": {
+     "grip": [
+      25,
+      21
+     ],
+     "angle": 0.0,
+     "length": 4.0
+    }
+   },
+   {
+    "head": [
+     16,
+     20
+    ],
+    "weapon": {
+     "grip": [
+      24,
+      20
+     ],
+     "angle": 0.0,
+     "length": 7.0
+    }
+   },
+   {
+    "head": [
+     16,
+     19
+    ],
+    "weapon": {
+     "grip": [
+      22,
+      26
+     ],
+     "angle": 180.0,
+     "length": 13.0
+    }
+   }
+  ],
+  "slam": [
+   {
+    "head": [
+     15,
+     18
+    ],
+    "weapon": {
+     "grip": [
+      22,
+      13
+     ],
+     "angle": 180.0,
+     "length": 14.0
+    }
+   },
+   {
+    "head": [
+     21,
+     18
+    ],
+    "weapon": {
+     "grip": [
+      25,
+      30
+     ],
+     "angle": -143.4,
+     "length": 30.0
+    }
+   },
+   {
+    "head": [
+     22,
+     18
+    ],
+    "weapon": {
+     "grip": [
+      10,
+      29
+     ],
+     "angle": -15.7,
+     "length": 20.1
+    }
+   },
+   {
+    "head": [
+     16,
+     18
+    ]
+   }
+  ]
+ }
+}

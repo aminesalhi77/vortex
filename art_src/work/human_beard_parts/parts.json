@@ -1,0 +1,28 @@
+{
+ "kind": "beard",
+ "size": 64,
+ "anchor": [
+  32,
+  32
+ ],
+ "parts": {
+  "stubble": {
+   "pixels": 65
+  },
+  "mustache": {
+   "pixels": 48
+  },
+  "goatee": {
+   "pixels": 63
+  },
+  "short_beard": {
+   "pixels": 101
+  },
+  "full_beard": {
+   "pixels": 692
+  },
+  "braided_beard": {
+   "pixels": 567
+  }
+ }
+}

@@ -1,0 +1,155 @@
+{
+ "doc": "One entry per material. Fix 'slot' by hand if the guess is wrong (see materials.png), then run: sbclean.py materials <folder> --apply. Slots: outline, skin, lips, hair, iris, sclera, hand, cloth_main, cloth_trim, cloth_bottom, leather, metal, ink, feature, glow",
+ "outline": [
+  "#0f141f",
+  "#311e25",
+  "#0f2533",
+  "#1c1e2d"
+ ],
+ "groups": [
+  {
+   "slot": "cloth_main",
+   "colors": [
+    "#20263e",
+    "#212b45",
+    "#2a2e47",
+    "#223145",
+    "#243354",
+    "#273556",
+    "#2e354d",
+    "#284d5e",
+    "#405766",
+    "#2d5a71",
+    "#325f7e",
+    "#345f80",
+    "#356183",
+    "#54666d"
+   ],
+   "pixels": 839,
+   "where": {
+    "head": 0.112,
+    "torso": 0.509,
+    "legs": 0.377,
+    "feet": 0.002
+   }
+  },
+  {
+   "slot": "leather",
+   "colors": [
+    "#372426",
+    "#482732",
+    "#503533",
+    "#52403a",
+    "#69493d"
+   ],
+   "pixels": 433,
+   "where": {
+    "head": 0.159,
+    "torso": 0.206,
+    "legs": 0.293,
+    "feet": 0.342
+   }
+  },
+  {
+   "slot": "hair",
+   "colors": [
+    "#835257",
+    "#9f6968",
+    "#b88572",
+    "#ca9b83",
+    "#e9b397",
+    "#f6c7a2",
+    "#f7caa8"
+   ],
+   "pixels": 383,
+   "where": {
+    "head": 0.747,
+    "torso": 0.175,
+    "legs": 0.073,
+    "feet": 0.005
+   }
+  },
+  {
+   "slot": "cloth_bottom",
+   "colors": [
+    "#0f2b3c",
+    "#113142",
+    "#25585f"
+   ],
+   "pixels": 286,
+   "where": {
+    "head": 0.0,
+    "torso": 0.14,
+    "legs": 0.86,
+    "feet": 0.0
+   }
+  },
+  {
+   "slot": "cloth_trim",
+   "colors": [
+    "#9d0ca3",
+    "#d608d9",
+    "#ec09eb"
+   ],
+   "pixels": 178,
+   "where": {
+    "head": 0.584,
+    "torso": 0.253,
+    "legs": 0.163,
+    "feet": 0.0
+   }
+  },
+  {
+   "slot": "metal",
+   "colors": [
+    "#877f71"
+   ],
+   "pixels": 69,
+   "where": {
+    "head": 0.275,
+    "torso": 0.246,
+    "legs": 0.29,
+    "feet": 0.188
+   }
+  },
+  {
+   "slot": "skin",
+   "colors": [
+    "#866954"
+   ],
+   "pixels": 66,
+   "where": {
+    "head": 0.242,
+    "torso": 0.227,
+    "legs": 0.53,
+    "feet": 0.0
+   }
+  },
+  {
+   "slot": "cloth_trim",
+   "colors": [
+    "#253f54"
+   ],
+   "pixels": 44,
+   "where": {
+    "head": 0.182,
+    "torso": 0.386,
+    "legs": 0.432,
+    "feet": 0.0
+   }
+  },
+  {
+   "slot": "metal",
+   "colors": [
+    "#2c283f"
+   ],
+   "pixels": 17,
+   "where": {
+    "head": 0.176,
+    "torso": 0.471,
+    "legs": 0.118,
+    "feet": 0.235
+   }
+  }
+ ]
+}

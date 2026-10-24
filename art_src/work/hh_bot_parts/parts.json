@@ -1,0 +1,16 @@
+{
+ "kind": "hair",
+ "size": 64,
+ "anchor": [
+  32,
+  32
+ ],
+ "parts": {
+  "undercut": {
+   "pixels": 107
+  },
+  "curly_crown": {
+   "pixels": 105
+  }
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "kind": "beard",
+ "size": 64,
+ "anchor": [
+  32,
+  32
+ ],
+ "parts": {
+  "mustache": {
+   "pixels": 10
+  },
+  "short_beard": {
+   "pixels": 26
+  }
+ }
+}

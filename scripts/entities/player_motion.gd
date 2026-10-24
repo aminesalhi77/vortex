@@ -104,7 +104,7 @@ static func set_crawl(p: Node, on: bool) -> void:
 
 
 # Doc §7.3: crawl automatically when walking into a gap with >= 2 and < 3 tiles
-# of headroom, or while holding down on the ground; stand only with >= 3 tiles.
+# of headroom. (move_down/crouch disabled per request)
 static func update_crawl(p: Node) -> void:
 	if bool(p.call("is_ghost")) if p.has_method("is_ghost") else false:
 		if bool(p.get("crawling")):
@@ -112,7 +112,6 @@ static func update_crawl(p: Node) -> void:
 		return
 	if bool(p.get("dodging")) if p.get("dodging") != null else false:
 		return
-	var want_down: bool = InputMap.has_action("move_down") and Input.is_action_pressed("move_down")
 	var here: int = headroom(p)
 	var crawling: bool = bool(p.get("crawling"))
 	var v: Vector2 = p.get("velocity")
@@ -124,8 +123,7 @@ static func update_crawl(p: Node) -> void:
 	var ahead: int = headroom(p, reach) if dir != 0.0 else here
 	if crawling:
 		# stand only on the ground, with room here AND where the body is heading
-		# (standing up mid-fall can land the head in a ceiling after the landing snap)
-		if not want_down and bool(p.get("_on_floor")) and fits(p, STAND_H) and (dir == 0.0 or fits(p, STAND_H, reach)):
+		if bool(p.get("_on_floor")) and fits(p, STAND_H) and (dir == 0.0 or fits(p, STAND_H, reach)):
 			set_crawl(p, false)
 		return
 	# a standing body that does not fit here crawls, on the ground or not
@@ -135,7 +133,7 @@ static func update_crawl(p: Node) -> void:
 	var on_floor: bool = bool(p.get("_on_floor"))
 	if not on_floor:
 		return
-	if want_down or here < 3:
+	if here < 3:
 		set_crawl(p, true)
 		return
 	if dir == 0.0:

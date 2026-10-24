@@ -1,0 +1,167 @@
+{
+ "doc": "One entry per material. Fix 'slot' by hand if the guess is wrong (see materials.png), then run: sbclean.py materials <folder> --apply. Slots: outline, skin, lips, hair, iris, sclera, hand, cloth_main, cloth_trim, cloth_bottom, leather, metal, ink, feature, glow",
+ "outline": [
+  "#212122",
+  "#030202"
+ ],
+ "groups": [
+  {
+   "slot": "skin",
+   "colors": [
+    "#c37059",
+    "#e98d70",
+    "#e8997e",
+    "#f0b89a",
+    "#fab690",
+    "#f9bb94",
+    "#fcbb93",
+    "#f9be98",
+    "#fcbe97",
+    "#fbc19d",
+    "#fccbaa"
+   ],
+   "pixels": 1997,
+   "where": {
+    "head": 0.824,
+    "torso": 0.172,
+    "legs": 0.003,
+    "feet": 0.001
+   }
+  },
+  {
+   "slot": "cloth_main",
+   "colors": [
+    "#012b2a",
+    "#032e28",
+    "#194e43",
+    "#264f65",
+    "#225b51",
+    "#397648",
+    "#3c73ab",
+    "#458579",
+    "#5e8da7"
+   ],
+   "pixels": 1764,
+   "where": {
+    "head": 0.074,
+    "torso": 0.842,
+    "legs": 0.084,
+    "feet": 0.0
+   }
+  },
+  {
+   "slot": "leather",
+   "colors": [
+    "#441b16",
+    "#4d2826",
+    "#582924",
+    "#652e26",
+    "#6f3a2f",
+    "#8a4231",
+    "#914c3a",
+    "#9a5845"
+   ],
+   "pixels": 1500,
+   "where": {
+    "head": 0.169,
+    "torso": 0.222,
+    "legs": 0.339,
+    "feet": 0.271
+   }
+  },
+  {
+   "slot": "cloth_bottom",
+   "colors": [
+    "#143032",
+    "#1e3133",
+    "#243c44",
+    "#496157"
+   ],
+   "pixels": 923,
+   "where": {
+    "head": 0.008,
+    "torso": 0.057,
+    "legs": 0.932,
+    "feet": 0.003
+   }
+  },
+  {
+   "slot": "cloth_trim",
+   "colors": [
+    "#d88a73"
+   ],
+   "pixels": 156,
+   "where": {
+    "head": 0.429,
+    "torso": 0.564,
+    "legs": 0.006,
+    "feet": 0.0
+   }
+  },
+  {
+   "slot": "metal",
+   "colors": [
+    "#183a3f"
+   ],
+   "pixels": 96,
+   "where": {
+    "head": 0.021,
+    "torso": 0.49,
+    "legs": 0.49,
+    "feet": 0.0
+   }
+  },
+  {
+   "slot": "metal",
+   "colors": [
+    "#684d42"
+   ],
+   "pixels": 26,
+   "where": {
+    "head": 0.0,
+    "torso": 0.577,
+    "legs": 0.346,
+    "feet": 0.077
+   }
+  },
+  {
+   "slot": "metal",
+   "colors": [
+    "#3b5d66"
+   ],
+   "pixels": 18,
+   "where": {
+    "head": 0.056,
+    "torso": 0.778,
+    "legs": 0.167,
+    "feet": 0.0
+   }
+  },
+  {
+   "slot": "metal",
+   "colors": [
+    "#4e777a"
+   ],
+   "pixels": 14,
+   "where": {
+    "head": 0.0,
+    "torso": 0.643,
+    "legs": 0.357,
+    "feet": 0.0
+   }
+  },
+  {
+   "slot": "metal",
+   "colors": [
+    "#4d8890"
+   ],
+   "pixels": 3,
+   "where": {
+    "head": 0.0,
+    "torso": 1.0,
+    "legs": 0.0,
+    "feet": 0.0
+   }
+  }
+ ]
+}

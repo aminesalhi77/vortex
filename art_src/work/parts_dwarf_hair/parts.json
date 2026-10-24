@@ -1,0 +1,19 @@
+{
+ "kind": "hair",
+ "size": 64,
+ "anchor": [
+  32,
+  32
+ ],
+ "parts": {
+  "double_braids": {
+   "pixels": 109
+  },
+  "slicked_back": {
+   "pixels": 206
+  },
+  "side_tufts": {
+   "pixels": 96
+  }
+ }
+}

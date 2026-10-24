@@ -1,0 +1,236 @@
+{
+ "doc": "Per frame: head = [nose_x, chin_y] (hair, beards, helmets hang here); weapon = grip pixel, angle (degrees, 0 = right, 90 = down) and stand-in length. 'manual': true entries are never overwritten.",
+ "cell": 80,
+ "anims": {
+  "swing": [
+   {
+    "head": [
+     36,
+     50
+    ],
+    "weapon": {
+     "grip": [
+      21,
+      49
+     ],
+     "angle": -22.8,
+     "length": 30.5
+    }
+   },
+   {
+    "head": [
+     34,
+     57
+    ],
+    "weapon": {
+     "grip": [
+      41,
+      55
+     ],
+     "angle": -134.8,
+     "length": 30.4
+    }
+   },
+   {
+    "head": [
+     35,
+     65
+    ],
+    "weapon": {
+     "grip": [
+      47,
+      66
+     ],
+     "angle": -136.8,
+     "length": 34.7
+    }
+   },
+   {
+    "head": [
+     46,
+     58
+    ],
+    "weapon": {
+     "grip": [
+      35,
+      51
+     ],
+     "angle": 17.3,
+     "length": 34.1
+    }
+   },
+   {
+    "head": [
+     34,
+     59
+    ]
+   }
+  ],
+  "thrust": [
+   {
+    "head": [
+     32,
+     61
+    ],
+    "weapon": {
+     "grip": [
+      25,
+      64
+     ],
+     "angle": -0.0,
+     "length": 40.0
+    }
+   },
+   {
+    "head": [
+     32,
+     60
+    ],
+    "weapon": {
+     "grip": [
+      57,
+      58
+     ],
+     "angle": 0.0,
+     "length": 15.0
+    }
+   },
+   {
+    "head": [
+     33,
+     60
+    ],
+    "weapon": {
+     "grip": [
+      56,
+      56
+     ],
+     "angle": 0.0,
+     "length": 15.0
+    }
+   },
+   {
+    "head": [
+     33,
+     60
+    ],
+    "weapon": {
+     "grip": [
+      25,
+      66
+     ],
+     "angle": -0.1,
+     "length": 39.0
+    }
+   }
+  ],
+  "slam": [
+   {
+    "head": [
+     34,
+     59
+    ],
+    "weapon": {
+     "grip": [
+      36,
+      71
+     ],
+     "angle": -128.1,
+     "length": 25.0
+    }
+   },
+   {
+    "head": [
+     36,
+     49
+    ],
+    "weapon": {
+     "grip": [
+      19,
+      48
+     ],
+     "angle": -24.5,
+     "length": 32.2
+    }
+   },
+   {
+    "head": [
+     32,
+     65
+    ],
+    "weapon": {
+     "grip": [
+      30,
+      66
+     ],
+     "angle": 25.3,
+     "length": 30.0
+    }
+   },
+   {
+    "head": [
+     32,
+     61
+    ],
+    "weapon": {
+     "grip": [
+      25,
+      63
+     ],
+     "angle": -0.0,
+     "length": 38.0
+    }
+   }
+  ],
+  "row3": [
+   {
+    "head": [
+     36,
+     49
+    ],
+    "weapon": {
+     "grip": [
+      19,
+      46
+     ],
+     "angle": -21.7,
+     "length": 31.4
+    }
+   },
+   {
+    "head": [
+     35,
+     62
+    ],
+    "weapon": {
+     "grip": [
+      56,
+      67
+     ],
+     "angle": -138.4,
+     "length": 38.9
+    }
+   },
+   {
+    "head": [
+     32,
+     60
+    ],
+    "weapon": {
+     "grip": [
+      48,
+      68
+     ],
+     "angle": -170.8,
+     "length": 34.5
+    }
+   },
+   {
+    "head": [
+     31,
+     57
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,83 @@
+{
+ "doc": "One entry per material. Fix 'slot' by hand if the guess is wrong (see materials.png), then run: sbclean.py materials <folder> --apply. Slots: outline, skin, lips, hair, iris, sclera, hand, cloth_main, cloth_trim, cloth_bottom, leather, metal, ink, feature, glow",
+ "outline": [
+  "#0f1315",
+  "#13212a",
+  "#281d1b"
+ ],
+ "groups": [
+  {
+   "slot": "leather",
+   "colors": [
+    "#152833",
+    "#391f1a",
+    "#25292c",
+    "#162d3b",
+    "#3b2822",
+    "#183241",
+    "#21343e",
+    "#492a23",
+    "#183848",
+    "#333837",
+    "#223b43",
+    "#48342e",
+    "#213b51",
+    "#204355",
+    "#5b372e",
+    "#274456",
+    "#344751",
+    "#474744",
+    "#274b60",
+    "#294e65",
+    "#33515f",
+    "#64483e",
+    "#2a5463",
+    "#335763",
+    "#4a5557",
+    "#4d6264",
+    "#747067"
+   ],
+   "pixels": 1671,
+   "where": {
+    "head": 0.115,
+    "torso": 0.406,
+    "legs": 0.408,
+    "feet": 0.071
+   }
+  },
+  {
+   "slot": "hair",
+   "colors": [
+    "#926e64",
+    "#a68074",
+    "#c28f82",
+    "#c79a8d",
+    "#e1b8a6",
+    "#f5cdb6",
+    "#f8d4bb"
+   ],
+   "pixels": 405,
+   "where": {
+    "head": 0.842,
+    "torso": 0.119,
+    "legs": 0.04,
+    "feet": 0.0
+   }
+  },
+  {
+   "slot": "skin",
+   "colors": [
+    "#695750",
+    "#847f77",
+    "#9a8f86"
+   ],
+   "pixels": 210,
+   "where": {
+    "head": 0.352,
+    "torso": 0.271,
+    "legs": 0.31,
+    "feet": 0.067
+   }
+  }
+ ]
+}

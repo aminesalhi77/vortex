@@ -1,0 +1,128 @@
+{
+ "doc": "Per frame: head = [nose_x, chin_y] (hair, beards, helmets hang here); weapon = grip pixel, angle (degrees, 0 = right, 90 = down) and stand-in length. 'manual': true entries are never overwritten.",
+ "cell": 64,
+ "anims": {
+  "idle": [
+   {
+    "head": [
+     33,
+     36
+    ]
+   },
+   {
+    "head": [
+     33,
+     36
+    ]
+   },
+   {
+    "head": [
+     33,
+     36
+    ]
+   },
+   {
+    "head": [
+     33,
+     36
+    ]
+   }
+  ],
+  "run": [
+   {
+    "head": [
+     34,
+     38
+    ]
+   },
+   {
+    "head": [
+     35,
+     38
+    ]
+   },
+   {
+    "head": [
+     35,
+     38
+    ]
+   },
+   {
+    "head": [
+     34,
+     38
+    ]
+   },
+   {
+    "head": [
+     35,
+     38
+    ]
+   },
+   {
+    "head": [
+     35,
+     38
+    ]
+   }
+  ],
+  "jump": [
+   {
+    "head": [
+     34,
+     41
+    ]
+   },
+   {
+    "head": [
+     34,
+     36
+    ]
+   },
+   {
+    "head": [
+     33,
+     34
+    ]
+   },
+   {
+    "head": [
+     34,
+     35
+    ]
+   },
+   {
+    "head": [
+     34,
+     41
+    ]
+   }
+  ],
+  "attack": [
+   {
+    "head": [
+     34,
+     40
+    ]
+   },
+   {
+    "head": [
+     32,
+     39
+    ]
+   },
+   {
+    "head": [
+     33,
+     39
+    ]
+   },
+   {
+    "head": [
+     35,
+     39
+    ]
+   }
+  ]
+ }
+}

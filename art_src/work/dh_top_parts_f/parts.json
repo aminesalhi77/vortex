@@ -1,0 +1,25 @@
+{
+ "kind": "hair",
+ "size": 64,
+ "anchor": [
+  32,
+  32
+ ],
+ "parts": {
+  "topknot": {
+   "pixels": 226
+  },
+  "mane": {
+   "pixels": 512
+  },
+  "crest": {
+   "pixels": 140
+  },
+  "braided_hair": {
+   "pixels": 352
+  },
+  "short_crop": {
+   "pixels": 128
+  }
+ }
+}

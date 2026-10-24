@@ -1,0 +1,22 @@
+{
+ "kind": "hair",
+ "size": 64,
+ "anchor": [
+  32,
+  32
+ ],
+ "parts": {
+  "bristle": {
+   "pixels": 40
+  },
+  "tied_back_mane": {
+   "pixels": 52
+  },
+  "side_shaved_braid": {
+   "pixels": 18
+  },
+  "mossy_tangle": {
+   "pixels": 26
+  }
+ }
+}

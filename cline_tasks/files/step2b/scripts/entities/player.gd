@@ -401,18 +401,13 @@ func _update_camera_offset(delta: float) -> void:
 	# Horizontal: light lag, with the look-ahead leading the way.
 	_cam_pos.x = lerpf(_cam_pos.x, target.x, 1.0 - exp(-FOLLOW_X * delta))
 
-	# Vertical is deliberately the slower of the two, so a one-tile step up or
-	# down eases across instead of jumping 16px. Inside the deadzone the view
-	# holds still, and while the player is rising off the ground it holds
-	# outright — a real jump peaks near 64px, far outside any useful deadzone,
-	# so following the arc is what reads as a bouncing camera.
-	# The aim point is the last GROUNDED height, not the player's current one.
-	# Aiming at the live position makes the camera chase the jump arc back down
-	# again, which reads as a bounce; aiming at the ground means a jump moves
-	# the view by exactly nothing, and a ledge fall is caught up on landing.
-	var dy: float = _ground_y - _cam_pos.y
-	var rate: float = FOLLOW_Y if absf(dy) > Y_DEADZONE else FOLLOW_RECENTER
-	_cam_pos.y = lerpf(_cam_pos.y, _ground_y, 1.0 - exp(-rate * delta))
+	# Vertical: follow the grounded height normally, but during fast falls
+	# follow the player's actual position with a stronger rate to prevent
+	# the camera from lagging behind and snapping.
+	var is_fast_fall: bool = not _on_floor and velocity.y > FAST_FALL_THRESHOLD
+	var follow_target_y: float = target.y if is_fast_fall else _ground_y
+	var follow_rate: float = FOLLOW_Y_FAST_FALL if is_fast_fall else (FOLLOW_Y if absf(_ground_y - _cam_pos.y) > Y_DEADZONE else FOLLOW_RECENTER)
+	_cam_pos.y = lerpf(_cam_pos.y, follow_target_y, 1.0 - exp(-follow_rate * delta))
 
 	# Hard cap on how far the view may trail the player. Pure smoothing would
 	# let a long fall drag the camera hundreds of pixels behind, and the renderer
@@ -453,6 +448,10 @@ const RAMP_TILES := 6.0
 # two so vertical movement glides.
 const FOLLOW_X := 8.0
 const FOLLOW_Y := 4.0
+# Stronger vertical follow during fast falls to prevent camera lag snapping.
+const FOLLOW_Y_FAST_FALL := 12.0
+# Fall speed threshold (px/s) above which fast-fall follow kicks in.
+const FAST_FALL_THRESHOLD := 400.0
 # Look-ahead as seconds of horizontal velocity, plus a hard cap. Deliberately
 # small: the player wants to stay near screen centre, so this only nudges the
 # view far enough to hint at what is ahead rather than leading the player into

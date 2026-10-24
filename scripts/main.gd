@@ -60,9 +60,6 @@ var coord_label: Label
 # while it is open, shown again when it closes.
 var keybind_menu: Control
 var _keybind_menu_scene: PackedScene = preload("res://scenes/ui/keybind_menu.tscn")
-var world_map: Control
-var _world_map_scene: PackedScene = preload("res://scenes/ui/world_map.tscn")
-var hud_hotbar: Hotbar
 var renown_hud: Control
 
 var selected_tile: int = Constants.T_GRASS
@@ -361,16 +358,6 @@ func _build_hud() -> void:
 	# Back just hides the overlay and unpauses; it never changes the scene.
 	keybind_menu.connect("back_pressed", _on_keybind_back)
 
-	# The world map is an in-game overlay too: [M] opens it, right-click a spot
-	# and "Teleport here" warps the player. It is built after the player so it
-	# can hand the player's node to the teleport handler.
-	world_map = _world_map_scene.instantiate()
-	world_map.name = "WorldMap"
-	add_child(world_map)
-	world_map.setup(world, player)
-	world_map.visible = false
-	world_map.connect("closed", _on_map_closed)
-
 	var renown_screen: CanvasLayer = preload("res://scripts/ui/renown_screen.gd").new()
 	renown_screen.name = "RenownScreen"
 	add_child(renown_screen)
@@ -572,12 +559,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	if DEV_WEAPON_KEY and event is InputEventKey and (event as InputEventKey).pressed \
 			and not (event as InputEventKey).echo and (event as InputEventKey).unicode == 42:
 		_toggle_debug_menu()
-		return
-	# [M] toggles the world map. It is checked here (not on the player) so it
-	# works while the inventory sheet is open too, and it reads through the
-	# InputMap so the binding is rebindable from the keybind menu.
-	if Input.is_action_just_pressed("map"):
-		_toggle_map()
 		return
 
 	# F9 drops a slime right next to the player, for testing contact damage.
@@ -1240,6 +1221,7 @@ func _on_settings_scene_requested() -> void:
 		keybind_menu.visible = true
 	get_tree().paused = true
 	print("[SETTINGS] opened/pause set")
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func _on_keybind_back() -> void:
@@ -1253,28 +1235,6 @@ func _on_keybind_back() -> void:
 	get_tree().paused = false
 
 
-func _toggle_map() -> void:
-	if world_map == null:
-		return
-	if world_map.visible:
-		world_map.close()
-	else:
-		print("[MAP] opening")
-		# The map pauses the world while it is open, matching every other overlay.
-		if inventory_ui != null:
-			inventory_ui.visible = false
-		if keybind_menu != null:
-			keybind_menu.visible = false
-		world_map.open()
-		print("[MAP] opened")
-
-
-func _on_map_closed() -> void:
-	# Restoring the inventory sheet is a courtesy: the map hides it while open
-	# so its buttons cannot be clicked through the overlay.
-	if inventory_ui != null:
-		inventory_ui.visible = true
-	get_tree().paused = false
 
 
 func _on_save_requested() -> void:

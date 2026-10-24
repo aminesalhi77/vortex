@@ -1,0 +1,40 @@
+{
+ "source": "human_beard_s0.png",
+ "grid": {
+  "period": 11.71,
+  "ox": 0.25,
+  "oy": 6.5
+ },
+ "cell": 32,
+ "gutter": 2,
+ "anims": {
+  "row0": {
+   "frames": 1,
+   "list": [
+    {
+     "box": [
+      4,
+      16,
+      16,
+      24
+     ],
+     "height": 9
+    }
+   ]
+  },
+  "row1": {
+   "frames": 1,
+   "list": [
+    {
+     "box": [
+      4,
+      47,
+      16,
+      60
+     ],
+     "height": 14
+    }
+   ]
+  }
+ }
+}

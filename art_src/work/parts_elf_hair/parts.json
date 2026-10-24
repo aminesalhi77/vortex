@@ -1,0 +1,16 @@
+{
+ "kind": "hair",
+ "size": 64,
+ "anchor": [
+  32,
+  32
+ ],
+ "parts": {
+  "short_crop": {
+   "pixels": 238
+  },
+  "crystal_braids": {
+   "pixels": 96
+  }
+ }
+}

@@ -36,7 +36,7 @@ const MIN_PREVIEW_W := 384.0
 const THUMB := 44
 const SWATCH := Vector2(22, 22)
 const FLASH_TIME := 0.12
-const ANIM_BUTTONS: Array = [["Idle", "idle"], ["Walk", "walk"], ["Run", "run"], ["Attack", "attack"], ["Dodge", "dodge"]]
+const ANIM_BUTTONS: Array = [["Idle", "idle"], ["Walk", "walk"], ["Run", "run"], ["Attack", "attack"]]
 const BACKDROPS: Array = [["Surface", "surface"], ["Cave", "cave"], ["Dark", "dark"]]
 const BACKDROP_COLORS := {"surface": [Color("5d8fc9"), Color("4a8c3a"), Color("6b4a2e")],
 	"cave": [Color("2a2430"), Color("4a4450"), Color("2e2a32")], "dark": [Color("07070d"), Color("121220"), Color("0b0b14")]}

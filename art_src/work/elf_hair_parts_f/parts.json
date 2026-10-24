@@ -1,0 +1,31 @@
+{
+ "kind": "hair",
+ "size": 64,
+ "anchor": [
+  32,
+  32
+ ],
+ "parts": {
+  "long_flowing": {
+   "pixels": 651
+  },
+  "braided_crown": {
+   "pixels": 125
+  },
+  "ponytail": {
+   "pixels": 267
+  },
+  "silver_waves": {
+   "pixels": 73
+  },
+  "side_swept": {
+   "pixels": 83
+  },
+  "half_up_braids": {
+   "pixels": 142
+  },
+  "crystal_braids": {
+   "pixels": 138
+  }
+ }
+}

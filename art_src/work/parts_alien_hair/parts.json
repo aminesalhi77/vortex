@@ -1,0 +1,13 @@
+{
+ "kind": "hair",
+ "size": 64,
+ "anchor": [
+  32,
+  32
+ ],
+ "parts": {
+  "silver_fuzz": {
+   "pixels": 46
+  }
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "source": "demon_female_emberplate_sheet5.png",
+ "grid": {
+  "period": 10.12,
+  "ox": 4.0,
+  "oy": 2.0
+ },
+ "cell": 32,
+ "gutter": 2,
+ "anims": {
+  "hurt": {
+   "frames": 1,
+   "list": [
+    {
+     "box": [
+      85,
+      8,
+      115,
+      20
+     ],
+     "height": 13
+    }
+   ]
+  }
+ }
+}

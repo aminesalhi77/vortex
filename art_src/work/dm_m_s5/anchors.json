@@ -1,0 +1,182 @@
+{
+ "doc": "Per frame: head = [nose_x, chin_y] (hair, beards, helmets hang here); weapon = grip pixel, angle (degrees, 0 = right, 90 = down) and stand-in length. 'manual': true entries are never overwritten.",
+ "cell": 32,
+ "anims": {
+  "hurt": [
+   {
+    "head": [
+     15,
+     19
+    ]
+   },
+   {
+    "head": [
+     15,
+     19
+    ]
+   },
+   {
+    "head": [
+     13,
+     23
+    ]
+   },
+   {
+    "head": [
+     14,
+     23
+    ]
+   },
+   {
+    "head": [
+     13,
+     23
+    ]
+   },
+   {
+    "head": [
+     23,
+     28
+    ]
+   }
+  ],
+  "die": [
+   {
+    "head": [
+     16,
+     19
+    ]
+   },
+   {
+    "head": [
+     15,
+     19
+    ]
+   },
+   {
+    "head": [
+     15,
+     19
+    ]
+   },
+   {
+    "head": [
+     16,
+     19
+    ]
+   },
+   {
+    "head": [
+     16,
+     19
+    ]
+   },
+   {
+    "head": [
+     15,
+     19
+    ]
+   },
+   {
+    "head": [
+     15,
+     19
+    ]
+   },
+   {
+    "head": [
+     15,
+     19
+    ]
+   }
+  ],
+  "climb": [
+   {
+    "head": [
+     15,
+     19
+    ]
+   },
+   {
+    "head": [
+     16,
+     19
+    ]
+   },
+   {
+    "head": [
+     16,
+     20
+    ]
+   },
+   {
+    "head": [
+     16,
+     21
+    ]
+   },
+   {
+    "head": [
+     16,
+     20
+    ]
+   },
+   {
+    "head": [
+     16,
+     20
+    ]
+   },
+   {
+    "head": [
+     16,
+     20
+    ]
+   },
+   {
+    "head": [
+     16,
+     20
+    ]
+   }
+  ],
+  "swim": [
+   {
+    "head": [
+     16,
+     29
+    ]
+   },
+   {
+    "head": [
+     21,
+     28
+    ]
+   },
+   {
+    "head": [
+     15,
+     29
+    ]
+   },
+   {
+    "head": [
+     19,
+     27
+    ]
+   },
+   {
+    "head": [
+     17,
+     27
+    ]
+   },
+   {
+    "head": [
+     14,
+     29
+    ]
+   }
+  ]
+ }
+}
