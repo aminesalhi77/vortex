@@ -17,7 +17,7 @@ const BIOME_POOLS := {
 					   "web_lurker", "lost_delver", "bone_thrower",
 					   "prism_bat", "deep_worm"],
 	"verdant":  ["hill_wolf", "alpha_wolf", "satchel_fox",
-				   "roadside_bandit", "bramble_archer", "hollow_farmer"],
+				   "roadside_bandit", "bramble_archer"],
 	"stonebeds":      ["rock_golem", "iron_sentinel", "stone_stalker",
 					   "boulder_thrower", "deep_worm",
 					   "sentinel_id"],
