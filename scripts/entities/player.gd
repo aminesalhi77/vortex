@@ -701,7 +701,7 @@ func _update_camera_offset(delta: float) -> void:
 	# (see cull_top_for), so a wide trail is safe — this just keeps the player
 	# visible during a long fall.
 	if absf(_cam_pos.y - target.y) > MAX_LAG_Y:
-		_cam_pos.y = lerpf(_cam_pos.y, target.y, 1.0 - exp(-12.0 * delta))
+		_cam_pos.y = lerpf(_cam_pos.y, target.y, 1.0 - exp(-25.0 * delta))
 	camera.global_position = _cam_pos
 
 
@@ -714,7 +714,8 @@ func _follow_target(delta: float) -> Vector2:
 	# travelled further than the view is allowed to trail — there the old aim is
 	# stale and the renderer, which draws around the player, would fall out of
 	# step, so the aim is re-acquired.
-	if _on_floor or absf(target.y - _ground_y) > MAX_LAG_Y:
+	var falling_fast: bool = (not _on_floor) and velocity.y > FALL_TRACK_SPEED
+	if _on_floor or falling_fast or absf(target.y - _ground_y) > MAX_LAG_Y:
 		_ground_y = target.y
 	return target
 
@@ -747,6 +748,7 @@ const Y_DEADZONE := 24.0
 const FOLLOW_RECENTER := 1.5
 # Furthest the view may trail the player vertically before it snaps.
 const MAX_LAG_Y := 600.0
+const FALL_TRACK_SPEED: float = 350.0  # px/s; below this, camera deadzone applies
 
 var _cam_pos: Vector2 = Vector2.ZERO
 var _cam_ready: bool = false
