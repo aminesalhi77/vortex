@@ -69,12 +69,17 @@ func _body() -> Node2D:
 func hurt_rect() -> Rect2:
 	var p: Node = _body()
 	var h: float = float(p.get("body_h")) if "body_h" in p else HITBOX.y
-	var w: float = HITBOX.x
+	# Mounts pack: the live width (the mount's hitbox while riding).
+	var w: float = float(p.get("half_w")) * 2.0 if "half_w" in p else HITBOX.x
 	return Rect2(p.global_position - Vector2(w * 0.5, h), Vector2(w, h))
 
 
 func apply_knockback(kb: Vector2) -> void:
 	var p: Node = _body()
+	# Mounts pack: heavy mounts (and a dashing or shelled one) are not moved.
+	var m: Node = p.get_node_or_null("Mount")
+	if m != null and kb != Vector2.ZERO and bool(m.call("blocks_knockback")):
+		return
 	if "velocity" in p:
 		p.set("velocity", kb)
 

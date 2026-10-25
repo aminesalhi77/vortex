@@ -19,6 +19,10 @@ var incoming_mult: float = 1.0
 var defense_bonus: int = 0
 ## Set every frame by Bosses from StatusEffects: healing multiplier (Rot Bloom, Forgotten = 0).
 var heal_mult: float = 1.0
+## Mounts pack: while the player rides, its MountController. absorb_hit(info)
+## returning true means the mount took the hit: no damage, normal i-frames.
+## Asked before the damage math, which is unchanged. null for everything else.
+var absorber: Object = null
 var _invuln_left: float = 0.0
 
 
@@ -44,6 +48,9 @@ func grant_iframes(seconds: float) -> void:
 ## Returns the damage actually dealt (0 = ignored).
 func take_damage(info: DamageInfo) -> int:
 	if dead or info.team == team or (_invuln_left > 0.0 and not info.dot):
+		return 0
+	if absorber != null and not info.dot and bool(absorber.call("absorb_hit", info)):
+		_invuln_left = invuln_time
 		return 0
 	var amount: int = int(roundf(info.amount * incoming_mult))
 	var dmg: int = maxi(amount - int(maxi(defense + defense_bonus, 0) * 0.5), 1)
