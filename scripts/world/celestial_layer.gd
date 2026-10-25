@@ -4,10 +4,12 @@ class_name CelestialLayer
 var _stars_rect: ColorRect
 var _stars_mat: ShaderMaterial
 var _drawer: Node2D
+var _moon_tex: Texture2D
 
 func _ready() -> void:
 	layer = -45
 	name = "Celestial"
+	_moon_tex = load("res://assets/sky/moon_phases.png") if ResourceLoader.exists("res://assets/sky/moon_phases.png") else null
 	_build_stars()
 	_build_drawer()
 
@@ -27,6 +29,7 @@ func _build_drawer() -> void:
 	_drawer = Node2D.new()
 	_drawer.name = "Drawer"
 	_drawer.set_script(load("res://scripts/world/celestial_drawer.gd"))
+	_drawer.set("moon_tex", _moon_tex)
 	add_child(_drawer)
 
 func _process(_delta: float) -> void:
@@ -34,8 +37,16 @@ func _process(_delta: float) -> void:
 		var s = DayNight.sample()
 		var stars_a = float(s.get("stars", 0.0))
 		_stars_mat.set_shader_parameter("alpha", stars_a)
-		if Bosses:
-			_stars_mat.set_shader_parameter("seed", float(Bosses.seed_value))
+		# get seed safely
+		var seedv = 12345.0
+		if Combat and Combat.world:
+			seedv = float(Combat.world.seed)
+		elif GameSession and GameSession.has_method("get_seed"):
+			seedv = float(GameSession.get_seed())
+		elif Bosses:
+			# try to get seed another way
+			pass
+		_stars_mat.set_shader_parameter("seed", seedv)
 		var vp = get_viewport()
 		if vp:
 			_stars_mat.set_shader_parameter("resolution", vp.get_visible_rect().size)
