@@ -290,8 +290,8 @@ func _build_preview_column() -> VBoxContainer:
 	col.add_child(frame)
 	_preview_rect = TextureRect.new()
 	_preview_rect.custom_minimum_size = PREVIEW_SIZE
-	_preview_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_preview_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_preview_rect.expand_mode = TextureRect.EXPAND_FILL
+	_preview_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	_preview_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	frame.add_child(_preview_rect)
 
@@ -355,7 +355,6 @@ func _make_preview_image(seed_value: int, size_name: String) -> Image:
 	var img := Image.create(PREVIEW_WIDTH, PREVIEW_HEIGHT, false, Image.FORMAT_RGBA8)
 
 	var sky := Color(0.30, 0.50, 0.80, 1.0)
-	var surface_stone := Constants.top_color(Constants.T_STONE)
 	var grass := Constants.top_color(Constants.T_GRASS)
 	var dirt := Constants.top_color(Constants.T_DIRT)
 	var deep_stone := Constants.top_color(Constants.T_DARK_STONE)
@@ -370,16 +369,19 @@ func _make_preview_image(seed_value: int, size_name: String) -> Image:
 	for x in PREVIEW_WIDTH:
 		var wx := float(x - center_x) * 0.03
 		var h := noise.get_noise_1d(wx) * 14.0
-		# Flatten a spawn zone around center.
 		var d := abs(float(x - center_x)) / float(center_x)
 		if d < 0.15:
 			h = 0.0
 		surface[x] = surface_y + h
 
-	for x in PREVIEW_WIDTH:
-		var sx := int(surface[x])
-		var bx := int(bedrock_y)
-		for y in PREVIEW_HEIGHT:
+	# Build pixel data as RGBA8 bytes.
+	var data := PackedByteArray()
+	data.resize(PREVIEW_WIDTH * PREVIEW_HEIGHT * 4)
+	var idx := 0
+	for y in PREVIEW_HEIGHT:
+		for x in PREVIEW_WIDTH:
+			var sx := int(surface[x])
+			var bx := int(bedrock_y)
 			var c: Color
 			if y < sx:
 				c = sky
@@ -399,19 +401,17 @@ func _make_preview_image(seed_value: int, size_name: String) -> Image:
 			elif bn < -0.3:
 				c = c.darkened(0.12)
 
-			img.set_pixel(x, y, c)
+			# Spawn marker: yellow post at center surface.
+			if abs(float(x - center_x)) < 2.0 and y >= sx - 5 and y < sx:
+				c = Color(1.0, 0.85, 0.25, 1.0)
 
-	# Spawn marker: a short yellow post standing on the surface at x = 0.
-	var spx := center_x
-	var spy := int(surface[center_x])
-	for dy in range(1, 6):
-		for dx in range(-1, 2):
-			var mx := spx + dx
-			var my := spy - dy
-			if mx >= 0 and mx < PREVIEW_WIDTH and my >= 0 and my < PREVIEW_HEIGHT:
-				img.set_pixel(mx, my, Color(1.0, 0.85, 0.25, 1.0))
+			data[idx] = c.r8
+			data[idx + 1] = c.g8
+			data[idx + 2] = c.b8
+			data[idx + 3] = c.a8
+			idx += 4
 
-	return img
+	return Image.create_from_data(PREVIEW_WIDTH, PREVIEW_HEIGHT, false, Image.FORMAT_RGBA8, data)
 
 
 # ============================================================
