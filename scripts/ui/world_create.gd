@@ -337,61 +337,74 @@ func _request_preview() -> void:
 	_preview_status.text = "Seed \"%s\" · %s · instant preview" % [_effective_seed_text(), _size.capitalize()]
 
 
-# Fast, lightweight map preview: rolling terrain drawn with FastNoiseLite.
-# No WorldData, no WorldGrid, no background thread — just a 256x128 image
-# that updates the moment the seed stops changing.
+# Fast, lightweight map preview: a side-view cross-section of the whole world
+# — sky at top, surface biome in the middle, underground layers down to bedrock
+# at the bottom — drawn with FastNoiseLite. No WorldData, no WorldGrid, no
+# background thread; updates the moment the seed stops changing.
 func _make_preview_image(seed_value: int, size_name: String) -> Image:
 	var noise := FastNoiseLite.new()
 	noise.seed = GenRng.noise_seed(seed_value, 1)
 	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	noise.frequency = 0.015
+	noise.frequency = 0.018
 
 	var biome := FastNoiseLite.new()
 	biome.seed = GenRng.noise_seed(seed_value, 2)
 	biome.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	biome.frequency = 0.008
+	biome.frequency = 0.006
 
 	var img := Image.create(PREVIEW_WIDTH, PREVIEW_HEIGHT, false, Image.FORMAT_RGBA8)
 
-	var sky := Color(0.35, 0.55, 0.85, 1.0)
+	var sky := Color(0.30, 0.50, 0.80, 1.0)
+	var surface_stone := Constants.top_color(Constants.T_STONE)
 	var grass := Constants.top_color(Constants.T_GRASS)
 	var dirt := Constants.top_color(Constants.T_DIRT)
-	var stone := Constants.top_color(Constants.T_STONE)
+	var deep_stone := Constants.top_color(Constants.T_DARK_STONE)
+	var bedrock := Constants.top_color(Constants.T_BEDROCK)
 
+	# Surface height per column: rolling hills, flat spawn at center.
+	var surface := PackedFloat32Array()
+	surface.resize(PREVIEW_WIDTH)
 	var center_x := PREVIEW_WIDTH / 2
-	var surface_y := PREVIEW_HEIGHT / 2
+	var surface_y := PREVIEW_HEIGHT * 0.35		# ~35% from top = sky band
+	var bedrock_y := PREVIEW_HEIGHT * 0.92		# ~92% down = bedrock line
+	for x in PREVIEW_WIDTH:
+		var wx := float(x - center_x) * 0.03
+		var h := noise.get_noise_1d(wx) * 14.0
+		# Flatten a spawn zone around center.
+		var d := abs(float(x - center_x)) / float(center_x)
+		if d < 0.15:
+			h = 0.0
+		surface[x] = surface_y + h
 
 	for x in PREVIEW_WIDTH:
-		var wx := float(x - center_x) * 0.02
-		var h := noise.get_noise_1d(wx) * 16.0
-		var surface := int(surface_y + h)
-
+		var sx := int(surface[x])
+		var bx := int(bedrock_y)
 		for y in PREVIEW_HEIGHT:
 			var c: Color
-			if y < surface:
+			if y < sx:
 				c = sky
+			elif y < sx + 3:
+				c = grass
+			elif y < sx + 10:
+				c = dirt
+			elif y < bx:
+				c = deep_stone
 			else:
-				var depth := y - surface
-				if depth < 4:
-					c = grass
-				elif depth < 12:
-					c = dirt
-				else:
-					c = stone
+				c = bedrock
 
-			# Biome tint from low-frequency 2D noise.
-			var bn := biome.get_noise_2d(float(x) * 0.02, float(y) * 0.02)
-			if bn > 0.25:
-				c = c.lightened(0.15)
-			elif bn < -0.25:
-				c = c.darkened(0.15)
+			# Horizontal biome tint from low-frequency 1D noise.
+			var bn := biome.get_noise_1d(float(x) * 0.02)
+			if bn > 0.3:
+				c = c.lightened(0.12)
+			elif bn < -0.3:
+				c = c.darkened(0.12)
 
 			img.set_pixel(x, y, c)
 
 	# Spawn marker: a short yellow post standing on the surface at x = 0.
 	var spx := center_x
-	var spy := surface_y
-	for dy in range(1, 5):
+	var spy := int(surface[center_x])
+	for dy in range(1, 6):
 		for dx in range(-1, 2):
 			var mx := spx + dx
 			var my := spy - dy
