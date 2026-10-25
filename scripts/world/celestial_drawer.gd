@@ -13,32 +13,29 @@ func _draw() -> void:
 		return
 	var rect = vp.get_visible_rect()
 	var h = DayNight.hour()
-	# Day 0-8, dusk 8-10, night 10-18, dawn 18-20 per spec
+	var screen_w = rect.size.x
+	var screen_h = rect.size.y
 	if h >= 6.0 and h < 18.0:
-		# draw only sun
-		var sarc = DayNight.sun_arc()
-		if sarc.z > 0.5:
-			var x = lerpf(rect.size.x * 0.08, rect.size.x * 0.92, sarc.x)
-			var y = rect.size.y * 0.74 - sarc.y * rect.size.y * 0.56
-			draw_circle(Vector2(x,y), 16, Color(1.0, 0.95, 0.8, 0.95))
-			draw_circle(Vector2(x,y), 22, Color(1.0, 0.85, 0.5, 0.3))
+		var day_progress = (h - 6.0) / 12.0
+		var sun_x = lerpf(0.0, screen_w, day_progress)
+		var sun_y = screen_h * 0.8 - sin(day_progress * PI) * screen_h * 0.7
+		draw_circle(Vector2(sun_x, sun_y), 24, Color(1.0, 0.98, 0.9, 0.98))
+		draw_circle(Vector2(sun_x, sun_y), 36, Color(1.0, 0.9, 0.6, 0.25))
 	else:
-		# night/dawn/dusk - draw only moon
-		if moon_tex:
-			var marc = DayNight.moon_arc()
-			if marc.z > 0.5 or true: # show moon when visible by arc or just by time
-				var mx = lerpf(rect.size.x * 0.08, rect.size.x * 0.92, marc.x)
-				var my = rect.size.y * 0.74 - marc.y * rect.size.y * 0.56
-				var phase = 3 # full moon bright
-				var frame_w = moon_tex.get_width() / 8.0
-				var frame_h = moon_tex.get_height()
-				var src = Rect2(frame_w * phase, 0, frame_w, frame_h)
-				var dst = Rect2(mx - frame_w*0.5, my - frame_h*0.5, frame_w, frame_h)
-				draw_texture_rect_region(moon_tex, dst, src, Color(1, 1, 1, 1))
+		var night_progress = 0.0
+		if h >= 18.0:
+			night_progress = (h - 18.0) / 12.0
 		else:
-			var marc = DayNight.moon_arc()
-			if marc.z > 0.5:
-				var mx = lerpf(rect.size.x * 0.08, rect.size.x * 0.92, marc.x)
-				var my = rect.size.y * 0.74 - marc.y * rect.size.y * 0.56
-				draw_circle(Vector2(mx,my), 10, Color(1,1,1,0.95))
-				draw_circle(Vector2(mx,my), 16, Color(1,1,1,0.25))
+			night_progress = (h + 6.0) / 12.0
+		var moon_x = lerpf(0.0, screen_w, night_progress)
+		var moon_y = screen_h * 0.8 - sin(night_progress * PI) * screen_h * 0.7
+		if moon_tex:
+			var phase = 3
+			var frame_w = moon_tex.get_width() / 8.0
+			var frame_h = moon_tex.get_height()
+			var src = Rect2(frame_w * phase, 0, frame_w, frame_h)
+			var dst = Rect2(moon_x - frame_w*0.5, moon_y - frame_h*0.5, frame_w, frame_h)
+			draw_texture_rect_region(moon_tex, dst, src, Color(1, 1, 1, 1))
+		else:
+			draw_circle(Vector2(moon_x, moon_y), 22, Color(1, 1, 1, 0.95))
+			draw_circle(Vector2(moon_x, moon_y), 34, Color(1, 1, 1, 0.2))

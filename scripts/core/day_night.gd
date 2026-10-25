@@ -77,11 +77,11 @@ func abs_hours() -> float:
 
 func period() -> String:
 	var h := hour()
-	if h < 8.0:
+	if h >= 6.0 and h < 18.0:
 		return "day"
-	if h < 10.0:
+	if h >= 18.0 and h < 20.0:
 		return "dusk"
-	if h < 18.0:
+	if h >= 20.0 or h < 6.0:
 		return "night"
 	return "dawn"
 
@@ -256,11 +256,12 @@ func surface_tint() -> Color:
 	return t
 
 func is_night() -> bool:
-	var p := period()
-	return p == "night"
+	var h := hour()
+	return h >= 18.0 or h < 6.0
 
 func is_day() -> bool:
-	return period() == "day"
+	var h := hour()
+	return h >= 6.0 and h < 18.0
 
 func skip_to(hour_val: float, next_day: bool = false) -> void:
 	if Bosses == null:

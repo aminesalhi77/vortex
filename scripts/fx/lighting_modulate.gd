@@ -9,19 +9,19 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if not DayNight:
 		return
-	var p = DayNight.period()
 	var h = DayNight.hour()
-	if h >= 10.0 and h < 18.0: # night period per spec
-		# pitch black at midnight (h around 14), brighter near edges
-		if h >= 12.0 and h < 16.0:
-			color = Color(0.05, 0.07, 0.12)
-		elif h < 12.0:
-			color = Color(0.15, 0.18, 0.28)
+	if h >= 18.0 or h < 6.0: # night
+		if h >= 22.0 or h < 4.0:
+			color = Color(0.08, 0.1, 0.18)
+		elif h >= 18.0 and h < 20.0:
+			color = Color(0.6, 0.5, 0.4)
+		elif h >= 4.0 and h < 6.0:
+			color = Color(0.7, 0.6, 0.5)
 		else:
-			color = Color(0.15, 0.18, 0.28)
-	elif h >= 8.0 and h < 10.0: # dusk
-		color = Color(0.9, 0.7, 0.5)
-	elif h >= 18.0 and h < 20.0: # dawn
-		color = Color(1.0, 0.8, 0.6)
-	else: # day
+			color = Color(0.12, 0.14, 0.25)
+	elif h >= 6.0 and h < 18.0: # day
 		color = Color.WHITE
+	elif h >= 18.0 and h < 20.0: # dusk
+		color = Color(0.9, 0.7, 0.5)
+	else: # dawn
+		color = Color(1.0, 0.8, 0.6)
