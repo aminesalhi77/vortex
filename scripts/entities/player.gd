@@ -31,6 +31,11 @@ const STEP_SMOOTH := 20.0
 const HALF_W := 7.0
 const BODY_H := 44.0          # task 15c: 14 x 44 (doc D3); crawl 14 x 28
 
+# Mounts pack: the live half width of the collision box. HALF_W while on foot;
+# MountController sets it to the mount's hitbox while riding. The resolver
+# reads this, never the constant.
+var half_w: float = HALF_W
+
 const ZOOM_MIN := 0.7
 const ZOOM_MAX := 2.5
 # Zoom units per second while + / - is held. A tap lands well under one notch,
@@ -79,6 +84,8 @@ var current_biome: String = ""
 var speech: PlayerSpeech = null
 # Task 37: armor equipment (slots, defense, set bonuses, save/load).
 var equipment: PlayerEquipment = null
+# Mounts pack: the mount state machine (child "Mount").
+var mount: MountController = null
 # Task 15e: dodge roll, hurt/die and action-pose state (read by PlayerAnimation v2).
 var can_dash: bool = false
 var dodging: bool = false
@@ -284,10 +291,16 @@ func _physics_process(delta: float) -> void:
 	if bool(get_meta(GHOST_MODE_META, false)):
 		_ghost_physics(delta)
 		return
-	PlayerMotion.update_dodge(self, delta)
-	PlayerMotion.update_crawl(self)
-	_horizontal(delta)
-	_vertical(delta)
+	# Mounts pack: while a mount is active it owns the step (no dodge, no crawl,
+	# no _horizontal/_vertical); move_and_slide() and the resolver still run.
+	var riding: bool = mount != null and mount.is_active()
+	if riding:
+		mount.physics_tick(delta)
+	else:
+		PlayerMotion.update_dodge(self, delta)
+		PlayerMotion.update_crawl(self)
+		_horizontal(delta)
+		_vertical(delta)
 	# Task 14l: emit biome_changed when crossing into a new biome.
 	var b: String = _get_biome_name()
 	if b != current_biome:
@@ -304,6 +317,8 @@ func _physics_process(delta: float) -> void:
 			velocity.x -= ext.x
 		if velocity.y != 0.0:
 			velocity.y -= ext.y
+	if riding:
+		mount.post_move(delta)
 	# position is the authority during play: move_and_slide() and the tile
 	# resolver both write it. tile_pos/current_z are read back out of it, and are
 	# never written back into position — doing so would discard sub-tile motion
@@ -501,7 +516,7 @@ func _resolve_axis_x() -> void:
 	# 2 crawling). The old range only ever tested the feet level, so the head
 	# could slide into an overhang (known issue #1, doc D3).
 	var z_hi: int = int(ceilf(-(position.y - body_h) / float(Constants.TILE_H)))
-	var x: int = int(floor((position.x + signf(velocity.x) * HALF_W) / float(Constants.TILE_W)))
+	var x: int = int(floor((position.x + signf(velocity.x) * half_w) / float(Constants.TILE_W)))
 	for z in range(body_z, z_hi + 1):
 		if not _is_solid(x, z):
 			continue
@@ -512,9 +527,9 @@ func _resolve_axis_x() -> void:
 			return
 		# Snap flush against the blocking tile's face.
 		if velocity.x > 0.0:
-			position.x = float(x) * float(Constants.TILE_W) - HALF_W - 0.01
+			position.x = float(x) * float(Constants.TILE_W) - half_w - 0.01
 		else:
-			position.x = float(x + 1) * float(Constants.TILE_W) + HALF_W + 0.01
+			position.x = float(x + 1) * float(Constants.TILE_W) + half_w + 0.01
 		velocity.x = 0.0
 		return
 
@@ -536,8 +551,8 @@ func _try_step_up(x: int, z: int, body_z: int) -> bool:
 	for k in range(levels):
 		if _is_solid(x, step_z + k):
 			return false
-	var x_lo: int = int(floor((position.x - HALF_W + 1.0) / float(Constants.TILE_W)))
-	var x_hi: int = int(floor((position.x + HALF_W - 1.0) / float(Constants.TILE_W)))
+	var x_lo: int = int(floor((position.x - half_w + 1.0) / float(Constants.TILE_W)))
+	var x_hi: int = int(floor((position.x + half_w - 1.0) / float(Constants.TILE_W)))
 	for cx in range(x_lo, x_hi + 1):
 		for k in range(levels):
 			if _is_solid(cx, step_z + k):
@@ -553,8 +568,8 @@ func _try_step_up(x: int, z: int, body_z: int) -> bool:
 func _resolve_axis_y(was_falling: bool) -> void:
 	if is_zero_approx(velocity.y):
 		return
-	var x_lo: int = int(floor((position.x - HALF_W + 1.0) / float(Constants.TILE_W)))
-	var x_hi: int = int(floor((position.x + HALF_W - 1.0) / float(Constants.TILE_W)))
+	var x_lo: int = int(floor((position.x - half_w + 1.0) / float(Constants.TILE_W)))
+	var x_hi: int = int(floor((position.x + half_w - 1.0) / float(Constants.TILE_W)))
 	# The tile underfoot is the one the feet rest on, found with the same
 	# below-feet sample and the same ceil that _sync_from_screen() uses.
 	var ground_z: int = int(ceilf(-(position.y + FOOT_SAMPLE) / float(Constants.TILE_H)))
@@ -567,6 +582,10 @@ func _resolve_axis_y(was_falling: bool) -> void:
 	var blocked: bool = false
 	for x in range(x_lo, x_hi + 1):
 		if _is_solid(x, z):
+			blocked = true
+			break
+		# Mounts pack: a water-walking mount lands on the water surface.
+		if velocity.y > 0.0 and mount != null and mount.is_floor_tile(x, z):
 			blocked = true
 			break
 	if not blocked:
@@ -715,7 +734,8 @@ func _follow_target(delta: float) -> Vector2:
 	# stale and the renderer, which draws around the player, would fall out of
 	# step, so the aim is re-acquired.
 	var falling_fast: bool = (not _on_floor) and velocity.y > FALL_TRACK_SPEED
-	if _on_floor or falling_fast or absf(target.y - _ground_y) > MAX_LAG_Y:
+	var air_track: bool = mount != null and mount.camera_tracks_air()
+	if _on_floor or air_track or falling_fast or absf(target.y - _ground_y) > MAX_LAG_Y:
 		_ground_y = target.y
 	return target
 
@@ -802,6 +822,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("crafting"):
 		crafting_toggle_requested.emit()
 		return
+	# Mounts pack: one key toggles the active mount (default R, rebindable).
+	if event.is_action_pressed("mount"):
+		if mount != null:
+			mount.toggle()
+		return
 	if event.is_action_pressed("drop"):
 		var dropped: Variant = inventory.drop_from_hotbar()
 		if dropped != null:
@@ -873,6 +898,11 @@ func _build() -> void:
 	equipment.name = "PlayerEquipment"
 	equipment.set_inventory(inventory)
 	add_child(equipment)
+
+	# Mounts pack: the mount state machine. It adds MountVisual/MountFx itself.
+	mount = MountController.new()
+	mount.name = MountController.NODE_NAME
+	add_child(mount)
 
 	camera = Camera2D.new()
 	# Built-in position_smoothing is deliberately OFF. It is a single scalar

@@ -305,7 +305,20 @@ static func build_world_data(game: Node) -> Dictionary:
 	var renown: Dictionary = _renown_data(game)
 	if not renown.is_empty():
 		data["renown"] = renown
+	# Mounts pack: the chosen mount and every mount ever held. Riding itself is
+	# not saved: a loaded world always starts on foot.
+	var mount_state: Dictionary = _mount_data(game)
+	data["active_mount"] = str(mount_state.get("active_mount", ""))
+	data["mounts_unlocked"] = mount_state.get("mounts_unlocked", [])
 	return data
+
+
+static func _mount_data(game: Node) -> Dictionary:
+	var player: Node = game.get("player")
+	var m: Node = player.get_node_or_null("Mount") if player != null else null
+	if m == null or not m.has_method("get_state"):
+		return {}
+	return m.call("get_state")
 
 
 static func _player_data(game: Node, tp: Vector2) -> Dictionary:
@@ -540,6 +553,15 @@ static func apply_player_state(game: Node, meta: Dictionary) -> void:
 		var equip: Node = player.get_node_or_null("PlayerEquipment")
 		if equip != null and equip.has_method("from_dict"):
 			equip.from_dict(saved_equip)
+	# Mounts pack: both keys are optional; an older save has neither and loads
+	# with no active mount and nothing unlocked.
+	var mount: Node = player.get_node_or_null("Mount")
+	if mount != null and mount.has_method("load_state"):
+		var unlocked: Array = []
+		var saved_unlocked: Variant = meta.get("mounts_unlocked", [])
+		if saved_unlocked is Array:
+			unlocked = saved_unlocked
+		mount.call("load_state", str(meta.get("active_mount", "")), unlocked)
 
 
 static func _restore_inventory(inventory: Object, data: Dictionary, selected_slot: int) -> void:

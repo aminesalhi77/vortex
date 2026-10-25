@@ -98,6 +98,11 @@ func _spawn_loot() -> void:
 		ids.append(LOOT_POOL[int(_next_roll() * float(LOOT_POOL.size()))])
 	if _next_roll() < TOKEN_CHANCE:
 		ids.append("chamber_token")
+	# Mounts pack: a small chance of a mount from this depth band. Rolled after
+	# every existing roll, so the rest of a chest's loot is unchanged.
+	var mount_id: String = MountRegistry.chest_mount(_mount_tier(), _next_roll(), _next_roll())
+	if not mount_id.is_empty():
+		ids.append(mount_id)
 
 	var host: Node = get_parent()
 	if host == null:
@@ -115,6 +120,14 @@ func _spawn_loot() -> void:
 # ============================================================
 #	Loot rolls
 # ============================================================
+
+# The chest's depth band as a mount tier: Topsoil 1 ... The Mouth 6 (the sky
+# layer counts as Topsoil).
+func _mount_tier() -> int:
+	if world == null:
+		return 1
+	return clampi(world.layer_at(cell.x, cell.z), 1, 6)
+
 
 func _next_roll() -> float:
 	_loot_state = (_loot_state * 1103515245 + 12345) & 0x7fffffff

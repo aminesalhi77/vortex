@@ -238,6 +238,10 @@ func on_slot_right_pressed(slot: InvCell) -> void:
 	var inv: PlayerInventory = slot_inventory()
 	if inv == null:
 		return
+	# Mounts pack: right-click a mount item (empty hand) to make it the active
+	# mount. Mount items stack to 1, so there is no split to lose.
+	if _held == null and _set_active_mount(inv, slot):
+		return
 	if _held != null:
 		var stack: Dictionary = _held
 		var have: int = int(stack.get("count", 0))
@@ -272,6 +276,21 @@ func _set_held(stack: Variant, area: int, index: int) -> void:
 	_held_origin_index = index
 	_update_cursor()
 	refresh()
+
+
+func _set_active_mount(inv: PlayerInventory, slot: InvCell) -> bool:
+	var data: Variant = inv.get_slot(slot.area, slot.index)
+	if not (data is Dictionary) or player == null:
+		return false
+	var id: String = str((data as Dictionary).get("item_id", ""))
+	if not MountRegistry.is_mount_item(id):
+		return false
+	var m: Node = player.get_node_or_null("Mount")
+	if m == null or not bool(m.call("set_active", id)):
+		return false
+	refresh()
+	show_tooltip(slot.area, slot.index)
+	return true
 
 
 # ============================================================
@@ -1072,7 +1091,23 @@ func _stat_lines(def: ItemDef) -> String:
 	for key: String in ["heal", "mana", "hunger", "thirst"]:
 		if def.raw.has(key):
 			lines.append("Restores %d %s" % [int(def.raw[key]), "health" if key == "heal" else key])
+	lines.append_array(_mount_lines(def))
 	return "\n".join(lines)
+
+
+# Mounts pack: movement summary + whether this is the active mount.
+func _mount_lines(def: ItemDef) -> PackedStringArray:
+	var out: PackedStringArray = []
+	var md: MountDef = MountRegistry.get_def(def.id) if def.category == "mount" else null
+	if md == null:
+		return out
+	out.append("%s mount  -  %d speed, %d jump" % [md.archetype.capitalize(), int(md.speed), int(md.jump)])
+	out.append("Survives %d hit%s" % [md.hits, "" if md.hits == 1 else "s"] + ("" if md.absorb <= 0 else ", absorbs %d" % md.absorb))
+	var m: Node = player.get_node_or_null("Mount") if player != null else null
+	var active: bool = m != null and str(m.get("active_id")) == def.id
+	var key: String = OS.get_keycode_string(InputBindings.get_binding("mount"))
+	out.append(("Active mount  -  %s to ride" % key) if active else "Right-click: set as active mount")
+	return out
 
 
 func hide_tooltip() -> void:

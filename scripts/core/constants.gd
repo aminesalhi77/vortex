@@ -529,6 +529,20 @@ const HARDNESS := {
 }
 
 
+const MOUNT_TILE_SETS := {
+	"soft": [T_GRASS, T_DIRT, T_SAND, T_SNOW, T_GRAVEL, T_CAVE_GRAVEL, T_CLAY, T_MUD,
+		T_SWAMP_GRASS, T_DUNE_SAND, T_MYCELIUM, T_SPORE_SOIL, T_ASH],
+	"sand": [T_SAND, T_DUNE_SAND, T_HARDENED_SAND, T_SANDSTONE],
+}
+
+
+static func in_mount_tile_set(set_name: String, tile: int) -> bool:
+	var found: Variant = MOUNT_TILE_SETS.get(set_name, null)
+	if not (found is Array):
+		return false
+	return (found as Array).has(tile)
+
+
 # Lowest pickaxe tier that can mine a tile. Anything not listed is tier 0, so
 # the bare hand can still dig dirt, stone and wood (slowly) and the game can
 # always be started.

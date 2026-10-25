@@ -50,7 +50,7 @@ static func body_level(p: Node) -> int:
 
 
 static func columns(p: Node, dx: float = 0.0) -> Vector2i:
-	var hw: float = _f(p, "HALF_W", 7.0)
+	var hw: float = _f(p, "half_w", _f(p, "HALF_W", 7.0))	# mounts pack: live width
 	var x: float = (p as Node2D).position.x + dx
 	# exact edges: a body may not stand up while even 1 px of it is under a low ceiling
 	return Vector2i(int(floor((x - hw + 0.01) / float(Constants.TILE_W))),
@@ -119,7 +119,7 @@ static func update_crawl(p: Node) -> void:
 	if InputMap.has_action("move_left") and InputMap.has_action("move_right"):
 		input = Input.get_axis("move_left", "move_right")
 	var dir: float = signf(input) if absf(input) > 0.01 else signf(v.x)
-	var reach: float = dir * (_f(p, "HALF_W", 7.0) + 2.0)
+	var reach: float = dir * (_f(p, "half_w", _f(p, "HALF_W", 7.0)) + 2.0)
 	var ahead: int = headroom(p, reach) if dir != 0.0 else here
 	if crawling:
 		# stand only on the ground, with room here AND where the body is heading
@@ -169,7 +169,7 @@ static func jump_mult(p: Node) -> float:
 # tests columns at HALF_W - 1), so overlaps inside that grace do not count.
 static func inside_solid(p: Node) -> bool:
 	var pos: Vector2 = (p as Node2D).position
-	var hw: float = _f(p, "HALF_W", 7.0)
+	var hw: float = _f(p, "half_w", _f(p, "HALF_W", 7.0))	# mounts pack: live width
 	var h: float = _f(p, "body_h", STAND_H)
 	var r := Rect2(pos.x - hw + 1.0, pos.y - h + 0.5, hw * 2.0 - 2.0, h - 1.5)
 	var x0: int = int(floor(r.position.x / float(Constants.TILE_W)))
