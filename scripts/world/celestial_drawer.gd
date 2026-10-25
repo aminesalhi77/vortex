@@ -29,12 +29,12 @@ func _draw() -> void:
 			if marc.z > 0.5 or true: # show moon when visible by arc or just by time
 				var mx = lerpf(rect.size.x * 0.08, rect.size.x * 0.92, marc.x)
 				var my = rect.size.y * 0.74 - marc.y * rect.size.y * 0.56
-				var phase = DayNight.moon_phase() if DayNight.has_method("moon_phase") else 3
+				var phase = 3 # full moon bright
 				var frame_w = moon_tex.get_width() / 8.0
 				var frame_h = moon_tex.get_height()
 				var src = Rect2(frame_w * phase, 0, frame_w, frame_h)
 				var dst = Rect2(mx - frame_w*0.5, my - frame_h*0.5, frame_w, frame_h)
-				draw_texture_rect_region(moon_tex, dst, src, Color(1,1,1,1))
+				draw_texture_rect_region(moon_tex, dst, src, Color(1, 1, 1, 1))
 		else:
 			var marc = DayNight.moon_arc()
 			if marc.z > 0.5:
