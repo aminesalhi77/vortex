@@ -290,8 +290,8 @@ func _build_preview_column() -> VBoxContainer:
 	col.add_child(frame)
 	_preview_rect = TextureRect.new()
 	_preview_rect.custom_minimum_size = PREVIEW_SIZE
-	_preview_rect.expand_mode = TextureRect.EXPAND_BOTH
-	_preview_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_preview_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_preview_rect.stretch_mode = TextureRect.STRETCH_SCALE
 	_preview_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	frame.add_child(_preview_rect)
 
@@ -369,8 +369,7 @@ func _make_preview_image(seed_value: int, size_name: String) -> Image:
 	for x in PREVIEW_WIDTH:
 		var wx := float(x - center_x) * 0.03
 		var h := noise.get_noise_1d(wx) * 14.0
-		var d := abs(float(x - center_x)) / float(center_x)
-		if d < 0.15:
+		if abs(float(x - center_x)) / float(center_x) < 0.15:
 			h = 0.0
 		surface[x] = surface_y + h
 
