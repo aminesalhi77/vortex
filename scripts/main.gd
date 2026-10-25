@@ -179,6 +179,9 @@ func _build_renderer() -> void:
 	# Add ambience mixer
 	var amix = AmbienceMixer.new()
 	add_child(amix)
+	# Add night lighting
+	var lightmod = DayNightLighting.new()
+	add_child(lightmod)
 
 	world_renderer = WorldRenderer.new()
 	world_renderer.name = "WorldRenderer"
