@@ -6,11 +6,12 @@ signal weather_changed(new_type: String)
 
 var _data: Dictionary = {}
 var current_type: String = "clear"
-var _target_type: String = "clear"
 var _transition: float = 1.0
 var _last_type: String = "clear"
+var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
+	_rng.randomize()
 	_load_data()
 	set_process(true)
 
@@ -25,7 +26,8 @@ func _load_data() -> void:
 
 func _process(delta: float) -> void:
 	if _transition < 1.0:
-		_transition += delta / maxf(float(_data.get("climate",{}).get("transition_seconds",25.0)), 0.001)
+		var trans = float(_data.get("climate",{}).get("transition_seconds",25.0))
+		_transition += delta / maxf(trans, 0.001)
 		if _transition >= 1.0:
 			_transition = 1.0
 			if current_type != _last_type:
@@ -35,7 +37,6 @@ func _process(delta: float) -> void:
 func set_weather(t: String) -> void:
 	if t == current_type and _transition >= 1.0:
 		return
-	_target_type = t
 	current_type = t
 	_transition = 0.0
 
@@ -65,7 +66,6 @@ func sky_dim() -> float:
 
 func rainbow_alpha() -> float:
 	if current_type == "rain" and _transition >= 1.0:
-		# simple heuristic
-		if DayNight != null and DayNight.period() in ["dusk", "dawn"]:
+		if DayNight != null and (DayNight.period() == "dusk" or DayNight.period() == "dawn"):
 			return 0.6
 	return 0.0
