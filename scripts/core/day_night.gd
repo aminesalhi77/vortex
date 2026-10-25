@@ -215,12 +215,13 @@ func moon_phase() -> int:
 	return int(Bosses.day) % 8
 
 func moon_phase_name() -> String:
-	var names = _data.get("moon", {}).get("names", ["new","wax_crescent","first_quarter","wax_gibbous","full","wan_gibbous","last_quarter","wan_crescent"])
+	var moon_data = _data.get("moon", {})
+	var names = moon_data.get("names", ["new","wax_crescent","first_quarter","wax_gibbous","full","wan_gibbous","last_quarter","wan_crescent"])
 	var p := moon_phase()
 	return names[p % names.size()]
 
 func moon_light() -> float:
-	var moon := _data.get("moon", {})
+	var moon = _data.get("moon", {})
 	var light_by_phase = moon.get("light_by_phase", [0.0,0.04,0.12,0.22,0.32,0.22,0.12,0.04])
 	var p := moon_phase()
 	var base := float(light_by_phase[p % light_by_phase.size()])
@@ -248,7 +249,7 @@ func surface_tint() -> Color:
 	var s := sample()
 	var t: Color = s.get("tint", Color.WHITE)
 	if is_night():
-		var moon := _data.get("moon", {})
+		var moon = _data.get("moon", {})
 		var mt: Color = _parse_color(moon.get("tint", "#9aa0ff"))
 		var ml := moon_light()
 		t = t.lerp(mt, clampf(ml * 2.0, 0.0, 1.0))

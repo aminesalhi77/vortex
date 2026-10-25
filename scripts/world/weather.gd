@@ -42,22 +42,25 @@ func set_weather(t: String) -> void:
 func light_mul() -> float:
 	var types = _data.get("types", [])
 	for tt in types:
-		if tt.get("id") == current_type:
-			return float(tt.get("light_mul", 1.0))
+		var tdict = tt
+		if tdict.get("id") == current_type:
+			return float(tdict.get("light_mul", 1.0))
 	return 1.0
 
 func cloud_cover() -> float:
 	var types = _data.get("types", [])
 	for tt in types:
-		if tt.get("id") == current_type:
-			return float(tt.get("clouds", 0.25))
+		var tdict = tt
+		if tdict.get("id") == current_type:
+			return float(tdict.get("clouds", 0.25))
 	return 0.25
 
 func sky_dim() -> float:
 	var types = _data.get("types", [])
 	for tt in types:
-		if tt.get("id") == current_type:
-			return float(tt.get("sky_dim", 0.0))
+		var tdict = tt
+		if tdict.get("id") == current_type:
+			return float(tdict.get("sky_dim", 0.0))
 	return 0.0
 
 func rainbow_alpha() -> float:

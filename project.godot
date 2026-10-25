@@ -22,6 +22,8 @@ InputBindings="*res://scripts/core/input_bindings.gd"
 Renown="*res://scripts/core/renown.gd"
 Combat="*res://scripts/combat/combat.gd"
 Bosses="*res://scripts/bosses/bosses.gd"
+DayNight="*res://scripts/core/day_night.gd"
+Weather="*res://scripts/world/weather.gd"
 MCPRuntimeServer="*res://addons/godot_mcp_toolkit/runtime/mcp_runtime_server.gd"
 _mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 
