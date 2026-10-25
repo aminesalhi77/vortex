@@ -34,7 +34,9 @@ var _size_group: ButtonGroup = ButtonGroup.new()
 # the background by GameSession.pregen; Create reuses it, so starting is
 # instant. A blank seed field previews (and later creates) _random_text.
 const PREVIEW_SIZE := Vector2(560.0, 250.0)
-const PREVIEW_DELAY := 0.45		# seconds of no typing before a new preview starts
+const PREVIEW_WIDTH := 256
+const PREVIEW_HEIGHT := 128
+const PREVIEW_DELAY := 0.15		# seconds of no typing before a new preview starts
 var _random_text: String = ""
 var _preview_rect: TextureRect
 var _preview_status: Label
@@ -47,22 +49,18 @@ func _ready() -> void:
 	_build()
 	_refresh_seed_label(_seed_edit.text)
 	_name_edit.grab_focus()
-	GameSession.pregen.preview_ready.connect(_on_preview_ready)
 	_request_preview()
 
 
 func _exit_tree() -> void:
-	if GameSession.pregen.preview_ready.is_connected(_on_preview_ready):
-		GameSession.pregen.preview_ready.disconnect(_on_preview_ready)
+	# No background generation to disconnect: the preview is instant noise.
+	pass
 
 
 func _process(_delta: float) -> void:
 	if _preview_bar == null:
 		return
-	var busy := GameSession.pregen.is_busy()
-	_preview_bar.visible = busy
-	if busy:
-		_preview_bar.value = GameSession.pregen.progress()
+	_preview_bar.visible = false
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -332,18 +330,75 @@ func _schedule_preview() -> void:
 
 func _request_preview() -> void:
 	var seed_text := _effective_seed_text()
-	_preview_status.text = "Generating the %s world for seed \"%s\"…" % [_size, seed_text]
-	GameSession.request_world_preview(seed_to_int(seed_text), _size)
+	var seed_value := seed_to_int(seed_text)
+	_preview_status.text = "Previewing seed \"%s\"…" % seed_text
+	var img := _make_preview_image(seed_value, _size)
+	_preview_rect.texture = ImageTexture.create_from_image(img)
+	_preview_status.text = "Seed \"%s\" · %s · instant preview" % [_effective_seed_text(), _size.capitalize()]
 
 
-func _on_preview_ready(image: Image, seed_value: int, size_name: String) -> void:
-	if seed_value != seed_to_int(_effective_seed_text()) or size_name != _size:
-		return		# an older request finished; the newer one is on its way
-	_preview_rect.texture = ImageTexture.create_from_image(image)
-	var grid: WorldGrid = GameSession.pregen.result_grid
-	_preview_status.text = "Seed \"%s\" · %s · %s x 4,000 · made in %.1f s" % [
-		_effective_seed_text(), size_name.capitalize(), _thousands(grid.width), float(grid.gen_ms) / 1000.0,
-	]
+# Fast, lightweight map preview: rolling terrain drawn with FastNoiseLite.
+# No WorldData, no WorldGrid, no background thread — just a 256x128 image
+# that updates the moment the seed stops changing.
+func _make_preview_image(seed_value: int, size_name: String) -> Image:
+	var noise := FastNoiseLite.new()
+	noise.seed = GenRng.noise_seed(seed_value, 1)
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	noise.frequency = 0.015
+
+	var biome := FastNoiseLite.new()
+	biome.seed = GenRng.noise_seed(seed_value, 2)
+	biome.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	biome.frequency = 0.008
+
+	var img := Image.create(PREVIEW_WIDTH, PREVIEW_HEIGHT, false, Image.FORMAT_RGBA8)
+
+	var sky := Color(0.35, 0.55, 0.85, 1.0)
+	var grass := Constants.top_color(Constants.T_GRASS)
+	var dirt := Constants.top_color(Constants.T_DIRT)
+	var stone := Constants.top_color(Constants.T_STONE)
+
+	var center_x := PREVIEW_WIDTH / 2
+	var surface_y := PREVIEW_HEIGHT / 2
+
+	for x in PREVIEW_WIDTH:
+		var wx := float(x - center_x) * 0.02
+		var h := noise.get_noise_1d(wx) * 16.0
+		var surface := int(surface_y + h)
+
+		for y in PREVIEW_HEIGHT:
+			var c: Color
+			if y < surface:
+				c = sky
+			else:
+				var depth := y - surface
+				if depth < 4:
+					c = grass
+				elif depth < 12:
+					c = dirt
+				else:
+					c = stone
+
+			# Biome tint from low-frequency 2D noise.
+			var bn := biome.get_noise_2d(float(x) * 0.02, float(y) * 0.02)
+			if bn > 0.25:
+				c = c.lightened(0.15)
+			elif bn < -0.25:
+				c = c.darkened(0.15)
+
+			img.set_pixel(x, y, c)
+
+	# Spawn marker: a short yellow post standing on the surface at x = 0.
+	var spx := center_x
+	var spy := surface_y
+	for dy in range(1, 5):
+		for dx in range(-1, 2):
+			var mx := spx + dx
+			var my := spy - dy
+			if mx >= 0 and mx < PREVIEW_WIDTH and my >= 0 and my < PREVIEW_HEIGHT:
+				img.set_pixel(mx, my, Color(1.0, 0.85, 0.25, 1.0))
+
+	return img
 
 
 # ============================================================
