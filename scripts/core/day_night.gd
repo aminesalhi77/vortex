@@ -62,9 +62,12 @@ func _process(delta: float) -> void:
 	if _last_day < 0:
 		_last_day = d
 
+
 func hour() -> float:
 	if Bosses == null:
 		return 0.0
+	# Bosses.hour() returns clock/60, and clock goes 0-1200 for 20 min day
+	# But the display logic expects 0-20 scale? Let us check
 	return Bosses.hour()
 
 func day() -> int:
@@ -254,14 +257,23 @@ func surface_tint() -> Color:
 		var ml := moon_light()
 		t = t.lerp(mt, clampf(ml * 2.0, 0.0, 1.0))
 	return t
-
 func is_night() -> bool:
 	var h := hour()
-	return h >= 18.0 or h < 6.0
+	return h >= 20.0 or h < 6.0
+
 
 func is_day() -> bool:
 	var h := hour()
 	return h >= 6.0 and h < 18.0
+
+
+func is_dusk() -> bool:
+	var h := hour()
+	return h >= 18.0 and h < 20.0
+
+
+func is_dawn() -> bool:
+	return false
 
 func skip_to(hour_val: float, next_day: bool = false) -> void:
 	if Bosses == null:

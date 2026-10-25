@@ -167,24 +167,36 @@ func _tick_clock(delta: float) -> void:
 		_mark_dirty()
 
 
-## Game hours 0-20: 0-8 day, 8-10 dusk, 10-18 night (midnight 14:00), 18-20 dawn.
+## Game hours 0-20: 0-6 dawn, 6-18 day, 18-20 dusk, 20-0 night (midnight 0 or 20 wrapped)
 func hour() -> float:
 	return clock / 60.0
 
 
 func time_name() -> String:
 	var h: float = hour()
-	if h < 8.0:
-		return "Day"
-	if h < 10.0:
-		return "Dusk"
-	if h < 18.0:
+	if h >= 20.0 or h < 6.0:
 		return "Night"
+	if h < 18.0:
+		return "Day"
+	if h < 20.0:
+		return "Dusk"
 	return "Dawn"
 
 
 func is_night() -> bool:
-	return hour() >= 10.0 and hour() < 18.0
+	return hour() >= 20.0 or hour() < 6.0
+
+
+func is_day() -> bool:
+	return hour() >= 6.0 and hour() < 18.0
+
+
+func is_dusk() -> bool:
+	return hour() >= 18.0 and hour() < 20.0
+
+
+func is_dawn() -> bool:
+	return hour() >= 0.0 and hour() < 6.0
 
 
 func is_new_moon() -> bool:

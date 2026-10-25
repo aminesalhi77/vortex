@@ -5,10 +5,11 @@ var _rain: CPUParticles2D
 var _snow: CPUParticles2D
 
 func _ready() -> void:
-	layer = 60
+	layer = 100
 	name = "WeatherFX"
 	_build_rain()
 	_build_snow()
+
 
 func _build_rain() -> void:
 	_rain = CPUParticles2D.new()
@@ -25,7 +26,12 @@ func _build_rain() -> void:
 	_rain.scale_amount_min = 1.0
 	_rain.scale_amount_max = 1.5
 	_rain.color = Color(0.7, 0.8, 1.0, 0.5)
+	_rain.z_index = 200
+	_rain.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	_rain.emission_rect_extents = Vector2(800, 400)
+	_rain.position = Vector2(640, -200)
 	add_child(_rain)
+
 
 func _build_snow() -> void:
 	_snow = CPUParticles2D.new()
@@ -41,6 +47,10 @@ func _build_snow() -> void:
 	_snow.scale_amount_min = 1.0
 	_snow.scale_amount_max = 2.5
 	_snow.color = Color(1.0, 1.0, 1.0, 0.8)
+	_snow.z_index = 200
+	_snow.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	_snow.emission_rect_extents = Vector2(800, 400)
+	_snow.position = Vector2(640, -200)
 	add_child(_snow)
 
 func _process(_delta: float) -> void:
@@ -67,3 +77,8 @@ func _process(_delta: float) -> void:
 	else:
 		_rain.emitting = false
 		_snow.emitting = false
+	# Follow camera
+	var cam = get_viewport().get_camera_2d()
+	if cam != null:
+		_rain.global_position = cam.global_position + Vector2(0, -200)
+		_snow.global_position = cam.global_position + Vector2(0, -200)
