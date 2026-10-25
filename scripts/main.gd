@@ -170,6 +170,15 @@ func _build_renderer() -> void:
 	sky = SkyLayer.new()
 	sky.name = "SkyLayer"
 	add_child(sky)
+	# Add celestial layer for sun/moon/stars
+	var cel = CelestialLayer.new()
+	add_child(cel)
+	# Add weather FX
+	var wfx = WeatherFX.new()
+	add_child(wfx)
+	# Add ambience mixer
+	var amix = AmbienceMixer.new()
+	add_child(amix)
 
 	world_renderer = WorldRenderer.new()
 	world_renderer.name = "WorldRenderer"

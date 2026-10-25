@@ -173,10 +173,22 @@ func _process(delta: float) -> void:
 
 	var under: bool = depth_blocks >= SURFACE_BUFFER_BLOCKS
 	var tint: Color = UNDERGROUND_TINT if under else Color(1, 1, 1)
-	if _back != null:
-		_back.self_modulate = tint
-	if _front != null:
-		_front.self_modulate = tint
+	if under:
+		if _back != null: _back.self_modulate = tint
+		if _front != null: _front.self_modulate = tint
+	else:
+		# apply day/night tint from DayNight if available
+		if DayNight:
+			var s = DayNight.sample()
+			var pt: Color = s.get("plate", Color.WHITE)
+			if Weather:
+				var dm = 1.0 - Weather.sky_dim() * 0.5
+				pt = pt * Color(dm,dm,dm,1.0)
+			if _back != null: _back.self_modulate = pt
+			if _front != null: _front.self_modulate = pt
+		else:
+			if _back != null: _back.self_modulate = tint
+			if _front != null: _front.self_modulate = tint
 
 func _begin_crossfade(biome: String) -> void:
 	var prev: Texture2D = _front.texture
