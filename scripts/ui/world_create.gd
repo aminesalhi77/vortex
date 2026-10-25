@@ -369,7 +369,7 @@ func _make_preview_image(seed_value: int, size_name: String) -> Image:
 	for x in PREVIEW_WIDTH:
 		var wx := float(x - center_x) * 0.03
 		var h := noise.get_noise_1d(wx) * 14.0
-		var d: float := abs(float(x - center_x)) / float(center_x)
+		var d := abs(float(x - center_x)) / float(center_x)
 		if d < 0.15:
 			h = 0.0
 		surface[x] = surface_y + h
