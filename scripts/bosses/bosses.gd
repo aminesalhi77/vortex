@@ -1124,6 +1124,15 @@ func reset_progress() -> void:
 	clock = 120.0
 
 
+## Used by DayNight (sleeping, debug time). Wraps and advances `day` like _tick_clock.
+func set_clock(seconds: float) -> void:
+	while seconds >= DAY_SECONDS:
+		seconds -= DAY_SECONDS
+		day += 1
+	clock = maxf(seconds, 0.0)
+	_mark_dirty()
+
+
 ## Debug / probes.
 func debug_defeat_all() -> void:
 	for id: String in BossData.ids():

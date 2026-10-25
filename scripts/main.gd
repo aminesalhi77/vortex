@@ -61,6 +61,7 @@ var coord_label: Label
 var keybind_menu: Control
 var _keybind_menu_scene: PackedScene = preload("res://scenes/ui/keybind_menu.tscn")
 var renown_hud: Control
+var hud_hotbar: Hotbar
 
 var selected_tile: int = Constants.T_GRASS
 var hover_cell: Vector3i = Vector3i(-9999, -9999, -9999)
@@ -627,6 +628,19 @@ func _toggle_debug_menu() -> void:
 	if _debug_menu.is_open:
 		_debug_menu.close()
 	else:
+		# Add day/night/weather options if not present
+		if has_node("/root/DayNight"):
+			var dn = get_node("/root/DayNight")
+			_debug_menu.add_option("Time: Dawn", func(): dn.skip_to(18.8))
+			_debug_menu.add_option("Time: Noon", func(): dn.skip_to(4.0))
+			_debug_menu.add_option("Time: Dusk", func(): dn.skip_to(9.0))
+			_debug_menu.add_option("Time: Midnight", func(): dn.skip_to(14.0))
+		if has_node("/root/Weather"):
+			var w = get_node("/root/Weather")
+			_debug_menu.add_option("Weather: Clear", func(): if w.has_method("set_weather"): w.set_weather("clear"))
+			_debug_menu.add_option("Weather: Rain", func(): if w.has_method("set_weather"): w.set_weather("rain"))
+			_debug_menu.add_option("Weather: Snow", func(): if w.has_method("set_weather"): w.set_weather("snow"))
+			_debug_menu.add_option("Weather: Thunderstorm", func(): if w.has_method("set_weather"): w.set_weather("storm"))
 		_debug_menu.open()
 
 

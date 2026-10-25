@@ -26,7 +26,7 @@ const SIZES := {
 	"massive": 24000,
 }
 const SIZE_ORDER: Array[String] = ["small", "medium", "large", "massive"]
-const DEFAULT_SIZE := "medium"
+const DEFAULT_SIZE := "small"
 
 # --- Surface shape (pass heightmap) ---
 # Shape is not depth, so these keep the spec's tile values.
@@ -87,11 +87,11 @@ const STONEBEDS_SPLIT_BLEND := 30
 # --- Background walls (pass p41_walls, task 44c) ---
 # Tiles below the surface line where no wall is placed, so sunlight still leaks
 # into the topsoil and a freshly dug hole is not instantly dark.
-const WALL_TOP_GAP := 2
+const WALL_TOP_GAP := 1
 # An air cell gets a wall only if rock is this close on BOTH sides: a narrow
 # carved tunnel reads as "rock was removed here"; a wide cavern stays open.
 # Horizontal-only enclosure (a floor-only test would smear every cavern floor).
-const WALL_ENCLOSE_RADIUS := 4
+const WALL_ENCLOSE_RADIUS := 6			# larger radius = more walls underground, darker cave openings from surface
 # Nothing below this gets a wall; bedrock is never dug.
 const WALL_FLOOR_Z := BEDROCK_TOP + 1
 
@@ -111,7 +111,7 @@ const SAFE_ZONE_DEPTH := 40
 const CARVE_FLOOR_Z := 8			# nothing carves into the bottom 8 rows (bedrock + margin)
 
 # Worms (Terraria's TileRunner): ~1 per WORM_AREA tiles^2 of underground.
-const WORM_AREA := 14000.0			# fewer but longer worms than the spec's 7,000 (same open volume, longer tunnels)
+const WORM_AREA := 22000.0			# fewer but longer worms than the spec's 7,000 (same open volume, longer tunnels)
 const WORM_LENGTH_MIN := 140		# path length in tiles
 const WORM_LENGTH_MAX := 460
 const WORM_BRANCH_CHANCE := 0.012	# per step: a side tunnel splits off
@@ -165,11 +165,11 @@ const RAVINE_SPAWN_GUARD := 300
 # Big rooms per layer: [count per 1,000 columns, half width min, max,
 # roof height min, max, floor depth share of roof]. Heights are tiles.
 const ROOMS := {
-	"chamber": {"layer": LAYER_STONEBEDS, "per_1000": 3.5, "half_w": Vector2i(40, 90), "roof": Vector2i(10, 22), "floor": 0.5, "cat": 3},
-	"geode": {"layer": LAYER_CRYSTAL, "per_1000": 1.8, "half_w": Vector2i(60, 170), "roof": Vector2i(20, 55), "floor": 0.8, "cat": 3},
-	"fungal_cavern": {"layer": LAYER_FUNGAL, "per_1000": 1.0, "half_w": Vector2i(150, 350), "roof": Vector2i(40, 100), "floor": 0.45, "cat": 4},
-	"ash_hall": {"layer": LAYER_ASH, "per_1000": 0.5, "half_w": Vector2i(300, 700), "roof": Vector2i(32, 62), "floor": 0.4, "cat": 4},
-	"void": {"layer": LAYER_MOUTH, "per_1000": 1.2, "half_w": Vector2i(20, 80), "roof": Vector2i(20, 80), "floor": 1.0, "cat": 4},
+	"chamber": {"layer": LAYER_STONEBEDS, "per_1000": 2.0, "half_w": Vector2i(40, 90), "roof": Vector2i(10, 22), "floor": 0.5, "cat": 3},
+	"geode": {"layer": LAYER_CRYSTAL, "per_1000": 1.0, "half_w": Vector2i(60, 170), "roof": Vector2i(20, 55), "floor": 0.8, "cat": 3},
+	"fungal_cavern": {"layer": LAYER_FUNGAL, "per_1000": 0.6, "half_w": Vector2i(150, 350), "roof": Vector2i(40, 100), "floor": 0.45, "cat": 4},
+	"ash_hall": {"layer": LAYER_ASH, "per_1000": 0.3, "half_w": Vector2i(300, 700), "roof": Vector2i(32, 62), "floor": 0.4, "cat": 4},
+	"void": {"layer": LAYER_MOUTH, "per_1000": 0.8, "half_w": Vector2i(20, 80), "roof": Vector2i(20, 80), "floor": 1.0, "cat": 4},
 }
 const ROOM_RIM_NOISE := 0.22		# jagged roof/floor, as a share of the height
 const ROOM_LAYER_MARGIN := 25		# rooms keep this far inside their layer

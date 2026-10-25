@@ -24,7 +24,7 @@
    "plural": "Humans",
    "home": "The nine cities",
    "home_short": "Surface",
-   "tagline": "The ones who chose to go down.",
+   "tagline": "The ones who chose \nto go down",
    "lore_short": "The surface folk of the nine cities, the ones who never went down. Curious, adaptable, unremarkable — and that is their strength.",
    "lore": [
     "The surface folk of the nine cities, the ones who never went down. Curious, adaptable, unremarkable — and that is their strength. When the Wells opened, humans were the ones who chose to go down. They have no inherited memory of the Silence, only the hunger to know what happened to their ancestors.",
@@ -160,7 +160,7 @@
    "plural": "Hollin",
    "home": "Stonebeds",
    "home_short": "Stonebeds",
-   "tagline": "The mountain does not flinch.",
+   "tagline": "The mountain does \nnot flinch",
    "lore_short": "The quarry expedition, sealed in the Stonebeds. Stone dust settled into their skin; they feel the grain of rock like a pulse.",
    "lore": [
     "The quarry expedition, sealed in the Stonebeds when the Wells closed. Two hundred years of stone dust settled into their skin. They feel the grain of rock like a pulse — they know where a fault line is before they touch it. Slow, patient, unbreakable. They sing in low notes that carry through stone.",
@@ -485,7 +485,7 @@
    "plural": "Vessari",
    "home": "Crystal Caverns",
    "home_short": "Crystal Caverns",
-   "tagline": "The song never ended.",
+   "tagline": "The song never \nended",
    "lore_short": "The singers' expedition. When the Silence fell their voices froze into the crystal, and the crystal grew back into them.",
    "lore": [
     "The singers' expedition. When the Silence fell, their voices froze into the crystal around them, and the crystal grew back into their bodies. They are beautiful, brittle, and always humming a note that never ends. They remember everything — every song, every name, every death. They do not remember why they went down.",
@@ -797,7 +797,7 @@
    "plural": "Murrow",
    "home": "Fungal Deeps",
    "home_short": "Fungal Deeps",
-   "tagline": "Everything grows in the dark.",
+   "tagline": "Everything grows \nin the dark",
    "lore_short": "The garden expedition survived by eating what grew in the Deeps, and it grew into them.",
    "lore": [
     "The garden expedition survived by eating what grew in the Deeps, and it grew into them. They are soft, kind, and poisonous under the skin. They out-heal wounds that should kill them. They have forgotten what silence sounds like. They have not forgotten hunger.",
@@ -1115,7 +1115,7 @@
    "plural": "Cindrel",
    "home": "Ash Halls",
    "home_short": "Ash Halls",
-   "tagline": "The forge still burns.",
+   "tagline": "The forge still burns",
    "lore_short": "The forge expedition went deepest before the Silence. Ember-hot blood under basalt skin.",
    "lore": [
     "The forge expedition went deepest before the Silence. They stoked the Wells' fires and stayed to keep them burning. Ember-blood runs under basalt skin. They are hot-tempered, generous, and afraid of nothing except water. They will not go near the ocean.",

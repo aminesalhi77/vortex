@@ -65,7 +65,7 @@ func _worms(grid: WorldGrid, topsoil: bool) -> Array:
 	density.fractal_octaves = 2
 	# Draw extra candidates and keep each with the local density, so the
 	# average count stays n while caves bunch into regions.
-	var candidates := int(float(n) / 0.55)
+	var candidates := int(float(n) / 0.75)
 	for i in candidates:
 		var r := _rng(group, i)
 		var x := r.randi_range(grid.min_x + 10, grid.max_x - 10)
