@@ -25,6 +25,11 @@ var _options: VBoxContainer
 var _options_scroll: ScrollContainer
 var _give_section: VBoxContainer
 var _give_edit: LineEdit
+var _browser_category: VBoxContainer
+var _browser_list: VBoxContainer
+var _browser_list_scroll: ScrollContainer
+var _browser_list_title: Label
+var _current_category: String = ""
 
 
 func setup(player_ref: VortexPlayer) -> void:
@@ -132,6 +137,8 @@ func _build() -> void:
 	_give_section = _build_give_section()
 	column.add_child(_give_section)
 
+	_build_item_browser(column)
+
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(spacer)
@@ -190,3 +197,120 @@ func _give_item(id: String) -> void:
 		return
 	player.inventory.add_item(item_id, 1)
 	print("[Debug] gave 1 %s" % item_id)
+
+
+func _build_item_browser(column: VBoxContainer) -> void:
+	_browser_category = VBoxContainer.new()
+	_browser_category.add_theme_constant_override("separation", 6)
+	_browser_category.visible = false
+	
+	var cat_label := UITheme.make_label("Select Category", 16, UITheme.GOLD_LIGHT)
+	_browser_category.add_child(cat_label)
+	
+	var categories := ["All", "weapon", "armor", "tool", "block", "material", "mount", "consumable", "food", "potion"]
+	for cat in categories:
+		var btn := Button.new()
+		btn.text = cat.capitalize()
+		btn.custom_minimum_size = Vector2(0, 30)
+		btn.pressed.connect(_show_category_items.bind(cat))
+		_browser_category.add_child(btn)
+	
+	column.add_child(_browser_category)
+	
+	_browser_list = VBoxContainer.new()
+	_browser_list.add_theme_constant_override("separation", 6)
+	_browser_list.visible = false
+	
+	var list_header := HBoxContainer.new()
+	var back_btn := Button.new()
+	back_btn.text = "< Back"
+	back_btn.pressed.connect(func(): _browser_list.visible = false; _browser_category.visible = true)
+	list_header.add_child(back_btn)
+	_browser_list_title = UITheme.make_label("", 16, UITheme.GOLD_LIGHT)
+	_browser_list_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_browser_list_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	list_header.add_child(_browser_list_title)
+	_browser_list.add_child(list_header)
+	
+	_browser_list_scroll = ScrollContainer.new()
+	_browser_list_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_browser_list_scroll.custom_minimum_size = Vector2(0, 250)
+	_browser_list.add_child(_browser_list_scroll)
+	
+	var items_vbox := VBoxContainer.new()
+	items_vbox.name = "ItemsVBox"
+	items_vbox.add_theme_constant_override("separation", 2)
+	_browser_list_scroll.add_child(items_vbox)
+	
+	column.add_child(_browser_list)
+
+
+func show_browse_items() -> void:
+	_give_section.visible = false
+	_browser_list.visible = false
+	_browser_category.visible = not _browser_category.visible
+
+
+func _show_category_items(category: String) -> void:
+	_current_category = category
+	_browser_category.visible = false
+	_browser_list.visible = true
+	_browser_list_title.text = category.capitalize() + " Items"
+	
+	var items_vbox: VBoxContainer = _browser_list_scroll.get_node("ItemsVBox")
+	# Clear existing
+	for child in items_vbox.get_children():
+		child.queue_free()
+	
+	ItemRegistry._ensure_loaded()
+	var items_dict = ItemRegistry._items
+	if items_dict == null:
+		items_dict = {}
+	
+	var keys = items_dict.keys()
+	keys.sort()
+	
+	for id in keys:
+		var def = items_dict[id]
+		if def == null:
+			continue
+		var cat = str(def.category) if "category" in def else ""
+		if category != "All" and cat != category:
+			continue
+		if str(def.id).is_empty():
+			continue
+		var btn := Button.new()
+		btn.custom_minimum_size = Vector2(0, 40)
+		var hbox := HBoxContainer.new()
+		btn.add_child(hbox)
+		
+		var icon_rect := TextureRect.new()
+		icon_rect.custom_minimum_size = Vector2(32, 32)
+		icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		var icon_tex = ItemRegistry.icon(def.id)
+		if icon_tex != null:
+			icon_rect.texture = icon_tex
+		hbox.add_child(icon_rect)
+		
+		var label := Label.new()
+		label.text = "  %s (%s)" % [def.item_name, def.id]
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		hbox.add_child(label)
+		
+		btn.pressed.connect(_give_item_debug.bind(def.id))
+		items_vbox.add_child(btn)
+
+
+func _give_item_debug(id: String) -> void:
+	var item_id: String = id.strip_edges()
+	if item_id.is_empty() or player == null:
+		return
+	var def = ItemRegistry.get_item(item_id)
+	if def == null:
+		print("[Debug] unknown item id: %s" % item_id)
+		return
+	var count: int = 99
+	if def.category != "block":
+		count = 1
+	player.inventory.add_item(item_id, count)
+	print("[Debug] gave %d %s" % [count, item_id])

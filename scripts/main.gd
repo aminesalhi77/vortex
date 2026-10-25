@@ -618,42 +618,38 @@ func _toggle_debug_menu() -> void:
 		add_child(_debug_menu)
 		_debug_menu.setup(player)
 		_debug_menu.add_option("Give 10 next weapons", give_next_weapons.bind(10))
-		_debug_menu.add_option("Give item...", _debug_menu.show_give_section)
+		_debug_menu.add_option("Browse Items...", _debug_menu.show_browse_items)
 		_debug_menu.add_option("Toggle god mode", _debug_toggle_god_mode)
 		_debug_menu.add_option("Toggle ghost mode", _debug_toggle_ghost_mode)
 		_debug_menu.add_option("Teleport to spawn", _debug_teleport_to_spawn)
 		_debug_menu.add_option("Full heal", _debug_full_heal)
 		_debug_menu.add_option("Print player state", _debug_print_state)
-	_debug_menu.add_option("Renown +500", _debug_renown_add.bind(500.0))
-	_debug_menu.add_option("Renown: defeat the next gate boss", _debug_renown_gate)
-	# Task 14: bosses.
-	_debug_menu.add_option("Boss: summon next (cycles all 16)", _debug_summon_next_boss)
-	_debug_menu.add_option("Boss: kill the current boss", _debug_kill_boss)
-	_debug_menu.add_option("Boss: mark all beaten (wake every ore)", Bosses.debug_defeat_all)
-	_debug_menu.add_option("Boss: give all summon items + altar", _debug_give_boss_items)
-	_debug_menu.add_option("Game Speed: x1", _debug_set_speed.bind(1.0))
-	_debug_menu.add_option("Game Speed: x2", _debug_set_speed.bind(2.0))
-	_debug_menu.add_option("Game Speed: x10", _debug_set_speed.bind(10.0))
-	_debug_menu.add_option("Game Speed: x100", _debug_set_speed.bind(100.0))
-	# The tree is paused while the menu is open, so main.gd only ever receives
-	# the * key with the menu closed; the toggle branch is kept for symmetry.
-	if _debug_menu.is_open:
-		_debug_menu.close()
-	else:
-		# Add day/night/weather options if not present
-		if has_node("/root/DayNight"):
-			var dn = get_node("/root/DayNight")
+		_debug_menu.add_option("Renown +500", _debug_renown_add.bind(500.0))
+		_debug_menu.add_option("Renown: defeat the next gate boss", _debug_renown_gate)
+		_debug_menu.add_option("Boss: summon next (cycles all 16)", _debug_summon_next_boss)
+		_debug_menu.add_option("Boss: kill the current boss", _debug_kill_boss)
+		_debug_menu.add_option("Boss: mark all beaten (wake every ore)", Bosses.debug_defeat_all)
+		_debug_menu.add_option("Boss: give all summon items + altar", _debug_give_boss_items)
+		_debug_menu.add_option("Game Speed: x1", _debug_set_speed.bind(1.0))
+		_debug_menu.add_option("Game Speed: x2", _debug_set_speed.bind(2.0))
+		_debug_menu.add_option("Game Speed: x10", _debug_set_speed.bind(10.0))
+		_debug_menu.add_option("Game Speed: x100", _debug_set_speed.bind(100.0))
+		var dn: Node = get_node_or_null("/root/DayNight")
+		var w: Node = get_node_or_null("/root/Weather")
+		if dn != null:
 			_debug_menu.add_option("Time: Dawn", func(): dn.skip_to(18.8))
 			_debug_menu.add_option("Time: Noon", func(): dn.skip_to(4.0))
 			_debug_menu.add_option("Time: Dusk", func(): dn.skip_to(9.0))
 			_debug_menu.add_option("Time: Midnight", func(): dn.skip_to(14.0))
-		if has_node("/root/Weather"):
-			var w = get_node("/root/Weather")
+		if w != null:
 			_debug_menu.add_option("Weather: Clear", func(): if w.has_method("set_weather"): w.set_weather("clear"))
 			_debug_menu.add_option("Weather: Rain", func(): if w.has_method("set_weather"): w.set_weather("rain"))
 			_debug_menu.add_option("Weather: Snow", func(): if w.has_method("set_weather"): w.set_weather("snow"))
 			_debug_menu.add_option("Weather: Thunderstorm", func(): if w.has_method("set_weather"): w.set_weather("storm"))
-		_debug_menu.open()
+	if _debug_menu.is_open:
+		_debug_menu.close()
+		return
+	_debug_menu.open()
 
 
 # The flag lives as meta on the player so the damage pipeline (task 11A) can
