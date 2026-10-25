@@ -33,19 +33,24 @@ func _build_drawer() -> void:
 	add_child(_drawer)
 
 func _process(_delta: float) -> void:
+	# hide underground
+	if Combat and Combat.has_method("player_combat") and Combat.player_combat and Combat.player_combat.has_method("is_underground"):
+		visible = not Combat.player_combat.is_underground()
+	else:
+		visible = true
+	
 	if _stars_mat and DayNight:
 		var s = DayNight.sample()
 		var stars_a = float(s.get("stars", 0.0))
 		_stars_mat.set_shader_parameter("alpha", stars_a)
 		# get seed safely
 		var seedv = 12345.0
-		if Combat and Combat.world:
+		if Combat and Combat.world and "world_seed" in Combat.world:
+			seedv = float(Combat.world.world_seed)
+		elif Combat and Combat.world and "seed" in Combat.world:
 			seedv = float(Combat.world.seed)
 		elif GameSession and GameSession.has_method("get_seed"):
 			seedv = float(GameSession.get_seed())
-		elif Bosses:
-			# try to get seed another way
-			pass
 		_stars_mat.set_shader_parameter("seed", seedv)
 		var vp = get_viewport()
 		if vp:

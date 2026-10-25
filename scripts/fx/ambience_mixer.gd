@@ -26,7 +26,7 @@ func _fade(name: String, on: bool) -> void:
 		target_linear = 1.0
 	else:
 		target_linear = 0.0
-	target_linear = clamp(target_linear, 0.0, 1.0)
+	target_linear = clamp(target_linear, 0.0001, 1.0)
 	var target_db := linear_to_db(target_linear)
 	p.volume_db = lerpf(p.volume_db, target_db, 0.05)
 	if on and not p.playing:
