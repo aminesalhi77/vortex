@@ -144,6 +144,149 @@
       "icon": "res://assets/items/gnasher_collar.png",
       "icon_color": "#1e1824",
       "source": "mounts"
+    },
+    {
+      "id": "cloud_slime_jar",
+      "name": "Cloud Slime",
+      "category": "mount",
+      "desc": "Summons the Cloud Slime: bounces everywhere, rains on every landing, glows soft blue.",
+      "stack_size": 1,
+      "tier": 1,
+      "icon": "res://assets/items/cloud_slime_jar.png",
+      "icon_color": "#7cc4f4",
+      "source": "mounts"
+    },
+    {
+      "id": "barrow_snail_shell",
+      "name": "Barrow Snail",
+      "category": "mount",
+      "desc": "Summons the Barrow Snail: slow, sturdy, leaves a silver trail. Hold Down to hide in its shell.",
+      "stack_size": 1,
+      "tier": 1,
+      "icon": "res://assets/items/barrow_snail_shell.png",
+      "icon_color": "#c7b28c",
+      "source": "mounts"
+    },
+    {
+      "id": "rime_wolf_fang",
+      "name": "Rime Wolf",
+      "category": "mount",
+      "desc": "Summons the Rime Wolf: two quick dashes, frozen footprints.",
+      "stack_size": 1,
+      "tier": 3,
+      "icon": "res://assets/items/rime_wolf_fang.png",
+      "icon_color": "#dfe9f2",
+      "source": "mounts"
+    },
+    {
+      "id": "brass_walker_key",
+      "name": "Brass Walker",
+      "category": "mount",
+      "desc": "Summons the Brass Walker: steam on every step, shrugs off knockback.",
+      "stack_size": 1,
+      "tier": 3,
+      "icon": "res://assets/items/brass_walker_key.png",
+      "icon_color": "#c8963a",
+      "source": "mounts"
+    },
+    {
+      "id": "tumble_rock_stone",
+      "name": "Tumble Rock",
+      "category": "mount",
+      "desc": "Summons the Tumble Rock: slow to start, hard to stop, flattens what it hits.",
+      "stack_size": 1,
+      "tier": 3,
+      "icon": "res://assets/items/tumble_rock_stone.png",
+      "icon_color": "#8e877b",
+      "source": "mounts"
+    },
+    {
+      "id": "obsidian_beetle_carapace",
+      "name": "Obsidian Beetle",
+      "category": "mount",
+      "desc": "Summons the Obsidian Beetle: its shell takes the first two hits.",
+      "stack_size": 1,
+      "tier": 4,
+      "icon": "res://assets/items/obsidian_beetle_carapace.png",
+      "icon_color": "#2a2436",
+      "source": "mounts"
+    },
+    {
+      "id": "living_book_tome",
+      "name": "Living Book",
+      "category": "mount",
+      "desc": "Summons the Living Book: hovers up to 4 tiles high, shedding pages.",
+      "stack_size": 1,
+      "tier": 4,
+      "icon": "res://assets/items/living_book_tome.png",
+      "icon_color": "#7a2a2a",
+      "source": "mounts"
+    },
+    {
+      "id": "spore_strider_cap",
+      "name": "Spore Strider",
+      "category": "mount",
+      "desc": "Summons the Spore Strider: drifts up to 6 tiles high, raining glowing spores.",
+      "stack_size": 1,
+      "tier": 6,
+      "icon": "res://assets/items/spore_strider_cap.png",
+      "icon_color": "#d8d0e8",
+      "source": "mounts"
+    },
+    {
+      "id": "crystal_bat_bell",
+      "name": "Crystal Bat",
+      "category": "mount",
+      "desc": "Summons the Crystal Bat: free flight, chiming wings, falling shards.",
+      "stack_size": 1,
+      "tier": 6,
+      "icon": "res://assets/items/crystal_bat_bell.png",
+      "icon_color": "#6a4a7a",
+      "source": "mounts"
+    },
+    {
+      "id": "fire_horse_bridle",
+      "name": "Skeleton Fire Horse",
+      "category": "mount",
+      "desc": "Summons the Skeleton Fire Horse: a blazing gallop that leaves the ground burning behind it.",
+      "stack_size": 1,
+      "tier": 7,
+      "icon": "res://assets/items/fire_horse_bridle.png",
+      "icon_color": "#e8e0cc",
+      "source": "mounts"
+    },
+    {
+      "id": "flying_broom",
+      "name": "Flying Broom",
+      "category": "mount",
+      "desc": "Summons the Flying Broom: fast free flight trailing sparks.",
+      "stack_size": 1,
+      "tier": 7,
+      "icon": "res://assets/items/flying_broom.png",
+      "icon_color": "#c8b8a0",
+      "source": "mounts"
+    },
+    {
+      "id": "void_skiff_compass",
+      "name": "Void Skiff",
+      "category": "mount",
+      "desc": "Summons the Void Skiff: hovers dead still up to 12 tiles high; nothing knocks it aside.",
+      "stack_size": 1,
+      "tier": 9,
+      "icon": "res://assets/items/void_skiff_compass.png",
+      "icon_color": "#1e1828",
+      "source": "mounts"
+    },
+    {
+      "id": "gnasher_collar",
+      "name": "Gnasher",
+      "category": "mount",
+      "desc": "Summons the Gnasher: three biting dashes that tear through enemies.",
+      "stack_size": 1,
+      "tier": 9,
+      "icon": "res://assets/items/gnasher_collar.png",
+      "icon_color": "#1e1824",
+      "source": "mounts"
     }
   ],
   "_comment": "Append these 13 records to the END of data/items_catalog.json \"items\" (never reorder)."

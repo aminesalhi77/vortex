@@ -302,6 +302,309 @@
       ],
       "station": "sigil_forge",
       "unlocked_by_default": false
+    },
+    {
+      "id": "mount_ridgeback_saddle",
+      "output": {
+        "item_id": "ridgeback_saddle",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item_id": "wood",
+          "count": 20
+        },
+        {
+          "item_id": "bone",
+          "count": 6
+        },
+        {
+          "item_id": "copper_bar",
+          "count": 4
+        }
+      ],
+      "station": "workbench",
+      "unlocked_by_default": false
+    },
+    {
+      "id": "mount_frost_elk_saddle",
+      "output": {
+        "item_id": "frost_elk_saddle",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item_id": "wood",
+          "count": 16
+        },
+        {
+          "item_id": "ice",
+          "count": 10
+        },
+        {
+          "item_id": "bone",
+          "count": 4
+        }
+      ],
+      "station": "workbench",
+      "unlocked_by_default": false
+    },
+    {
+      "id": "mount_cloud_slime_jar",
+      "output": {
+        "item_id": "cloud_slime_jar",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item_id": "gel",
+          "count": 40
+        },
+        {
+          "item_id": "glass",
+          "count": 4
+        }
+      ],
+      "station": "workbench",
+      "unlocked_by_default": false
+    },
+    {
+      "id": "mount_war_ram_horn",
+      "output": {
+        "item_id": "war_ram_horn",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item_id": "iron_bar",
+          "count": 10
+        },
+        {
+          "item_id": "bone",
+          "count": 8
+        },
+        {
+          "item_id": "wood",
+          "count": 10
+        }
+      ],
+      "station": "anvil",
+      "unlocked_by_default": false
+    },
+    {
+      "id": "mount_brass_walker_key",
+      "output": {
+        "item_id": "brass_walker_key",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item_id": "copper_bar",
+          "count": 12
+        },
+        {
+          "item_id": "iron_bar",
+          "count": 6
+        },
+        {
+          "item_id": "glass",
+          "count": 2
+        },
+        {
+          "item_id": "coal",
+          "count": 10
+        }
+      ],
+      "station": "anvil",
+      "unlocked_by_default": false
+    },
+    {
+      "id": "mount_obsidian_beetle_carapace",
+      "output": {
+        "item_id": "obsidian_beetle_carapace",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item_id": "obsidian",
+          "count": 20
+        },
+        {
+          "item_id": "iron_bar",
+          "count": 8
+        },
+        {
+          "item_id": "crystal_shard",
+          "count": 6
+        }
+      ],
+      "station": "anvil",
+      "unlocked_by_default": false
+    },
+    {
+      "id": "mount_living_book_tome",
+      "output": {
+        "item_id": "living_book_tome",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item_id": "planks",
+          "count": 20
+        },
+        {
+          "item_id": "crystal_shard",
+          "count": 8
+        },
+        {
+          "item_id": "glowing_quartz",
+          "count": 4
+        }
+      ],
+      "station": "alchemy_table",
+      "unlocked_by_default": false
+    },
+    {
+      "id": "mount_spore_beetle_horn",
+      "output": {
+        "item_id": "spore_beetle_horn",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item_id": "spore_block",
+          "count": 20
+        },
+        {
+          "item_id": "fungus_block",
+          "count": 10
+        },
+        {
+          "item_id": "gel",
+          "count": 15
+        }
+      ],
+      "station": "alchemy_table",
+      "unlocked_by_default": false
+    },
+    {
+      "id": "mount_spore_strider_cap",
+      "output": {
+        "item_id": "spore_strider_cap",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item_id": "glow_mushroom",
+          "count": 15
+        },
+        {
+          "item_id": "spore_block",
+          "count": 10
+        },
+        {
+          "item_id": "gel",
+          "count": 10
+        }
+      ],
+      "station": "alchemy_table",
+      "unlocked_by_default": false
+    },
+    {
+      "id": "mount_fire_horse_bridle",
+      "output": {
+        "item_id": "fire_horse_bridle",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item_id": "bone",
+          "count": 30
+        },
+        {
+          "item_id": "emberite_bar",
+          "count": 12
+        },
+        {
+          "item_id": "charcoal_heart",
+          "count": 1
+        }
+      ],
+      "station": "anvil",
+      "unlocked_by_default": false
+    },
+    {
+      "id": "mount_flying_broom",
+      "output": {
+        "item_id": "flying_broom",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item_id": "wood",
+          "count": 40
+        },
+        {
+          "item_id": "sunstone",
+          "count": 8
+        },
+        {
+          "item_id": "emberite_bar",
+          "count": 6
+        },
+        {
+          "item_id": "living_ember",
+          "count": 2
+        }
+      ],
+      "station": "alchemy_table",
+      "unlocked_by_default": false
+    },
+    {
+      "id": "mount_void_skiff_compass",
+      "output": {
+        "item_id": "void_skiff_compass",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item_id": "vortexium_bar",
+          "count": 12
+        },
+        {
+          "item_id": "void_crystal",
+          "count": 10
+        },
+        {
+          "item_id": "void_fragment",
+          "count": 2
+        }
+      ],
+      "station": "sigil_forge",
+      "unlocked_by_default": false
+    },
+    {
+      "id": "mount_gnasher_collar",
+      "output": {
+        "item_id": "gnasher_collar",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item_id": "vortexium_bar",
+          "count": 10
+        },
+        {
+          "item_id": "runestone_fragment",
+          "count": 2
+        },
+        {
+          "item_id": "bone",
+          "count": 30
+        }
+      ],
+      "station": "sigil_forge",
+      "unlocked_by_default": false
     }
   ],
   "_comment": "Append these 13 records to the END of data/recipes.json \"recipes\" as plain objects (not a nested list)."
