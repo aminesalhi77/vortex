@@ -170,6 +170,8 @@ func _build_renderer() -> void:
 	sky = SkyLayer.new()
 	sky.name = "SkyLayer"
 	add_child(sky)
+	add_child(SkyGradient.new())
+	add_child(CloudLayer.new())
 	# Add celestial layer for sun/moon/stars
 	var cel = CelestialLayer.new()
 	add_child(cel)

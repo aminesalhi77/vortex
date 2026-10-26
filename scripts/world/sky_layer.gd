@@ -10,46 +10,46 @@ const SURFACE_BUFFER_BLOCKS := 15
 const UNDERGROUND_TINT := Color(0.2, 0.2, 0.25)
 const BIOME_CHANGE_COOLDOWN_SEC := 1.0
 
-const PARALLAX := 0.1
+const PARALLAX := 0.15
 const BG_OVERSCAN := 1.6
 const FADE_SPEED := 2.5
 const CROSSFADE_TIME := 0.6
-const BG_CANVAS_LAYER := -100
+const BG_CANVAS_LAYER := -10
 
 # ALL keys MUST match the strings returned by WorldData.biome_id_at()
 const BIOME_FILES := {
-	"verdant": "biome_01_verdant_hills.jpeg",
-	"wildwood": "biome_02_forest.jpeg",
-	"dunes": "biome_03_desert.jpeg",
-	"frostreach": "biome_04_tundra.jpeg",
-	"mirefen": "biome_11_mirefen.jpeg",
-	"crag": "biome_12_crag.jpeg",
-	"the_mouth": "biome_10_mouth.jpeg",
-	"sky_islands": "biome_14_sky_islands.jpeg",
-	"space": "biome_15_space.jpeg",
-	"hollow_roots": "biome_16_hollow_roots.jpeg",
-	"buried_halls": "biome_17_buried_halls.jpeg",
-	"rime_caverns": "biome_18_rime_caverns.jpeg",
-	"drowned_hollows": "biome_19_drowned_hollows.jpeg",
-	"granite_deeps": "biome_20_granite_deeps.jpeg",
-	"tidecaves": "biome_21_tidecaves.jpeg",
-	"old_mines": "biome_22_old_mines.jpeg",
-	"silkveil_nests": "biome_23_silkveil_nests.jpeg",
-	"bone_pits": "biome_24_bone_pits.jpeg",
-	"echo_chasms": "biome_25_echo_chasms.jpeg",
-	"amethyst_deeps": "biome_26_amethyst_deeps.jpeg",
-	"prism_lakes": "biome_27_prism_lakes.jpeg",
-	"singing_hollows": "biome_28_singing_hollows.jpeg",
-	"glowcap_forest": "biome_29_glowcap_forest.jpeg",
-	"rot_marsh": "biome_30_rot_marsh.jpeg",
-	"chitin_hive": "biome_31_chitin_hive.jpeg",
-	"basalt_colonnade": "biome_32_basalt_colonnade.jpeg",
-	"magma_sea": "biome_33_magma_sea.jpeg",
-	"charred_forest": "biome_34_charred_forest.jpeg",
-	"forge_ruins": "biome_35_forge_ruins.jpeg",
-	"obsidian_spires": "biome_36_obsidian_spires.jpeg",
-	"impossible_gardens": "biome_37_impossible_gardens.jpeg",
-	"void_reefs": "biome_38_void_reefs.jpeg"
+	"verdant": "biome_01_verdant_hills.png",
+	"wildwood": "biome_02_forest.png",
+	"dunes": "biome_03_desert.png",
+	"frostreach": "biome_04_tundra.png",
+	"mirefen": "biome_11_mirefen.png",
+	"crag": "biome_12_crag.png",
+	"the_mouth": "biome_10_mouth.png",
+	"sky_islands": "biome_14_sky_islands.png",
+	"space": "biome_15_space.png",
+	"hollow_roots": "biome_16_hollow_roots.png",
+	"buried_halls": "biome_17_buried_halls.png",
+	"rime_caverns": "biome_18_rime_caverns.png",
+	"drowned_hollows": "biome_19_drowned_hollows.png",
+	"granite_deeps": "biome_20_granite_deeps.png",
+	"tidecaves": "biome_21_tidecaves.png",
+	"old_mines": "biome_22_old_mines.png",
+	"silkveil_nests": "biome_23_silkveil_nests.png",
+	"bone_pits": "biome_24_bone_pits.png",
+	"echo_chasms": "biome_25_echo_chasms.png",
+	"amethyst_deeps": "biome_26_amethyst_deeps.png",
+	"prism_lakes": "biome_27_prism_lakes.png",
+	"singing_hollows": "biome_28_singing_hollows.png",
+	"glowcap_forest": "biome_29_glowcap_forest.png",
+	"rot_marsh": "biome_30_rot_marsh.png",
+	"chitin_hive": "biome_31_chitin_hive.png",
+	"basalt_colonnade": "biome_32_basalt_colonnade.png",
+	"magma_sea": "biome_33_magma_sea.png",
+	"charred_forest": "biome_34_charred_forest.png",
+	"forge_ruins": "biome_35_forge_ruins.png",
+	"obsidian_spires": "biome_36_obsidian_spires.png",
+	"impossible_gardens": "biome_37_impossible_gardens.png",
+	"void_reefs": "biome_38_void_reefs.png"
 }
 
 var _textures: Dictionary = {}
@@ -240,7 +240,7 @@ func _fit_rect(r: TextureRect, cam_x: float) -> void:
 		r.visible = false
 		return
 	var min_scale_x: float = (_width * BG_OVERSCAN) / ts.x
-	var scale: float = maxf(maxf(_width / ts.x, _height / ts.y), min_scale_x)
+	var scale: float = maxf(maxf(_width / ts.x, _height / ts.y), min_scale_x) * 1.15
 	var drawn: Vector2 = ts * scale
 	r.size = drawn
 	var runway: float = maxf(drawn.x - _width, 0.0)

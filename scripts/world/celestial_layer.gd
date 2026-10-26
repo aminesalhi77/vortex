@@ -7,7 +7,7 @@ var _drawer: Node2D
 var _moon_tex: Texture2D
 
 func _ready() -> void:
-	layer = -45
+	layer = -15
 	name = "Celestial"
 	_moon_tex = load("res://assets/sky/moon_phases.png") if ResourceLoader.exists("res://assets/sky/moon_phases.png") else null
 	_build_stars()
