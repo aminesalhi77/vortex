@@ -74,6 +74,8 @@ func _ready() -> void:
 	save_delete_requested.connect(_on_save_delete)
 	if not _buttons.is_empty():
 		_buttons[0].grab_focus()
+	if MusicManager != null:
+		MusicManager.play_stinger("menu_theme")
 
 
 func _build() -> void:

@@ -200,7 +200,7 @@ func step(p: Object, delta: float) -> void:
 	if on_footstep != null and l in ["walk", "run", "crawl", "climb"]:
 		if lf != _prev_footstep_frame:
 			_prev_footstep_frame = lf
-			on_footstep.call(l, lf)
+			on_footstep.call()
 	# ---- upper: locomotion, or the action pose
 	var u: String = l
 	var uf: int = lf

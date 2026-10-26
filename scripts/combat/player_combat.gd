@@ -140,7 +140,7 @@ func _on_hurt(_info: DamageInfo, _dealt: int) -> void:
 	if AudioManager != null:
 		var gender: String = "male"
 		var player_node: Node = _body()
-		if player_node != null and player_node.has("character"):
+		if player_node != null:
 			var char: Variant = player_node.get("character")
 			if char is Dictionary:
 				var app: Variant = char.get("appearance", {})
@@ -162,7 +162,7 @@ func _on_died(_info: DamageInfo) -> void:
 	Combat.player_died.emit()
 	if AudioManager != null:
 		var gender: String = "male"
-		if p != null and p.has("character"):
+		if p != null:
 			var char: Variant = p.get("character")
 			if char is Dictionary:
 				var app: Variant = char.get("appearance", {})

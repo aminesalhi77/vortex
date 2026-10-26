@@ -209,7 +209,7 @@ func _on_level_up(new_level: int) -> void:
 	l.position = Vector2(_bar_rect.end.x + 8.0, _bar_rect.position.y + 10.0)
 	_block.add_child(l)
 	_popups.append({"label": l, "amount": 0.0, "age": 0.0, "level": true})
-	_play(SFX_LEVEL)
+	# _play(SFX_LEVEL)  # Muted per user request
 
 
 func _on_rank_up(new_rank: int) -> void:
@@ -241,7 +241,7 @@ func _show_next_banner() -> void:
 	_banner.visible = true
 	_banner.modulate = Color(1, 1, 1, 0)
 	_banner_left = BANNER_TIME
-	_play(SFX_RANK)
+	# _play(SFX_RANK)  # Muted per user request
 	_play_stinger()
 
 
