@@ -51,6 +51,8 @@ var hover_overlay: HoverOverlay
 var mining: MiningController
 var particles: ParticleBurst
 var ore_sfx: OreSfx
+var audio_manager: AudioManager
+var music_manager: MusicManager
 var sky: SkyLayer
 var inventory_ui: Control
 var crafting_ui: Control
@@ -255,6 +257,9 @@ func _build_player() -> void:
 	player.zoom_changed.connect(_on_zoom_changed)
 	entities_root.add_child(player)
 	Combat.effects_root = entities_root
+	# Initial biome music
+	if music_manager != null:
+		music_manager.set_biome(player.current_biome)
 	player_combat = PlayerCombat.new()
 	player_combat.name = "PlayerCombat"
 	player_combat.respawn_point = player.position
@@ -284,6 +289,12 @@ func _build_player() -> void:
 	weapon_fx.setup(player_attack)
 	if ambience_mixer != null:
 		ambience_mixer.setup(player)
+	music_manager = MusicManager.new()
+	music_manager.name = "MusicManager"
+	add_child(music_manager)
+	# Start menu music (will be overridden by biome music when player spawns)
+	if music_manager != null:
+		music_manager.play_stinger("menu_theme")
 
 
 func _build_hover_overlay() -> void:
@@ -799,6 +810,12 @@ func _on_tile_broken(cell: Vector3i, tile: int) -> void:
 		)
 	if ore_sfx != null:
 		ore_sfx.play_break(tile, Constants.tile_rect(cell.x, cell.z).get_center())
+	if audio_manager != null:
+		var material := AudioManager.get_material_for_tile(tile)
+		if material != "":
+			var break_sfx := AudioManager.get_break_sfx(material)
+			if break_sfx != "":
+				audio_manager.play_sfx(break_sfx, Constants.tile_rect(cell.x, cell.z).get_center())
 	var item_id: String = ItemRegistry.item_for_tile(tile)
 	if not item_id.is_empty():
 		_spawn_drop(item_id, cell)
@@ -818,6 +835,8 @@ func _on_tree_felled(cell: Vector3i) -> void:
 	if particles != null:
 		particles.burst(Constants.tile_rect(cell.x, cell.z).get_center(), Color(0.45, 0.32, 0.20))
 	_spawn_drop(str(drop["item_id"]), cell, int(drop["count"]))
+	if audio_manager != null:
+		audio_manager.play_sfx("tree_fall", Constants.tile_rect(cell.x, cell.z).get_center())
 	var renown: Node = _renown()
 	if renown != null:
 		renown.call("on_tree_felled")
@@ -833,6 +852,8 @@ func _on_wall_broken(cell: Vector3i, wall: int) -> void:
 			Constants.tile_rect(cell.x, cell.z).get_center(),
 			Constants.side_color(wall),
 		)
+	if audio_manager != null:
+		audio_manager.play_sfx("break_stone", Constants.tile_rect(cell.x, cell.z).get_center())
 	if not item_id.is_empty():
 		_spawn_drop(item_id, cell)
 
@@ -876,16 +897,19 @@ func _place_at(cell: Vector3i) -> void:
 			if renown != null:
 				renown.call("on_tile_placed")
 		world_renderer.notify_tile_edited(cell)
-		# A placed block can bury a prop or become the new surface it stands on,
-		# so the cached placement has to be re-checked here too.
 		chunk_manager.notify_tile_changed(cell.x, cell.z)
+		if audio_manager != null:
+			var material := AudioManager.get_material_for_tile(tile)
+			if material != "":
+				var place_sfx := AudioManager.get_place_sfx(material)
+				if place_sfx != "":
+					audio_manager.play_sfx(place_sfx, Constants.tile_rect(cell.x, cell.z).get_center())
 
-
-# Right click with a wall item on the hotbar: writes behind the blocks.
-# Rules mirror the block path: in reach, wall cell empty, the front cell open
-# (walls go up behind open space, not inside solid blocks), and an existing
-# wall neighbour so rooms grow from rooms. The front cell may be inside the
-# player: walls are backdrop, never solid.
+	# Right click with a wall item on the hotbar: writes behind the blocks.
+	# Rules mirror the block path: in reach, wall cell empty, the front cell open
+	# (walls go up behind open space, not inside solid blocks), and an existing
+	# wall neighbour so rooms grow from rooms. The front cell may be inside the
+	# player: walls are backdrop, never solid.
 func _place_wall_at(cell: Vector3i, item_id: String) -> void:
 	var wall: int = _hotbar_wall() if CREATIVE_MODE else ItemRegistry.wall_for_item(item_id)
 	if wall == Constants.WALL_NONE:
@@ -1316,6 +1340,8 @@ func _on_drop_requested(item_id: String) -> void:
 	# The drop leaves at the player's own column and level, not under the cursor.
 	var cell := Vector3i(int(floor(tp.x)), 0, player.current_z)
 	_spawn_drop(item_id, cell)
+	if AudioManager != null:
+		AudioManager.play_sfx_2d("item_drop")
 
 
 # A stack thrown out of the inventory sheet. It lands at the player's feet and
@@ -1326,6 +1352,8 @@ func _on_inventory_item_dropped(item_id: String, count: int) -> void:
 	var item: Node2D = _spawn_drop(item_id, cell, count)
 	if item != null:
 		item.set("toss_velocity", Vector2(randf_range(-TOSS_SPREAD, TOSS_SPREAD), 0.0))
+	if AudioManager != null:
+		AudioManager.play_sfx_2d("item_drop")
 
 
 func _on_zoom_changed() -> void:

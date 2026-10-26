@@ -50,6 +50,8 @@ var upper_frame: int = 0
 var eyes: String = ""
 var mouth: String = ""
 var sway: String = "rest"
+var on_footstep: Callable = func(): pass
+var _prev_footstep_frame: int = -1
 
 var idle_fps: float = 4.0
 var reaction_delay: float = 0.0
@@ -194,6 +196,11 @@ func step(p: Object, delta: float) -> void:
 	_anim_t += delta
 	if not dead:
 		_die_t = 0.0
+	# Footstep callback on frame change for locomotion animations
+	if on_footstep != null and l in ["walk", "run", "crawl", "climb"]:
+		if lf != _prev_footstep_frame:
+			_prev_footstep_frame = lf
+			on_footstep.call(l, lf)
 	# ---- upper: locomotion, or the action pose
 	var u: String = l
 	var uf: int = lf

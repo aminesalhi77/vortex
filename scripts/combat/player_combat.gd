@@ -137,6 +137,17 @@ func _blink() -> void:
 func _on_hurt(_info: DamageInfo, _dealt: int) -> void:
 	_regen_delay = REGEN_DELAY
 	_regen_acc = 0.0
+	if AudioManager != null:
+		var gender: String = "male"
+		var player_node: Node = _body()
+		if player_node != null and player_node.has("character"):
+			var char: Variant = player_node.get("character")
+			if char is Dictionary:
+				var app: Variant = char.get("appearance", {})
+				if app is Dictionary:
+					gender = str(app.get("gender", "male"))
+		var hurt_sfx: String = "hurt_female" if gender == "female" else "hurt_male"
+		AudioManager.play_sfx_2d(hurt_sfx)
 
 
 func _on_died(_info: DamageInfo) -> void:
@@ -149,6 +160,18 @@ func _on_died(_info: DamageInfo) -> void:
 	for m in get_tree().get_nodes_in_group("minions"):
 		m.queue_free()
 	Combat.player_died.emit()
+	if AudioManager != null:
+		var gender: String = "male"
+		if p != null and p.has("character"):
+			var char: Variant = p.get("character")
+			if char is Dictionary:
+				var app: Variant = char.get("appearance", {})
+				if app is Dictionary:
+					gender = str(app.get("gender", "male"))
+		var death_sfx: String = "death_female" if gender == "female" else "death_male"
+		AudioManager.play_sfx_2d(death_sfx)
+	if MusicManager != null:
+		MusicManager.play_stinger("death")
 
 
 func _tick_respawn(delta: float) -> void:

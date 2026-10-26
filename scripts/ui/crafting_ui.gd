@@ -325,9 +325,14 @@ func _on_craft_pressed() -> void:
 		made += 1
 	if made > 0:
 		print("[Vortex] crafted %s x%d" % [_selected_recipe.id, made])
+		if AudioManager != null:
+			AudioManager.play_sfx_2d("craft_success")
 		var renown: Node = get_node_or_null("/root/Renown")
 		if renown != null:
 			renown.call("on_crafted", _selected_recipe.id)
+	else:
+		if AudioManager != null:
+			AudioManager.play_sfx_2d("craft_fail")
 	_rebuild_list()
 	_refresh_detail()
 
@@ -338,6 +343,8 @@ func _on_station_pressed(station: String) -> void:
 	_update_station_buttons()
 	_rebuild_list()
 	_refresh_detail()
+	if AudioManager != null:
+		AudioManager.play_sfx_2d("ui_tab")
 
 
 # text_changed carries the new text; the filter reads the field directly.

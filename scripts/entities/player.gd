@@ -150,6 +150,7 @@ var _on_floor: bool = false
 var _step_offset: float = 0.0
 var _sprite_base_y: float = 0.0
 var _shadow_base_y: float = 0.0
+var _fall_peak_y: float = 0.0
 
 
 # ============================================================
@@ -436,6 +437,11 @@ func _vertical(delta: float) -> void:
 		if z > 3880:
 			grav_mult = 0.4
 	velocity.y = minf(velocity.y + GRAVITY * fall_k * grav_mult * delta, MAX_FALL * fall_k * grav_mult)
+	# Track fall peak for land sound
+	if not _on_floor:
+		_fall_peak_y = minf(_fall_peak_y, global_position.y)
+	else:
+		_fall_peak_y = global_position.y
 
 	if Input.is_action_just_pressed("jump"):
 		_jump_buffer = JUMP_BUFFER
@@ -450,6 +456,15 @@ func _vertical(delta: float) -> void:
 		_jump_buffer = 0.0
 		_coyote = 0.0
 		_on_floor = false
+		# Jump sound
+		if AudioManager != null:
+			var gender: String = "male"
+			if character != null and character.has("appearance"):
+				var app: Variant = character.get("appearance", {})
+				if app is Dictionary:
+					gender = str(app.get("gender", "male"))
+			var jump_sfx: String = "jump_female" if gender == "female" else "jump_male"
+			AudioManager.play_sfx_2d(jump_sfx)
 
 	# Releasing jump early cuts the rise, which is what makes the arc feel
 	# controllable rather than fixed.
@@ -596,6 +611,17 @@ func _resolve_axis_y(was_falling: bool) -> void:
 		# floating a full tile above the ground.
 		position.y = -float(z) * float(Constants.TILE_H) - FOOT_EPS
 		_on_floor = true
+		# Land sound
+		if AudioManager != null:
+			var fall_dist_tiles: float = (_fall_peak_y - global_position.y) / float(Constants.TILE_H)
+			var tile_x: int = floori(global_position.x / 16.0)
+			var tile_z: int = -floori(global_position.y / 16.0)
+			var tile: int = world.get_tile(tile_x, 0, tile_z) if world != null else Constants.T_AIR
+			var material: String = AudioManager.get_material_for_tile(tile)
+			var land_sfx: String = AudioManager.get_land_sfx(material, fall_dist_tiles)
+			if land_sfx != "":
+				AudioManager.play_sfx(land_sfx, global_position)
+		_fall_peak_y = global_position.y
 	elif velocity.y < 0.0:
 		# Ran into a ceiling. (This used to be `elif was_falling`, which is never
 		# true while rising, so the head was never snapped out of the tile.) The head stops just below the blocking tile's
@@ -679,6 +705,22 @@ func _apply_visual_offset() -> void:
 	# to stay under the feet rather than lag behind them.
 	sprite.position.y = _sprite_base_y + _step_offset
 	shadow.position.y = _shadow_base_y + _step_offset
+
+
+func _on_footstep(anim_name: String, frame: int) -> void:
+	if AudioManager == null:
+		return
+	# Get tile under feet
+	var tile_x: int = floori(global_position.x / 16.0)
+	var tile_z: int = -floori(global_position.y / 16.0)
+	var tile: int = world.get_tile(tile_x, 0, tile_z) if world != null else Constants.T_AIR
+	var material: String = AudioManager.get_material_for_tile(tile)
+	if material == "":
+		return
+	var step_sfx: String = AudioManager.get_step_sfx(material)
+	if step_sfx == "":
+		return
+	AudioManager.play_sfx(step_sfx, global_position)
 
 
 # The camera is a CHILD of the player, so it would inherit the player's
@@ -860,6 +902,7 @@ func _build() -> void:
 
 	sprite = Sprite2D.new()
 	anim = PlayerAnimation.new()
+	anim.on_footstep = _on_footstep.bind()
 	anim.update(0.0, facing, false)
 	sprite.texture = anim.texture()
 	_sprite_base_y = -float(SPRITE_SCRIPT.H) * 0.5

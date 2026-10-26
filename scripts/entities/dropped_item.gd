@@ -174,6 +174,8 @@ func _try_pickup() -> bool:
 		return false
 	var leftover: int = player.inventory.add_item(item_id, count)
 	if leftover <= 0:
+		if AudioManager != null:
+			AudioManager.play_sfx_2d("item_pickup")
 		return true
 	count = leftover
 	return false

@@ -77,6 +77,8 @@ func _handle_wheel(mb: InputEventMouseButton) -> void:
 			return
 	var inv: PlayerInventory = player.inventory
 	inv.select_hotbar(wrapi(inv.selected + step, 0, PlayerInventory.HOTBAR_SIZE))
+	if AudioManager != null:
+		AudioManager.play_sfx_2d("ui_tab")
 	get_viewport().set_input_as_handled()
 
 
@@ -91,6 +93,7 @@ func _handle_wheel(mb: InputEventMouseButton) -> void:
 func _handle_key(k: InputEventKey) -> void:
 	if not k.pressed or k.echo:
 		return
+	var prev_selected: int = player.inventory.selected
 	match k.physical_keycode:
 		KEY_1: player.inventory.select_hotbar(0)
 		KEY_2: player.inventory.select_hotbar(1)
@@ -102,6 +105,8 @@ func _handle_key(k: InputEventKey) -> void:
 		KEY_8: player.inventory.select_hotbar(7)
 		KEY_9: player.inventory.select_hotbar(8)
 		KEY_0: player.inventory.select_hotbar(9)
+	if player.inventory.selected != prev_selected and AudioManager != null:
+		AudioManager.play_sfx_2d("ui_tab")
 
 
 # ============================================================

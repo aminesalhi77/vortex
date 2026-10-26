@@ -1,7 +1,10 @@
 extends Node
 class_name AmbienceMixer
 
-var _players: Dictionary = {}
+## Biome ambience + weather ambience — driven by audio_catalog.json.
+## Loads ambience entries at startup, uses catalog volume/bus/loop settings.
+
+const CATALOG_PATH := "res://data/audio_catalog.json"
 const WEATHER_VOLUME_LINEAR := 0.25
 const BIOME_VOLUME_LINEAR := 0.5
 const GLOBAL_VOLUME_LINEAR := 0.35
@@ -9,57 +12,41 @@ const FADE_SPEED_BED := 0.15
 const FADE_SPEED_WEATHER := 0.1
 const FADE_SPEED_GLOBAL := 0.1
 
-const BIOME_BEDS: Dictionary = {
-	"verdant": {"day": "verdant_day.ogg", "night": "night_crickets.ogg"},
-	"wildwood": {"day": "wildwood.ogg", "night": "wildwood.ogg"},
-	"dunes": {"day": "dunes_wind.ogg", "night": "dunes_wind.ogg"},
-	"frostreach": {"day": "frost_wind.ogg", "night": "frost_wind.ogg"},
-	"crag": {"day": "crag_wind.ogg", "night": "crag_wind.ogg"},
-	"mirefen": {"day": "mirefen.ogg", "night": "mirefen.ogg"},
-	"old_mines": {"day": "old_mines.ogg", "night": "old_mines.ogg"},
-	"magma_sea": {"day": "lava_rumble_loop.wav", "night": "lava_rumble_loop.wav"},
-	"forge_ruins": {"day": "ash_rumble.ogg", "night": "ash_rumble.ogg"},
-	"charred_forest": {"day": "ash_rumble.ogg", "night": "ash_rumble.ogg"},
-	"void_reefs": {"day": "void_hum_loop.wav", "night": "space.ogg"},
-	"glowcap_forest": {"day": "glowcap.ogg", "night": "spore_drift_loop.wav"},
-	"silkveil_nests": {"day": "silkveil.ogg", "night": "silkveil.ogg"},
-	"basalt_colonnade": {"day": "ash_rumble.ogg", "night": "ash_rumble.ogg"},
-	"obsidian_spires": {"day": "ash_rumble.ogg", "night": "ash_rumble.ogg"},
-	"amethyst_deeps": {"day": "crystal_hum_loop.wav", "night": "crystal_hum_loop.wav"},
-	"prism_lakes": {"day": "ocean_waves.ogg", "night": "ocean_waves.ogg"},
-	"singing_hollows": {"day": "hum_rift.ogg", "night": "hum_rift.ogg"},
-	"the_mouth": {"day": "mouth_note.ogg", "night": "mouth_note.ogg"},
-	"bone_pits": {"day": "cave_drips.ogg", "night": "cave_drips.ogg"},
-	"echo_chasms": {"day": "cave_drips.ogg", "night": "cave_drips.ogg"},
-	"drowned_hollows": {"day": "ocean_waves.ogg", "night": "ocean_waves.ogg"},
-	"tidecaves": {"day": "cave_drips.ogg", "night": "cave_drips.ogg"},
-	"rime_caverns": {"day": "frost_wind.ogg", "night": "frost_wind.ogg"},
-	"granite_deeps": {"day": "stonebeds_pulse.ogg", "night": "stonebeds_pulse.ogg"},
-	"buried_halls": {"day": "stonebeds_pulse.ogg", "night": "stonebeds_pulse.ogg"},
-	"hollow_roots": {"day": "stonebeds_pulse.ogg", "night": "stonebeds_pulse.ogg"},
-	"impossible_gardens": {"day": "spore_drift_loop.wav", "night": "glowcap.ogg"},
-	"sky_islands": {"day": "sky_wind.ogg", "night": "sky_wind.ogg"},
-	"rot_marsh": {"day": "fungal_wet.ogg", "night": "fungal_wet.ogg"},
-	"chitin_hive": {"day": "spore_drift_loop.wav", "night": "spore_drift_loop.wav"},
-}
-
-var player: VortexPlayer = null
+var _catalog: Dictionary = {}
+var _ambience_cache: Dictionary = {}
+var _weather_cache: Dictionary = {}
+var _players: Dictionary = {}
 var _bed_players: Dictionary = {}
 var _current_bed: String = ""
+var _current_weather: String = ""
 
-func setup(player_ref: VortexPlayer) -> void:
-	player = player_ref
-	if player != null:
-		player.biome_changed.connect(_on_biome_changed)
+var player: VortexPlayer = null
 
-func _on_biome_changed(_new_biome: String) -> void:
-	_current_bed = ""
 
 func _ready() -> void:
+	_load_catalog()
 	_setup_players()
 	set_process(true)
 
+
+func _load_catalog() -> void:
+	if not FileAccess.file_exists(CATALOG_PATH):
+		push_warning("[AmbienceMixer] Catalog not found at %s" % CATALOG_PATH)
+		return
+	var txt := FileAccess.get_file_as_string(CATALOG_PATH)
+	var parsed: Variant = JSON.parse_string(txt)
+	if not (parsed is Dictionary):
+		push_error("[AmbienceMixer] Failed to parse audio_catalog.json")
+		return
+	_catalog = parsed
+	var amb: Variant = _catalog.get("ambience", {})
+	if amb is Dictionary:
+		for key in (amb as Dictionary).keys():
+			_ambience_cache[key] = (amb as Dictionary)[key]
+
+
 func _setup_players() -> void:
+	# Global day/night loops
 	var sounds = ["birds_day_loop", "crickets_night_loop", "rain_light_loop", "rain_heavy_loop", "wind_soft_loop", "wind_strong_loop", "thunder_near_1", "thunder_far_1"]
 	for s in sounds:
 		var p = AudioStreamPlayer.new()
@@ -68,6 +55,19 @@ func _setup_players() -> void:
 		p.volume_db = -80.0
 		add_child(p)
 		_players[s] = p
+
+
+func _get_stream(path: String) -> AudioStream:
+	if path == "":
+		return null
+	if _ambience_cache.has(path + "_stream"):
+		return _ambience_cache[path + "_stream"]
+	var s: AudioStream = null
+	if ResourceLoader.exists(path):
+		s = load(path) as AudioStream
+		_ambience_cache[path + "_stream"] = s
+	return s
+
 
 func _fade(name: String, on: bool, target_linear: float = 1.0) -> void:
 	if not _players.has(name):
@@ -82,25 +82,34 @@ func _fade(name: String, on: bool, target_linear: float = 1.0) -> void:
 		speed = FADE_SPEED_WEATHER
 	p.volume_db = lerpf(p.volume_db, target_db, speed)
 	if on and not p.playing:
-		var path = "res://assets/audio/ambience/%s.wav" % name
-		if ResourceLoader.exists(path):
-			p.stream = load(path)
+		var entry: Variant = _ambience_cache.get(name, {})
+		if entry is Dictionary:
+			var path: String = entry.get("file", "")
+			if path != "" and ResourceLoader.exists(path):
+				p.stream = load(path)
+				p.play()
+		elif ResourceLoader.exists("res://assets/audio/ambience/%s.wav" % name):
+			p.stream = load("res://assets/audio/ambience/%s.wav" % name)
 			p.play()
 	if not on and p.playing and target < 0.01:
 		p.stop()
 
-func _bed_player(file: String) -> AudioStreamPlayer:
-	if not _bed_players.has(file):
+
+func _bed_player(ambience_id: String) -> AudioStreamPlayer:
+	if not _bed_players.has(ambience_id):
 		var p = AudioStreamPlayer.new()
-		p.name = file
+		p.name = ambience_id
 		p.bus = "Master"
 		p.volume_db = -80.0
-		var path = "res://assets/audio/ambience/%s" % file
-		if ResourceLoader.exists(path):
-			p.stream = load(path)
+		var entry: Variant = _ambience_cache.get(ambience_id, {})
+		if entry is Dictionary:
+			var path: String = entry.get("file", "")
+			if path != "" and ResourceLoader.exists(path):
+				p.stream = load(path)
 		add_child(p)
-		_bed_players[file] = p
-	return _bed_players[file]
+		_bed_players[ambience_id] = p
+	return _bed_players[ambience_id]
+
 
 func _apply_bed(p: AudioStreamPlayer, on: bool, target_linear: float) -> void:
 	var target := 0.0
@@ -113,17 +122,91 @@ func _apply_bed(p: AudioStreamPlayer, on: bool, target_linear: float) -> void:
 	if not on and p.playing and target < 0.01:
 		p.stop()
 
-func _biome_bed_file(biome: String, is_night: bool) -> String:
+
+func _biome_to_ambience_id(biome: String, is_night: bool) -> String:
 	if biome.is_empty():
 		return ""
-	var entry = BIOME_BEDS.get(biome, null)
-	if entry != null:
-		return entry.get("night" if is_night else "day", "")
-	for key in BIOME_BEDS.keys():
-		if biome.begins_with(key):
-			var entry2 = BIOME_BEDS.get(key)
-			return entry2.get("night" if is_night else "day", "")
-	return "night_crickets.ogg" if is_night else "verdant_day.ogg"
+	# Check direct match first
+	if _ambience_cache.has(biome):
+		return biome
+	# Check biome-specific day/night variants
+	var night_suffix := "_night" if is_night else "_day"
+	if _ambience_cache.has(biome + night_suffix):
+		return biome + night_suffix
+	# Check fallback patterns
+	if is_night and _ambience_cache.has("night_crickets"):
+		return "night_crickets"
+	if not is_night and _ambience_cache.has("verdant_day"):
+		return "verdant_day"
+	# Generic cave fallback
+	if biome.begins_with("cave") or biome.begins_with("mine") or biome.begins_with("hollow") or biome.begins_with("root"):
+		if _ambience_cache.has("cave_drips"):
+			return "cave_drips"
+	if biome.begins_with("stone") or biome.begins_with("granite") or biome.begins_with("echo") or biome.begins_with("buried"):
+		if _ambience_cache.has("stonebeds_pulse"):
+			return "stonebeds_pulse"
+	if biome.begins_with("fungal") or biome.begins_with("rot") or biome.begins_with("chitin") or biome.begins_with("drowned") or biome.begins_with("glowcap"):
+		if _ambience_cache.has("fungal_wet"):
+			return "fungal_wet"
+	if biome.begins_with("ash") or biome.begins_with("forge") or biome.begins_with("charred") or biome.begins_with("basalt") or biome.begins_with("obsidian") or biome.begins_with("magma"):
+		if _ambience_cache.has("ash_rumble"):
+			return "ash_rumble"
+	if biome.begins_with("crystal") or biome.begins_with("rime") or biome.begins_with("amethyst") or biome.begins_with("prism"):
+		if _ambience_cache.has("crystal_resonance"):
+			return "crystal_resonance"
+	if biome.begins_with("silk") or biome.begins_with("bone"):
+		if _ambience_cache.has("silkveil"):
+			return "silkveil"
+	if biome.begins_with("void") or biome.begins_with("space"):
+		if _ambience_cache.has("void_hum_loop"):
+			return "void_hum_loop"
+		if _ambience_cache.has("space"):
+			return "space"
+	if biome.begins_with("sky"):
+		if _ambience_cache.has("sky_wind"):
+			return "sky_wind"
+	if biome.begins_with("frost") or biome.begins_with("dunes"):
+		if _ambience_cache.has("frost_wind"):
+			return "frost_wind"
+		if _ambience_cache.has("dunes_wind"):
+			return "dunes_wind"
+	if biome.begins_with("mire") or biome.begins_with("wildwood"):
+		if _ambience_cache.has(biome):
+			return biome
+		if _ambience_cache.has("wildwood"):
+			return "wildwood"
+	if biome.begins_with("mouth"):
+		if _ambience_cache.has("mouth_note"):
+			return "mouth_note"
+	if biome.begins_with("the_mouth"):
+		if _ambience_cache.has("mouth_note"):
+			return "mouth_note"
+	if biome.begins_with("impossible") or biome.begins_with("gardens"):
+		if is_night and _ambience_cache.has("glowcap"):
+			return "glowcap"
+		if _ambience_cache.has("spore_drift_loop"):
+			return "spore_drift_loop"
+	if biome.begins_with("ocean") or biome.begins_with("drowned") or biome.begins_with("prism") or biome.begins_with("tide"):
+		if _ambience_cache.has("ocean_waves"):
+			return "ocean_waves"
+	if biome.begins_with("crag") or biome.begins_with("greyspire"):
+		if _ambience_cache.has("crag_wind"):
+			return "crag_wind"
+	if biome.begins_with("old") or biome.begins_with("hollow"):
+		if _ambience_cache.has("old_mines"):
+			return "old_mines"
+	# Default fallback
+	return "night_crickets" if is_night else "verdant_day"
+
+
+func _weather_to_ambience_id(weather: String) -> String:
+	match weather:
+		"rain": return "rain"
+		"storm": return "rain"
+		"snow": return "rain"
+		"blizzard": return "rain"
+		_: return ""
+
 
 func _process(_delta: float) -> void:
 	if not DayNight or not Weather or player == null:
@@ -133,8 +216,10 @@ func _process(_delta: float) -> void:
 	var is_night = period == "night"
 	var is_day = period == "day"
 	var clear = wtype == "clear"
+	# Global day/night loops
 	_fade("birds_day_loop", is_day and clear, GLOBAL_VOLUME_LINEAR)
 	_fade("crickets_night_loop", is_night and clear, GLOBAL_VOLUME_LINEAR)
+	# Weather loops
 	if wtype == "rain":
 		_fade("rain_light_loop", true, WEATHER_VOLUME_LINEAR)
 		_fade("rain_heavy_loop", false)
@@ -151,17 +236,23 @@ func _process(_delta: float) -> void:
 		_fade("rain_heavy_loop", false)
 		_fade("wind_soft_loop", false)
 		_fade("wind_strong_loop", false)
-	var bed_file := _biome_bed_file(player.current_biome, is_night)
-	var want_bed := clear and not bed_file.is_empty()
+	# Biome ambience bed
+	var ambience_id: String = _biome_to_ambience_id(player.current_biome, is_night)
+	var want_bed := clear and not ambience_id.is_empty()
 	if want_bed:
-		var bp := _bed_player(bed_file)
-		_apply_bed(bp, true, BIOME_VOLUME_LINEAR)
-		if _current_bed != bed_file:
+		var bp := _bed_player(ambience_id)
+		# Use volume from catalog, fallback to BIOME_VOLUME_LINEAR
+		var vol := BIOME_VOLUME_LINEAR
+		var entry: Variant = _ambience_cache.get(ambience_id, {})
+		if entry is Dictionary and entry.has("volume_db"):
+			vol = db_to_linear(float(entry.get("volume_db", -8.0)))
+		_apply_bed(bp, true, vol)
+		if _current_bed != ambience_id:
 			if _current_bed != "" and _bed_players.has(_current_bed):
 				var prev: AudioStreamPlayer = _bed_players[_current_bed]
 				if prev != bp:
 					_apply_bed(prev, false, BIOME_VOLUME_LINEAR)
-		_current_bed = bed_file
+		_current_bed = ambience_id
 	else:
 		if _current_bed != "" and _bed_players.has(_current_bed):
 			var p: AudioStreamPlayer = _bed_players[_current_bed]

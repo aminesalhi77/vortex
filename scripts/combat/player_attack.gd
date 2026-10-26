@@ -182,6 +182,10 @@ func _start_attack(w: Dictionary) -> void:
 	_prev_angle = swing_angle(0.0)
 	_face(_atk_dir)
 	attack_started.emit(w, _atk_dir)
+	# Swing sound
+	if AudioManager != null:
+		var swing_sfx: String = "swing_heavy" if bool(w.get("heavy", false)) else "swing_light"
+		AudioManager.play_sfx_2d(swing_sfx)
 	match String(w["rig"]):
 		"shoot", "cast":
 			if bool(w["from_sky"]):
@@ -265,9 +269,19 @@ func _melee_hit(t: Node2D) -> void:
 	info.crit = Combat.roll(float(_atk["crit"]))
 	info.element = String(_atk["element"])
 	info.weapon_id = String(_atk["id"])
-	if Combat.hit(t, info) > 0 and not _fx_covers("hit"):
-		var r: Rect2 = t.call("hurt_rect")
-		Combat.spawn_burst(r.get_center(), _atk["color"], 6, 90.0)
+	if Combat.hit(t, info) > 0:
+		# Hit sound
+		if AudioManager != null:
+			var hit_pos: Vector2 = t.global_position
+			if info.crit:
+				AudioManager.play_sfx("hit_crit", hit_pos)
+			elif _is_armored(t):
+				AudioManager.play_sfx("hit_armor", hit_pos)
+			else:
+				AudioManager.play_sfx("hit_flesh", hit_pos)
+		if not _fx_covers("hit"):
+			var r: Rect2 = t.call("hurt_rect")
+			Combat.spawn_burst(r.get_center(), _atk["color"], 6, 90.0)
 
 
 func _dmg(w: Dictionary) -> int:
@@ -275,6 +289,24 @@ func _dmg(w: Dictionary) -> int:
 	if player_class != "" and player_class == String(w["class"]):
 		d *= 1.15
 	return maxi(1, roundi(d * Combat.rng.randf_range(0.92, 1.08)))
+
+
+func _is_armored(target: Node2D) -> bool:
+	# Check if target has armor (defense > 0 or specific armored type)
+	var defense: Variant = target.get("defense")
+	if defense != null and int(defense) > 0:
+		return true
+	var h: Node = target.get("health")
+	if h != null:
+		var def: Variant = h.get("defense")
+		if def != null and int(def) > 0:
+			return true
+	# Enemy types that are typically armored
+	var enemy_type: Variant = target.get("enemy_type")
+	if enemy_type != null:
+		var et: String = String(enemy_type)
+		return et in ["brute", "golem", "construct", "armored"]
+	return false
 
 
 func _fire(w: Dictionary, origin: Vector2, dir: Vector2) -> void:

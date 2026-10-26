@@ -145,10 +145,20 @@ func _touch_player() -> void:
 func _on_damaged(_info: DamageInfo, _dealt: int) -> void:
 	_flash = 0.12
 	Combat.spawn_burst(global_position + Vector2(0.0, -box_size.y * 0.5), blood_color, 5, 80.0)
+	# Hurt sound based on enemy type
+	if AudioManager != null:
+		var hurt_sfx: String = _get_hurt_sfx()
+		if hurt_sfx != "":
+			AudioManager.play_sfx(hurt_sfx, global_position)
 
 
 func _on_died(_info: DamageInfo) -> void:
 	Combat.spawn_burst(global_position + Vector2(0.0, -box_size.y * 0.5), blood_color, 18, 120.0)
+	# Death sound based on enemy type
+	if AudioManager != null:
+		var death_sfx: String = _get_death_sfx()
+		if death_sfx != "":
+			AudioManager.play_sfx(death_sfx, global_position)
 	Combat.enemy_killed.emit(self, _roll_drops())
 	# Award renown for the kill
 	var renown: Node = get_node_or_null("/root/Renown")
@@ -168,6 +178,30 @@ func _roll_drops() -> Array:
 		if Combat.rng.randf() <= float(d.get("chance", 1.0)):
 			out.append({"id": String(d["id"]), "count": Combat.rng.randi_range(int(d.get("min", 1)), int(d.get("max", 1)))})
 	return out
+
+
+func _get_hurt_sfx() -> String:
+	var et: String = str(get("enemy_type"))
+	if et == "None":
+		et = ""
+	match et:
+		"slime": return "slime_hurt"
+		"brute": return "brute_hurt"
+		"caster": return "caster_hurt"
+		"beast": return "beast_hurt"
+		_: return "enemy_poof"
+
+
+func _get_death_sfx() -> String:
+	var et: String = str(get("enemy_type"))
+	if et == "None":
+		et = ""
+	match et:
+		"slime": return "slime_death"
+		"brute": return "brute_death"
+		"caster": return "caster_death"
+		"beast": return "beast_death"
+		_: return "enemy_poof"
 
 
 # ---------------------------------------------------------------- art

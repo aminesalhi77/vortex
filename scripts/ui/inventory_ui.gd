@@ -643,6 +643,8 @@ func open() -> void:
 	_craft_scroll = 0
 	refresh()
 	toggled.emit(true)
+	if AudioManager != null:
+		AudioManager.play_sfx_2d("inventory_open")
 
 
 func close() -> void:
@@ -656,6 +658,8 @@ func close() -> void:
 	_hover_cell = null
 	hide_tooltip()
 	toggled.emit(false)
+	if AudioManager != null:
+		AudioManager.play_sfx_2d("inventory_close")
 
 
 func refresh() -> void:
@@ -912,6 +916,8 @@ func _build_settings_button() -> void:
 
 
 func _on_settings_pressed() -> void:
+	if AudioManager != null:
+		AudioManager.play_sfx_2d("ui_click")
 	if _pause_menu != null:
 		_pause_menu.open()
 
