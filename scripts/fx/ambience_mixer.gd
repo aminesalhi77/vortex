@@ -4,6 +4,10 @@ class_name AmbienceMixer
 var _players: Dictionary = {}
 const WEATHER_VOLUME_LINEAR := 0.25
 const BIOME_VOLUME_LINEAR := 0.5
+const GLOBAL_VOLUME_LINEAR := 0.35
+const FADE_SPEED_BED := 0.15
+const FADE_SPEED_WEATHER := 0.1
+const FADE_SPEED_GLOBAL := 0.1
 
 const BIOME_BEDS: Dictionary = {
 	"verdant": {"day": "verdant_day.ogg", "night": "night_crickets.ogg"},
@@ -49,7 +53,7 @@ func setup(player_ref: VortexPlayer) -> void:
 		player.biome_changed.connect(_on_biome_changed)
 
 func _on_biome_changed(_new_biome: String) -> void:
-	pass
+	_current_bed = ""
 
 func _ready() -> void:
 	_setup_players()
@@ -73,7 +77,10 @@ func _fade(name: String, on: bool, target_linear: float = 1.0) -> void:
 	if on:
 		target = clampf(target_linear, 0.0001, 1.0)
 	var target_db := linear_to_db(target)
-	p.volume_db = lerpf(p.volume_db, target_db, 0.05)
+	var speed := FADE_SPEED_GLOBAL
+	if name.begins_with("rain") or name.begins_with("wind") or name.begins_with("thunder"):
+		speed = FADE_SPEED_WEATHER
+	p.volume_db = lerpf(p.volume_db, target_db, speed)
 	if on and not p.playing:
 		var path = "res://assets/audio/ambience/%s.wav" % name
 		if ResourceLoader.exists(path):
@@ -100,7 +107,7 @@ func _apply_bed(p: AudioStreamPlayer, on: bool, target_linear: float) -> void:
 	if on:
 		target = clampf(target_linear, 0.0001, 1.0)
 	var target_db := linear_to_db(target)
-	p.volume_db = lerpf(p.volume_db, target_db, 0.05)
+	p.volume_db = lerpf(p.volume_db, target_db, FADE_SPEED_BED)
 	if on and not p.playing:
 		p.play()
 	if not on and p.playing and target < 0.01:
@@ -126,8 +133,8 @@ func _process(_delta: float) -> void:
 	var is_night = period == "night"
 	var is_day = period == "day"
 	var clear = wtype == "clear"
-	_fade("birds_day_loop", is_day and clear)
-	_fade("crickets_night_loop", is_night and clear)
+	_fade("birds_day_loop", is_day and clear, GLOBAL_VOLUME_LINEAR)
+	_fade("crickets_night_loop", is_night and clear, GLOBAL_VOLUME_LINEAR)
 	if wtype == "rain":
 		_fade("rain_light_loop", true, WEATHER_VOLUME_LINEAR)
 		_fade("rain_heavy_loop", false)
