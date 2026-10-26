@@ -89,7 +89,7 @@ func _load_backgrounds() -> void:
 	for key: Variant in BIOME_FILES:
 		var name: String = String(key)
 		var rel_path: String = String(BIOME_FILES[key])
-		var full_path: String = "res://assets/backgrounds/" + rel_path
+		var full_path: String = "res://assets/sprites/backgrounds/" + rel_path
 		
 		if ResourceLoader.exists(full_path):
 			_textures[name] = load(full_path) as Texture2D

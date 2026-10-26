@@ -15,13 +15,13 @@ func _draw() -> void:
 	var h = DayNight.hour()
 	var screen_w = rect.size.x
 	var screen_h = rect.size.y
-	if h >= 6.0 and h < 18.0:
+	if DayNight.is_day():
 		var day_progress = (h - 6.0) / 12.0
 		var sun_x = lerpf(0.0, screen_w, day_progress)
 		var sun_y = screen_h * 0.75 - sin(day_progress * PI) * screen_h * 0.65
 		draw_circle(Vector2(sun_x, sun_y), 28, Color(1.0, 0.98, 0.9, 0.98))
 		draw_circle(Vector2(sun_x, sun_y), 40, Color(1.0, 0.9, 0.6, 0.25))
-	else:
+	elif DayNight.is_night():
 		var night_progress = 0.0
 		if h >= 18.0:
 			night_progress = (h - 18.0) / 12.0
@@ -39,3 +39,21 @@ func _draw() -> void:
 		else:
 			draw_circle(Vector2(moon_x, moon_y), 26, Color(1, 1, 1, 0.95))
 			draw_circle(Vector2(moon_x, moon_y), 40, Color(1, 1, 1, 0.2))
+	else:
+		# dusk/dawn - show appropriate
+		if h >= 18.0 and h < 20.0:
+			var night_progress = (h - 18.0) / 2.0
+			var moon_x = lerpf(0.0, screen_w * 0.3, night_progress)
+			var moon_y = screen_h * 0.75 - sin(min(night_progress, 1.0) * PI) * screen_h * 0.4
+			if moon_tex:
+				var phase = 3
+				var frame_w = moon_tex.get_width() / 8.0
+				var frame_h = moon_tex.get_height()
+				var src = Rect2(frame_w * phase, 0, frame_w, frame_h)
+				var dst = Rect2(moon_x - frame_w*0.5, moon_y - frame_h*0.5, frame_w, frame_h)
+				draw_texture_rect_region(moon_tex, dst, src, Color(1, 1, 1, 1))
+		else:
+			var day_progress = (h) / 6.0 # early morning
+			var sun_x = lerpf(screen_w * 0.7, screen_w, day_progress)
+			var sun_y = screen_h * 0.75 - sin(min(day_progress, 1.0) * PI) * screen_h * 0.5
+			draw_circle(Vector2(sun_x, sun_y), 24, Color(1.0, 0.95, 0.8, 0.95))
