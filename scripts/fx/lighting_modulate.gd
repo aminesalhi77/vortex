@@ -19,7 +19,7 @@ func _process(_delta: float) -> void:
 	var h = DayNight.hour()
 	if h >= 18.0 and h < 20.0:
 		color = Color(0.9, 0.75, 0.6)
-	elif h >= 4.0 and h < 6.0:
+	elif h >= 6.0 and h < 8.0:
 		color = Color(1.0, 0.9, 0.75)
 	else:
 		color = Color.WHITE

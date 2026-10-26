@@ -28,7 +28,7 @@ func _build_rain() -> void:
 	_rain.color = Color(0.7, 0.8, 1.0, 0.5)
 	_rain.z_index = 200
 	_rain.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	_rain.emission_rect_extents = Vector2(800, 400)
+	_rain.emission_rect_extents = Vector2(1400, 900)
 	_rain.position = Vector2(640, -200)
 	add_child(_rain)
 
@@ -49,7 +49,7 @@ func _build_snow() -> void:
 	_snow.color = Color(1.0, 1.0, 1.0, 0.8)
 	_snow.z_index = 200
 	_snow.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	_snow.emission_rect_extents = Vector2(800, 400)
+	_snow.emission_rect_extents = Vector2(1400, 900)
 	_snow.position = Vector2(640, -200)
 	add_child(_snow)
 

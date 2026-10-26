@@ -43,6 +43,7 @@ var tree_layer: TreeLayer
 var decor_layer: DecorLayer
 var entities_root: Node2D
 var player: VortexPlayer
+var ambience_mixer: AmbienceMixer
 var player_combat: PlayerCombat
 var player_attack: PlayerAttack
 var weapon_fx: WeaponFX
@@ -179,8 +180,8 @@ func _build_renderer() -> void:
 	var wfx = WeatherFX.new()
 	add_child(wfx)
 	# Add ambience mixer
-	var amix = AmbienceMixer.new()
-	add_child(amix)
+	ambience_mixer = AmbienceMixer.new()
+	add_child(ambience_mixer)
 	# Add night lighting
 	var lightmod = DayNightLighting.new()
 	add_child(lightmod)
@@ -281,6 +282,8 @@ func _build_player() -> void:
 	weapon_fx.name = "WeaponFX"
 	add_child(weapon_fx)
 	weapon_fx.setup(player_attack)
+	if ambience_mixer != null:
+		ambience_mixer.setup(player)
 
 
 func _build_hover_overlay() -> void:
@@ -639,10 +642,10 @@ func _toggle_debug_menu() -> void:
 		var dn: Node = get_node_or_null("/root/DayNight")
 		var w: Node = get_node_or_null("/root/Weather")
 		if dn != null:
-			_debug_menu.add_option("Time: Dawn", func(): dn.skip_to(18.8))
-			_debug_menu.add_option("Time: Noon", func(): dn.skip_to(4.0))
-			_debug_menu.add_option("Time: Dusk", func(): dn.skip_to(9.0))
-			_debug_menu.add_option("Time: Midnight", func(): dn.skip_to(14.0))
+			_debug_menu.add_option("Time: Dawn", func(): dn.skip_to(6.0))
+			_debug_menu.add_option("Time: Noon", func(): dn.skip_to(12.0))
+			_debug_menu.add_option("Time: Dusk", func(): dn.skip_to(18.0))
+			_debug_menu.add_option("Time: Midnight", func(): dn.skip_to(0.0))
 		if w != null:
 			_debug_menu.add_option("Weather: Clear", func(): if w.has_method("set_weather"): w.set_weather("clear"))
 			_debug_menu.add_option("Weather: Rain", func(): if w.has_method("set_weather"): w.set_weather("rain"))

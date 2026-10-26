@@ -80,13 +80,13 @@ func abs_hours() -> float:
 
 func period() -> String:
 	var h := hour()
-	if h >= 6.0 and h < 18.0:
+	if h >= 6.0 and h < 8.0:
+		return "dawn"
+	if h >= 8.0 and h < 18.0:
 		return "day"
 	if h >= 18.0 and h < 20.0:
 		return "dusk"
-	if h >= 20.0 or h < 6.0:
-		return "night"
-	return "dawn"
+	return "night"
 
 func _parse_color(s: String) -> Color:
 	if s.begins_with("#"):
@@ -106,7 +106,7 @@ func sample_at(h: float) -> Dictionary:
 	if _keys.is_empty():
 		return {}
 	# wrap h to 0-20 range
-	var day_hours := float(_data.get("day_hours", 20.0))
+	var day_hours := float(_data.get("day_hours", 24.0))
 	var th := fmod(h, day_hours)
 	if th < 0.0:
 		th += day_hours
@@ -163,7 +163,7 @@ func sun_arc() -> Vector3:
 	var sunrise := float(_data.get("sunrise", 18.8))
 	var sunset := float(_data.get("sunset", 9.2))
 	# progress 0..1 from sunrise to sunset wrapping
-	var day_hours := float(_data.get("day_hours", 20.0))
+	var day_hours := float(_data.get("day_hours", 24.0))
 	var start := sunrise
 	var end := sunset
 	var progress := 0.0
@@ -193,7 +193,7 @@ func moon_arc() -> Vector3:
 	var h := hour()
 	var moonrise := float(_data.get("moonrise", 9.6))
 	var moonset := float(_data.get("moonset", 18.4))
-	var day_hours := float(_data.get("day_hours", 20.0))
+	var day_hours := float(_data.get("day_hours", 24.0))
 	var x := 0.0
 	if h >= moonrise or h < moonset:
 		if h >= moonrise:
@@ -264,7 +264,7 @@ func is_night() -> bool:
 
 func is_day() -> bool:
 	var h := hour()
-	return h >= 6.0 and h < 18.0
+	return h >= 8.0 and h < 18.0
 
 
 func is_dusk() -> bool:
@@ -273,12 +273,13 @@ func is_dusk() -> bool:
 
 
 func is_dawn() -> bool:
-	return false
+	var h := hour()
+	return h >= 6.0 and h < 8.0
 
 func skip_to(hour_val: float, next_day: bool = false) -> void:
 	if Bosses == null:
 		return
-	var day_hours := float(_data.get("day_hours", 20.0))
+	var day_hours := float(_data.get("day_hours", 24.0))
 	var cur_day := int(Bosses.day)
 	var target_day := cur_day
 	if next_day:

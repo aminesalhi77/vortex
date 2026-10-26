@@ -15,7 +15,7 @@ signal boss_ended(id: String, won: bool)
 signal boss_flag_changed(id: String)
 
 const SAVE_FMT := "user://vortex_bosses_%d.json"
-const DAY_SECONDS := 1200.0          # 1 real minute = 1 game hour, 20-hour day
+const DAY_SECONDS := 1440.0          # 1 real minute = 1 game hour, 24-hour day
 const SUMMON_DELAY := 2.6            # warning line -> the boss rises
 const ORE_GATING := true             # false = every ore can be mined from the start
 const TIER_COLORS := [Color("#FFFFFF"), Color("#FFD84A"), Color("#FF4A3D")]
