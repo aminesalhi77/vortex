@@ -86,16 +86,28 @@ func _ready() -> void:
 
 func _load_backgrounds() -> void:
 	_textures.clear()
+	var base_path: String = "res://assets/sprites/backgrounds/"
 	for key: Variant in BIOME_FILES:
 		var name: String = String(key)
 		var rel_path: String = String(BIOME_FILES[key])
-		var full_path: String = "res://assets/sprites/backgrounds/" + rel_path
-		
-		if ResourceLoader.exists(full_path):
-			_textures[name] = load(full_path) as Texture2D
+		# strip any existing extension, try .png then .jpeg
+		var base_name: String = rel_path
+		if base_name.ends_with(".png"):
+			base_name = base_name.substr(0, base_name.length() - 4)
+		elif base_name.ends_with(".jpeg"):
+			base_name = base_name.substr(0, base_name.length() - 5)
+		var png_path: String = base_path + base_name + ".png"
+		var jpeg_path: String = base_path + base_name + ".jpeg"
+		var loaded_path: String = ""
+		if ResourceLoader.exists(png_path):
+			loaded_path = png_path
+		elif ResourceLoader.exists(jpeg_path):
+			loaded_path = jpeg_path
+		if loaded_path != "":
+			_textures[name] = load(loaded_path) as Texture2D
 			print("[SkyLayer] Loaded background '%s'" % name)
 		else:
-			print("[SkyLayer] MISSING background '%s' at '%s'" % [name, full_path])
+			print("[SkyLayer] MISSING background '%s'" % name)
 
 func _build_background_layer() -> void:
 	_bg_root = CanvasLayer.new()
