@@ -15,69 +15,38 @@
   "allowed": "letters, digits, space, ' and -",
   "empty": "Wanderer"
  },
- "type_categories": [
-  {
-   "id": "body",
-   "tab": "body",
-   "name": "Body type",
-   "options": [
-    {
-     "id": "skinny",
-     "name": "Skinny"
-    },
-    {
-     "id": "average",
-     "name": "Average"
-    },
-    {
-     "id": "muscular",
-     "name": "Muscular"
-    },
-    {
-     "id": "fat",
-     "name": "Fat"
-    }
-   ],
-   "default": "average",
-   "race_specific": false,
-   "layers": [
-    "BodyLower",
-    "BodyUpper",
-    "ArmBack",
-    "ArmFront"
-   ]
-  },
-  {
-   "id": "height",
-   "tab": "body",
-   "name": "Height",
-   "options": [
-    {
-     "id": "short",
-     "name": "Short"
-    },
-    {
-     "id": "average",
-     "name": "Average"
-    },
-    {
-     "id": "tall",
-     "name": "Tall"
-    }
-   ],
-   "default": "average",
-   "race_specific": false,
-   "delta": {
-    "short": -4,
-    "average": 0,
-    "tall": 3
+"type_categories": [
+   {
+    "id": "body",
+    "tab": "body",
+    "name": "Body type",
+    "options": [
+     {
+      "id": "skinny",
+      "name": "Skinny"
+     },
+     {
+      "id": "average",
+      "name": "Average"
+     },
+     {
+      "id": "muscular",
+      "name": "Muscular"
+     },
+     {
+      "id": "fat",
+      "name": "Fat"
+     }
+    ],
+    "default": "average",
+    "race_specific": false,
+    "layers": [
+     "BodyLower",
+     "BodyUpper",
+     "ArmBack",
+     "ArmFront"
+    ]
    },
-   "layers": [
-    "BodyLower",
-    "Footwear",
-    "Bottom"
-   ]
-  },
   {
    "id": "pattern",
    "tab": "body",
@@ -1505,7 +1474,6 @@
  "fields": {
   "gender": "gender",
   "body": "body",
-  "height": "height",
   "skin": "skin",
   "pattern": "pattern",
   "pattern_color": "pattern_color",
@@ -1542,18 +1510,17 @@
   "ink": "ink",
   "accessory": "accessory"
  },
- "tabs": [
-  {
-   "id": "body",
-   "name": "Body",
-   "categories": [
-    "body",
-    "height",
-    "skin",
-    "pattern",
-    "pattern_color"
-   ]
-  },
+"tabs": [
+   {
+    "id": "body",
+    "name": "Body",
+    "categories": [
+     "body",
+     "skin",
+     "pattern",
+     "pattern_color"
+    ]
+   },
   {
    "id": "head",
    "name": "Head",

@@ -39,7 +39,7 @@ const SLOT := {
 }
 
 # The appearance block, in save order (§4.1).
-const FIELDS: Array[String] = ["gender", "body", "height", "skin", "pattern", "pattern_color", "head", "ears",
+const FIELDS: Array[String] = ["gender", "body", "skin", "pattern", "pattern_color", "head", "ears",
 	"feature", "feature_color", "eyes", "eye_color", "brows", "brow_color", "nose", "mouth", "lip_color",
 	"facial_hair", "facial_hair_color", "hair", "hair_color", "highlight", "highlight_color", "top", "top_color",
 	"trim_color", "bottom", "bottom_color", "footwear", "leather", "neckwear", "belt", "metal", "hands", "scar",
@@ -133,18 +133,15 @@ static func ramp(ramp_id: String) -> Array:
 	return ((_palettes.get("ramps", {}) as Dictionary).get(ramp_id, []) as Array)
 
 
-# Total height in art px for a race and height option (§1.5, max 71).
+# Total height in art px for a race (always average, height customization removed).
 static func height_px(race_id: String, height: String) -> int:
 	ensure_loaded()
-	var avg: int = int(race(race_id).get("avg_height", 67))
-	var d: int = int((_races.get("height_delta", {}) as Dictionary).get(height, 0))
-	return mini(avg + d, int(_races.get("max_height", 71)))
+	return int(race(race_id).get("avg_height", 67))
 
 
-# Rows the lower-body band gains (+) or loses (-) against the canonical 67 px art.
+# Always returns 0 since height customization is removed.
 static func height_delta(race_id: String, height: String) -> int:
-	ensure_loaded()
-	return height_px(race_id, height) - int(_races.get("canonical_height", 67))
+	return 0
 
 
 # ------------------------------------------------------------ allowed ids per field

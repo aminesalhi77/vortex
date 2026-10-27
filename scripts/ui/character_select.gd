@@ -41,15 +41,11 @@ const BACKDROPS: Array = [["Surface", "surface"], ["Cave", "cave"], ["Dark", "da
 const BACKDROP_COLORS := {"surface": [Color("5d8fc9"), Color("4a8c3a"), Color("6b4a2e")],
 	"cave": [Color("2a2430"), Color("4a4450"), Color("2e2a32")], "dark": [Color("07070d"), Color("121220"), Color("0b0b14")]}
 const CLASS_ICONS := {"warrior": "copper_sword", "mage": "storm_staff", "ranger": "royal_shortbow", "summoner": "solar_slime_staff"}
-const THUMB_KIND := {"body": "body", "height": "body", "pattern": "body", "head": "head", "ears": "head", "feature": "head",
+const THUMB_KIND := {"body": "body", "pattern": "body", "head": "head", "ears": "head", "feature": "head",
 	"eyes": "head", "brows": "head", "nose": "head", "mouth": "head", "facial_hair": "head", "hair": "head",
 	"highlight": "head", "top": "torso", "bottom": "legs", "footwear": "feet", "neckwear": "torso", "belt": "torso",
 	"hands": "torso", "scar": "head", "marking": "head", "accessory": "head"}
 const VOICE_SCRIPT := "res://scripts/entities/player_voice.gd"
-# The bed under the screen (brief §14: breathing, a distant hum, dripping). Ships
-# with task 15g; until then the screen is silent.
-const AMBIENCE := "res://assets/audio/ambient/creation_dark.ogg"
-const AMBIENCE_DB := -12.0
 
 var race_id: String = "human"
 var class_id: String = "warrior"
@@ -113,23 +109,6 @@ func _ready() -> void:
 	resized.connect(_layout)
 	_refresh_all()
 	(_race_cards[race_id] as Button).grab_focus()
-	_start_ambience()
-
-
-func _start_ambience() -> void:
-	if not ResourceLoader.exists(AMBIENCE):
-		return
-	var s: AudioStream = load(AMBIENCE) as AudioStream
-	if s == null:
-		return
-	if s is AudioStreamOggVorbis:
-		(s as AudioStreamOggVorbis).loop = true
-	var p := AudioStreamPlayer.new()
-	p.name = "Ambience"
-	p.stream = s
-	p.volume_db = AMBIENCE_DB
-	add_child(p)
-	p.play()
 
 
 func _load_from_session() -> void:
@@ -620,16 +599,12 @@ func redo() -> void:
 
 func select_race(r: String, preview_voice: bool = false) -> void:
 	if r == race_id:
-		if preview_voice:
-			_voice_preview()
 		return
 	_push_undo()
 	race_id = r
 	app = CharacterData.switch_race(app, r)           # §3.4: race-specific ids -> race defaults
 	_flash = FLASH_TIME
 	_refresh_all()
-	if preview_voice:
-		_voice_preview()
 
 
 func set_gender(g: String) -> void:
@@ -656,7 +631,7 @@ func set_field(field: String, value: String) -> void:
 		return
 	_push_undo()
 	app[field] = value
-	if field in ["body", "height"]:
+	if field == "body":
 		_flash = FLASH_TIME
 	_refresh_all()
 
