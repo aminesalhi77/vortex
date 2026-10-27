@@ -36,7 +36,7 @@ const MIN_PREVIEW_W := 384.0
 const THUMB := 44
 const SWATCH := Vector2(22, 22)
 const FLASH_TIME := 0.12
-const ANIM_BUTTONS: Array = [["Idle", "idle"], ["Walk", "walk"], ["Run", "run"], ["Attack", "attack"], ["Dodge", "dodge"]]
+const ANIM_BUTTONS: Array = [["Idle", "idle"], ["Walk", "walk"], ["Run", "run"], ["Attack", "attack"]]
 const BACKDROPS: Array = [["Surface", "surface"], ["Cave", "cave"], ["Dark", "dark"]]
 const BACKDROP_COLORS := {"surface": [Color("5d8fc9"), Color("4a8c3a"), Color("6b4a2e")],
 	"cave": [Color("2a2430"), Color("4a4450"), Color("2e2a32")], "dark": [Color("07070d"), Color("121220"), Color("0b0b14")]}
@@ -957,12 +957,6 @@ func _animate_preview(delta: float) -> void:
 			var n: int = CharacterRig.frame_count(fam)
 			var f3: int = int(_t * 8.0) % (n + 3)
 			_rig.set_frames("idle", 0, fam if f3 < n else "idle", mini(f3, n - 1) if f3 < n else 0)
-		"dodge":
-			var f4: int = int(_t * 18.75) % 14
-			if f4 < 6:
-				_rig.set_frames("dodge", f4, "dodge", f4)
-			else:
-				_rig.set_frames("idle", 0, "idle", 0)
 		_:
 			var fps: float = float((_rig.posture as Dictionary).get("idle_fps", 4.0))
 			var f5: int = int(_t * fps) % 4
