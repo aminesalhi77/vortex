@@ -154,14 +154,14 @@ var _fall_peak_y: float = 0.0
 
 
 # Checks if player sounds should play based on the "player_sounds_mode" setting.
-# Modes: "none" = no sounds, "hurt_only" = only hurt/death sounds, "all" = all sounds.
+# Modes: "none" = no sounds, "hurt_only" = ONLY hurt sound, "all" = all sounds.
 func _should_play_sound(sound_type: String) -> bool:
 	var mode: String = InputBindings.get_setting("player_sounds_mode", "hurt_only")
 	if mode == "none":
 		return false
 	if mode == "hurt_only":
-		# Only allow hurt/death sounds (sound_type would be "hurt" or "die")
-		return sound_type in ["hurt", "die"]
+		# Only allow hurt sound (sound_type == "hurt")
+		return sound_type == "hurt"
 	# mode == "all"
 	return true
 

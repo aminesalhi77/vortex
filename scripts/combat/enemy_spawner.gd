@@ -9,7 +9,7 @@ extends Node
 @export var interval: float = 3.5
 @export var min_tiles: float = 26.0
 @export var max_tiles: float = 40.0
-@export var camera_margin_tiles: float = 5.0  # Extra tiles beyond camera view to spawn
+@export var camera_margin_tiles: float = 3.0  # Extra tiles beyond camera view to spawn (smaller = more spawns)
 
 const SLIME_COLORS := [Color(0.45, 0.85, 0.35), Color(0.3, 0.62, 1.0), Color(0.72, 0.4, 1.0), Color(1.0, 0.45, 0.25)]
 ## Depth in tiles below the local surface where each slime band starts.
@@ -366,15 +366,22 @@ func find_spawn_cell(around: Vector2) -> Variant:
 				cam_top = floori(cam_y - half_h - camera_margin_tiles)
 				cam_bottom = floori(cam_y + half_h + camera_margin_tiles)
 	
-	for attempt in 12:
+	var best_cell: Vector2i = Vector2i(-9999, -9999)
+	for attempt in 20:  # More attempts
 		var side: float = -1.0 if Combat.rng.randf() < 0.5 else 1.0
 		var tx: int = floori(ptx + side * Combat.rng.randf_range(min_tiles, max_tiles))
 		for ty in range(pty - 14, pty + 14):
-			# Skip if spawn would be inside camera view
-			if tx >= cam_left and tx <= cam_right and ty >= cam_top and ty <= cam_bottom:
-				continue
+			# Skip if spawn would be inside camera view (only if we have a valid camera)
+			var in_view: bool = (cam_left > -9999) and (tx >= cam_left and tx <= cam_right and ty >= cam_top and ty <= cam_bottom)
 			if Combat.is_solid_tile(tx, ty + 1) and not Combat.is_solid_tile(tx, ty) and not Combat.is_solid_tile(tx, ty - 1):
-				return Vector2i(tx, ty)
+				if not in_view:
+					return Vector2i(tx, ty)
+				# Remember as fallback if all valid spawns are in view
+				if best_cell == null:
+					best_cell = Vector2i(tx, ty)
+	# Fallback: return best cell even if in view (better than no spawn)
+	if best_cell.x != -9999:
+		return best_cell
 	return null
 
 
