@@ -1,0 +1,7171 @@
+{
+ "version": 1,
+ "frame": [
+  48,
+  72
+ ],
+ "origin": [
+  24,
+  72
+ ],
+ "facing": "right",
+ "art_dir": "res://assets/sprites/character/armor_hd/",
+ "icon_dir": "res://assets/items/",
+ "pieces": [
+  {
+   "id": "abyssal_helm",
+   "set": "abyssal",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/abyssal_helm",
+   "files": [
+    "abyssal_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "abyssal_robe",
+   "set": "abyssal",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/abyssal_robe",
+   "files": [
+    "abyssal_robe.png",
+    "abyssal_robe_arm_front.png",
+    "abyssal_robe_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "abyssal_greaves",
+   "set": "abyssal",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/abyssal_greaves",
+   "files": [
+    "abyssal_greaves.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "abyssal_boots",
+   "set": "abyssal",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/abyssal_boots",
+   "files": [
+    "abyssal_boots.png"
+   ],
+   "new_inventory_icon": true
+  },
+  {
+   "id": "adamantite_helmet",
+   "set": "adamantite",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/adamantite_helmet",
+   "files": [
+    "adamantite_helmet.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "adamantite_chestplate",
+   "set": "adamantite",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/adamantite_chestplate",
+   "files": [
+    "adamantite_chestplate.png",
+    "adamantite_chestplate_arm_front.png",
+    "adamantite_chestplate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "adamantite_leggings",
+   "set": "adamantite",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/adamantite_leggings",
+   "files": [
+    "adamantite_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "adamantite_boots",
+   "set": "adamantite",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/adamantite_boots",
+   "files": [
+    "adamantite_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "aether_helmet",
+   "set": "aether",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/aether_helmet",
+   "files": [
+    "aether_helmet.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "aether_chestplate",
+   "set": "aether",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/aether_chestplate",
+   "files": [
+    "aether_chestplate.png",
+    "aether_chestplate_arm_front.png",
+    "aether_chestplate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "aether_leggings",
+   "set": "aether",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/aether_leggings",
+   "files": [
+    "aether_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "aether_boots",
+   "set": "aether",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/aether_boots",
+   "files": [
+    "aether_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "apprentices_first_set_hood",
+   "set": "apprentices_first_set",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/apprentices_first_set_hood",
+   "files": [
+    "apprentices_first_set_hood.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "apprentices_first_set_robe",
+   "set": "apprentices_first_set",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/apprentices_first_set_robe",
+   "files": [
+    "apprentices_first_set_robe.png",
+    "apprentices_first_set_robe_arm_front.png",
+    "apprentices_first_set_robe_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "apprentices_first_set_leggings",
+   "set": "apprentices_first_set",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/apprentices_first_set_leggings",
+   "files": [
+    "apprentices_first_set_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "apprentices_first_set_slippers",
+   "set": "apprentices_first_set",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/apprentices_first_set_slippers",
+   "files": [
+    "apprentices_first_set_slippers.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "arcanists_vestments_hood",
+   "set": "arcanists_vestments",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/arcanists_vestments_hood",
+   "files": [
+    "arcanists_vestments_hood.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "arcanists_vestments_robe",
+   "set": "arcanists_vestments",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/arcanists_vestments_robe",
+   "files": [
+    "arcanists_vestments_robe.png",
+    "arcanists_vestments_robe_arm_front.png",
+    "arcanists_vestments_robe_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "arcanists_vestments_leggings",
+   "set": "arcanists_vestments",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/arcanists_vestments_leggings",
+   "files": [
+    "arcanists_vestments_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "arcanists_vestments_slippers",
+   "set": "arcanists_vestments",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/arcanists_vestments_slippers",
+   "files": [
+    "arcanists_vestments_slippers.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "ash_shaman_vestments_veil",
+   "set": "ash_shaman_vestments",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/ash_shaman_vestments_veil",
+   "files": [
+    "ash_shaman_vestments_veil.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "ash_shaman_vestments_vestment",
+   "set": "ash_shaman_vestments",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/ash_shaman_vestments_vestment",
+   "files": [
+    "ash_shaman_vestments_vestment.png",
+    "ash_shaman_vestments_vestment_arm_front.png",
+    "ash_shaman_vestments_vestment_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "ash_shaman_vestments_wraps",
+   "set": "ash_shaman_vestments",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/ash_shaman_vestments_wraps",
+   "files": [
+    "ash_shaman_vestments_wraps.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "ash_shaman_vestments_sandals",
+   "set": "ash_shaman_vestments",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/ash_shaman_vestments_sandals",
+   "files": [
+    "ash_shaman_vestments_sandals.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "ash_walkers_cloak_cowl",
+   "set": "ash_walkers_cloak",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/ash_walkers_cloak_cowl",
+   "files": [
+    "ash_walkers_cloak_cowl.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "ash_walkers_cloak_jerkin",
+   "set": "ash_walkers_cloak",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/ash_walkers_cloak_jerkin",
+   "files": [
+    "ash_walkers_cloak_jerkin.png",
+    "ash_walkers_cloak_jerkin_arm_front.png",
+    "ash_walkers_cloak_jerkin_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "ash_walkers_cloak_breeches",
+   "set": "ash_walkers_cloak",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/ash_walkers_cloak_breeches",
+   "files": [
+    "ash_walkers_cloak_breeches.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "ash_walkers_cloak_treads",
+   "set": "ash_walkers_cloak",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/ash_walkers_cloak_treads",
+   "files": [
+    "ash_walkers_cloak_treads.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "ashen_guard_harness_helm",
+   "set": "ashen_guard_harness",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/ashen_guard_harness_helm",
+   "files": [
+    "ashen_guard_harness_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "ashen_guard_harness_plate",
+   "set": "ashen_guard_harness",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/ashen_guard_harness_plate",
+   "files": [
+    "ashen_guard_harness_plate.png",
+    "ashen_guard_harness_plate_arm_front.png",
+    "ashen_guard_harness_plate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "ashen_guard_harness_greaves",
+   "set": "ashen_guard_harness",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/ashen_guard_harness_greaves",
+   "files": [
+    "ashen_guard_harness_greaves.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "ashen_guard_harness_boots",
+   "set": "ashen_guard_harness",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/ashen_guard_harness_boots",
+   "files": [
+    "ashen_guard_harness_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "ashwarden_helm",
+   "set": "ashwarden",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/ashwarden_helm",
+   "files": [
+    "ashwarden_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "ashwarden_plate",
+   "set": "ashwarden",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/ashwarden_plate",
+   "files": [
+    "ashwarden_plate.png",
+    "ashwarden_plate_arm_front.png",
+    "ashwarden_plate_arm_back.png"
+   ],
+   "new_inventory_icon": true
+  },
+  {
+   "id": "ashwarden_greaves",
+   "set": "ashwarden",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/ashwarden_greaves",
+   "files": [
+    "ashwarden_greaves.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "ashwarden_boots",
+   "set": "ashwarden",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/ashwarden_boots",
+   "files": [
+    "ashwarden_boots.png"
+   ],
+   "new_inventory_icon": true
+  },
+  {
+   "id": "banner_bearers_harness_helm",
+   "set": "banner_bearers_harness",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/banner_bearers_harness_helm",
+   "files": [
+    "banner_bearers_harness_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "banner_bearers_harness_plate",
+   "set": "banner_bearers_harness",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/banner_bearers_harness_plate",
+   "files": [
+    "banner_bearers_harness_plate.png",
+    "banner_bearers_harness_plate_arm_front.png",
+    "banner_bearers_harness_plate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "banner_bearers_harness_greaves",
+   "set": "banner_bearers_harness",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/banner_bearers_harness_greaves",
+   "files": [
+    "banner_bearers_harness_greaves.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "banner_bearers_harness_boots",
+   "set": "banner_bearers_harness",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/banner_bearers_harness_boots",
+   "files": [
+    "banner_bearers_harness_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "barkskin_helm",
+   "set": "barkskin",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/barkskin_helm",
+   "files": [
+    "barkskin_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "barkskin_plate",
+   "set": "barkskin",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/barkskin_plate",
+   "files": [
+    "barkskin_plate.png",
+    "barkskin_plate_arm_front.png",
+    "barkskin_plate_arm_back.png"
+   ],
+   "new_inventory_icon": true
+  },
+  {
+   "id": "barkskin_greaves",
+   "set": "barkskin",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/barkskin_greaves",
+   "files": [
+    "barkskin_greaves.png"
+   ],
+   "new_inventory_icon": true
+  },
+  {
+   "id": "barkskin_boots",
+   "set": "barkskin",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/barkskin_boots",
+   "files": [
+    "barkskin_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "battleworn_leathers_helm",
+   "set": "battleworn_leathers",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/battleworn_leathers_helm",
+   "files": [
+    "battleworn_leathers_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "battleworn_leathers_plate",
+   "set": "battleworn_leathers",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/battleworn_leathers_plate",
+   "files": [
+    "battleworn_leathers_plate.png",
+    "battleworn_leathers_plate_arm_front.png",
+    "battleworn_leathers_plate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "battleworn_leathers_greaves",
+   "set": "battleworn_leathers",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/battleworn_leathers_greaves",
+   "files": [
+    "battleworn_leathers_greaves.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "battleworn_leathers_boots",
+   "set": "battleworn_leathers",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/battleworn_leathers_boots",
+   "files": [
+    "battleworn_leathers_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "beastmasters_hide_veil",
+   "set": "beastmasters_hide",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/beastmasters_hide_veil",
+   "files": [
+    "beastmasters_hide_veil.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "beastmasters_hide_vestment",
+   "set": "beastmasters_hide",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/beastmasters_hide_vestment",
+   "files": [
+    "beastmasters_hide_vestment.png",
+    "beastmasters_hide_vestment_arm_front.png",
+    "beastmasters_hide_vestment_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "beastmasters_hide_wraps",
+   "set": "beastmasters_hide",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/beastmasters_hide_wraps",
+   "files": [
+    "beastmasters_hide_wraps.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "beastmasters_hide_sandals",
+   "set": "beastmasters_hide",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/beastmasters_hide_sandals",
+   "files": [
+    "beastmasters_hide_sandals.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "beaststalkers_hide_cowl",
+   "set": "beaststalkers_hide",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/beaststalkers_hide_cowl",
+   "files": [
+    "beaststalkers_hide_cowl.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "beaststalkers_hide_jerkin",
+   "set": "beaststalkers_hide",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/beaststalkers_hide_jerkin",
+   "files": [
+    "beaststalkers_hide_jerkin.png",
+    "beaststalkers_hide_jerkin_arm_front.png",
+    "beaststalkers_hide_jerkin_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "beaststalkers_hide_breeches",
+   "set": "beaststalkers_hide",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/beaststalkers_hide_breeches",
+   "files": [
+    "beaststalkers_hide_breeches.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "beaststalkers_hide_treads",
+   "set": "beaststalkers_hide",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/beaststalkers_hide_treads",
+   "files": [
+    "beaststalkers_hide_treads.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "berserkers_harness_helm",
+   "set": "berserkers_harness",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/berserkers_harness_helm",
+   "files": [
+    "berserkers_harness_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "berserkers_harness_plate",
+   "set": "berserkers_harness",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/berserkers_harness_plate",
+   "files": [
+    "berserkers_harness_plate.png",
+    "berserkers_harness_plate_arm_front.png",
+    "berserkers_harness_plate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "berserkers_harness_greaves",
+   "set": "berserkers_harness",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/berserkers_harness_greaves",
+   "files": [
+    "berserkers_harness_greaves.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "berserkers_harness_boots",
+   "set": "berserkers_harness",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/berserkers_harness_boots",
+   "files": [
+    "berserkers_harness_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "blackguards_chitin_helm",
+   "set": "blackguards_chitin",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/blackguards_chitin_helm",
+   "files": [
+    "blackguards_chitin_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "blackguards_chitin_plate",
+   "set": "blackguards_chitin",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/blackguards_chitin_plate",
+   "files": [
+    "blackguards_chitin_plate.png",
+    "blackguards_chitin_plate_arm_front.png",
+    "blackguards_chitin_plate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "blackguards_chitin_greaves",
+   "set": "blackguards_chitin",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/blackguards_chitin_greaves",
+   "files": [
+    "blackguards_chitin_greaves.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "blackguards_chitin_boots",
+   "set": "blackguards_chitin",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/blackguards_chitin_boots",
+   "files": [
+    "blackguards_chitin_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "bladesingers_coat_helm",
+   "set": "bladesingers_coat",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/bladesingers_coat_helm",
+   "files": [
+    "bladesingers_coat_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "bladesingers_coat_plate",
+   "set": "bladesingers_coat",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/bladesingers_coat_plate",
+   "files": [
+    "bladesingers_coat_plate.png",
+    "bladesingers_coat_plate_arm_front.png",
+    "bladesingers_coat_plate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "bladesingers_coat_greaves",
+   "set": "bladesingers_coat",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/bladesingers_coat_greaves",
+   "files": [
+    "bladesingers_coat_greaves.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "bladesingers_coat_boots",
+   "set": "bladesingers_coat",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/bladesingers_coat_boots",
+   "files": [
+    "bladesingers_coat_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "bloomtenders_robe_hood",
+   "set": "bloomtenders_robe",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/bloomtenders_robe_hood",
+   "files": [
+    "bloomtenders_robe_hood.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "bloomtenders_robe_robe",
+   "set": "bloomtenders_robe",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/bloomtenders_robe_robe",
+   "files": [
+    "bloomtenders_robe_robe.png",
+    "bloomtenders_robe_robe_arm_front.png",
+    "bloomtenders_robe_robe_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "bloomtenders_robe_leggings",
+   "set": "bloomtenders_robe",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/bloomtenders_robe_leggings",
+   "files": [
+    "bloomtenders_robe_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "bloomtenders_robe_slippers",
+   "set": "bloomtenders_robe",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/bloomtenders_robe_slippers",
+   "files": [
+    "bloomtenders_robe_slippers.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "boiler_helm",
+   "set": "boiler",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/boiler_helm",
+   "files": [
+    "boiler_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "boiler_plate",
+   "set": "boiler",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/boiler_plate",
+   "files": [
+    "boiler_plate.png",
+    "boiler_plate_arm_front.png",
+    "boiler_plate_arm_back.png"
+   ],
+   "new_inventory_icon": true
+  },
+  {
+   "id": "boiler_greaves",
+   "set": "boiler",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/boiler_greaves",
+   "files": [
+    "boiler_greaves.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "boiler_boots",
+   "set": "boiler",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/boiler_boots",
+   "files": [
+    "boiler_boots.png"
+   ],
+   "new_inventory_icon": true
+  },
+  {
+   "id": "bone_charm_robes_veil",
+   "set": "bone_charm_robes",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/bone_charm_robes_veil",
+   "files": [
+    "bone_charm_robes_veil.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "bone_charm_robes_vestment",
+   "set": "bone_charm_robes",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/bone_charm_robes_vestment",
+   "files": [
+    "bone_charm_robes_vestment.png",
+    "bone_charm_robes_vestment_arm_front.png",
+    "bone_charm_robes_vestment_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "bone_charm_robes_wraps",
+   "set": "bone_charm_robes",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/bone_charm_robes_wraps",
+   "files": [
+    "bone_charm_robes_wraps.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "bone_charm_robes_sandals",
+   "set": "bone_charm_robes",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/bone_charm_robes_sandals",
+   "files": [
+    "bone_charm_robes_sandals.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "bone_whisperers_coat_veil",
+   "set": "bone_whisperers_coat",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/bone_whisperers_coat_veil",
+   "files": [
+    "bone_whisperers_coat_veil.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "bone_whisperers_coat_vestment",
+   "set": "bone_whisperers_coat",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/bone_whisperers_coat_vestment",
+   "files": [
+    "bone_whisperers_coat_vestment.png",
+    "bone_whisperers_coat_vestment_arm_front.png",
+    "bone_whisperers_coat_vestment_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "bone_whisperers_coat_wraps",
+   "set": "bone_whisperers_coat",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/bone_whisperers_coat_wraps",
+   "files": [
+    "bone_whisperers_coat_wraps.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "bone_whisperers_coat_sandals",
+   "set": "bone_whisperers_coat",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/bone_whisperers_coat_sandals",
+   "files": [
+    "bone_whisperers_coat_sandals.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "bramble_archers_vest_cowl",
+   "set": "bramble_archers_vest",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/bramble_archers_vest_cowl",
+   "files": [
+    "bramble_archers_vest_cowl.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "bramble_archers_vest_jerkin",
+   "set": "bramble_archers_vest",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/bramble_archers_vest_jerkin",
+   "files": [
+    "bramble_archers_vest_jerkin.png",
+    "bramble_archers_vest_jerkin_arm_front.png",
+    "bramble_archers_vest_jerkin_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "bramble_archers_vest_breeches",
+   "set": "bramble_archers_vest",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/bramble_archers_vest_breeches",
+   "files": [
+    "bramble_archers_vest_breeches.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "bramble_archers_vest_treads",
+   "set": "bramble_archers_vest",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/bramble_archers_vest_treads",
+   "files": [
+    "bramble_archers_vest_treads.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "chained_titan_helm",
+   "set": "chained_titan",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/chained_titan_helm",
+   "files": [
+    "chained_titan_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "chained_titan_plate",
+   "set": "chained_titan",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/chained_titan_plate",
+   "files": [
+    "chained_titan_plate.png",
+    "chained_titan_plate_arm_front.png",
+    "chained_titan_plate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "chained_titan_greaves",
+   "set": "chained_titan",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/chained_titan_greaves",
+   "files": [
+    "chained_titan_greaves.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "chained_titan_boots",
+   "set": "chained_titan",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/chained_titan_boots",
+   "files": [
+    "chained_titan_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "chitin_helm",
+   "set": "chitin",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/chitin_helm",
+   "files": [
+    "chitin_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "chitin_plate",
+   "set": "chitin",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/chitin_plate",
+   "files": [
+    "chitin_plate.png",
+    "chitin_plate_arm_front.png",
+    "chitin_plate_arm_back.png"
+   ],
+   "new_inventory_icon": true
+  },
+  {
+   "id": "chitin_greaves",
+   "set": "chitin",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/chitin_greaves",
+   "files": [
+    "chitin_greaves.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "chitin_boots",
+   "set": "chitin",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/chitin_boots",
+   "files": [
+    "chitin_boots.png"
+   ],
+   "new_inventory_icon": true
+  },
+  {
+   "id": "chitterlords_mantle_veil",
+   "set": "chitterlords_mantle",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/chitterlords_mantle_veil",
+   "files": [
+    "chitterlords_mantle_veil.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "chitterlords_mantle_vestment",
+   "set": "chitterlords_mantle",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/chitterlords_mantle_vestment",
+   "files": [
+    "chitterlords_mantle_vestment.png",
+    "chitterlords_mantle_vestment_arm_front.png",
+    "chitterlords_mantle_vestment_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "chitterlords_mantle_wraps",
+   "set": "chitterlords_mantle",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/chitterlords_mantle_wraps",
+   "files": [
+    "chitterlords_mantle_wraps.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "chitterlords_mantle_sandals",
+   "set": "chitterlords_mantle",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/chitterlords_mantle_sandals",
+   "files": [
+    "chitterlords_mantle_sandals.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "choirs_heir_robes_veil",
+   "set": "choirs_heir_robes",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/choirs_heir_robes_veil",
+   "files": [
+    "choirs_heir_robes_veil.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "choirs_heir_robes_vestment",
+   "set": "choirs_heir_robes",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/choirs_heir_robes_vestment",
+   "files": [
+    "choirs_heir_robes_vestment.png",
+    "choirs_heir_robes_vestment_arm_front.png",
+    "choirs_heir_robes_vestment_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "choirs_heir_robes_wraps",
+   "set": "choirs_heir_robes",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/choirs_heir_robes_wraps",
+   "files": [
+    "choirs_heir_robes_wraps.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "choirs_heir_robes_sandals",
+   "set": "choirs_heir_robes",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/choirs_heir_robes_sandals",
+   "files": [
+    "choirs_heir_robes_sandals.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "chorister_hood",
+   "set": "chorister",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/chorister_hood",
+   "files": [
+    "chorister_hood.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "chorister_robe",
+   "set": "chorister",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/chorister_robe",
+   "files": [
+    "chorister_robe.png",
+    "chorister_robe_arm_front.png",
+    "chorister_robe_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "chorister_leggings",
+   "set": "chorister",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/chorister_leggings",
+   "files": [
+    "chorister_leggings.png"
+   ],
+   "new_inventory_icon": true
+  },
+  {
+   "id": "chorister_slippers",
+   "set": "chorister",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/chorister_slippers",
+   "files": [
+    "chorister_slippers.png"
+   ],
+   "new_inventory_icon": true
+  },
+  {
+   "id": "chrono_fracture_armor_hood",
+   "set": "chrono_fracture_armor",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/chrono_fracture_armor_hood",
+   "files": [
+    "chrono_fracture_armor_hood.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "chrono_fracture_armor_robe",
+   "set": "chrono_fracture_armor",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/chrono_fracture_armor_robe",
+   "files": [
+    "chrono_fracture_armor_robe.png",
+    "chrono_fracture_armor_robe_arm_front.png",
+    "chrono_fracture_armor_robe_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "chrono_fracture_armor_leggings",
+   "set": "chrono_fracture_armor",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/chrono_fracture_armor_leggings",
+   "files": [
+    "chrono_fracture_armor_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "chrono_fracture_armor_slippers",
+   "set": "chrono_fracture_armor",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/chrono_fracture_armor_slippers",
+   "files": [
+    "chrono_fracture_armor_slippers.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "chronomancers_loop_hood",
+   "set": "chronomancers_loop",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/chronomancers_loop_hood",
+   "files": [
+    "chronomancers_loop_hood.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "chronomancers_loop_robe",
+   "set": "chronomancers_loop",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/chronomancers_loop_robe",
+   "files": [
+    "chronomancers_loop_robe.png",
+    "chronomancers_loop_robe_arm_front.png",
+    "chronomancers_loop_robe_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "chronomancers_loop_leggings",
+   "set": "chronomancers_loop",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/chronomancers_loop_leggings",
+   "files": [
+    "chronomancers_loop_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "chronomancers_loop_slippers",
+   "set": "chronomancers_loop",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/chronomancers_loop_slippers",
+   "files": [
+    "chronomancers_loop_slippers.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "colossus_shell_helm",
+   "set": "colossus_shell",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/colossus_shell_helm",
+   "files": [
+    "colossus_shell_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "colossus_shell_plate",
+   "set": "colossus_shell",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/colossus_shell_plate",
+   "files": [
+    "colossus_shell_plate.png",
+    "colossus_shell_plate_arm_front.png",
+    "colossus_shell_plate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "colossus_shell_greaves",
+   "set": "colossus_shell",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/colossus_shell_greaves",
+   "files": [
+    "colossus_shell_greaves.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "colossus_shell_boots",
+   "set": "colossus_shell",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/colossus_shell_boots",
+   "files": [
+    "colossus_shell_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "copper_helmet",
+   "set": "copper",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/copper_helmet",
+   "files": [
+    "copper_helmet.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "copper_chestplate",
+   "set": "copper",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/copper_chestplate",
+   "files": [
+    "copper_chestplate.png",
+    "copper_chestplate_arm_front.png",
+    "copper_chestplate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "copper_leggings",
+   "set": "copper",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/copper_leggings",
+   "files": [
+    "copper_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "copper_boots",
+   "set": "copper",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/copper_boots",
+   "files": [
+    "copper_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "crystal_helmet",
+   "set": "crystal",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/crystal_helmet",
+   "files": [
+    "crystal_helmet.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "crystal_chestplate",
+   "set": "crystal",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/crystal_chestplate",
+   "files": [
+    "crystal_chestplate.png",
+    "crystal_chestplate_arm_front.png",
+    "crystal_chestplate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "crystal_leggings",
+   "set": "crystal",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/crystal_leggings",
+   "files": [
+    "crystal_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "crystal_boots",
+   "set": "crystal",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/crystal_boots",
+   "files": [
+    "crystal_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "deadeyes_focus_cowl",
+   "set": "deadeyes_focus",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/deadeyes_focus_cowl",
+   "files": [
+    "deadeyes_focus_cowl.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "deadeyes_focus_jerkin",
+   "set": "deadeyes_focus",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/deadeyes_focus_jerkin",
+   "files": [
+    "deadeyes_focus_jerkin.png",
+    "deadeyes_focus_jerkin_arm_front.png",
+    "deadeyes_focus_jerkin_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "deadeyes_focus_breeches",
+   "set": "deadeyes_focus",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/deadeyes_focus_breeches",
+   "files": [
+    "deadeyes_focus_breeches.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "deadeyes_focus_treads",
+   "set": "deadeyes_focus",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/deadeyes_focus_treads",
+   "files": [
+    "deadeyes_focus_treads.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "deep_readers_robe_hood",
+   "set": "deep_readers_robe",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/deep_readers_robe_hood",
+   "files": [
+    "deep_readers_robe_hood.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "deep_readers_robe_robe",
+   "set": "deep_readers_robe",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/deep_readers_robe_robe",
+   "files": [
+    "deep_readers_robe_robe.png",
+    "deep_readers_robe_robe_arm_front.png",
+    "deep_readers_robe_robe_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "deep_readers_robe_leggings",
+   "set": "deep_readers_robe",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/deep_readers_robe_leggings",
+   "files": [
+    "deep_readers_robe_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "deep_readers_robe_slippers",
+   "set": "deep_readers_robe",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/deep_readers_robe_slippers",
+   "files": [
+    "deep_readers_robe_slippers.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "deep_wardens_shell_helm",
+   "set": "deep_wardens_shell",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/deep_wardens_shell_helm",
+   "files": [
+    "deep_wardens_shell_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "deep_wardens_shell_plate",
+   "set": "deep_wardens_shell",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/deep_wardens_shell_plate",
+   "files": [
+    "deep_wardens_shell_plate.png",
+    "deep_wardens_shell_plate_arm_front.png",
+    "deep_wardens_shell_plate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "deep_wardens_shell_greaves",
+   "set": "deep_wardens_shell",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/deep_wardens_shell_greaves",
+   "files": [
+    "deep_wardens_shell_greaves.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "deep_wardens_shell_boots",
+   "set": "deep_wardens_shell",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/deep_wardens_shell_boots",
+   "files": [
+    "deep_wardens_shell_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "deepsight_vest_cowl",
+   "set": "deepsight_vest",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/deepsight_vest_cowl",
+   "files": [
+    "deepsight_vest_cowl.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "deepsight_vest_jerkin",
+   "set": "deepsight_vest",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/deepsight_vest_jerkin",
+   "files": [
+    "deepsight_vest_jerkin.png",
+    "deepsight_vest_jerkin_arm_front.png",
+    "deepsight_vest_jerkin_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "deepsight_vest_breeches",
+   "set": "deepsight_vest",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/deepsight_vest_breeches",
+   "files": [
+    "deepsight_vest_breeches.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "deepsight_vest_treads",
+   "set": "deepsight_vest",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/deepsight_vest_treads",
+   "files": [
+    "deepsight_vest_treads.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "drowned_conductors_robes_veil",
+   "set": "drowned_conductors_robes",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/drowned_conductors_robes_veil",
+   "files": [
+    "drowned_conductors_robes_veil.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "drowned_conductors_robes_vestment",
+   "set": "drowned_conductors_robes",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/drowned_conductors_robes_vestment",
+   "files": [
+    "drowned_conductors_robes_vestment.png",
+    "drowned_conductors_robes_vestment_arm_front.png",
+    "drowned_conductors_robes_vestment_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "drowned_conductors_robes_wraps",
+   "set": "drowned_conductors_robes",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/drowned_conductors_robes_wraps",
+   "files": [
+    "drowned_conductors_robes_wraps.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "drowned_conductors_robes_sandals",
+   "set": "drowned_conductors_robes",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/drowned_conductors_robes_sandals",
+   "files": [
+    "drowned_conductors_robes_sandals.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "duskhunters_leathers_cowl",
+   "set": "duskhunters_leathers",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/duskhunters_leathers_cowl",
+   "files": [
+    "duskhunters_leathers_cowl.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "duskhunters_leathers_jerkin",
+   "set": "duskhunters_leathers",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/duskhunters_leathers_jerkin",
+   "files": [
+    "duskhunters_leathers_jerkin.png",
+    "duskhunters_leathers_jerkin_arm_front.png",
+    "duskhunters_leathers_jerkin_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "duskhunters_leathers_breeches",
+   "set": "duskhunters_leathers",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/duskhunters_leathers_breeches",
+   "files": [
+    "duskhunters_leathers_breeches.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "duskhunters_leathers_treads",
+   "set": "duskhunters_leathers",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/duskhunters_leathers_treads",
+   "files": [
+    "duskhunters_leathers_treads.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "eggkeepers_wrap_veil",
+   "set": "eggkeepers_wrap",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/eggkeepers_wrap_veil",
+   "files": [
+    "eggkeepers_wrap_veil.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "eggkeepers_wrap_vestment",
+   "set": "eggkeepers_wrap",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/eggkeepers_wrap_vestment",
+   "files": [
+    "eggkeepers_wrap_vestment.png",
+    "eggkeepers_wrap_vestment_arm_front.png",
+    "eggkeepers_wrap_vestment_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "eggkeepers_wrap_wraps",
+   "set": "eggkeepers_wrap",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/eggkeepers_wrap_wraps",
+   "files": [
+    "eggkeepers_wrap_wraps.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "eggkeepers_wrap_sandals",
+   "set": "eggkeepers_wrap",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/eggkeepers_wrap_sandals",
+   "files": [
+    "eggkeepers_wrap_sandals.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "ember_keepers_robes_veil",
+   "set": "ember_keepers_robes",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/ember_keepers_robes_veil",
+   "files": [
+    "ember_keepers_robes_veil.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "ember_keepers_robes_vestment",
+   "set": "ember_keepers_robes",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/ember_keepers_robes_vestment",
+   "files": [
+    "ember_keepers_robes_vestment.png",
+    "ember_keepers_robes_vestment_arm_front.png",
+    "ember_keepers_robes_vestment_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "ember_keepers_robes_wraps",
+   "set": "ember_keepers_robes",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/ember_keepers_robes_wraps",
+   "files": [
+    "ember_keepers_robes_wraps.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "ember_keepers_robes_sandals",
+   "set": "ember_keepers_robes",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/ember_keepers_robes_sandals",
+   "files": [
+    "ember_keepers_robes_sandals.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "embered_forgeplate_helm",
+   "set": "embered_forgeplate",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/embered_forgeplate_helm",
+   "files": [
+    "embered_forgeplate_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "embered_forgeplate_plate",
+   "set": "embered_forgeplate",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/embered_forgeplate_plate",
+   "files": [
+    "embered_forgeplate_plate.png",
+    "embered_forgeplate_plate_arm_front.png",
+    "embered_forgeplate_plate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "embered_forgeplate_greaves",
+   "set": "embered_forgeplate",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/embered_forgeplate_greaves",
+   "files": [
+    "embered_forgeplate_greaves.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "embered_forgeplate_boots",
+   "set": "embered_forgeplate",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/embered_forgeplate_boots",
+   "files": [
+    "embered_forgeplate_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "emberite_helmet",
+   "set": "emberite",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/emberite_helmet",
+   "files": [
+    "emberite_helmet.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "emberite_chestplate",
+   "set": "emberite",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/emberite_chestplate",
+   "files": [
+    "emberite_chestplate.png",
+    "emberite_chestplate_arm_front.png",
+    "emberite_chestplate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "emberite_leggings",
+   "set": "emberite",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/emberite_leggings",
+   "files": [
+    "emberite_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "emberite_boots",
+   "set": "emberite",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/emberite_boots",
+   "files": [
+    "emberite_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "emberweavers_robes_hood",
+   "set": "emberweavers_robes",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/emberweavers_robes_hood",
+   "files": [
+    "emberweavers_robes_hood.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "emberweavers_robes_robe",
+   "set": "emberweavers_robes",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/emberweavers_robes_robe",
+   "files": [
+    "emberweavers_robes_robe.png",
+    "emberweavers_robes_robe_arm_front.png",
+    "emberweavers_robes_robe_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "emberweavers_robes_leggings",
+   "set": "emberweavers_robes",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/emberweavers_robes_leggings",
+   "files": [
+    "emberweavers_robes_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "emberweavers_robes_slippers",
+   "set": "emberweavers_robes",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/emberweavers_robes_slippers",
+   "files": [
+    "emberweavers_robes_slippers.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "falconers_harness_cowl",
+   "set": "falconers_harness",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/falconers_harness_cowl",
+   "files": [
+    "falconers_harness_cowl.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "falconers_harness_jerkin",
+   "set": "falconers_harness",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/falconers_harness_jerkin",
+   "files": [
+    "falconers_harness_jerkin.png",
+    "falconers_harness_jerkin_arm_front.png",
+    "falconers_harness_jerkin_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "falconers_harness_breeches",
+   "set": "falconers_harness",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/falconers_harness_breeches",
+   "files": [
+    "falconers_harness_breeches.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "falconers_harness_treads",
+   "set": "falconers_harness",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/falconers_harness_treads",
+   "files": [
+    "falconers_harness_treads.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "fang_armor_cowl",
+   "set": "fang_armor",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/fang_armor_cowl",
+   "files": [
+    "fang_armor_cowl.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "fang_armor_jerkin",
+   "set": "fang_armor",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/fang_armor_jerkin",
+   "files": [
+    "fang_armor_jerkin.png",
+    "fang_armor_jerkin_arm_front.png",
+    "fang_armor_jerkin_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "fang_armor_breeches",
+   "set": "fang_armor",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/fang_armor_breeches",
+   "files": [
+    "fang_armor_breeches.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "fang_armor_treads",
+   "set": "fang_armor",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/fang_armor_treads",
+   "files": [
+    "fang_armor_treads.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "finery_cap",
+   "set": "finery",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/finery_cap",
+   "files": [
+    "finery_cap.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "finery_coat",
+   "set": "finery",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/finery_coat",
+   "files": [
+    "finery_coat.png",
+    "finery_coat_arm_front.png",
+    "finery_coat_arm_back.png"
+   ],
+   "new_inventory_icon": true
+  },
+  {
+   "id": "finery_leggings",
+   "set": "finery",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/finery_leggings",
+   "files": [
+    "finery_leggings.png"
+   ],
+   "new_inventory_icon": true
+  },
+  {
+   "id": "finery_boots",
+   "set": "finery",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/finery_boots",
+   "files": [
+    "finery_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "forge_scarred_plate_helm",
+   "set": "forge_scarred_plate",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/forge_scarred_plate_helm",
+   "files": [
+    "forge_scarred_plate_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "forge_scarred_plate_plate",
+   "set": "forge_scarred_plate",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/forge_scarred_plate_plate",
+   "files": [
+    "forge_scarred_plate_plate.png",
+    "forge_scarred_plate_plate_arm_front.png",
+    "forge_scarred_plate_plate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "forge_scarred_plate_greaves",
+   "set": "forge_scarred_plate",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/forge_scarred_plate_greaves",
+   "files": [
+    "forge_scarred_plate_greaves.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "forge_scarred_plate_boots",
+   "set": "forge_scarred_plate",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/forge_scarred_plate_boots",
+   "files": [
+    "forge_scarred_plate_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "frostbound_scholar_hood",
+   "set": "frostbound_scholar",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/frostbound_scholar_hood",
+   "files": [
+    "frostbound_scholar_hood.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "frostbound_scholar_robe",
+   "set": "frostbound_scholar",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/frostbound_scholar_robe",
+   "files": [
+    "frostbound_scholar_robe.png",
+    "frostbound_scholar_robe_arm_front.png",
+    "frostbound_scholar_robe_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "frostbound_scholar_leggings",
+   "set": "frostbound_scholar",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/frostbound_scholar_leggings",
+   "files": [
+    "frostbound_scholar_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "frostbound_scholar_slippers",
+   "set": "frostbound_scholar",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/frostbound_scholar_slippers",
+   "files": [
+    "frostbound_scholar_slippers.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "fungal_lord_vestments_veil",
+   "set": "fungal_lord_vestments",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/fungal_lord_vestments_veil",
+   "files": [
+    "fungal_lord_vestments_veil.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "fungal_lord_vestments_vestment",
+   "set": "fungal_lord_vestments",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/fungal_lord_vestments_vestment",
+   "files": [
+    "fungal_lord_vestments_vestment.png",
+    "fungal_lord_vestments_vestment_arm_front.png",
+    "fungal_lord_vestments_vestment_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "fungal_lord_vestments_wraps",
+   "set": "fungal_lord_vestments",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/fungal_lord_vestments_wraps",
+   "files": [
+    "fungal_lord_vestments_wraps.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "fungal_lord_vestments_sandals",
+   "set": "fungal_lord_vestments",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/fungal_lord_vestments_sandals",
+   "files": [
+    "fungal_lord_vestments_sandals.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "gate_keeper_vestments_veil",
+   "set": "gate_keeper_vestments",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/gate_keeper_vestments_veil",
+   "files": [
+    "gate_keeper_vestments_veil.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "gate_keeper_vestments_vestment",
+   "set": "gate_keeper_vestments",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/gate_keeper_vestments_vestment",
+   "files": [
+    "gate_keeper_vestments_vestment.png",
+    "gate_keeper_vestments_vestment_arm_front.png",
+    "gate_keeper_vestments_vestment_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "gate_keeper_vestments_wraps",
+   "set": "gate_keeper_vestments",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/gate_keeper_vestments_wraps",
+   "files": [
+    "gate_keeper_vestments_wraps.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "gate_keeper_vestments_sandals",
+   "set": "gate_keeper_vestments",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/gate_keeper_vestments_sandals",
+   "files": [
+    "gate_keeper_vestments_sandals.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "geomancers_coat_hood",
+   "set": "geomancers_coat",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/geomancers_coat_hood",
+   "files": [
+    "geomancers_coat_hood.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "geomancers_coat_robe",
+   "set": "geomancers_coat",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/geomancers_coat_robe",
+   "files": [
+    "geomancers_coat_robe.png",
+    "geomancers_coat_robe_arm_front.png",
+    "geomancers_coat_robe_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "geomancers_coat_leggings",
+   "set": "geomancers_coat",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/geomancers_coat_leggings",
+   "files": [
+    "geomancers_coat_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "geomancers_coat_slippers",
+   "set": "geomancers_coat",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/geomancers_coat_slippers",
+   "files": [
+    "geomancers_coat_slippers.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "ghoststep_cloak_cowl",
+   "set": "ghoststep_cloak",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/ghoststep_cloak_cowl",
+   "files": [
+    "ghoststep_cloak_cowl.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "ghoststep_cloak_jerkin",
+   "set": "ghoststep_cloak",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/ghoststep_cloak_jerkin",
+   "files": [
+    "ghoststep_cloak_jerkin.png",
+    "ghoststep_cloak_jerkin_arm_front.png",
+    "ghoststep_cloak_jerkin_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "ghoststep_cloak_breeches",
+   "set": "ghoststep_cloak",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/ghoststep_cloak_breeches",
+   "files": [
+    "ghoststep_cloak_breeches.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "ghoststep_cloak_treads",
+   "set": "ghoststep_cloak",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/ghoststep_cloak_treads",
+   "files": [
+    "ghoststep_cloak_treads.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "gladiators_glory_helm",
+   "set": "gladiators_glory",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/gladiators_glory_helm",
+   "files": [
+    "gladiators_glory_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "gladiators_glory_plate",
+   "set": "gladiators_glory",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/gladiators_glory_plate",
+   "files": [
+    "gladiators_glory_plate.png",
+    "gladiators_glory_plate_arm_front.png",
+    "gladiators_glory_plate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "gladiators_glory_greaves",
+   "set": "gladiators_glory",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/gladiators_glory_greaves",
+   "files": [
+    "gladiators_glory_greaves.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "gladiators_glory_boots",
+   "set": "gladiators_glory",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/gladiators_glory_boots",
+   "files": [
+    "gladiators_glory_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "glass_hood",
+   "set": "glass",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/glass_hood",
+   "files": [
+    "glass_hood.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "glass_robe",
+   "set": "glass",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/glass_robe",
+   "files": [
+    "glass_robe.png",
+    "glass_robe_arm_front.png",
+    "glass_robe_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "glass_leggings",
+   "set": "glass",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/glass_leggings",
+   "files": [
+    "glass_leggings.png"
+   ],
+   "new_inventory_icon": true
+  },
+  {
+   "id": "glass_slippers",
+   "set": "glass",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/glass_slippers",
+   "files": [
+    "glass_slippers.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "gold_helmet",
+   "set": "gold",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/gold_helmet",
+   "files": [
+    "gold_helmet.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "gold_chestplate",
+   "set": "gold",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/gold_chestplate",
+   "files": [
+    "gold_chestplate.png",
+    "gold_chestplate_arm_front.png",
+    "gold_chestplate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "gold_leggings",
+   "set": "gold",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/gold_leggings",
+   "files": [
+    "gold_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "gold_boots",
+   "set": "gold",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/gold_boots",
+   "files": [
+    "gold_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "grove_warden_bark_helm",
+   "set": "grove_warden_bark",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/grove_warden_bark_helm",
+   "files": [
+    "grove_warden_bark_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "grove_warden_bark_plate",
+   "set": "grove_warden_bark",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/grove_warden_bark_plate",
+   "files": [
+    "grove_warden_bark_plate.png",
+    "grove_warden_bark_plate_arm_front.png",
+    "grove_warden_bark_plate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "grove_warden_bark_greaves",
+   "set": "grove_warden_bark",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/grove_warden_bark_greaves",
+   "files": [
+    "grove_warden_bark_greaves.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "grove_warden_bark_boots",
+   "set": "grove_warden_bark",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/grove_warden_bark_boots",
+   "files": [
+    "grove_warden_bark_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "hive_mind_vestments_veil",
+   "set": "hive_mind_vestments",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/hive_mind_vestments_veil",
+   "files": [
+    "hive_mind_vestments_veil.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "hive_mind_vestments_vestment",
+   "set": "hive_mind_vestments",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/hive_mind_vestments_vestment",
+   "files": [
+    "hive_mind_vestments_vestment.png",
+    "hive_mind_vestments_vestment_arm_front.png",
+    "hive_mind_vestments_vestment_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "hive_mind_vestments_wraps",
+   "set": "hive_mind_vestments",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/hive_mind_vestments_wraps",
+   "files": [
+    "hive_mind_vestments_wraps.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "hive_mind_vestments_sandals",
+   "set": "hive_mind_vestments",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/hive_mind_vestments_sandals",
+   "files": [
+    "hive_mind_vestments_sandals.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "hive_tenders_wrap_veil",
+   "set": "hive_tenders_wrap",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/hive_tenders_wrap_veil",
+   "files": [
+    "hive_tenders_wrap_veil.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "hive_tenders_wrap_vestment",
+   "set": "hive_tenders_wrap",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/hive_tenders_wrap_vestment",
+   "files": [
+    "hive_tenders_wrap_vestment.png",
+    "hive_tenders_wrap_vestment_arm_front.png",
+    "hive_tenders_wrap_vestment_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "hive_tenders_wrap_wraps",
+   "set": "hive_tenders_wrap",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/hive_tenders_wrap_wraps",
+   "files": [
+    "hive_tenders_wrap_wraps.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "hive_tenders_wrap_sandals",
+   "set": "hive_tenders_wrap",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/hive_tenders_wrap_sandals",
+   "files": [
+    "hive_tenders_wrap_sandals.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "hunters_first_kill_cowl",
+   "set": "hunters_first_kill",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/hunters_first_kill_cowl",
+   "files": [
+    "hunters_first_kill_cowl.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "hunters_first_kill_jerkin",
+   "set": "hunters_first_kill",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/hunters_first_kill_jerkin",
+   "files": [
+    "hunters_first_kill_jerkin.png",
+    "hunters_first_kill_jerkin_arm_front.png",
+    "hunters_first_kill_jerkin_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "hunters_first_kill_breeches",
+   "set": "hunters_first_kill",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/hunters_first_kill_breeches",
+   "files": [
+    "hunters_first_kill_breeches.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "hunters_first_kill_treads",
+   "set": "hunters_first_kill",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/hunters_first_kill_treads",
+   "files": [
+    "hunters_first_kill_treads.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "hush_hide_leathers_cowl",
+   "set": "hush_hide_leathers",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/hush_hide_leathers_cowl",
+   "files": [
+    "hush_hide_leathers_cowl.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "hush_hide_leathers_jerkin",
+   "set": "hush_hide_leathers",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/hush_hide_leathers_jerkin",
+   "files": [
+    "hush_hide_leathers_jerkin.png",
+    "hush_hide_leathers_jerkin_arm_front.png",
+    "hush_hide_leathers_jerkin_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "hush_hide_leathers_breeches",
+   "set": "hush_hide_leathers",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/hush_hide_leathers_breeches",
+   "files": [
+    "hush_hide_leathers_breeches.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "hush_hide_leathers_treads",
+   "set": "hush_hide_leathers",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/hush_hide_leathers_treads",
+   "files": [
+    "hush_hide_leathers_treads.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "hymn_singers_robe_hood",
+   "set": "hymn_singers_robe",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/hymn_singers_robe_hood",
+   "files": [
+    "hymn_singers_robe_hood.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "hymn_singers_robe_robe",
+   "set": "hymn_singers_robe",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/hymn_singers_robe_robe",
+   "files": [
+    "hymn_singers_robe_robe.png",
+    "hymn_singers_robe_robe_arm_front.png",
+    "hymn_singers_robe_robe_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "hymn_singers_robe_leggings",
+   "set": "hymn_singers_robe",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/hymn_singers_robe_leggings",
+   "files": [
+    "hymn_singers_robe_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "hymn_singers_robe_slippers",
+   "set": "hymn_singers_robe",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/hymn_singers_robe_slippers",
+   "files": [
+    "hymn_singers_robe_slippers.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "ink_sages_robe_hood",
+   "set": "ink_sages_robe",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/ink_sages_robe_hood",
+   "files": [
+    "ink_sages_robe_hood.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "ink_sages_robe_robe",
+   "set": "ink_sages_robe",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/ink_sages_robe_robe",
+   "files": [
+    "ink_sages_robe_robe.png",
+    "ink_sages_robe_robe_arm_front.png",
+    "ink_sages_robe_robe_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "ink_sages_robe_leggings",
+   "set": "ink_sages_robe",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/ink_sages_robe_leggings",
+   "files": [
+    "ink_sages_robe_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "ink_sages_robe_slippers",
+   "set": "ink_sages_robe",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/ink_sages_robe_slippers",
+   "files": [
+    "ink_sages_robe_slippers.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "ink_stained_robes_hood",
+   "set": "ink_stained_robes",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/ink_stained_robes_hood",
+   "files": [
+    "ink_stained_robes_hood.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "ink_stained_robes_robe",
+   "set": "ink_stained_robes",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/ink_stained_robes_robe",
+   "files": [
+    "ink_stained_robes_robe.png",
+    "ink_stained_robes_robe_arm_front.png",
+    "ink_stained_robes_robe_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "ink_stained_robes_leggings",
+   "set": "ink_stained_robes",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/ink_stained_robes_leggings",
+   "files": [
+    "ink_stained_robes_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "ink_stained_robes_slippers",
+   "set": "ink_stained_robes",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/ink_stained_robes_slippers",
+   "files": [
+    "ink_stained_robes_slippers.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "iron_helmet",
+   "set": "iron",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/iron_helmet",
+   "files": [
+    "iron_helmet.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "iron_chestplate",
+   "set": "iron",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/iron_chestplate",
+   "files": [
+    "iron_chestplate.png",
+    "iron_chestplate_arm_front.png",
+    "iron_chestplate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "iron_leggings",
+   "set": "iron",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/iron_leggings",
+   "files": [
+    "iron_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "iron_boots",
+   "set": "iron",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/iron_boots",
+   "files": [
+    "iron_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "ironclad_guard_helm",
+   "set": "ironclad_guard",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/ironclad_guard_helm",
+   "files": [
+    "ironclad_guard_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "ironclad_guard_plate",
+   "set": "ironclad_guard",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/ironclad_guard_plate",
+   "files": [
+    "ironclad_guard_plate.png",
+    "ironclad_guard_plate_arm_front.png",
+    "ironclad_guard_plate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "ironclad_guard_greaves",
+   "set": "ironclad_guard",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/ironclad_guard_greaves",
+   "files": [
+    "ironclad_guard_greaves.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "ironclad_guard_boots",
+   "set": "ironclad_guard",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/ironclad_guard_boots",
+   "files": [
+    "ironclad_guard_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "ironhold_eternal_helm",
+   "set": "ironhold_eternal",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/ironhold_eternal_helm",
+   "files": [
+    "ironhold_eternal_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "ironhold_eternal_plate",
+   "set": "ironhold_eternal",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/ironhold_eternal_plate",
+   "files": [
+    "ironhold_eternal_plate.png",
+    "ironhold_eternal_plate_arm_front.png",
+    "ironhold_eternal_plate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "ironhold_eternal_greaves",
+   "set": "ironhold_eternal",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/ironhold_eternal_greaves",
+   "files": [
+    "ironhold_eternal_greaves.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "ironhold_eternal_boots",
+   "set": "ironhold_eternal",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/ironhold_eternal_boots",
+   "files": [
+    "ironhold_eternal_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "keeper_helm",
+   "set": "keeper",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/keeper_helm",
+   "files": [
+    "keeper_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "keeper_plate",
+   "set": "keeper",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/keeper_plate",
+   "files": [
+    "keeper_plate.png",
+    "keeper_plate_arm_front.png",
+    "keeper_plate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "keeper_greaves",
+   "set": "keeper",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/keeper_greaves",
+   "files": [
+    "keeper_greaves.png"
+   ],
+   "new_inventory_icon": true
+  },
+  {
+   "id": "keeper_boots",
+   "set": "keeper",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/keeper_boots",
+   "files": [
+    "keeper_boots.png"
+   ],
+   "new_inventory_icon": true
+  },
+  {
+   "id": "leather_helmet",
+   "set": "leather",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/leather_helmet",
+   "files": [
+    "leather_helmet.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "leather_chestplate",
+   "set": "leather",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/leather_chestplate",
+   "files": [
+    "leather_chestplate.png",
+    "leather_chestplate_arm_front.png",
+    "leather_chestplate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "leather_leggings",
+   "set": "leather",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/leather_leggings",
+   "files": [
+    "leather_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "leather_boots",
+   "set": "leather",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/leather_boots",
+   "files": [
+    "leather_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "legions_crown_veil",
+   "set": "legions_crown",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/legions_crown_veil",
+   "files": [
+    "legions_crown_veil.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "legions_crown_vestment",
+   "set": "legions_crown",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/legions_crown_vestment",
+   "files": [
+    "legions_crown_vestment.png",
+    "legions_crown_vestment_arm_front.png",
+    "legions_crown_vestment_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "legions_crown_wraps",
+   "set": "legions_crown",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/legions_crown_wraps",
+   "files": [
+    "legions_crown_wraps.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "legions_crown_sandals",
+   "set": "legions_crown",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/legions_crown_sandals",
+   "files": [
+    "legions_crown_sandals.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "longshots_vest_cowl",
+   "set": "longshots_vest",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/longshots_vest_cowl",
+   "files": [
+    "longshots_vest_cowl.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "longshots_vest_jerkin",
+   "set": "longshots_vest",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/longshots_vest_jerkin",
+   "files": [
+    "longshots_vest_jerkin.png",
+    "longshots_vest_jerkin_arm_front.png",
+    "longshots_vest_jerkin_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "longshots_vest_breeches",
+   "set": "longshots_vest",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/longshots_vest_breeches",
+   "files": [
+    "longshots_vest_breeches.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "longshots_vest_treads",
+   "set": "longshots_vest",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/longshots_vest_treads",
+   "files": [
+    "longshots_vest_treads.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "marksmans_coat_cowl",
+   "set": "marksmans_coat",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/marksmans_coat_cowl",
+   "files": [
+    "marksmans_coat_cowl.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "marksmans_coat_jerkin",
+   "set": "marksmans_coat",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/marksmans_coat_jerkin",
+   "files": [
+    "marksmans_coat_jerkin.png",
+    "marksmans_coat_jerkin_arm_front.png",
+    "marksmans_coat_jerkin_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "marksmans_coat_breeches",
+   "set": "marksmans_coat",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/marksmans_coat_breeches",
+   "files": [
+    "marksmans_coat_breeches.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "marksmans_coat_treads",
+   "set": "marksmans_coat",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/marksmans_coat_treads",
+   "files": [
+    "marksmans_coat_treads.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "meteorite_helmet",
+   "set": "meteorite",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/meteorite_helmet",
+   "files": [
+    "meteorite_helmet.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "meteorite_chestplate",
+   "set": "meteorite",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/meteorite_chestplate",
+   "files": [
+    "meteorite_chestplate.png",
+    "meteorite_chestplate_arm_front.png",
+    "meteorite_chestplate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "meteorite_leggings",
+   "set": "meteorite",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/meteorite_leggings",
+   "files": [
+    "meteorite_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "meteorite_boots",
+   "set": "meteorite",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/meteorite_boots",
+   "files": [
+    "meteorite_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "mirror_mage_armor_hood",
+   "set": "mirror_mage_armor",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/mirror_mage_armor_hood",
+   "files": [
+    "mirror_mage_armor_hood.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "mirror_mage_armor_robe",
+   "set": "mirror_mage_armor",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/mirror_mage_armor_robe",
+   "files": [
+    "mirror_mage_armor_robe.png",
+    "mirror_mage_armor_robe_arm_front.png",
+    "mirror_mage_armor_robe_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "mirror_mage_armor_leggings",
+   "set": "mirror_mage_armor",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/mirror_mage_armor_leggings",
+   "files": [
+    "mirror_mage_armor_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "mirror_mage_armor_slippers",
+   "set": "mirror_mage_armor",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/mirror_mage_armor_slippers",
+   "files": [
+    "mirror_mage_armor_slippers.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "moss_cloak_leathers_cowl",
+   "set": "moss_cloak_leathers",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/moss_cloak_leathers_cowl",
+   "files": [
+    "moss_cloak_leathers_cowl.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "moss_cloak_leathers_jerkin",
+   "set": "moss_cloak_leathers",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/moss_cloak_leathers_jerkin",
+   "files": [
+    "moss_cloak_leathers_jerkin.png",
+    "moss_cloak_leathers_jerkin_arm_front.png",
+    "moss_cloak_leathers_jerkin_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "moss_cloak_leathers_breeches",
+   "set": "moss_cloak_leathers",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/moss_cloak_leathers_breeches",
+   "files": [
+    "moss_cloak_leathers_breeches.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "moss_cloak_leathers_treads",
+   "set": "moss_cloak_leathers",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/moss_cloak_leathers_treads",
+   "files": [
+    "moss_cloak_leathers_treads.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "mossbone_helm",
+   "set": "mossbone",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/mossbone_helm",
+   "files": [
+    "mossbone_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "mossbone_plate",
+   "set": "mossbone",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/mossbone_plate",
+   "files": [
+    "mossbone_plate.png",
+    "mossbone_plate_arm_front.png",
+    "mossbone_plate_arm_back.png"
+   ],
+   "new_inventory_icon": true
+  },
+  {
+   "id": "mossbone_greaves",
+   "set": "mossbone",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/mossbone_greaves",
+   "files": [
+    "mossbone_greaves.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "mossbone_boots",
+   "set": "mossbone",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/mossbone_boots",
+   "files": [
+    "mossbone_boots.png"
+   ],
+   "new_inventory_icon": true
+  },
+  {
+   "id": "mouth_touched_vestments_hood",
+   "set": "mouth_touched_vestments",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/mouth_touched_vestments_hood",
+   "files": [
+    "mouth_touched_vestments_hood.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "mouth_touched_vestments_robe",
+   "set": "mouth_touched_vestments",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/mouth_touched_vestments_robe",
+   "files": [
+    "mouth_touched_vestments_robe.png",
+    "mouth_touched_vestments_robe_arm_front.png",
+    "mouth_touched_vestments_robe_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "mouth_touched_vestments_leggings",
+   "set": "mouth_touched_vestments",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/mouth_touched_vestments_leggings",
+   "files": [
+    "mouth_touched_vestments_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "mouth_touched_vestments_slippers",
+   "set": "mouth_touched_vestments",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/mouth_touched_vestments_slippers",
+   "files": [
+    "mouth_touched_vestments_slippers.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "mycelial_rootwraps",
+   "set": "mycelial",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/mycelial_rootwraps",
+   "files": [
+    "mycelial_rootwraps.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "mythril_helmet",
+   "set": "mythril",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/mythril_helmet",
+   "files": [
+    "mythril_helmet.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "mythril_chestplate",
+   "set": "mythril",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/mythril_chestplate",
+   "files": [
+    "mythril_chestplate.png",
+    "mythril_chestplate_arm_front.png",
+    "mythril_chestplate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "mythril_leggings",
+   "set": "mythril",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/mythril_leggings",
+   "files": [
+    "mythril_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "mythril_boots",
+   "set": "mythril",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/mythril_boots",
+   "files": [
+    "mythril_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "necromancers_vestments_veil",
+   "set": "necromancers_vestments",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/necromancers_vestments_veil",
+   "files": [
+    "necromancers_vestments_veil.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "necromancers_vestments_vestment",
+   "set": "necromancers_vestments",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/necromancers_vestments_vestment",
+   "files": [
+    "necromancers_vestments_vestment.png",
+    "necromancers_vestments_vestment_arm_front.png",
+    "necromancers_vestments_vestment_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "necromancers_vestments_wraps",
+   "set": "necromancers_vestments",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/necromancers_vestments_wraps",
+   "files": [
+    "necromancers_vestments_wraps.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "necromancers_vestments_sandals",
+   "set": "necromancers_vestments",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/necromancers_vestments_sandals",
+   "files": [
+    "necromancers_vestments_sandals.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "obsidian_helmet",
+   "set": "obsidian",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/obsidian_helmet",
+   "files": [
+    "obsidian_helmet.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "obsidian_chestplate",
+   "set": "obsidian",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/obsidian_chestplate",
+   "files": [
+    "obsidian_chestplate.png",
+    "obsidian_chestplate_arm_front.png",
+    "obsidian_chestplate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "obsidian_leggings",
+   "set": "obsidian",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/obsidian_leggings",
+   "files": [
+    "obsidian_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "obsidian_boots",
+   "set": "obsidian",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/obsidian_boots",
+   "files": [
+    "obsidian_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "packleaders_pelts_cowl",
+   "set": "packleaders_pelts",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/packleaders_pelts_cowl",
+   "files": [
+    "packleaders_pelts_cowl.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "packleaders_pelts_jerkin",
+   "set": "packleaders_pelts",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/packleaders_pelts_jerkin",
+   "files": [
+    "packleaders_pelts_jerkin.png",
+    "packleaders_pelts_jerkin_arm_front.png",
+    "packleaders_pelts_jerkin_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "packleaders_pelts_breeches",
+   "set": "packleaders_pelts",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/packleaders_pelts_breeches",
+   "files": [
+    "packleaders_pelts_breeches.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "packleaders_pelts_treads",
+   "set": "packleaders_pelts",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/packleaders_pelts_treads",
+   "files": [
+    "packleaders_pelts_treads.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "perfect_shot_focus_cowl",
+   "set": "perfect_shot_focus",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/perfect_shot_focus_cowl",
+   "files": [
+    "perfect_shot_focus_cowl.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "perfect_shot_focus_jerkin",
+   "set": "perfect_shot_focus",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/perfect_shot_focus_jerkin",
+   "files": [
+    "perfect_shot_focus_jerkin.png",
+    "perfect_shot_focus_jerkin_arm_front.png",
+    "perfect_shot_focus_jerkin_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "perfect_shot_focus_breeches",
+   "set": "perfect_shot_focus",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/perfect_shot_focus_breeches",
+   "files": [
+    "perfect_shot_focus_breeches.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "perfect_shot_focus_treads",
+   "set": "perfect_shot_focus",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/perfect_shot_focus_treads",
+   "files": [
+    "perfect_shot_focus_treads.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "pilgrim_hood",
+   "set": "pilgrim",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/pilgrim_hood",
+   "files": [
+    "pilgrim_hood.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "pilgrim_jerkin",
+   "set": "pilgrim",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/pilgrim_jerkin",
+   "files": [
+    "pilgrim_jerkin.png",
+    "pilgrim_jerkin_arm_front.png",
+    "pilgrim_jerkin_arm_back.png"
+   ],
+   "new_inventory_icon": true
+  },
+  {
+   "id": "pilgrim_breeches",
+   "set": "pilgrim",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/pilgrim_breeches",
+   "files": [
+    "pilgrim_breeches.png"
+   ],
+   "new_inventory_icon": true
+  },
+  {
+   "id": "pilgrim_treads",
+   "set": "pilgrim",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/pilgrim_treads",
+   "files": [
+    "pilgrim_treads.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "pit_fighters_rig_helm",
+   "set": "pit_fighters_rig",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/pit_fighters_rig_helm",
+   "files": [
+    "pit_fighters_rig_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "pit_fighters_rig_plate",
+   "set": "pit_fighters_rig",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/pit_fighters_rig_plate",
+   "files": [
+    "pit_fighters_rig_plate.png",
+    "pit_fighters_rig_plate_arm_front.png",
+    "pit_fighters_rig_plate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "pit_fighters_rig_greaves",
+   "set": "pit_fighters_rig",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/pit_fighters_rig_greaves",
+   "files": [
+    "pit_fighters_rig_greaves.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "pit_fighters_rig_boots",
+   "set": "pit_fighters_rig",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/pit_fighters_rig_boots",
+   "files": [
+    "pit_fighters_rig_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "pit_snipers_rig_cowl",
+   "set": "pit_snipers_rig",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/pit_snipers_rig_cowl",
+   "files": [
+    "pit_snipers_rig_cowl.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "pit_snipers_rig_jerkin",
+   "set": "pit_snipers_rig",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/pit_snipers_rig_jerkin",
+   "files": [
+    "pit_snipers_rig_jerkin.png",
+    "pit_snipers_rig_jerkin_arm_front.png",
+    "pit_snipers_rig_jerkin_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "pit_snipers_rig_breeches",
+   "set": "pit_snipers_rig",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/pit_snipers_rig_breeches",
+   "files": [
+    "pit_snipers_rig_breeches.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "pit_snipers_rig_treads",
+   "set": "pit_snipers_rig",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/pit_snipers_rig_treads",
+   "files": [
+    "pit_snipers_rig_treads.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "plaguebearers_coat_hood",
+   "set": "plaguebearers_coat",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/plaguebearers_coat_hood",
+   "files": [
+    "plaguebearers_coat_hood.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "plaguebearers_coat_robe",
+   "set": "plaguebearers_coat",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/plaguebearers_coat_robe",
+   "files": [
+    "plaguebearers_coat_robe.png",
+    "plaguebearers_coat_robe_arm_front.png",
+    "plaguebearers_coat_robe_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "plaguebearers_coat_leggings",
+   "set": "plaguebearers_coat",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/plaguebearers_coat_leggings",
+   "files": [
+    "plaguebearers_coat_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "plaguebearers_coat_slippers",
+   "set": "plaguebearers_coat",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/plaguebearers_coat_slippers",
+   "files": [
+    "plaguebearers_coat_slippers.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "prism_sages_robe_hood",
+   "set": "prism_sages_robe",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/prism_sages_robe_hood",
+   "files": [
+    "prism_sages_robe_hood.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "prism_sages_robe_robe",
+   "set": "prism_sages_robe",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/prism_sages_robe_robe",
+   "files": [
+    "prism_sages_robe_robe.png",
+    "prism_sages_robe_robe_arm_front.png",
+    "prism_sages_robe_robe_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "prism_sages_robe_leggings",
+   "set": "prism_sages_robe",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/prism_sages_robe_leggings",
+   "files": [
+    "prism_sages_robe_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "prism_sages_robe_slippers",
+   "set": "prism_sages_robe",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/prism_sages_robe_slippers",
+   "files": [
+    "prism_sages_robe_slippers.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "psalm_helm",
+   "set": "psalm",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/psalm_helm",
+   "files": [
+    "psalm_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "psalm_plate",
+   "set": "psalm",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/psalm_plate",
+   "files": [
+    "psalm_plate.png",
+    "psalm_plate_arm_front.png",
+    "psalm_plate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "psalm_greaves",
+   "set": "psalm",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/psalm_greaves",
+   "files": [
+    "psalm_greaves.png"
+   ],
+   "new_inventory_icon": true
+  },
+  {
+   "id": "psalm_boots",
+   "set": "psalm",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/psalm_boots",
+   "files": [
+    "psalm_boots.png"
+   ],
+   "new_inventory_icon": true
+  },
+  {
+   "id": "pyre_knight_armor_helm",
+   "set": "pyre_knight_armor",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/pyre_knight_armor_helm",
+   "files": [
+    "pyre_knight_armor_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "pyre_knight_armor_plate",
+   "set": "pyre_knight_armor",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/pyre_knight_armor_plate",
+   "files": [
+    "pyre_knight_armor_plate.png",
+    "pyre_knight_armor_plate_arm_front.png",
+    "pyre_knight_armor_plate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "pyre_knight_armor_greaves",
+   "set": "pyre_knight_armor",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/pyre_knight_armor_greaves",
+   "files": [
+    "pyre_knight_armor_greaves.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "pyre_knight_armor_boots",
+   "set": "pyre_knight_armor",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/pyre_knight_armor_boots",
+   "files": [
+    "pyre_knight_armor_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "pyromancers_mantle_hood",
+   "set": "pyromancers_mantle",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/pyromancers_mantle_hood",
+   "files": [
+    "pyromancers_mantle_hood.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "pyromancers_mantle_robe",
+   "set": "pyromancers_mantle",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/pyromancers_mantle_robe",
+   "files": [
+    "pyromancers_mantle_robe.png",
+    "pyromancers_mantle_robe_arm_front.png",
+    "pyromancers_mantle_robe_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "pyromancers_mantle_leggings",
+   "set": "pyromancers_mantle",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/pyromancers_mantle_leggings",
+   "files": [
+    "pyromancers_mantle_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "pyromancers_mantle_slippers",
+   "set": "pyromancers_mantle",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/pyromancers_mantle_slippers",
+   "files": [
+    "pyromancers_mantle_slippers.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "ranger_captains_coat_cowl",
+   "set": "ranger_captains_coat",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/ranger_captains_coat_cowl",
+   "files": [
+    "ranger_captains_coat_cowl.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "ranger_captains_coat_jerkin",
+   "set": "ranger_captains_coat",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/ranger_captains_coat_jerkin",
+   "files": [
+    "ranger_captains_coat_jerkin.png",
+    "ranger_captains_coat_jerkin_arm_front.png",
+    "ranger_captains_coat_jerkin_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "ranger_captains_coat_breeches",
+   "set": "ranger_captains_coat",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/ranger_captains_coat_breeches",
+   "files": [
+    "ranger_captains_coat_breeches.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "ranger_captains_coat_treads",
+   "set": "ranger_captains_coat",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/ranger_captains_coat_treads",
+   "files": [
+    "ranger_captains_coat_treads.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "resonant_helm",
+   "set": "resonant",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/resonant_helm",
+   "files": [
+    "resonant_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "resonant_plate",
+   "set": "resonant",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/resonant_plate",
+   "files": [
+    "resonant_plate.png",
+    "resonant_plate_arm_front.png",
+    "resonant_plate_arm_back.png"
+   ],
+   "new_inventory_icon": true
+  },
+  {
+   "id": "resonant_greaves",
+   "set": "resonant",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/resonant_greaves",
+   "files": [
+    "resonant_greaves.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "resonant_boots",
+   "set": "resonant",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/resonant_boots",
+   "files": [
+    "resonant_boots.png"
+   ],
+   "new_inventory_icon": true
+  },
+  {
+   "id": "rime_helm",
+   "set": "rime",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/rime_helm",
+   "files": [
+    "rime_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "rime_plate",
+   "set": "rime",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/rime_plate",
+   "files": [
+    "rime_plate.png",
+    "rime_plate_arm_front.png",
+    "rime_plate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "rime_greaves",
+   "set": "rime",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/rime_greaves",
+   "files": [
+    "rime_greaves.png"
+   ],
+   "new_inventory_icon": true
+  },
+  {
+   "id": "rime_boots",
+   "set": "rime",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/rime_boots",
+   "files": [
+    "rime_boots.png"
+   ],
+   "new_inventory_icon": true
+  },
+  {
+   "id": "rimeguard_helm",
+   "set": "rimeguard",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/rimeguard_helm",
+   "files": [
+    "rimeguard_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "rimeguard_plate",
+   "set": "rimeguard",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/rimeguard_plate",
+   "files": [
+    "rimeguard_plate.png",
+    "rimeguard_plate_arm_front.png",
+    "rimeguard_plate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "rimeguard_greaves",
+   "set": "rimeguard",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/rimeguard_greaves",
+   "files": [
+    "rimeguard_greaves.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "rimeguard_boots",
+   "set": "rimeguard",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/rimeguard_boots",
+   "files": [
+    "rimeguard_boots.png"
+   ],
+   "new_inventory_icon": true
+  },
+  {
+   "id": "rootbound_cloak_cowl",
+   "set": "rootbound_cloak",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/rootbound_cloak_cowl",
+   "files": [
+    "rootbound_cloak_cowl.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "rootbound_cloak_jerkin",
+   "set": "rootbound_cloak",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/rootbound_cloak_jerkin",
+   "files": [
+    "rootbound_cloak_jerkin.png",
+    "rootbound_cloak_jerkin_arm_front.png",
+    "rootbound_cloak_jerkin_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "rootbound_cloak_breeches",
+   "set": "rootbound_cloak",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/rootbound_cloak_breeches",
+   "files": [
+    "rootbound_cloak_breeches.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "rootbound_cloak_treads",
+   "set": "rootbound_cloak",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/rootbound_cloak_treads",
+   "files": [
+    "rootbound_cloak_treads.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "rootcallers_mantle_veil",
+   "set": "rootcallers_mantle",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/rootcallers_mantle_veil",
+   "files": [
+    "rootcallers_mantle_veil.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "rootcallers_mantle_vestment",
+   "set": "rootcallers_mantle",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/rootcallers_mantle_vestment",
+   "files": [
+    "rootcallers_mantle_vestment.png",
+    "rootcallers_mantle_vestment_arm_front.png",
+    "rootcallers_mantle_vestment_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "rootcallers_mantle_wraps",
+   "set": "rootcallers_mantle",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/rootcallers_mantle_wraps",
+   "files": [
+    "rootcallers_mantle_wraps.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "rootcallers_mantle_sandals",
+   "set": "rootcallers_mantle",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/rootcallers_mantle_sandals",
+   "files": [
+    "rootcallers_mantle_sandals.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "rot_priests_robes_veil",
+   "set": "rot_priests_robes",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/rot_priests_robes_veil",
+   "files": [
+    "rot_priests_robes_veil.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "rot_priests_robes_vestment",
+   "set": "rot_priests_robes",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/rot_priests_robes_vestment",
+   "files": [
+    "rot_priests_robes_vestment.png",
+    "rot_priests_robes_vestment_arm_front.png",
+    "rot_priests_robes_vestment_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "rot_priests_robes_wraps",
+   "set": "rot_priests_robes",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/rot_priests_robes_wraps",
+   "files": [
+    "rot_priests_robes_wraps.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "rot_priests_robes_sandals",
+   "set": "rot_priests_robes",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/rot_priests_robes_sandals",
+   "files": [
+    "rot_priests_robes_sandals.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "runebinders_vestments_hood",
+   "set": "runebinders_vestments",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/runebinders_vestments_hood",
+   "files": [
+    "runebinders_vestments_hood.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "runebinders_vestments_robe",
+   "set": "runebinders_vestments",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/runebinders_vestments_robe",
+   "files": [
+    "runebinders_vestments_robe.png",
+    "runebinders_vestments_robe_arm_front.png",
+    "runebinders_vestments_robe_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "runebinders_vestments_leggings",
+   "set": "runebinders_vestments",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/runebinders_vestments_leggings",
+   "files": [
+    "runebinders_vestments_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "runebinders_vestments_slippers",
+   "set": "runebinders_vestments",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/runebinders_vestments_slippers",
+   "files": [
+    "runebinders_vestments_slippers.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "runeplate_guard_helm",
+   "set": "runeplate_guard",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/runeplate_guard_helm",
+   "files": [
+    "runeplate_guard_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "runeplate_guard_plate",
+   "set": "runeplate_guard",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/runeplate_guard_plate",
+   "files": [
+    "runeplate_guard_plate.png",
+    "runeplate_guard_plate_arm_front.png",
+    "runeplate_guard_plate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "runeplate_guard_greaves",
+   "set": "runeplate_guard",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/runeplate_guard_greaves",
+   "files": [
+    "runeplate_guard_greaves.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "runeplate_guard_boots",
+   "set": "runeplate_guard",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/runeplate_guard_boots",
+   "files": [
+    "runeplate_guard_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "runeswarm_robes_veil",
+   "set": "runeswarm_robes",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/runeswarm_robes_veil",
+   "files": [
+    "runeswarm_robes_veil.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "runeswarm_robes_vestment",
+   "set": "runeswarm_robes",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/runeswarm_robes_vestment",
+   "files": [
+    "runeswarm_robes_vestment.png",
+    "runeswarm_robes_vestment_arm_front.png",
+    "runeswarm_robes_vestment_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "runeswarm_robes_wraps",
+   "set": "runeswarm_robes",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/runeswarm_robes_wraps",
+   "files": [
+    "runeswarm_robes_wraps.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "runeswarm_robes_sandals",
+   "set": "runeswarm_robes",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/runeswarm_robes_sandals",
+   "files": [
+    "runeswarm_robes_sandals.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "scholars_patience_hood",
+   "set": "scholars_patience",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/scholars_patience_hood",
+   "files": [
+    "scholars_patience_hood.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "scholars_patience_robe",
+   "set": "scholars_patience",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/scholars_patience_robe",
+   "files": [
+    "scholars_patience_robe.png",
+    "scholars_patience_robe_arm_front.png",
+    "scholars_patience_robe_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "scholars_patience_leggings",
+   "set": "scholars_patience",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/scholars_patience_leggings",
+   "files": [
+    "scholars_patience_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "scholars_patience_slippers",
+   "set": "scholars_patience",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/scholars_patience_slippers",
+   "files": [
+    "scholars_patience_slippers.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "siegebreaker_plate_helm",
+   "set": "siegebreaker_plate",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/siegebreaker_plate_helm",
+   "files": [
+    "siegebreaker_plate_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "siegebreaker_plate_plate",
+   "set": "siegebreaker_plate",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/siegebreaker_plate_plate",
+   "files": [
+    "siegebreaker_plate_plate.png",
+    "siegebreaker_plate_plate_arm_front.png",
+    "siegebreaker_plate_plate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "siegebreaker_plate_greaves",
+   "set": "siegebreaker_plate",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/siegebreaker_plate_greaves",
+   "files": [
+    "siegebreaker_plate_greaves.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "siegebreaker_plate_boots",
+   "set": "siegebreaker_plate",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/siegebreaker_plate_boots",
+   "files": [
+    "siegebreaker_plate_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "silent_watchers_mantle_cowl",
+   "set": "silent_watchers_mantle",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/silent_watchers_mantle_cowl",
+   "files": [
+    "silent_watchers_mantle_cowl.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "silent_watchers_mantle_jerkin",
+   "set": "silent_watchers_mantle",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/silent_watchers_mantle_jerkin",
+   "files": [
+    "silent_watchers_mantle_jerkin.png",
+    "silent_watchers_mantle_jerkin_arm_front.png",
+    "silent_watchers_mantle_jerkin_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "silent_watchers_mantle_breeches",
+   "set": "silent_watchers_mantle",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/silent_watchers_mantle_breeches",
+   "files": [
+    "silent_watchers_mantle_breeches.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "silent_watchers_mantle_treads",
+   "set": "silent_watchers_mantle",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/silent_watchers_mantle_treads",
+   "files": [
+    "silent_watchers_mantle_treads.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "silentfoot_wraps_cowl",
+   "set": "silentfoot_wraps",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/silentfoot_wraps_cowl",
+   "files": [
+    "silentfoot_wraps_cowl.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "silentfoot_wraps_jerkin",
+   "set": "silentfoot_wraps",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/silentfoot_wraps_jerkin",
+   "files": [
+    "silentfoot_wraps_jerkin.png",
+    "silentfoot_wraps_jerkin_arm_front.png",
+    "silentfoot_wraps_jerkin_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "silentfoot_wraps_breeches",
+   "set": "silentfoot_wraps",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/silentfoot_wraps_breeches",
+   "files": [
+    "silentfoot_wraps_breeches.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "silentfoot_wraps_treads",
+   "set": "silentfoot_wraps",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/silentfoot_wraps_treads",
+   "files": [
+    "silentfoot_wraps_treads.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "silver_warden_helm",
+   "set": "silver_warden",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/silver_warden_helm",
+   "files": [
+    "silver_warden_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "silver_warden_plate",
+   "set": "silver_warden",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/silver_warden_plate",
+   "files": [
+    "silver_warden_plate.png",
+    "silver_warden_plate_arm_front.png",
+    "silver_warden_plate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "silver_warden_greaves",
+   "set": "silver_warden",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/silver_warden_greaves",
+   "files": [
+    "silver_warden_greaves.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "silver_warden_boots",
+   "set": "silver_warden",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/silver_warden_boots",
+   "files": [
+    "silver_warden_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "soulbound_mage_hood",
+   "set": "soulbound_mage",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/soulbound_mage_hood",
+   "files": [
+    "soulbound_mage_hood.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "soulbound_mage_robe",
+   "set": "soulbound_mage",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/soulbound_mage_robe",
+   "files": [
+    "soulbound_mage_robe.png",
+    "soulbound_mage_robe_arm_front.png",
+    "soulbound_mage_robe_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "soulbound_mage_leggings",
+   "set": "soulbound_mage",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/soulbound_mage_leggings",
+   "files": [
+    "soulbound_mage_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "soulbound_mage_slippers",
+   "set": "soulbound_mage",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/soulbound_mage_slippers",
+   "files": [
+    "soulbound_mage_slippers.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "soulbound_summoner_veil",
+   "set": "soulbound_summoner",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/soulbound_summoner_veil",
+   "files": [
+    "soulbound_summoner_veil.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "soulbound_summoner_vestment",
+   "set": "soulbound_summoner",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/soulbound_summoner_vestment",
+   "files": [
+    "soulbound_summoner_vestment.png",
+    "soulbound_summoner_vestment_arm_front.png",
+    "soulbound_summoner_vestment_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "soulbound_summoner_wraps",
+   "set": "soulbound_summoner",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/soulbound_summoner_wraps",
+   "files": [
+    "soulbound_summoner_wraps.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "soulbound_summoner_sandals",
+   "set": "soulbound_summoner",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/soulbound_summoner_sandals",
+   "files": [
+    "soulbound_summoner_sandals.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "spartan_discipline_helm",
+   "set": "spartan_discipline",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/spartan_discipline_helm",
+   "files": [
+    "spartan_discipline_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "spartan_discipline_plate",
+   "set": "spartan_discipline",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/spartan_discipline_plate",
+   "files": [
+    "spartan_discipline_plate.png",
+    "spartan_discipline_plate_arm_front.png",
+    "spartan_discipline_plate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "spartan_discipline_greaves",
+   "set": "spartan_discipline",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/spartan_discipline_greaves",
+   "files": [
+    "spartan_discipline_greaves.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "spartan_discipline_boots",
+   "set": "spartan_discipline",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/spartan_discipline_boots",
+   "files": [
+    "spartan_discipline_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "spellweavers_robes_hood",
+   "set": "spellweavers_robes",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/spellweavers_robes_hood",
+   "files": [
+    "spellweavers_robes_hood.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "spellweavers_robes_robe",
+   "set": "spellweavers_robes",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/spellweavers_robes_robe",
+   "files": [
+    "spellweavers_robes_robe.png",
+    "spellweavers_robes_robe_arm_front.png",
+    "spellweavers_robes_robe_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "spellweavers_robes_leggings",
+   "set": "spellweavers_robes",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/spellweavers_robes_leggings",
+   "files": [
+    "spellweavers_robes_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "spellweavers_robes_slippers",
+   "set": "spellweavers_robes",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/spellweavers_robes_slippers",
+   "files": [
+    "spellweavers_robes_slippers.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "sporebound_robes_veil",
+   "set": "sporebound_robes",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/sporebound_robes_veil",
+   "files": [
+    "sporebound_robes_veil.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "sporebound_robes_vestment",
+   "set": "sporebound_robes",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/sporebound_robes_vestment",
+   "files": [
+    "sporebound_robes_vestment.png",
+    "sporebound_robes_vestment_arm_front.png",
+    "sporebound_robes_vestment_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "sporebound_robes_wraps",
+   "set": "sporebound_robes",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/sporebound_robes_wraps",
+   "files": [
+    "sporebound_robes_wraps.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "sporebound_robes_sandals",
+   "set": "sporebound_robes",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/sporebound_robes_sandals",
+   "files": [
+    "sporebound_robes_sandals.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "sporesteel_helmet",
+   "set": "sporesteel",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/sporesteel_helmet",
+   "files": [
+    "sporesteel_helmet.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "sporesteel_chestplate",
+   "set": "sporesteel",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/sporesteel_chestplate",
+   "files": [
+    "sporesteel_chestplate.png",
+    "sporesteel_chestplate_arm_front.png",
+    "sporesteel_chestplate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "sporesteel_leggings",
+   "set": "sporesteel",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/sporesteel_leggings",
+   "files": [
+    "sporesteel_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "sporesteel_boots",
+   "set": "sporesteel",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/sporesteel_boots",
+   "files": [
+    "sporesteel_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "star_hunters_rig_cowl",
+   "set": "star_hunters_rig",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/star_hunters_rig_cowl",
+   "files": [
+    "star_hunters_rig_cowl.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "star_hunters_rig_jerkin",
+   "set": "star_hunters_rig",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/star_hunters_rig_jerkin",
+   "files": [
+    "star_hunters_rig_jerkin.png",
+    "star_hunters_rig_jerkin_arm_front.png",
+    "star_hunters_rig_jerkin_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "star_hunters_rig_breeches",
+   "set": "star_hunters_rig",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/star_hunters_rig_breeches",
+   "files": [
+    "star_hunters_rig_breeches.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "star_hunters_rig_treads",
+   "set": "star_hunters_rig",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/star_hunters_rig_treads",
+   "files": [
+    "star_hunters_rig_treads.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "star_woven_robe_hood",
+   "set": "star_woven_robe",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/star_woven_robe_hood",
+   "files": [
+    "star_woven_robe_hood.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "star_woven_robe_robe",
+   "set": "star_woven_robe",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/star_woven_robe_robe",
+   "files": [
+    "star_woven_robe_robe.png",
+    "star_woven_robe_robe_arm_front.png",
+    "star_woven_robe_robe_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "star_woven_robe_leggings",
+   "set": "star_woven_robe",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/star_woven_robe_leggings",
+   "files": [
+    "star_woven_robe_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "star_woven_robe_slippers",
+   "set": "star_woven_robe",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/star_woven_robe_slippers",
+   "files": [
+    "star_woven_robe_slippers.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "starcallers_mantle_hood",
+   "set": "starcallers_mantle",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/starcallers_mantle_hood",
+   "files": [
+    "starcallers_mantle_hood.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "starcallers_mantle_robe",
+   "set": "starcallers_mantle",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/starcallers_mantle_robe",
+   "files": [
+    "starcallers_mantle_robe.png",
+    "starcallers_mantle_robe_arm_front.png",
+    "starcallers_mantle_robe_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "starcallers_mantle_leggings",
+   "set": "starcallers_mantle",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/starcallers_mantle_leggings",
+   "files": [
+    "starcallers_mantle_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "starcallers_mantle_slippers",
+   "set": "starcallers_mantle",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/starcallers_mantle_slippers",
+   "files": [
+    "starcallers_mantle_slippers.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "stone_pact_armor_helm",
+   "set": "stone_pact_armor",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/stone_pact_armor_helm",
+   "files": [
+    "stone_pact_armor_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "stone_pact_armor_plate",
+   "set": "stone_pact_armor",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/stone_pact_armor_plate",
+   "files": [
+    "stone_pact_armor_plate.png",
+    "stone_pact_armor_plate_arm_front.png",
+    "stone_pact_armor_plate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "stone_pact_armor_greaves",
+   "set": "stone_pact_armor",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/stone_pact_armor_greaves",
+   "files": [
+    "stone_pact_armor_greaves.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "stone_pact_armor_boots",
+   "set": "stone_pact_armor",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/stone_pact_armor_boots",
+   "files": [
+    "stone_pact_armor_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "stonebound_colossus_helm",
+   "set": "stonebound_colossus",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/stonebound_colossus_helm",
+   "files": [
+    "stonebound_colossus_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "stonebound_colossus_plate",
+   "set": "stonebound_colossus",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/stonebound_colossus_plate",
+   "files": [
+    "stonebound_colossus_plate.png",
+    "stonebound_colossus_plate_arm_front.png",
+    "stonebound_colossus_plate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "stonebound_colossus_greaves",
+   "set": "stonebound_colossus",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/stonebound_colossus_greaves",
+   "files": [
+    "stonebound_colossus_greaves.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "stonebound_colossus_boots",
+   "set": "stonebound_colossus",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/stonebound_colossus_boots",
+   "files": [
+    "stonebound_colossus_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "storm_callers_robe_hood",
+   "set": "storm_callers_robe",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/storm_callers_robe_hood",
+   "files": [
+    "storm_callers_robe_hood.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "storm_callers_robe_robe",
+   "set": "storm_callers_robe",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/storm_callers_robe_robe",
+   "files": [
+    "storm_callers_robe_robe.png",
+    "storm_callers_robe_robe_arm_front.png",
+    "storm_callers_robe_robe_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "storm_callers_robe_leggings",
+   "set": "storm_callers_robe",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/storm_callers_robe_leggings",
+   "files": [
+    "storm_callers_robe_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "storm_callers_robe_slippers",
+   "set": "storm_callers_robe",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/storm_callers_robe_slippers",
+   "files": [
+    "storm_callers_robe_slippers.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "swarm_callers_robes_veil",
+   "set": "swarm_callers_robes",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/swarm_callers_robes_veil",
+   "files": [
+    "swarm_callers_robes_veil.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "swarm_callers_robes_vestment",
+   "set": "swarm_callers_robes",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/swarm_callers_robes_vestment",
+   "files": [
+    "swarm_callers_robes_vestment.png",
+    "swarm_callers_robes_vestment_arm_front.png",
+    "swarm_callers_robes_vestment_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "swarm_callers_robes_wraps",
+   "set": "swarm_callers_robes",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/swarm_callers_robes_wraps",
+   "files": [
+    "swarm_callers_robes_wraps.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "swarm_callers_robes_sandals",
+   "set": "swarm_callers_robes",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/swarm_callers_robes_sandals",
+   "files": [
+    "swarm_callers_robes_sandals.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "the_ninth_city_helm",
+   "set": "the_ninth_city",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/the_ninth_city_helm",
+   "files": [
+    "the_ninth_city_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "the_ninth_city_plate",
+   "set": "the_ninth_city",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/the_ninth_city_plate",
+   "files": [
+    "the_ninth_city_plate.png",
+    "the_ninth_city_plate_arm_front.png",
+    "the_ninth_city_plate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "the_ninth_city_greaves",
+   "set": "the_ninth_city",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/the_ninth_city_greaves",
+   "files": [
+    "the_ninth_city_greaves.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "the_ninth_city_boots",
+   "set": "the_ninth_city",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/the_ninth_city_boots",
+   "files": [
+    "the_ninth_city_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "the_return_robes_veil",
+   "set": "the_return_robes",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/the_return_robes_veil",
+   "files": [
+    "the_return_robes_veil.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "the_return_robes_vestment",
+   "set": "the_return_robes",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/the_return_robes_vestment",
+   "files": [
+    "the_return_robes_vestment.png",
+    "the_return_robes_vestment_arm_front.png",
+    "the_return_robes_vestment_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "the_return_robes_wraps",
+   "set": "the_return_robes",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/the_return_robes_wraps",
+   "files": [
+    "the_return_robes_wraps.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "the_return_robes_sandals",
+   "set": "the_return_robes",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/the_return_robes_sandals",
+   "files": [
+    "the_return_robes_sandals.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "thornes_wrap_cowl",
+   "set": "thornes_wrap",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/thornes_wrap_cowl",
+   "files": [
+    "thornes_wrap_cowl.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "thornes_wrap_jerkin",
+   "set": "thornes_wrap",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/thornes_wrap_jerkin",
+   "files": [
+    "thornes_wrap_jerkin.png",
+    "thornes_wrap_jerkin_arm_front.png",
+    "thornes_wrap_jerkin_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "thornes_wrap_breeches",
+   "set": "thornes_wrap",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/thornes_wrap_breeches",
+   "files": [
+    "thornes_wrap_breeches.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "thornes_wrap_treads",
+   "set": "thornes_wrap",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/thornes_wrap_treads",
+   "files": [
+    "thornes_wrap_treads.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "throat_cutters_wrap_cowl",
+   "set": "throat_cutters_wrap",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/throat_cutters_wrap_cowl",
+   "files": [
+    "throat_cutters_wrap_cowl.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "throat_cutters_wrap_jerkin",
+   "set": "throat_cutters_wrap",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/throat_cutters_wrap_jerkin",
+   "files": [
+    "throat_cutters_wrap_jerkin.png",
+    "throat_cutters_wrap_jerkin_arm_front.png",
+    "throat_cutters_wrap_jerkin_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "throat_cutters_wrap_breeches",
+   "set": "throat_cutters_wrap",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/throat_cutters_wrap_breeches",
+   "files": [
+    "throat_cutters_wrap_breeches.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "throat_cutters_wrap_treads",
+   "set": "throat_cutters_wrap",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/throat_cutters_wrap_treads",
+   "files": [
+    "throat_cutters_wrap_treads.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "throne_bound_armor_helm",
+   "set": "throne_bound_armor",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/throne_bound_armor_helm",
+   "files": [
+    "throne_bound_armor_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "throne_bound_armor_plate",
+   "set": "throne_bound_armor",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/throne_bound_armor_plate",
+   "files": [
+    "throne_bound_armor_plate.png",
+    "throne_bound_armor_plate_arm_front.png",
+    "throne_bound_armor_plate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "throne_bound_armor_greaves",
+   "set": "throne_bound_armor",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/throne_bound_armor_greaves",
+   "files": [
+    "throne_bound_armor_greaves.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "throne_bound_armor_boots",
+   "set": "throne_bound_armor",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/throne_bound_armor_boots",
+   "files": [
+    "throne_bound_armor_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "throng_lord_armor_veil",
+   "set": "throng_lord_armor",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/throng_lord_armor_veil",
+   "files": [
+    "throng_lord_armor_veil.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "throng_lord_armor_vestment",
+   "set": "throng_lord_armor",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/throng_lord_armor_vestment",
+   "files": [
+    "throng_lord_armor_vestment.png",
+    "throng_lord_armor_vestment_arm_front.png",
+    "throng_lord_armor_vestment_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "throng_lord_armor_wraps",
+   "set": "throng_lord_armor",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/throng_lord_armor_wraps",
+   "files": [
+    "throng_lord_armor_wraps.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "throng_lord_armor_sandals",
+   "set": "throng_lord_armor",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/throng_lord_armor_sandals",
+   "files": [
+    "throng_lord_armor_sandals.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "titan_caller_armor_veil",
+   "set": "titan_caller_armor",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/titan_caller_armor_veil",
+   "files": [
+    "titan_caller_armor_veil.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "titan_caller_armor_vestment",
+   "set": "titan_caller_armor",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/titan_caller_armor_vestment",
+   "files": [
+    "titan_caller_armor_vestment.png",
+    "titan_caller_armor_vestment_arm_front.png",
+    "titan_caller_armor_vestment_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "titan_caller_armor_wraps",
+   "set": "titan_caller_armor",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/titan_caller_armor_wraps",
+   "files": [
+    "titan_caller_armor_wraps.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "titan_caller_armor_sandals",
+   "set": "titan_caller_armor",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/titan_caller_armor_sandals",
+   "files": [
+    "titan_caller_armor_sandals.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "trailblazers_kit_cowl",
+   "set": "trailblazers_kit",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/trailblazers_kit_cowl",
+   "files": [
+    "trailblazers_kit_cowl.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "trailblazers_kit_jerkin",
+   "set": "trailblazers_kit",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/trailblazers_kit_jerkin",
+   "files": [
+    "trailblazers_kit_jerkin.png",
+    "trailblazers_kit_jerkin_arm_front.png",
+    "trailblazers_kit_jerkin_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "trailblazers_kit_breeches",
+   "set": "trailblazers_kit",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/trailblazers_kit_breeches",
+   "files": [
+    "trailblazers_kit_breeches.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "trailblazers_kit_treads",
+   "set": "trailblazers_kit",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/trailblazers_kit_treads",
+   "files": [
+    "trailblazers_kit_treads.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "trailwalkers_wrap_cowl",
+   "set": "trailwalkers_wrap",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/trailwalkers_wrap_cowl",
+   "files": [
+    "trailwalkers_wrap_cowl.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "trailwalkers_wrap_jerkin",
+   "set": "trailwalkers_wrap",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/trailwalkers_wrap_jerkin",
+   "files": [
+    "trailwalkers_wrap_jerkin.png",
+    "trailwalkers_wrap_jerkin_arm_front.png",
+    "trailwalkers_wrap_jerkin_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "trailwalkers_wrap_breeches",
+   "set": "trailwalkers_wrap",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/trailwalkers_wrap_breeches",
+   "files": [
+    "trailwalkers_wrap_breeches.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "trailwalkers_wrap_treads",
+   "set": "trailwalkers_wrap",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/trailwalkers_wrap_treads",
+   "files": [
+    "trailwalkers_wrap_treads.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "unmade_robes_hood",
+   "set": "unmade_robes",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/unmade_robes_hood",
+   "files": [
+    "unmade_robes_hood.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "unmade_robes_robe",
+   "set": "unmade_robes",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/unmade_robes_robe",
+   "files": [
+    "unmade_robes_robe.png",
+    "unmade_robes_robe_arm_front.png",
+    "unmade_robes_robe_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "unmade_robes_leggings",
+   "set": "unmade_robes",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/unmade_robes_leggings",
+   "files": [
+    "unmade_robes_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "unmade_robes_slippers",
+   "set": "unmade_robes",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/unmade_robes_slippers",
+   "files": [
+    "unmade_robes_slippers.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "unwritten_veil",
+   "set": "unwritten",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/unwritten_veil",
+   "files": [
+    "unwritten_veil.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "unwritten_vestment",
+   "set": "unwritten",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/unwritten_vestment",
+   "files": [
+    "unwritten_vestment.png",
+    "unwritten_vestment_arm_front.png",
+    "unwritten_vestment_arm_back.png"
+   ],
+   "new_inventory_icon": true
+  },
+  {
+   "id": "unwritten_wraps",
+   "set": "unwritten",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/unwritten_wraps",
+   "files": [
+    "unwritten_wraps.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "unwritten_sandals",
+   "set": "unwritten",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/unwritten_sandals",
+   "files": [
+    "unwritten_sandals.png"
+   ],
+   "new_inventory_icon": true
+  },
+  {
+   "id": "vanguards_bulwark_helm",
+   "set": "vanguards_bulwark",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/vanguards_bulwark_helm",
+   "files": [
+    "vanguards_bulwark_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "vanguards_bulwark_plate",
+   "set": "vanguards_bulwark",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/vanguards_bulwark_plate",
+   "files": [
+    "vanguards_bulwark_plate.png",
+    "vanguards_bulwark_plate_arm_front.png",
+    "vanguards_bulwark_plate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "vanguards_bulwark_greaves",
+   "set": "vanguards_bulwark",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/vanguards_bulwark_greaves",
+   "files": [
+    "vanguards_bulwark_greaves.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "vanguards_bulwark_boots",
+   "set": "vanguards_bulwark",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/vanguards_bulwark_boots",
+   "files": [
+    "vanguards_bulwark_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "visitor_hood",
+   "set": "visitor",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/visitor_hood",
+   "files": [
+    "visitor_hood.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "visitor_plate",
+   "set": "visitor",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/visitor_plate",
+   "files": [
+    "visitor_plate.png",
+    "visitor_plate_arm_front.png",
+    "visitor_plate_arm_back.png"
+   ],
+   "new_inventory_icon": true
+  },
+  {
+   "id": "visitor_greaves",
+   "set": "visitor",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/visitor_greaves",
+   "files": [
+    "visitor_greaves.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "visitor_boots",
+   "set": "visitor",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/visitor_boots",
+   "files": [
+    "visitor_boots.png"
+   ],
+   "new_inventory_icon": true
+  },
+  {
+   "id": "void_chained_warlord_helm",
+   "set": "void_chained_warlord",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/void_chained_warlord_helm",
+   "files": [
+    "void_chained_warlord_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "void_chained_warlord_plate",
+   "set": "void_chained_warlord",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/void_chained_warlord_plate",
+   "files": [
+    "void_chained_warlord_plate.png",
+    "void_chained_warlord_plate_arm_front.png",
+    "void_chained_warlord_plate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "void_chained_warlord_greaves",
+   "set": "void_chained_warlord",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/void_chained_warlord_greaves",
+   "files": [
+    "void_chained_warlord_greaves.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "void_chained_warlord_boots",
+   "set": "void_chained_warlord",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/void_chained_warlord_boots",
+   "files": [
+    "void_chained_warlord_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "void_scholar_vestments_hood",
+   "set": "void_scholar_vestments",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/void_scholar_vestments_hood",
+   "files": [
+    "void_scholar_vestments_hood.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "void_scholar_vestments_robe",
+   "set": "void_scholar_vestments",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/void_scholar_vestments_robe",
+   "files": [
+    "void_scholar_vestments_robe.png",
+    "void_scholar_vestments_robe_arm_front.png",
+    "void_scholar_vestments_robe_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "void_scholar_vestments_leggings",
+   "set": "void_scholar_vestments",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/void_scholar_vestments_leggings",
+   "files": [
+    "void_scholar_vestments_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "void_scholar_vestments_slippers",
+   "set": "void_scholar_vestments",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/void_scholar_vestments_slippers",
+   "files": [
+    "void_scholar_vestments_slippers.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "void_shepherd_vestments_veil",
+   "set": "void_shepherd_vestments",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/void_shepherd_vestments_veil",
+   "files": [
+    "void_shepherd_vestments_veil.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "void_shepherd_vestments_vestment",
+   "set": "void_shepherd_vestments",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/void_shepherd_vestments_vestment",
+   "files": [
+    "void_shepherd_vestments_vestment.png",
+    "void_shepherd_vestments_vestment_arm_front.png",
+    "void_shepherd_vestments_vestment_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "void_shepherd_vestments_wraps",
+   "set": "void_shepherd_vestments",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/void_shepherd_vestments_wraps",
+   "files": [
+    "void_shepherd_vestments_wraps.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "void_shepherd_vestments_sandals",
+   "set": "void_shepherd_vestments",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/void_shepherd_vestments_sandals",
+   "files": [
+    "void_shepherd_vestments_sandals.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "voidcallers_crown_hood",
+   "set": "voidcallers_crown",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/voidcallers_crown_hood",
+   "files": [
+    "voidcallers_crown_hood.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "voidcallers_crown_robe",
+   "set": "voidcallers_crown",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/voidcallers_crown_robe",
+   "files": [
+    "voidcallers_crown_robe.png",
+    "voidcallers_crown_robe_arm_front.png",
+    "voidcallers_crown_robe_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "voidcallers_crown_leggings",
+   "set": "voidcallers_crown",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/voidcallers_crown_leggings",
+   "files": [
+    "voidcallers_crown_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "voidcallers_crown_slippers",
+   "set": "voidcallers_crown",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/voidcallers_crown_slippers",
+   "files": [
+    "voidcallers_crown_slippers.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "voidswarm_mantle_veil",
+   "set": "voidswarm_mantle",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/voidswarm_mantle_veil",
+   "files": [
+    "voidswarm_mantle_veil.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "voidswarm_mantle_vestment",
+   "set": "voidswarm_mantle",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/voidswarm_mantle_vestment",
+   "files": [
+    "voidswarm_mantle_vestment.png",
+    "voidswarm_mantle_vestment_arm_front.png",
+    "voidswarm_mantle_vestment_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "voidswarm_mantle_wraps",
+   "set": "voidswarm_mantle",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/voidswarm_mantle_wraps",
+   "files": [
+    "voidswarm_mantle_wraps.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "voidswarm_mantle_sandals",
+   "set": "voidswarm_mantle",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/voidswarm_mantle_sandals",
+   "files": [
+    "voidswarm_mantle_sandals.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "vortex_helm",
+   "set": "vortex",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/vortex_helm",
+   "files": [
+    "vortex_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "vortex_plate",
+   "set": "vortex",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/vortex_plate",
+   "files": [
+    "vortex_plate.png",
+    "vortex_plate_arm_front.png",
+    "vortex_plate_arm_back.png"
+   ],
+   "new_inventory_icon": true
+  },
+  {
+   "id": "vortex_greaves",
+   "set": "vortex",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/vortex_greaves",
+   "files": [
+    "vortex_greaves.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "vortex_boots",
+   "set": "vortex",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/vortex_boots",
+   "files": [
+    "vortex_boots.png"
+   ],
+   "new_inventory_icon": true
+  },
+  {
+   "id": "vortexium_helmet",
+   "set": "vortexium",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/vortexium_helmet",
+   "files": [
+    "vortexium_helmet.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "vortexium_chestplate",
+   "set": "vortexium",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/vortexium_chestplate",
+   "files": [
+    "vortexium_chestplate.png",
+    "vortexium_chestplate_arm_front.png",
+    "vortexium_chestplate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "vortexium_leggings",
+   "set": "vortexium",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/vortexium_leggings",
+   "files": [
+    "vortexium_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "vortexium_boots",
+   "set": "vortexium",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/vortexium_boots",
+   "files": [
+    "vortexium_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "warcallers_mantle_helm",
+   "set": "warcallers_mantle",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/warcallers_mantle_helm",
+   "files": [
+    "warcallers_mantle_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "warcallers_mantle_plate",
+   "set": "warcallers_mantle",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/warcallers_mantle_plate",
+   "files": [
+    "warcallers_mantle_plate.png",
+    "warcallers_mantle_plate_arm_front.png",
+    "warcallers_mantle_plate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "warcallers_mantle_greaves",
+   "set": "warcallers_mantle",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/warcallers_mantle_greaves",
+   "files": [
+    "warcallers_mantle_greaves.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "warcallers_mantle_boots",
+   "set": "warcallers_mantle",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/warcallers_mantle_boots",
+   "files": [
+    "warcallers_mantle_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "warden_of_woods_vest_cowl",
+   "set": "warden_of_woods_vest",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/warden_of_woods_vest_cowl",
+   "files": [
+    "warden_of_woods_vest_cowl.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "warden_of_woods_vest_jerkin",
+   "set": "warden_of_woods_vest",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/warden_of_woods_vest_jerkin",
+   "files": [
+    "warden_of_woods_vest_jerkin.png",
+    "warden_of_woods_vest_jerkin_arm_front.png",
+    "warden_of_woods_vest_jerkin_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "warden_of_woods_vest_breeches",
+   "set": "warden_of_woods_vest",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/warden_of_woods_vest_breeches",
+   "files": [
+    "warden_of_woods_vest_breeches.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "warden_of_woods_vest_treads",
+   "set": "warden_of_woods_vest",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/warden_of_woods_vest_treads",
+   "files": [
+    "warden_of_woods_vest_treads.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "warlords_chosen_helm",
+   "set": "warlords_chosen",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/warlords_chosen_helm",
+   "files": [
+    "warlords_chosen_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "warlords_chosen_plate",
+   "set": "warlords_chosen",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/warlords_chosen_plate",
+   "files": [
+    "warlords_chosen_plate.png",
+    "warlords_chosen_plate_arm_front.png",
+    "warlords_chosen_plate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "warlords_chosen_greaves",
+   "set": "warlords_chosen",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/warlords_chosen_greaves",
+   "files": [
+    "warlords_chosen_greaves.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "warlords_chosen_boots",
+   "set": "warlords_chosen",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/warlords_chosen_boots",
+   "files": [
+    "warlords_chosen_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "warlords_legacy_helm",
+   "set": "warlords_legacy",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/warlords_legacy_helm",
+   "files": [
+    "warlords_legacy_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "warlords_legacy_plate",
+   "set": "warlords_legacy",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/warlords_legacy_plate",
+   "files": [
+    "warlords_legacy_plate.png",
+    "warlords_legacy_plate_arm_front.png",
+    "warlords_legacy_plate_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "warlords_legacy_greaves",
+   "set": "warlords_legacy",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/warlords_legacy_greaves",
+   "files": [
+    "warlords_legacy_greaves.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "warlords_legacy_boots",
+   "set": "warlords_legacy",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/warlords_legacy_boots",
+   "files": [
+    "warlords_legacy_boots.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "well_forged_hunter_cowl",
+   "set": "well_forged_hunter",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/well_forged_hunter_cowl",
+   "files": [
+    "well_forged_hunter_cowl.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "well_forged_hunter_jerkin",
+   "set": "well_forged_hunter",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/well_forged_hunter_jerkin",
+   "files": [
+    "well_forged_hunter_jerkin.png",
+    "well_forged_hunter_jerkin_arm_front.png",
+    "well_forged_hunter_jerkin_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "well_forged_hunter_breeches",
+   "set": "well_forged_hunter",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/well_forged_hunter_breeches",
+   "files": [
+    "well_forged_hunter_breeches.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "well_forged_hunter_treads",
+   "set": "well_forged_hunter",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/well_forged_hunter_treads",
+   "files": [
+    "well_forged_hunter_treads.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "well_tenders_robes_veil",
+   "set": "well_tenders_robes",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/well_tenders_robes_veil",
+   "files": [
+    "well_tenders_robes_veil.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "well_tenders_robes_vestment",
+   "set": "well_tenders_robes",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/well_tenders_robes_vestment",
+   "files": [
+    "well_tenders_robes_vestment.png",
+    "well_tenders_robes_vestment_arm_front.png",
+    "well_tenders_robes_vestment_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "well_tenders_robes_wraps",
+   "set": "well_tenders_robes",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/well_tenders_robes_wraps",
+   "files": [
+    "well_tenders_robes_wraps.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "well_tenders_robes_sandals",
+   "set": "well_tenders_robes",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/well_tenders_robes_sandals",
+   "files": [
+    "well_tenders_robes_sandals.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "wellkeepers_vestments_hood",
+   "set": "wellkeepers_vestments",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/wellkeepers_vestments_hood",
+   "files": [
+    "wellkeepers_vestments_hood.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "wellkeepers_vestments_robe",
+   "set": "wellkeepers_vestments",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/wellkeepers_vestments_robe",
+   "files": [
+    "wellkeepers_vestments_robe.png",
+    "wellkeepers_vestments_robe_arm_front.png",
+    "wellkeepers_vestments_robe_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "wellkeepers_vestments_leggings",
+   "set": "wellkeepers_vestments",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/wellkeepers_vestments_leggings",
+   "files": [
+    "wellkeepers_vestments_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "wellkeepers_vestments_slippers",
+   "set": "wellkeepers_vestments",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/wellkeepers_vestments_slippers",
+   "files": [
+    "wellkeepers_vestments_slippers.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "whisper_bound_leathers_veil",
+   "set": "whisper_bound_leathers",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/whisper_bound_leathers_veil",
+   "files": [
+    "whisper_bound_leathers_veil.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "whisper_bound_leathers_vestment",
+   "set": "whisper_bound_leathers",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/whisper_bound_leathers_vestment",
+   "files": [
+    "whisper_bound_leathers_vestment.png",
+    "whisper_bound_leathers_vestment_arm_front.png",
+    "whisper_bound_leathers_vestment_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "whisper_bound_leathers_wraps",
+   "set": "whisper_bound_leathers",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/whisper_bound_leathers_wraps",
+   "files": [
+    "whisper_bound_leathers_wraps.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "whisper_bound_leathers_sandals",
+   "set": "whisper_bound_leathers",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/whisper_bound_leathers_sandals",
+   "files": [
+    "whisper_bound_leathers_sandals.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "wildheart_vestments_hood",
+   "set": "wildheart_vestments",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/wildheart_vestments_hood",
+   "files": [
+    "wildheart_vestments_hood.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "wildheart_vestments_robe",
+   "set": "wildheart_vestments",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/wildheart_vestments_robe",
+   "files": [
+    "wildheart_vestments_robe.png",
+    "wildheart_vestments_robe_arm_front.png",
+    "wildheart_vestments_robe_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "wildheart_vestments_leggings",
+   "set": "wildheart_vestments",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/wildheart_vestments_leggings",
+   "files": [
+    "wildheart_vestments_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "wildheart_vestments_slippers",
+   "set": "wildheart_vestments",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/wildheart_vestments_slippers",
+   "files": [
+    "wildheart_vestments_slippers.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "windrunners_leathers_cowl",
+   "set": "windrunners_leathers",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/windrunners_leathers_cowl",
+   "files": [
+    "windrunners_leathers_cowl.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "windrunners_leathers_jerkin",
+   "set": "windrunners_leathers",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/windrunners_leathers_jerkin",
+   "files": [
+    "windrunners_leathers_jerkin.png",
+    "windrunners_leathers_jerkin_arm_front.png",
+    "windrunners_leathers_jerkin_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "windrunners_leathers_breeches",
+   "set": "windrunners_leathers",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/windrunners_leathers_breeches",
+   "files": [
+    "windrunners_leathers_breeches.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "windrunners_leathers_treads",
+   "set": "windrunners_leathers",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/windrunners_leathers_treads",
+   "files": [
+    "windrunners_leathers_treads.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "windstep_coat_cowl",
+   "set": "windstep_coat",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/windstep_coat_cowl",
+   "files": [
+    "windstep_coat_cowl.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "windstep_coat_jerkin",
+   "set": "windstep_coat",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/windstep_coat_jerkin",
+   "files": [
+    "windstep_coat_jerkin.png",
+    "windstep_coat_jerkin_arm_front.png",
+    "windstep_coat_jerkin_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "windstep_coat_breeches",
+   "set": "windstep_coat",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/windstep_coat_breeches",
+   "files": [
+    "windstep_coat_breeches.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "windstep_coat_treads",
+   "set": "windstep_coat",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/windstep_coat_treads",
+   "files": [
+    "windstep_coat_treads.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "winterkin_robes_hood",
+   "set": "winterkin_robes",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/winterkin_robes_hood",
+   "files": [
+    "winterkin_robes_hood.png"
+   ],
+   "hair_mode": "partial",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "winterkin_robes_robe",
+   "set": "winterkin_robes",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/winterkin_robes_robe",
+   "files": [
+    "winterkin_robes_robe.png",
+    "winterkin_robes_robe_arm_front.png",
+    "winterkin_robes_robe_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "winterkin_robes_leggings",
+   "set": "winterkin_robes",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/winterkin_robes_leggings",
+   "files": [
+    "winterkin_robes_leggings.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "winterkin_robes_slippers",
+   "set": "winterkin_robes",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/winterkin_robes_slippers",
+   "files": [
+    "winterkin_robes_slippers.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "wisp_binders_coat_veil",
+   "set": "wisp_binders_coat",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/wisp_binders_coat_veil",
+   "files": [
+    "wisp_binders_coat_veil.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "wisp_binders_coat_vestment",
+   "set": "wisp_binders_coat",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/wisp_binders_coat_vestment",
+   "files": [
+    "wisp_binders_coat_vestment.png",
+    "wisp_binders_coat_vestment_arm_front.png",
+    "wisp_binders_coat_vestment_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "wisp_binders_coat_wraps",
+   "set": "wisp_binders_coat",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/wisp_binders_coat_wraps",
+   "files": [
+    "wisp_binders_coat_wraps.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "wisp_binders_coat_sandals",
+   "set": "wisp_binders_coat",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/wisp_binders_coat_sandals",
+   "files": [
+    "wisp_binders_coat_sandals.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "wraithcallers_mantle_veil",
+   "set": "wraithcallers_mantle",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/wraithcallers_mantle_veil",
+   "files": [
+    "wraithcallers_mantle_veil.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": false
+  },
+  {
+   "id": "wraithcallers_mantle_vestment",
+   "set": "wraithcallers_mantle",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/wraithcallers_mantle_vestment",
+   "files": [
+    "wraithcallers_mantle_vestment.png",
+    "wraithcallers_mantle_vestment_arm_front.png",
+    "wraithcallers_mantle_vestment_arm_back.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "wraithcallers_mantle_wraps",
+   "set": "wraithcallers_mantle",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/wraithcallers_mantle_wraps",
+   "files": [
+    "wraithcallers_mantle_wraps.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "wraithcallers_mantle_sandals",
+   "set": "wraithcallers_mantle",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/wraithcallers_mantle_sandals",
+   "files": [
+    "wraithcallers_mantle_sandals.png"
+   ],
+   "new_inventory_icon": false
+  },
+  {
+   "id": "wreck_helm",
+   "set": "wreck",
+   "slot": "head",
+   "rig_piece": "helmet",
+   "rig_key": "armor_hd/wreck_helm",
+   "files": [
+    "wreck_helm.png"
+   ],
+   "hair_mode": "hidden",
+   "new_inventory_icon": true
+  },
+  {
+   "id": "wreck_plate",
+   "set": "wreck",
+   "slot": "body",
+   "rig_piece": "chest",
+   "rig_key": "armor_hd/wreck_plate",
+   "files": [
+    "wreck_plate.png",
+    "wreck_plate_arm_front.png",
+    "wreck_plate_arm_back.png"
+   ],
+   "new_inventory_icon": true
+  },
+  {
+   "id": "wreck_greaves",
+   "set": "wreck",
+   "slot": "legs",
+   "rig_piece": "legs",
+   "rig_key": "armor_hd/wreck_greaves",
+   "files": [
+    "wreck_greaves.png"
+   ],
+   "new_inventory_icon": true
+  },
+  {
+   "id": "wreck_boots",
+   "set": "wreck",
+   "slot": "feet",
+   "rig_piece": "boots",
+   "rig_key": "armor_hd/wreck_boots",
+   "files": [
+    "wreck_boots.png"
+   ],
+   "new_inventory_icon": false
+  }
+ ]
+}
