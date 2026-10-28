@@ -308,14 +308,26 @@ func _build_player() -> void:
 	if save_folder.is_empty() and Town != null:
 		if not Town.is_present("guide"):
 			var gspawn: Vector3i = world.find_spawn()
-			var spawn_pos: Vector2 = Vector2(float(gspawn.x), float(gspawn.z))
+			var spawn_pos: Vector2 = Constants.tile_to_screen(gspawn.x, gspawn.z)
+			# Find open air near spawn (within 3 tiles left/right)
+			var found_clear: bool = false
+			for offset in [-3, -2, -1, 0, 1, 2, 3]:
+				var test_x: int = gspawn.x + offset
+				var test_z: int = gspawn.z
+				if world.get_tile(test_x, 0, test_z) == Constants.T_AIR \
+						and world.get_tile(test_x, 0, test_z + 1) == Constants.T_AIR \
+						and world.get_tile(test_x, 0, test_z + 2) == Constants.T_AIR:
+					spawn_pos = Constants.tile_to_screen(test_x, test_z)
+					found_clear = true
+					break
 			var guide := TownNPC.new()
 			guide.npc_id = "guide"
 			guide.def = NpcRegistry.get_def("guide")
 			guide.global_position = spawn_pos
 			entities_root.add_child(guide)
 			_town_npcs["guide"] = guide
-			Town.set_present("guide", {"name": "Aldo", "house": null, "pos": spawn_pos, "arrived_day": 0})
+			Town.set_present("guide", {"name": "Aldo", "house": null, "pos": Vector2(float(gspawn.x), float(gspawn.z)), "arrived_day": 0})
+			print("[TOWN] Guide registered: ", Town.is_present("guide"), " at ", spawn_pos)
 
 
 func _build_hover_overlay() -> void:

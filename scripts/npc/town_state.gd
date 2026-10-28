@@ -32,6 +32,7 @@ func _ready() -> void:
 		lore_seen = []
 	if not trader_visited_days:
 		trader_visited_days = []
+	print("[TOWN] TownState ready. Guide present: ", present.has("guide"))
 
 func save_dict() -> Dictionary:
 	return {
