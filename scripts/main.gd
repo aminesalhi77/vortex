@@ -378,13 +378,17 @@ func _build_hud() -> void:
 	# The keybind menu is an in-game overlay, not a scene change. It used to be
 	# reached through GameSession.go_to(), which unloaded main.tscn and rebuilt
 	# it — regenerating the world and snapping the player back to spawn every
-	# time Settings was closed. It now lives here, on top of the HUD, so the
-	# world and the player are untouched while it is open.
+	# time Settings was closed. It now lives on a CanvasLayer above the HUD,
+	# so the world and the player are untouched while it is open.
+	var settings_layer := CanvasLayer.new()
+	settings_layer.name = "SettingsLayer"
+	settings_layer.layer = 100
+	add_child(settings_layer)
 	keybind_menu = _keybind_menu_scene.instantiate()
 	keybind_menu.name = "KeybindMenu"
-	add_child(keybind_menu)
+	settings_layer.add_child(keybind_menu)
 	keybind_menu.visible = false
-	# Back just hides the overlay and unpauses; it never changes the scene.
+	# Back just hides the overlay; it never changes the scene.
 	keybind_menu.connect("back_pressed", _on_keybind_back)
 
 	var renown_screen: CanvasLayer = preload("res://scripts/ui/renown_screen.gd").new()
@@ -610,6 +614,25 @@ func _unhandled_input(event: InputEvent) -> void:
 			var held: ItemDef = _hotbar_item()
 			if held != null and Bosses.try_use_item(held.id):
 				return
+			# Right-click with hammer breaks walls (Issue 8)
+			if held != null and held.tool_kind == "hammer":
+				var cell := hover_cell
+				if cell.x >= -1000 and world != null:
+					var wall_id: int = world.get_wall(cell.x, 0, cell.z)
+					if wall_id != Constants.WALL_NONE:
+						# Break the wall
+						if world.dig_wall(cell.x, 0, cell.z):
+							var item_id: String = ItemRegistry.item_for_wall(wall_id)
+							if particles != null:
+								particles.burst(
+									Constants.tile_rect(cell.x, cell.z).get_center(),
+									Constants.side_color(wall_id),
+								)
+							if audio_manager != null:
+								audio_manager.play_sfx("break_stone", Constants.tile_rect(cell.x, cell.z).get_center())
+							if not item_id.is_empty():
+								_spawn_drop(item_id, cell)
+							return
 			_place_at(hover_cell)
 
 
@@ -1246,7 +1269,8 @@ func _on_enemy_killed(enemy: Node2D, drops: Array) -> void:
 # Escape is owned by the sheet itself; this only reacts to the open/close the
 # sheet reports, so pausing stays in one place.
 func _on_inventory_toggled(open: bool) -> void:
-	get_tree().paused = open
+	if InputBindings.get_setting("pause_on_inventory", true):
+		get_tree().paused = open
 	# The sheet draws its own hotbar row where the HUD one sits, its grid over
 	# the renown block and its crafting column over the debug lines.
 	for n: CanvasItem in [hud_hotbar, renown_hud, hud_label, selector_label, coord_label]:
@@ -1346,12 +1370,15 @@ func _on_drop_requested(item_id: String) -> void:
 
 # A stack thrown out of the inventory sheet. It lands at the player's feet and
 # gets a small sideways shove so it does not stack perfectly on the one below.
+# Also gives it an upward velocity so it flies out from the player.
 func _on_inventory_item_dropped(item_id: String, count: int) -> void:
 	var tp: Vector2 = player.get_tile_pos()
 	var cell := Vector3i(int(floor(tp.x)), 0, player.current_z)
 	var item: Node2D = _spawn_drop(item_id, cell, count)
 	if item != null:
-		item.set("toss_velocity", Vector2(randf_range(-TOSS_SPREAD, TOSS_SPREAD), 0.0))
+		# X: sideways spread, Y: upward (negative in Godot 2D)
+		var toss := Vector2(randf_range(-TOSS_SPREAD, TOSS_SPREAD), randf_range(-200.0, -100.0))
+		item.set("toss_velocity", toss)
 	if AudioManager != null:
 		AudioManager.play_sfx_2d("item_drop")
 

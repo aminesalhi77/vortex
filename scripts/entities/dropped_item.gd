@@ -9,10 +9,12 @@ extends Node2D
 # reach it. Within MAGNET_RANGE tiles the player drags it in.
 
 const SPRITE_SIZE := 14
-const ICON_SCALE := 0.75
+const ICON_SCALE := 1.0  # Increased from 0.75 for HD look
 const OUTLINE := Color(0.10, 0.10, 0.18)
 const LIFETIME := 300.0
 const PICKUP_RANGE := 1.0
+# Time before the item can be picked up (seconds), so it doesn't stick to the player.
+const PICKUP_COOLDOWN := 1.5
 
 # Fall physics, in tiles per second. Gravity accelerates it and FALL_MAX caps
 # it so a drop down a deep shaft does not turn into a blur.
@@ -38,6 +40,7 @@ var player: VortexPlayer = null
 
 var _fall_speed: float = 0.0
 var _life: float = LIFETIME
+var _pickup_cooldown: float = PICKUP_COOLDOWN
 
 
 func setup(id: String, amount: int, cell: Vector3i, world_ref: WorldData, player_ref: VortexPlayer) -> void:
@@ -56,15 +59,37 @@ func _process(delta: float) -> void:
 	if _life <= 0.0:
 		queue_free()
 		return
-	# Magnetised only while airborne. Once the drop has landed, _magnet() does
-	# not fight gravity any more, so a resting item can never be dragged up
+	
+	# Decrement pickup cooldown
+	if _pickup_cooldown > 0.0:
+		_pickup_cooldown -= delta
+	
+	# Magnetised only while airborne and cooldown expired. Once the drop has landed,
+	# _magnet() does not fight gravity any more, so a resting item can never be dragged up
 	# through the floor it is sitting on.
-	if _fall_speed <= 0.0 and _is_resting():
-		_magnet_resting(delta)
-	else:
-		_magnet_airborne(delta)
+	if _pickup_cooldown <= 0.0:
+		if _fall_speed <= 0.0 and _is_resting():
+			_magnet_resting(delta)
+		else:
+			_magnet_airborne(delta)
+	
+	# HD look: add slight rotation wobble while falling
+	var sprite: Sprite2D = get_node_or_null("Icon")
+	var shadow: Sprite2D = get_node_or_null("Shadow")
+	if sprite != null and _fall_speed > 0.0:
+		var base_rot: float = float(get("base_rotation") or 0.0)
+		var wobble: float = sin(Time.get_ticks_msec() * 0.01) * 0.15  # ~0.15 rad wobble
+		sprite.rotation = base_rot + wobble
+		if shadow != null:
+			shadow.rotation = base_rot + wobble
+	elif sprite != null:
+		# Settle to flat when resting
+		sprite.rotation = lerpf(sprite.rotation, float(get("base_rotation") or 0.0), delta * 5.0)
+		if shadow != null:
+			shadow.rotation = lerpf(shadow.rotation, float(get("base_rotation") or 0.0), delta * 5.0)
+	
 	_fall(delta)
-	if _try_pickup():
+	if _pickup_cooldown <= 0.0 and _try_pickup():
 		queue_free()
 
 
@@ -191,3 +216,17 @@ func _build_sprite() -> void:
 	sprite.scale = Vector2(ICON_SCALE, ICON_SCALE)
 	sprite.position = Vector2(0.0, -float(ItemRegistry.ICON_SIZE) * ICON_SCALE * 0.5)
 	add_child(sprite)
+	
+	# HD look: add a subtle drop shadow under the item
+	var shadow := Sprite2D.new()
+	shadow.name = "Shadow"
+	shadow.texture = sprite.texture
+	shadow.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	shadow.scale = Vector2(ICON_SCALE * 0.9, ICON_SCALE * 0.3)  # Flattened oval
+	shadow.modulate = Color(0.0, 0.0, 0.0, 0.4)
+	shadow.position = Vector2(2.0 * ICON_SCALE, -float(ItemRegistry.ICON_SIZE) * ICON_SCALE * 0.1)
+	shadow.z_index = -1
+	add_child(shadow)
+	
+	# Store initial rotation for wobble effect
+	set("base_rotation", 0.0)

@@ -23,7 +23,7 @@ var _capturing: String = ""
 
 
 func _ready() -> void:
-	process_mode = Node.PROCESS_MODE_WHEN_PAUSED
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	print("[SETTINGS] ready start")
 	_build()
 	_refresh_labels()

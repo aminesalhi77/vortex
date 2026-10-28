@@ -40,8 +40,18 @@ var bindings: Dictionary = {}
 var _settings: Dictionary = {}
 
 
+# Default settings values
+const DEFAULT_SETTINGS := {
+	"pause_on_inventory": true,
+	"player_sounds_mode": "hurt_only",  # "none" | "hurt_only" | "all"
+}
+
 func _ready() -> void:
 	_settings = _read_file()
+	# Apply defaults for missing settings
+	for key: String in DEFAULT_SETTINGS:
+		if not _settings.has(key):
+			_settings[key] = DEFAULT_SETTINGS[key]
 	_load_bindings()
 	_apply_all()
 

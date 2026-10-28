@@ -63,6 +63,19 @@ func _ready() -> void:
 	_opacity_value = v
 	add_child(row)
 
+	# Pause on inventory toggle
+	var pause_row := HBoxContainer.new()
+	pause_row.add_theme_constant_override("separation", 12)
+	var pause_label := UITheme.make_label("Pause on inventory", ROW_FONT)
+	pause_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pause_row.add_child(pause_label)
+	var pause_check := CheckBox.new()
+	pause_check.name = "PauseOnInventoryCheck"
+	pause_check.button_pressed = InputBindings.get_setting("pause_on_inventory", true)
+	pause_check.toggled.connect(_on_pause_toggled)
+	pause_row.add_child(pause_check)
+	add_child(pause_row)
+
 	var sep := HSeparator.new()
 	sep.add_theme_stylebox_override("separator", UITheme.box("scroll_track", 0.0))
 	add_child(sep)
@@ -100,6 +113,11 @@ func _store(key: String, value: float) -> void:
 
 func _on_opacity(v: float) -> void:
 	_store(UITheme.SLOT_OPACITY_KEY, snappedf(v / 100.0, 0.01))
+	_refresh()
+
+
+func _on_pause_toggled(pressed: bool) -> void:
+	_store("pause_on_inventory", pressed)
 	_refresh()
 
 

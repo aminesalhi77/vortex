@@ -153,6 +153,19 @@ var _shadow_base_y: float = 0.0
 var _fall_peak_y: float = 0.0
 
 
+# Checks if player sounds should play based on the "player_sounds_mode" setting.
+# Modes: "none" = no sounds, "hurt_only" = only hurt/death sounds, "all" = all sounds.
+func _should_play_sound(sound_type: String) -> bool:
+	var mode: String = InputBindings.get_setting("player_sounds_mode", "hurt_only")
+	if mode == "none":
+		return false
+	if mode == "hurt_only":
+		# Only allow hurt/death sounds (sound_type would be "hurt" or "die")
+		return sound_type in ["hurt", "die"]
+	# mode == "all"
+	return true
+
+
 # ============================================================
 #	Public API
 # ============================================================
@@ -464,7 +477,8 @@ func _vertical(delta: float) -> void:
 				if app is Dictionary:
 					gender = str(app.get("gender", "male"))
 			var jump_sfx: String = "jump_female" if gender == "female" else "jump_male"
-			AudioManager.play_sfx_2d(jump_sfx)
+			if _should_play_sound("jump"):
+				AudioManager.play_sfx_2d(jump_sfx)
 
 	# Releasing jump early cuts the rise, which is what makes the arc feel
 	# controllable rather than fixed.
@@ -619,7 +633,7 @@ func _resolve_axis_y(was_falling: bool) -> void:
 			var tile: int = world.get_tile(tile_x, 0, tile_z) if world != null else Constants.T_AIR
 			var material: String = AudioManager.get_material_for_tile(tile)
 			var land_sfx: String = AudioManager.get_land_sfx(material, fall_dist_tiles)
-			if land_sfx != "":
+			if land_sfx != "" and _should_play_sound("land"):
 				AudioManager.play_sfx(land_sfx, global_position)
 		_fall_peak_y = global_position.y
 	elif velocity.y < 0.0:
@@ -720,7 +734,8 @@ func _on_footstep(anim_name: String, frame: int) -> void:
 	var step_sfx: String = AudioManager.get_step_sfx(material)
 	if step_sfx == "":
 		return
-	AudioManager.play_sfx(step_sfx, global_position)
+	if _should_play_sound("step"):
+		AudioManager.play_sfx(step_sfx, global_position)
 
 
 # The camera is a CHILD of the player, so it would inherit the player's

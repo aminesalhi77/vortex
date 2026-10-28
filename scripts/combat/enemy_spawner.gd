@@ -9,6 +9,7 @@ extends Node
 @export var interval: float = 3.5
 @export var min_tiles: float = 26.0
 @export var max_tiles: float = 40.0
+@export var camera_margin_tiles: float = 5.0  # Extra tiles beyond camera view to spawn
 
 const SLIME_COLORS := [Color(0.45, 0.85, 0.35), Color(0.3, 0.62, 1.0), Color(0.72, 0.4, 1.0), Color(1.0, 0.45, 0.25)]
 ## Depth in tiles below the local surface where each slime band starts.
@@ -339,10 +340,39 @@ func spawn_burrower(id: String, at: Vector2) -> Node2D:
 func find_spawn_cell(around: Vector2) -> Variant:
 	var ptx: float = around.x / Combat.TILE
 	var pty: int = floori(around.y / Combat.TILE)
+	
+	# Calculate camera view bounds in tiles
+	var cam_left: int = -9999
+	var cam_right: int = 9999
+	var cam_top: int = -9999
+	var cam_bottom: int = 9999
+	var pc: Node2D = Combat.player_combat
+	if pc != null and pc.has_node("Camera2D"):
+		var cam: Camera2D = pc.get_node("Camera2D")
+		if cam != null:
+			var vp: Viewport = get_viewport()
+			if vp != null:
+				var vs: Vector2 = vp.get_visible_rect().size
+				# Account for camera zoom
+				var zoom: float = cam.zoom.x
+				if zoom <= 0.0:
+					zoom = 1.0
+				var half_w: float = (vs.x / zoom) * 0.5 / Combat.TILE
+				var half_h: float = (vs.y / zoom) * 0.5 / Combat.TILE
+				var cam_x: float = cam.global_position.x / Combat.TILE
+				var cam_y: float = cam.global_position.y / Combat.TILE
+				cam_left = floori(cam_x - half_w - camera_margin_tiles)
+				cam_right = floori(cam_x + half_w + camera_margin_tiles)
+				cam_top = floori(cam_y - half_h - camera_margin_tiles)
+				cam_bottom = floori(cam_y + half_h + camera_margin_tiles)
+	
 	for attempt in 12:
 		var side: float = -1.0 if Combat.rng.randf() < 0.5 else 1.0
 		var tx: int = floori(ptx + side * Combat.rng.randf_range(min_tiles, max_tiles))
 		for ty in range(pty - 14, pty + 14):
+			# Skip if spawn would be inside camera view
+			if tx >= cam_left and tx <= cam_right and ty >= cam_top and ty <= cam_bottom:
+				continue
 			if Combat.is_solid_tile(tx, ty + 1) and not Combat.is_solid_tile(tx, ty) and not Combat.is_solid_tile(tx, ty - 1):
 				return Vector2i(tx, ty)
 	return null

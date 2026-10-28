@@ -89,6 +89,12 @@ func run(grid: WorldGrid) -> void:
 			if not _enclosed(grid, x2, z2):
 				out[i] = 0
 			cursor = i + 1
+
+	# Phase 3 — add walls in cave air pockets. Caves are wide so _enclosed() fails,
+	# but we still want a backdrop. Use the cave category from meta to pick the
+	# right wall type for the layer the cave is in.
+	_add_cave_walls(grid, out)
+
 	grid.walls = out
 
 
@@ -239,3 +245,60 @@ func _fill(col: PackedByteArray, z0: int, z1: int, wall: int) -> PackedByteArray
 		_runs[wall] = src
 	var src2: PackedByteArray = _runs[wall]
 	return col.slice(0, z0) + src2.slice(0, z1 - z0) + col.slice(z1)
+
+
+# Phase 3 — add walls in cave air pockets. Caves are wide so _enclosed() fails,
+# but we still want a backdrop. Use the cave category from meta to pick the
+# right wall type for the layer the cave is in.
+func _add_cave_walls(grid: WorldGrid, out: PackedByteArray) -> void:
+	var h := grid.height
+	var floor_z := WC.WALL_FLOOR_Z
+	var gap := WC.WALL_TOP_GAP
+	
+	# Cave wall types by layer (matching the depth bands from Phase 1)
+	# We'll use the layer_lines to determine which wall type to use
+	for cx in grid.width:
+		var base := cx * h
+		var surf: int = grid.surface[cx]
+		var l1: int = grid.layer_lines[1][cx]  # topsoil/stonebeds boundary
+		var l2: int = grid.layer_lines[2][cx]  # stonebeds/crystal boundary
+		var l3: int = grid.layer_lines[3][cx]  # crystal/fungal boundary
+		var l4: int = grid.layer_lines[4][cx]  # fungal/ash boundary
+		var split_z := WC.SEA_LEVEL - WC.STONEBEDS_SPLIT_DEPTH
+		
+		var cursor := base + floor_z
+		var limit := base + surf - gap
+		while true:
+			var i: int = grid.tiles.find(0, cursor)
+			if i < 0 or i >= limit:
+				break
+			# Only add wall if there isn't one already
+			if out[i] == 0:
+				var z := i - base
+				var cave_cat: int = grid.meta[i] & WorldGrid.META_CAVE_MASK
+				if cave_cat != Constants.CAVE_NONE:
+					# Pick wall type based on depth (matching Phase 1 bands)
+					var wall_id: int
+					if z >= WC.WALL_FLOOR_Z and z < l4:
+						wall_id = Constants.T_VOID_WALL
+					elif z < l3:
+						wall_id = Constants.T_ASH_WALL
+					elif z < l2:
+						wall_id = Constants.T_FUNGAL_WALL
+					elif z < l1:
+						wall_id = Constants.T_CRYSTAL_WALL
+					elif z < split_z:
+						wall_id = Constants.T_DARK_STONE_WALL
+					elif z < surf - gap:
+						# In stonebeds above split and topsoil - use biome walls
+						var bw: PackedInt32Array = _biome_walls.get(int(grid.biome[cx]), PackedInt32Array([Constants.T_DIRT_WALL, Constants.T_STONE_WALL]))
+						if z < grid.rock_line[cx]:
+							wall_id = bw[0]  # soil wall
+						else:
+							wall_id = bw[1]  # stone wall
+					else:
+						wall_id = Constants.WALL_NONE
+					
+					if wall_id != Constants.WALL_NONE:
+						out[i] = wall_id + 1  # +1 for the same encoding as tiles/walls
+			cursor = i + 1
