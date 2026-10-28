@@ -89,6 +89,16 @@ func _fall(delta: float) -> void:
 	if not is_zero_approx(toss_velocity.x):
 		tile_x += toss_velocity.x * delta / float(Constants.TILE_W)
 		toss_velocity.x = move_toward(toss_velocity.x, 0.0, TOSS_FRICTION * delta)
+	
+	# Apply vertical toss velocity (upward throw from inventory)
+	if not is_zero_approx(toss_velocity.y):
+		# toss_velocity.y is in pixels/second, negative = upward in Godot 2D
+		# Convert to tile-space: divide by TILE_H
+		tile_z += toss_velocity.y * delta / float(Constants.TILE_H)
+		# Apply gravity to the vertical toss velocity
+		toss_velocity.y += GRAVITY * delta
+		# Cap downward speed
+		toss_velocity.y = minf(toss_velocity.y, FALL_MAX)
 
 	# Land on the first solid tile AT OR BELOW the current level. Walking down to
 	# it is what keeps a deep drop inside the hole it was mined from.
@@ -100,6 +110,7 @@ func _fall(delta: float) -> void:
 		# would ratchet it up through the world one fraction of a tile a frame.
 		tile_z = resting
 		_fall_speed = 0.0
+		toss_velocity.y = 0.0
 		_update_position()
 		return
 
