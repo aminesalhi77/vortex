@@ -1,0 +1,67 @@
+{
+	"npc": "jeweler",
+	"version": 1,
+	"greet": [
+		"Darling! Your eyes would suit sapphire.",
+		"Ooh, what have you brought me?",
+		"Every stone has a story. Most of them are about pressure."
+	],
+	"day": [
+		"Daylight shows every flaw. Hold that gem up — see?"
+	],
+	"night": [
+		"By night, the good stones glow on their own."
+	],
+	"rain": [
+		"Rain makes the river stones sparkle. Not as much as me, but still."
+	],
+	"storm": [
+		"Lightning through quartz — the most beautiful thing in the world. Second most."
+	],
+	"snow": [
+		"Snow is just very cheap diamond."
+	],
+	"happy": [
+		"Everything here is so polished! I could cry."
+	],
+	"unhappy": [
+		"Dull. Everything is so dull. I need sparkle."
+	],
+	"biome_love": [
+		"The Crystal Caverns! It's like living inside a jewel box."
+	],
+	"biome_hate": [
+		"Dirt caves? Mud? My hands, darling. My HANDS."
+	],
+	"npc_love": [
+		"{npc:prospector} brings me the rough. I make it shine. We're a perfect team."
+	],
+	"npc_hate": [],
+	"crowded": [
+		"Busy, busy! More customers to dazzle."
+	],
+	"alone": [
+		"Who will admire my work out here?"
+	],
+	"progress": [
+		{
+			"after": "choir",
+			"line": "Silver's waking! I can finally make proper rings."
+		},
+		{
+			"after": "singed_one",
+			"line": "Rubies from the deep fire. You brought me rubies? I'll make you something unforgettable."
+		}
+	],
+	"lore": [
+		"Seven gems, seven rings. Wear all seven and the Ninth Well's band can be made. Trust me.",
+		"Two of one gem for one of another. Fair trade. Ask anyone. Don't ask the Merchant.",
+		"Sapphire for frost, ruby for flame, emerald for growth, topaz for lightning, onyx for the void, moonstone for light."
+	],
+	"shop": [
+		"Gems, settings and rings. Touch with your eyes."
+	],
+	"service": [
+		"Two of those for one of these? Done, darling."
+	]
+}

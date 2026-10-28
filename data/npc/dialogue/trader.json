@@ -1,0 +1,59 @@
+{
+	"npc": "trader",
+	"version": 1,
+	"greet": [
+		"Well, well! A customer with taste!",
+		"Psst. Over here. Wares from places that don't exist anymore.",
+		"Don't believe what they say about me. Believe what I say. Much more pleasant."
+	],
+	"day": [
+		"I'm only here till dusk, friend. Then — poof."
+	],
+	"night": [
+		"Night? I should be gone by now. How odd."
+	],
+	"rain": [
+		"Rain is terrible for business. Buy something so I can leave."
+	],
+	"storm": [
+		"Lightning never strikes the same trader twice. I've checked."
+	],
+	"snow": [
+		"Cold hands, warm deals."
+	],
+	"happy": [
+		"Such a welcoming town. I'll be back. Oh, I'll be back."
+	],
+	"unhappy": [
+		"Unfriendly folk around here. I'll remember that."
+	],
+	"biome_love": [],
+	"biome_hate": [],
+	"npc_love": [],
+	"npc_hate": [
+		"The Healer looks at me funny. Everyone looks at me funny."
+	],
+	"crowded": [
+		"Lots of customers! Lots of pockets!"
+	],
+	"alone": [
+		"Just you and me. Cosy."
+	],
+	"progress": [
+		{
+			"after": "grinning_trader",
+			"line": "...We've met before? No. No, I'd remember that face. Would you?"
+		}
+	],
+	"lore": [
+		"Everything I sell, I found. Mostly found. Found-ish.",
+		"Different stock every visit. If you see something you like, buy it now. I might not find another.",
+		"A coin that isn't real buys something that isn't safe. Have you got one? Hm? Hm?"
+	],
+	"shop": [
+		"Rare things, today only. Prices are... flexible."
+	],
+	"service": [
+		"Ooh. That coin. Where did you get that coin? Give it here... let's have some fun."
+	]
+}

@@ -1,0 +1,73 @@
+{
+	"npc": "blacksmith",
+	"version": 1,
+	"greet": [
+		"Hm.",
+		"You. Need metal?",
+		"Hammer's hot. Talk fast."
+	],
+	"day": [
+		"Good light for working. Not that I need it."
+	],
+	"night": [
+		"Forge doesn't sleep. Neither do I."
+	],
+	"rain": [
+		"Rain on a hot anvil. Best hiss in the world."
+	],
+	"storm": [
+		"Lightning's just the sky's forge. Sloppy work, though."
+	],
+	"snow": [
+		"Cold metal's brittle. Keep your tools warm."
+	],
+	"happy": [
+		"...Good town. Good stone. I'm staying."
+	],
+	"unhappy": [
+		"Bad neighbours. Bad ground. Bad mood. Buy something and leave."
+	],
+	"biome_love": [
+		"Stone above, stone below. Proper home for a hollin."
+	],
+	"biome_hate": [
+		"Snow. Wet, soft, useless. Can't forge snow."
+	],
+	"npc_love": [
+		"{npc:stonemason} is my sister. Don't tell her I said anything nice."
+	],
+	"npc_hate": [
+		"{npc:arcanist} thinks metal is 'crude'. Let him fight a slime with a glowing stick."
+	],
+	"crowded": [
+		"Too many people. Too much talking. Not enough hammering."
+	],
+	"alone": [
+		"Quiet. Good."
+	],
+	"progress": [
+		{
+			"after": "buried_king",
+			"line": "Iron's waking. Bring me bars. I'll make you something worth swinging."
+		},
+		{
+			"after": "mouths_keeper",
+			"line": "Obsidian. Finally. Real work."
+		},
+		{
+			"after": "drowned_choir",
+			"line": "Emberite. Burns your hand through the gloves. Beautiful."
+		}
+	],
+	"lore": [
+		"Hollin come from the Stonebeds. The mountain does not flinch. Neither do we.",
+		"Three ore makes a bar. Bars make tools. Don't skip steps.",
+		"Broken gear? Bring it. I'll melt it back down. Waste nothing."
+	],
+	"shop": [
+		"Good metal. Fair price. Don't haggle."
+	],
+	"service": [
+		"Give it. I'll get some bars out of that."
+	]
+}

@@ -1,0 +1,71 @@
+{
+	"npc": "guide",
+	"version": 1,
+	"greet": [
+		"Ah, {player}. Still in one piece. Good.",
+		"Need a hand? Show me anything you're holding and I'll tell you what it makes.",
+		"The Wells hum louder at night. You get used to it. Mostly."
+	],
+	"day": [
+		"Daylight's for building. Nights are for staying inside the walls you built."
+	],
+	"night": [
+		"Hear that? Something's moving out past the torches. Stay close to the light."
+	],
+	"rain": [
+		"Rain on the roof — best sound in Vael. Sit a while."
+	],
+	"storm": [
+		"Lightning likes tall things. Don't be a tall thing."
+	],
+	"snow": [
+		"Snow up on the peaks again. Wrap up if you're heading that way."
+	],
+	"happy": [
+		"You know, I think this place is starting to feel like a town."
+	],
+	"unhappy": [
+		"I'm not complaining. I'm just... noticing things. Loudly."
+	],
+	"biome_love": [
+		"Trees all around, birds in the morning. I could live here forever. I suppose I will."
+	],
+	"biome_hate": [
+		"Ash in my boots, ash in my bread. I didn't sign up for the Ash Halls."
+	],
+	"npc_love": [
+		"{npc:chronicler} lets me read his notes. He's mapped more of the deep than anyone alive."
+	],
+	"npc_hate": [],
+	"crowded": [
+		"It's getting crowded. I keep bumping into someone's elbow."
+	],
+	"alone": [
+		"Quiet out here. Too quiet, some nights."
+	],
+	"progress": [
+		{
+			"after": "buried_king",
+			"line": "You beat the Buried King? Then the iron's awake. Make an anvil — you'll need it."
+		},
+		{
+			"after": "choir",
+			"line": "The Choir's silent now. I didn't think I'd miss the singing."
+		},
+		{
+			"after": "mouths_keeper",
+			"line": "Past the Keeper... I never thought anyone would get that far. Be careful down there."
+		}
+	],
+	"lore": [
+		"Nine cities, each built around a Well. People went down. Nobody came back. Then you showed up.",
+		"Copper in the topsoil, iron in the Stonebeds, gold further down. The deeper the ore, the stranger the rock that holds it.",
+		"Torches keep the Stress away. Don't skimp on them."
+	],
+	"shop": [
+		"Just the basics. If you want anything fancy, talk to the others."
+	],
+	"service": [
+		"Give it here. Let's see what it's good for."
+	]
+}

@@ -1,0 +1,66 @@
+{
+	"npc": "druid",
+	"version": 1,
+	"greet": [
+		"The roots told me you'd come.",
+		"Walk softly. Something is listening.",
+		"{player}. The land remembers you."
+	],
+	"day": [
+		"The leaves drink the sun. So should you."
+	],
+	"night": [
+		"The forest breathes differently at night. Can you hear it?"
+	],
+	"rain": [
+		"The earth is drinking. Be still and let it."
+	],
+	"storm": [
+		"Even the oldest tree bends in the storm. That is how it stays old."
+	],
+	"snow": [
+		"Under the snow, the seeds are waiting."
+	],
+	"happy": [
+		"This place is in balance. I can feel it."
+	],
+	"unhappy": [
+		"Something is wrong with this ground. Too much stone, too little life."
+	],
+	"biome_love": [
+		"The Forest. Ancient, patient, kind."
+	],
+	"biome_hate": [
+		"The Ash Halls. Nothing grows from ash but sorrow."
+	],
+	"npc_love": [
+		"{npc:alchemist} listens to the fungi. Few do.",
+		"{npc:beastkeeper} has a gentle heart under all that muscle."
+	],
+	"npc_hate": [
+		"{npc:gunsmith} brings fire and noise into my woods. Never again."
+	],
+	"crowded": [
+		"Too many feet on the moss."
+	],
+	"alone": [
+		"Alone, but never lonely. The trees are here."
+	],
+	"progress": [
+		{
+			"after": "warden",
+			"line": "The Warden is at peace. Plant its heartwood. Let something new grow."
+		}
+	],
+	"lore": [
+		"Saplings grow into trees, given light and time. Plant them where nothing grows.",
+		"I can read how a place feels. Ask me, and I'll tell you who would be happy living here.",
+		"The Wells drank the old forests. Someday, maybe, they'll give them back."
+	],
+	"shop": [
+		"Seeds and saplings. Plant them with intention."
+	],
+	"service": [
+		"This place... the {biome}. Here is who would thrive here, and who would wither."
+	]
+}

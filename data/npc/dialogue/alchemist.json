@@ -1,0 +1,65 @@
+{
+	"npc": "alchemist",
+	"version": 1,
+	"greet": [
+		"Hee! Don't touch the green one.",
+		"Oh! It's you! I mean — hello! Hi!",
+		"Something's bubbling. Was that me? That was me."
+	],
+	"day": [
+		"Sunlight curdles the tinctures. Keep everything in the shade!"
+	],
+	"night": [
+		"Night-glow mushrooms are at their best right now. Fetch me some?"
+	],
+	"rain": [
+		"Rainwater! Free bottled water! The sky is my supplier."
+	],
+	"storm": [
+		"Lightning in a bottle? Don't be silly. ...Hold this bottle."
+	],
+	"snow": [
+		"Snow slows the brew. Patience, patience."
+	],
+	"happy": [
+		"Everything's fizzing nicely today!"
+	],
+	"unhappy": [
+		"My potions keep going flat. Like my mood."
+	],
+	"biome_love": [
+		"The Fungal Deeps are my garden. Everything grows. Everything glows!"
+	],
+	"biome_hate": [
+		"The Desert! Nothing grows. Nothing even rots! Unnatural."
+	],
+	"npc_love": [
+		"{npc:druid} grows the best reagents. And she lets me name the mushrooms."
+	],
+	"npc_hate": [],
+	"crowded": [
+		"Lots of people means lots of test subj— customers. Customers!"
+	],
+	"alone": [
+		"Nobody to test potions on out here. I mean sell. Sell potions to."
+	],
+	"progress": [
+		{
+			"after": "rotmother",
+			"line": "Rotmother spores! Don't open that jar. Actually — give it here."
+		},
+		{
+			"after": "hive_mother",
+			"line": "Royal jelly! Do you know what I could make with this? Neither do I! Let's find out!"
+		}
+	],
+	"lore": [
+		"Every potion starts with bottled water. Fill a glass bottle near water, easy!",
+		"Murrow say everything grows in the dark. We're right. We're always right about mushrooms.",
+		"Spelunker potions make ore glow. Mining potions make you dig faster. Use both. Become a mole."
+	],
+	"shop": [
+		"Potions! Mostly safe! Read the labels!"
+	],
+	"service": []
+}

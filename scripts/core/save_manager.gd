@@ -302,6 +302,9 @@ static func build_world_data(game: Node) -> Dictionary:
 		"felled_trees": _felled_trees_data(world),
 		"object_state": _object_state_data(world),
 	}
+	var town: Dictionary = _town_data(game)
+	if not town.is_empty():
+		data["town"] = town
 	var renown: Dictionary = _renown_data(game)
 	if not renown.is_empty():
 		data["renown"] = renown
@@ -319,6 +322,14 @@ static func _mount_data(game: Node) -> Dictionary:
 	if m == null or not m.has_method("get_state"):
 		return {}
 	return m.call("get_state")
+
+
+static func _town_data(game: Node) -> Dictionary:
+	var town := _singleton(game, "Town")
+	if town == null or not town.has_method("save_dict"):
+		return {}
+	var d: Variant = town.call("save_dict")
+	return d if d is Dictionary else {}
 
 
 static func _player_data(game: Node, tp: Vector2) -> Dictionary:
@@ -493,6 +504,7 @@ static func load_into(game: Node, folder: String) -> Error:
 	_load_felled_trees(world, meta.get("felled_trees", []))
 	_load_object_state(world, meta.get("object_state", []))
 	_load_renown(game, meta.get("renown", {}))
+	_load_town(game, meta.get("town", {}))
 	return OK
 
 
@@ -519,6 +531,14 @@ static func _load_renown(game: Node, data: Variant) -> void:
 	var renown := _renown(game)
 	if renown != null:
 		renown.call("start", data)
+
+
+static func _load_town(game: Node, data: Variant) -> void:
+	if not (data is Dictionary):
+		return
+	var town := _singleton(game, "Town")
+	if town != null and town.has_method("load_dict"):
+		town.call("load_dict", data)
 
 
 # The second half of a load: the player and its inventory only exist once main.gd

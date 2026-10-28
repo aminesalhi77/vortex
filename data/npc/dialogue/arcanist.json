@@ -1,0 +1,67 @@
+{
+	"npc": "arcanist",
+	"version": 1,
+	"greet": [
+		"You again.",
+		"Speak quickly. I am thinking.",
+		"The resonance is unstable today. Don't touch anything."
+	],
+	"day": [
+		"The sun is loud. I prefer the crystal light."
+	],
+	"night": [
+		"Night is when the Wells speak clearest. Listen."
+	],
+	"rain": [
+		"Water disrupts the mana. Disgusting."
+	],
+	"storm": [
+		"Lightning! Pure, wild resonance. Magnificent. Stand back."
+	],
+	"snow": [
+		"Snow is just frozen silence. I find it restful."
+	],
+	"happy": [
+		"This place is... adequate. Better than adequate. Don't repeat that."
+	],
+	"unhappy": [
+		"I cannot concentrate. There is a hammer. There is ALWAYS a hammer."
+	],
+	"biome_love": [
+		"Crystal Caverns. Every wall a lens, every echo a lesson."
+	],
+	"biome_hate": [
+		"The Ash Halls are crude, loud and hot. Like a certain blacksmith."
+	],
+	"npc_love": [
+		"{npc:healer} is the only one here who understands the song. Don't tell her I said so."
+	],
+	"npc_hate": [
+		"{npc:blacksmith} thinks magic is 'cheating'. As if hitting rocks were a philosophy."
+	],
+	"crowded": [
+		"Too many minds. Too much noise. I can't hear the crystals."
+	],
+	"alone": [
+		"Solitude sharpens thought."
+	],
+	"progress": [
+		{
+			"after": "choir",
+			"line": "You silenced the Choir. Their resonance is in my staves now. Use them well."
+		},
+		{
+			"after": "the_silence",
+			"line": "You met the Silence and came back. What did it not say to you?"
+		}
+	],
+	"lore": [
+		"Staves channel the Wells' hum into force. Wands are smaller, quicker, sillier.",
+		"A bookshelf near the anvil — that is how spellcraft is forged. Metal and memory together.",
+		"Mana potions are glowing quartz in water. Crude, but effective. Like you."
+	],
+	"shop": [
+		"Instruments of the art. Try not to explode."
+	],
+	"service": []
+}

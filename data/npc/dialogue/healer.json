@@ -1,0 +1,70 @@
+{
+	"npc": "healer",
+	"version": 1,
+	"greet": [
+		"Let me look at you. Hm. You'll live.",
+		"Breathe slowly, {player}. There.",
+		"The crystals sing softer when you're near. That's a compliment."
+	],
+	"day": [
+		"Daylight heals more than you think."
+	],
+	"night": [
+		"Rest. The night is long and the body is patient."
+	],
+	"rain": [
+		"The rain is cleansing. Listen to it."
+	],
+	"storm": [
+		"Storms frighten the little ones. I sing to them. It helps."
+	],
+	"snow": [
+		"Cold air, clear lungs. Walk slowly."
+	],
+	"happy": [
+		"Peaceful here. My hands are steady."
+	],
+	"unhappy": [
+		"Too much noise. Too much hurt. I need quiet to work."
+	],
+	"biome_love": [
+		"The Crystal Caverns hum the old songs. I was born to that sound."
+	],
+	"biome_hate": [
+		"The Fungal Deeps rot everything. Even hope, if you stay long enough."
+	],
+	"npc_love": [
+		"{npc:arcanist} and I grew up in the same cavern. He pretends he doesn't remember."
+	],
+	"npc_hate": [
+		"{npc:trader} smiles with too many teeth. I don't trust a smile like that."
+	],
+	"crowded": [
+		"So many people. So many little hurts. I'll be busy."
+	],
+	"alone": [
+		"It is lonely, healing no one."
+	],
+	"progress": [
+		{
+			"after": "choir",
+			"line": "The Choir... they were my people's oldest song. Thank you for letting them rest."
+		},
+		{
+			"after": "rotmother",
+			"line": "You came back from the Rotmother clean. That is rarer than you know."
+		}
+	],
+	"lore": [
+		"Vessari carry the song of the crystals in their bones. When the Wells sealed, the song didn't end.",
+		"A heart crystal strengthens the body for good. Find them deep, in the cavern walls.",
+		"I can mend wounds and lift poisons. The price depends on how badly you've hurt yourself."
+	],
+	"shop": [
+		"Remedies. Use them before you need me."
+	],
+	"service": [
+		"Hold still. This won't hurt. Much.",
+		"There. All mended."
+	]
+}

@@ -1,0 +1,67 @@
+{
+	"npc": "gunsmith",
+	"version": 1,
+	"greet": [
+		"...",
+		"Need ammo.",
+		"Speak."
+	],
+	"day": [
+		"Good visibility."
+	],
+	"night": [
+		"Bad visibility. Good for me."
+	],
+	"rain": [
+		"Keep your powder dry."
+	],
+	"storm": [
+		"Thunder sounds like a big gun. It isn't."
+	],
+	"snow": [
+		"Cold barrel. Slow hands. Warm both."
+	],
+	"happy": [
+		"...Good place."
+	],
+	"unhappy": [
+		"Too loud here. And I'm the one with the guns."
+	],
+	"biome_love": [
+		"Ash Halls. Home."
+	],
+	"biome_hate": [
+		"Crystal light. Gets in my eye. The one I've got left."
+	],
+	"npc_love": [
+		"{npc:tinker}. She talks. I listen. Works."
+	],
+	"npc_hate": [
+		"{npc:healer} lectures me. Every visit."
+	],
+	"crowded": [
+		"Too many people in my line of fire."
+	],
+	"alone": [
+		"Quiet. Better."
+	],
+	"progress": [
+		{
+			"after": "mouths_keeper",
+			"line": "Keeper's down. Good shot."
+		},
+		{
+			"after": "singed_one",
+			"line": "The Singed One. Fire against fire. You won."
+		}
+	],
+	"lore": [
+		"Bows at the anvil. Guns need gunpowder. Lots.",
+		"Lost the eye at the Ash bridge. Don't ask.",
+		"Aim low. Things in the deep are short."
+	],
+	"shop": [
+		"Ammo. Weapons. No refunds."
+	],
+	"service": []
+}

@@ -1,0 +1,61 @@
+{
+	"npc": "stonemason",
+	"version": 1,
+	"greet": [
+		"Measure twice, {player}. Cut once.",
+		"Building something? Of course you are.",
+		"Mind the dust."
+	],
+	"day": [
+		"Good light. Shows every crooked brick."
+	],
+	"night": [
+		"Night's for planning. Days are for lifting."
+	],
+	"rain": [
+		"Rain finds every gap in a wall. Every single one."
+	],
+	"storm": [
+		"A good wall laughs at storms. A bad wall becomes a pile."
+	],
+	"snow": [
+		"Snow on a roof is weight. Build your roofs strong."
+	],
+	"happy": [
+		"Solid walls, solid floor, solid company. Can't ask for more."
+	],
+	"unhappy": [
+		"This place is crooked. I can feel it in my teeth."
+	],
+	"biome_love": [
+		"The Caverns. Rock you can trust."
+	],
+	"biome_hate": [
+		"Tundra. Ice cracks, frost heaves, nothing stays where you put it."
+	],
+	"npc_love": [
+		"{npc:blacksmith}'s my brother. He's a grump. He's my grump."
+	],
+	"npc_hate": [],
+	"crowded": [
+		"Crowded streets mean more houses. More houses mean more work. Fine by me."
+	],
+	"alone": [
+		"I like the quiet. Stone likes the quiet."
+	],
+	"progress": [
+		{
+			"after": "buried_king",
+			"line": "That old king's throne room — the stonework down there is older than any city."
+		}
+	],
+	"lore": [
+		"The Wells are lined with well stone. Nobody can cut it. I've tried. My chisel tried harder.",
+		"Clay in the furnace makes brick. Sand in the furnace makes glass. Stone in your hands makes a home.",
+		"Doors, chairs, tables, light. That's what makes walls a house. Ask the Mayor, he loves telling people."
+	],
+	"shop": [
+		"Bricks by the stack, glass by the pane."
+	],
+	"service": []
+}

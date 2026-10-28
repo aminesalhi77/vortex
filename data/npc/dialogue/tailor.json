@@ -1,0 +1,69 @@
+{
+	"npc": "tailor",
+	"version": 1,
+	"greet": [
+		"Oh, no. No, no, no. What are you wearing?",
+		"{player}, darling, sit. We need to talk about your colours.",
+		"Fashion is armour for the soul. You have none."
+	],
+	"day": [
+		"Daylight is the cruellest critic. Dress for it."
+	],
+	"night": [
+		"By night, everyone looks better. Even you."
+	],
+	"rain": [
+		"Wet wool. My nemesis."
+	],
+	"storm": [
+		"A storm is no excuse for a bad coat."
+	],
+	"snow": [
+		"Snow is a white canvas. Wear something bold against it."
+	],
+	"happy": [
+		"Such a stylish town. I approve. Mostly."
+	],
+	"unhappy": [
+		"Everyone here dresses like a potato sack. I'm suffering."
+	],
+	"biome_love": [
+		"The Desert. Bold colours, flowing fabrics, dramatic sunsets."
+	],
+	"biome_hate": [
+		"Tundra. Layers on layers. Shapeless. Tragic."
+	],
+	"npc_love": [
+		"{npc:jeweler} — finally, someone who understands accessorising."
+	],
+	"npc_hate": [
+		"{npc:prospector} wears the same jacket every day. I've counted."
+	],
+	"crowded": [
+		"An audience! Wonderful."
+	],
+	"alone": [
+		"Who is there to dress out here?"
+	],
+	"progress": [
+		{
+			"after": "choir",
+			"line": "The Choir's robes were exquisite. Did you keep any? Asking for me."
+		},
+		{
+			"after": "grinning_trader",
+			"line": "The Trader's coat — finally gone. It was a crime against tailoring."
+		}
+	],
+	"lore": [
+		"I can restyle your outfit. New colours, new cut. It costs. Beauty always costs.",
+		"Cloth from silk, or from leaves at the loom if you're desperate. You look desperate.",
+		"Cindrel wear red because we're born of fire. Also, it suits us."
+	],
+	"shop": [
+		"Cloth, wool, dyes. Make something beautiful."
+	],
+	"service": [
+		"Stand still. Arms up. Let's fix this."
+	]
+}

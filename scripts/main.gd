@@ -21,6 +21,9 @@ const CHEST_SCENE := preload("res://scenes/entities/treasure_chest.tscn")
 const CHEST_SCAN_INTERVAL := 30
 const CHEST_SCAN_RADIUS := 20
 const CHEST_DESPAWN_RADIUS := 40
+const TOWNNPC_SCENE := preload("res://scripts/npc/town_npc.gd")
+const TOWN_SPAWN_RADIUS := 20
+const TOWN_DESPAWN_RADIUS := 40
 # Sideways speed range (px/s) for a stack thrown out of the inventory, so it
 # scatters a little instead of landing dead on the one below it.
 const TOSS_SPREAD := 70.0
@@ -75,6 +78,8 @@ var hover_in_reach: bool = true
 var _zoom_timer: Timer
 var _chest_tick: int = 0
 var _chests: Dictionary = {}	# Vector3i cell → TreasureChest node
+var _town_npcs: Dictionary = {}	# id → TownNPC node
+var _town_spawn_tick: int = 0
 
 const TILE_PALETTE := [
 	Constants.T_GRASS, Constants.T_DIRT, Constants.T_STONE,
@@ -161,6 +166,9 @@ func _process(delta: float) -> void:
 	_chest_tick += 1
 	if _chest_tick % CHEST_SCAN_INTERVAL == 0:
 		_spawn_treasure_chests_near_player()
+	_town_spawn_tick += 1
+	if _town_spawn_tick % 60 == 0:
+		_update_town_npcs()
 
 
 # ============================================================
@@ -295,6 +303,19 @@ func _build_player() -> void:
 	# Start menu music (will be overridden by biome music when player spawns)
 	if music_manager != null:
 		music_manager.play_stinger("menu_theme")
+
+	# Phase 1: Spawn the Guide at spawn on a new world
+	if save_folder.is_empty() and Town != null:
+		if not Town.is_present("guide"):
+			var gspawn: Vector3i = world.find_spawn()
+			var spawn_pos: Vector2 = Vector2(float(gspawn.x), float(gspawn.z))
+			var guide := TownNPC.new()
+			guide.npc_id = "guide"
+			guide.def = NpcRegistry.get_def("guide")
+			guide.global_position = spawn_pos
+			entities_root.add_child(guide)
+			_town_npcs["guide"] = guide
+			Town.set_present("guide", {"name": "Aldo", "house": null, "pos": spawn_pos, "arrived_day": 0})
 
 
 func _build_hover_overlay() -> void:
@@ -1435,3 +1456,37 @@ func _spawn_treasure_chests_near_player() -> void:
 			var live: Node = node
 			live.queue_free()
 			_chests.erase(cell)
+
+
+func _update_town_npcs() -> void:
+	if world == null or player == null or entities_root == null or Town == null:
+		return
+	var tp: Vector2 = player.get_tile_pos()
+	var px: int = int(floor(tp.x))
+
+	# Spawn present NPCs within radius
+	for id in Town.present.keys():
+		if _town_npcs.has(id):
+			continue
+		var data: Dictionary = Town.get_npc(id)
+		var pos: Vector2 = data.get("pos", Vector2.ZERO)
+		if pos == Vector2.ZERO:
+			continue
+		if absi(pos.x - px) <= TOWN_SPAWN_RADIUS:
+			var npc := TownNPC.new()
+			npc.npc_id = id
+			npc.def = NpcRegistry.get_def(id)
+			npc.global_position = pos
+			entities_root.add_child(npc)
+			_town_npcs[id] = npc
+
+	# Despawn far NPCs
+	for id in _town_npcs.keys():
+		var node: Variant = _town_npcs[id]
+		if not is_instance_valid(node):
+			_town_npcs.erase(id)
+			continue
+		var npc_pos: Vector2 = (node as Node2D).global_position
+		if absi(npc_pos.x - px) > TOWN_DESPAWN_RADIUS:
+			(node as Node2D).queue_free()
+			_town_npcs.erase(id)

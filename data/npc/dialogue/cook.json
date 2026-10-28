@@ -1,0 +1,61 @@
+{
+	"npc": "cook",
+	"version": 1,
+	"greet": [
+		"Sit down, you look half-starved!",
+		"Soup's on. Soup is always on.",
+		"{player}! Eat something. Then eat something else."
+	],
+	"day": [
+		"Market day every day when you cook for a whole town."
+	],
+	"night": [
+		"Late supper? I kept a bowl warm. I always keep a bowl warm."
+	],
+	"rain": [
+		"Rainy days are stew days. Don't argue."
+	],
+	"storm": [
+		"Thunder spoils the milk. Or so my gran said. She also talked to cheese."
+	],
+	"snow": [
+		"Snow outside, fire inside. That's the whole recipe for happiness."
+	],
+	"happy": [
+		"Full bellies, warm hearts. That's a town that works."
+	],
+	"unhappy": [
+		"Nobody's eating properly. I can tell. I can always tell."
+	],
+	"biome_love": [
+		"Wild herbs, mushrooms, berries — the Forest is my pantry."
+	],
+	"biome_hate": [
+		"Ash in the pot? Ash in the pot. Never again."
+	],
+	"npc_love": [
+		"{npc:angler} brings me fish every morning. Smells like the sea and bad decisions."
+	],
+	"npc_hate": [],
+	"crowded": [
+		"More mouths to feed! I don't mind. My feet mind."
+	],
+	"alone": [
+		"Cooking for one is just sad. Bring me people."
+	],
+	"progress": [
+		{
+			"after": "warden",
+			"line": "You brought back a golden acorn? I could bake a pie with that. I won't. Probably."
+		}
+	],
+	"lore": [
+		"A Hearty Meal keeps the Stress down longer than any potion.",
+		"My gran ran the inn at the third city. She said the Wells smelled like rain before they sealed.",
+		"Campfire for roasting, cauldron for stews. Never confuse the two. I've seen it done. It was a crime."
+	],
+	"shop": [
+		"Fresh from the pot! Mind the edges, they're hot."
+	],
+	"service": []
+}

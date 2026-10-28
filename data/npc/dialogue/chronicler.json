@@ -1,0 +1,75 @@
+{
+	"npc": "chronicler",
+	"version": 1,
+	"greet": [
+		"Ah. Hm. You're... {player}. Yes. I wrote that down.",
+		"Have you found any writing? Tablets, scraps, anything?",
+		"Every layer of the world is a memory. I'm trying to read it."
+	],
+	"day": [
+		"The light makes the ink fade. I write in shadow."
+	],
+	"night": [
+		"Night is better for remembering. Things come back."
+	],
+	"rain": [
+		"Rain on parchment. I keep everything wrapped."
+	],
+	"storm": [
+		"The storm sounds like the Silence did. Before. I think."
+	],
+	"snow": [
+		"Snow covers the old carvings. Patience. It melts."
+	],
+	"happy": [
+		"It's peaceful. I can finally hear my own thoughts. Most of them."
+	],
+	"unhappy": [
+		"I keep losing my place. In the book. In the town. In myself."
+	],
+	"biome_love": [
+		"The Caverns. Close walls, deep quiet. Good for memory."
+	],
+	"biome_hate": [
+		"The open hills. Too bright, too loud, too forgetful."
+	],
+	"npc_love": [
+		"{npc:guide} helped me when I first came up from below. He doesn't ask what I was before."
+	],
+	"npc_hate": [],
+	"crowded": [
+		"Many voices. I lose the thread."
+	],
+	"alone": [
+		"Alone with the books. As it should be. As it was."
+	],
+	"progress": [
+		{
+			"after": "buried_king",
+			"line": "The Buried King ruled the third city. His seal says Durn. I'll add it to the codex."
+		},
+		{
+			"after": "choir",
+			"line": "The Choir sang the last song before the Silence. You heard the end of it."
+		},
+		{
+			"after": "the_silence",
+			"line": "The missing page... bring it to me. Please. I need to finish the book."
+		},
+		{
+			"after": "the_mouth",
+			"line": "Seal or Descend. Whatever you chose, I'll write it true."
+		}
+	],
+	"lore": [
+		"Two hundred years ago the Wells sealed themselves. Overnight. Nobody who knew why survived.",
+		"The ores are compressed grief. The crystals are frozen voices. I didn't make that up. The tablets did.",
+		"Bring me carved tablets and journals. I'll translate them into the Lore Codex."
+	],
+	"shop": [
+		"Books, maps, ink. Knowledge is cheap. Understanding is not."
+	],
+	"service": [
+		"Let me see... yes... this was written in the fifth city. Here is what it says."
+	]
+}

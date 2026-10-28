@@ -1,0 +1,67 @@
+{
+	"npc": "tinker",
+	"version": 1,
+	"greet": [
+		"Hey hey! Don't mind the smoke!",
+		"{player}! Hold this. Don't let go. Okay now let go.",
+		"I've had an idea. It's going to be loud."
+	],
+	"day": [
+		"Good light for fiddly work. Hand me the tiny screwdriver."
+	],
+	"night": [
+		"Late nights are when the best inventions happen. And the worst."
+	],
+	"rain": [
+		"Rain shorts out my gadgets. I'm working on rain-proof gadgets. They short out too."
+	],
+	"storm": [
+		"Lightning! Free power! Hold my goggles!"
+	],
+	"snow": [
+		"Cold makes the springs brittle. Everything breaks. It's fine."
+	],
+	"happy": [
+		"Everything's ticking along! Literally — that's my clock."
+	],
+	"unhappy": [
+		"Nobody here appreciates engineering. Or explosions."
+	],
+	"biome_love": [
+		"The Ash Halls. Heat, pressure, sparks. My kind of workshop."
+	],
+	"biome_hate": [
+		"The Fungal Deeps clog every gear. Spores in the bearings!"
+	],
+	"npc_love": [
+		"{npc:gunsmith} and I share a workbench. He doesn't talk much. I talk enough for both."
+	],
+	"npc_hate": [
+		"{npc:angler} keeps fishing my parts out of the river and selling them back to me."
+	],
+	"crowded": [
+		"More people, more problems to solve! I love problems."
+	],
+	"alone": [
+		"Fewer people to blow up by accident."
+	],
+	"progress": [
+		{
+			"after": "iron_congregation",
+			"line": "The Congregation's cogs! Look at this engineering. I could cry."
+		},
+		{
+			"after": "mouths_keeper",
+			"line": "Keeper's plate! Do you know how hard this stuff is? Very!"
+		}
+	],
+	"lore": [
+		"Combine charms at my bench. Two good things, one great thing. Mostly.",
+		"Gunpowder is sulfur and coal. Bombs are gunpowder and courage.",
+		"Goggles aren't a fashion choice. They're a survival choice that happens to look great."
+	],
+	"shop": [
+		"Gadgets! Some of them work!"
+	],
+	"service": []
+}

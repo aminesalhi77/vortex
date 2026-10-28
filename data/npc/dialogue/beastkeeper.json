@@ -1,0 +1,69 @@
+{
+	"npc": "beastkeeper",
+	"version": 1,
+	"greet": [
+		"Shh. You'll scare him.",
+		"Hello, little friend. Oh — and you, {player}.",
+		"The animals like you. That's good enough for me."
+	],
+	"day": [
+		"Day is for feeding. Night is for hiding."
+	],
+	"night": [
+		"Hear the critters? They're happier when the torches are lit."
+	],
+	"rain": [
+		"Frogs love the rain. So do I."
+	],
+	"storm": [
+		"Animals feel storms coming. Watch them, not the sky."
+	],
+	"snow": [
+		"Snow foxes are out. Beautiful little thieves."
+	],
+	"happy": [
+		"Calm town. Calm animals. Calm me."
+	],
+	"unhappy": [
+		"The critters are nervous. So am I."
+	],
+	"biome_love": [
+		"The Forest. Every tree is someone's home."
+	],
+	"biome_hate": [
+		"Desert. Nothing to drink, nowhere to shelter. Poor creatures."
+	],
+	"npc_love": [
+		"{npc:druid} understands. Animals and trees. Same thing, really."
+	],
+	"npc_hate": [
+		"{npc:merchant} wanted to sell my sparrow. My SPARROW."
+	],
+	"crowded": [
+		"Too many boots. Someone's going to step on someone's tail."
+	],
+	"alone": [
+		"It's just us out here. Me and the critters."
+	],
+	"progress": [
+		{
+			"after": "warden",
+			"line": "The Warden was a guardian, not a monster. Treat the forest kindly."
+		},
+		{
+			"after": "hive_mother",
+			"line": "Hive Mother... I'd have liked to meet her another way."
+		}
+	],
+	"lore": [
+		"An egg needs warmth and patience. Bring me one and we'll see who's inside.",
+		"Whips are for summoners. Not for animals. Never for animals.",
+		"Some of the deep beasts can be ridden. If they like you. Mostly they don't."
+	],
+	"shop": [
+		"Treats, whips, saddles. Everything for your companions."
+	],
+	"service": [
+		"Let me hold the egg. Warm, warm... there!"
+	]
+}

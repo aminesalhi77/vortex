@@ -1,0 +1,67 @@
+{
+	"npc": "angler",
+	"version": 1,
+	"greet": [
+		"Oh. It's you. Got any fish?",
+		"I'm not lazy. I'm conserving energy for fishing.",
+		"Caught a big one this morning. Bigger than you. Probably."
+	],
+	"day": [
+		"Fish bite best at dawn. It's not dawn. So I'm resting."
+	],
+	"night": [
+		"Night fishing's the best fishing. Don't tell anyone."
+	],
+	"rain": [
+		"RAIN! Fish go crazy in the rain! Why are you still standing here?"
+	],
+	"storm": [
+		"Even I don't fish in a storm. Usually."
+	],
+	"snow": [
+		"Ice fishing. Cold hands, colder fish, warm heart."
+	],
+	"happy": [
+		"Good water, good food, good company. Mostly good company."
+	],
+	"unhappy": [
+		"No good water nearby. How's a fella supposed to live?"
+	],
+	"biome_love": [
+		"Rolling hills, lazy streams. Paradise."
+	],
+	"biome_hate": [
+		"The Ash Halls? The water's ON FIRE. Unacceptable."
+	],
+	"npc_love": [
+		"{npc:cook} turns my catch into something incredible. Love her. Don't tell her."
+	],
+	"npc_hate": [],
+	"crowded": [
+		"Too many people scare the fish."
+	],
+	"alone": [
+		"Just me and the water. Peace."
+	],
+	"progress": [
+		{
+			"after": "drowned_choir",
+			"line": "You went into the flooded chambers? And came back? Teach me your ways."
+		},
+		{
+			"after": "tides_of_vael",
+			"line": "The Tides... I always knew something big lived out there."
+		}
+	],
+	"lore": [
+		"Bring me the fish I ask for each day. I'll make it worth your while.",
+		"Cave fish are blind and delicious. Glowfin are just delicious.",
+		"Golden carp only bite for the patient. I am very patient. When fishing."
+	],
+	"shop": [
+		"Bait, nets, and fish. Fresh-ish."
+	],
+	"service": [
+		"Today I want this one. Bring it and I'll reward you. Well."
+	]
+}

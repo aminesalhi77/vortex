@@ -1,0 +1,68 @@
+{
+	"npc": "mayor",
+	"version": 1,
+	"greet": [
+		"Ah, our most distinguished citizen!",
+		"Welcome, welcome. The town thanks you. Officially.",
+		"Have you seen the town report? I had it laminated. Metaphorically."
+	],
+	"day": [
+		"A fine day for a speech. I've prepared eleven."
+	],
+	"night": [
+		"The town sleeps, but the Mayor never rests. Well. He rests. Briefly."
+	],
+	"rain": [
+		"Rain is the sky's way of washing the streets. Very civic of it."
+	],
+	"storm": [
+		"Stay indoors, citizens! That's an order. A polite one."
+	],
+	"snow": [
+		"I declare this a snow day. Nobody has to do anything. Except you, apparently."
+	],
+	"happy": [
+		"The town is thriving! I take full credit. And give you some."
+	],
+	"unhappy": [
+		"There have been... complaints. Several. Some about me."
+	],
+	"biome_love": [
+		"Rolling hills, clean air — the perfect seat of government."
+	],
+	"biome_hate": [
+		"The Ash Halls? Absolutely not. I'd melt. My hat would melt."
+	],
+	"npc_love": [
+		"{npc:merchant} keeps the economy moving. And my pockets lined. Moving on."
+	],
+	"npc_hate": [],
+	"crowded": [
+		"A crowded town is a successful town. A cramped town is a zoning problem."
+	],
+	"alone": [
+		"A mayor needs citizens. Otherwise I'm just a man in a nice robe."
+	],
+	"progress": [
+		{
+			"after": "buried_king",
+			"line": "I've commissioned a statue in your honour. It's small. Budget cuts."
+		},
+		{
+			"after": "the_mouth",
+			"line": "Whatever you found down there... the town will remember. I'll make sure of it."
+		}
+	],
+	"lore": [
+		"Each of the nine cities had a mayor once. I like to think I'm the tenth.",
+		"A proper house needs four walls, a door, a light, a table and a chair. I didn't write the rules. I just enforce them.",
+		"Happy townsfolk sell cheaper. Cheap things make happy townsfolk. It's a cycle! A good one!"
+	],
+	"shop": [
+		"Deeds, banners, signs. Everything a growing town needs."
+	],
+	"service": [
+		"Here is how everyone is feeling. Brace yourself.",
+		"Let me check that house for you. Hmm. Hmmmm."
+	]
+}

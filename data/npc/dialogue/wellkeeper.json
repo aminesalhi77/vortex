@@ -1,0 +1,65 @@
+{
+	"npc": "wellkeeper",
+	"version": 1,
+	"greet": [
+		"The Wells say hello, {player}.",
+		"You have the hum on you. Deeper than before.",
+		"I keep them. They keep me. We keep each other."
+	],
+	"day": [
+		"The Wells are quieter by day. Shy."
+	],
+	"night": [
+		"Listen. The ninth Well is singing tonight."
+	],
+	"rain": [
+		"Rain falls into the Wells and never reaches the bottom. I've listened."
+	],
+	"storm": [
+		"Storms make the Wells restless. Stay near them. They'll protect you."
+	],
+	"snow": [
+		"Snow settles on the well stone and never melts. Have you noticed?"
+	],
+	"happy": [
+		"The Wells approve of this place. So do I."
+	],
+	"unhappy": [
+		"The Wells are far. I feel them pulling."
+	],
+	"biome_love": [
+		"The Caverns, near the shafts. Close to them."
+	],
+	"biome_hate": [
+		"The Desert. Dry, open, far from everything that matters."
+	],
+	"npc_love": [
+		"{npc:chronicler} remembers what the Wells forgot. We should talk more."
+	],
+	"npc_hate": [
+		"{npc:tinker} wanted to put a pump in a Well. A PUMP."
+	],
+	"crowded": [
+		"Many hearts beating. The Wells notice."
+	],
+	"alone": [
+		"Alone with the Wells is never alone."
+	],
+	"progress": [
+		{
+			"after": "the_mouth",
+			"line": "You went all the way down. The Wells are... calmer. I can sell you their pylon now. Carry them with you."
+		}
+	],
+	"lore": [
+		"Each Well had a city. Each city had a sigil. Find all nine and something old will open.",
+		"I can send you home, back to where you woke. For a coin. The Wells like coins. Don't ask why.",
+		"Fill a bottle at a Well and you get well water. It remembers things."
+	],
+	"shop": [
+		"Well water, sigils of passage, small things for long journeys."
+	],
+	"service": [
+		"Close your eyes. The Wells will carry you home."
+	]
+}

@@ -1,0 +1,67 @@
+{
+	"npc": "merchant",
+	"version": 1,
+	"greet": [
+		"Customer! My favourite kind of person.",
+		"Coin talks, {player}. What's it saying today?",
+		"Fresh stock at dawn, every dawn. Today's dawn was particularly fresh."
+	],
+	"day": [
+		"Business hours! Which, for me, is all of them."
+	],
+	"night": [
+		"Night prices are the same as day prices. I'm not a monster."
+	],
+	"rain": [
+		"Rain's good for business. Everybody suddenly needs a roof and a torch."
+	],
+	"storm": [
+		"If the lightning hits my stall, I'm sending you the bill."
+	],
+	"snow": [
+		"Snow? Then you'll want warmth potions. Ask the Alchemist — I take a cut."
+	],
+	"happy": [
+		"Good neighbours, good weather — I'll knock a little off for you. A little."
+	],
+	"unhappy": [
+		"Prices are up. Don't look at me like that. Look at the neighbourhood."
+	],
+	"biome_love": [
+		"Open sky, green grass, foot traffic. Perfect spot for a shop."
+	],
+	"biome_hate": [
+		"Mushrooms everywhere. Who buys anything down here? Spores do not pay."
+	],
+	"npc_love": [
+		"{npc:mayor} and I have an arrangement. He makes the rules, I make the money."
+	],
+	"npc_hate": [
+		"{npc:beastkeeper}'s creatures keep eating my stock. One of them ate a ledger."
+	],
+	"crowded": [
+		"Busy street, busy shop. I'm not complaining. Fine, I'm complaining a little."
+	],
+	"alone": [
+		"No competition out here. I like it."
+	],
+	"progress": [
+		{
+			"after": "buried_king",
+			"line": "Iron's flowing now. Iron means customers with shiny new pickaxes. Lovely."
+		},
+		{
+			"after": "rotmother",
+			"line": "You burned that rotten thing? I'll sell you something to celebrate."
+		}
+	],
+	"lore": [
+		"Old cities paved their roads with gold. Now I'm the only one paving anything.",
+		"Copper coins, silver coins, gold coins. A hundred of one makes one of the next. Easy maths, hard saving.",
+		"The Wandering Trader? Don't buy from him. Buy from me. That's not jealousy, that's advice."
+	],
+	"shop": [
+		"Take a look. Everything's priced to move."
+	],
+	"service": []
+}

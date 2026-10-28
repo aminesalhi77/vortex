@@ -1,0 +1,71 @@
+{
+	"npc": "prospector",
+	"version": 1,
+	"greet": [
+		"Hah! You smell like copper. Good copper!",
+		"Found anything shiny? Show me, show me!",
+		"Rocks talk, {player}. You just have to listen. And hit them."
+	],
+	"day": [
+		"Daylight's wasted on the surface. All the good stuff's down."
+	],
+	"night": [
+		"Night or day, the deep's the same colour. Dark. Lovely dark."
+	],
+	"rain": [
+		"Rain washes ore out of the hillsides. Keep your eyes on the ground!"
+	],
+	"storm": [
+		"Saw a meteor come down in a storm once. Hot rock from the sky! Best day of my life."
+	],
+	"snow": [
+		"Snow hides the veins. Hate snow."
+	],
+	"happy": [
+		"Lucky town, this. I can feel gold under my feet. Probably."
+	],
+	"unhappy": [
+		"Bad luck around here. My candle keeps going out."
+	],
+	"biome_love": [
+		"The Caverns! Every wall a treasure map."
+	],
+	"biome_hate": [
+		"Desert. Sand everywhere and not a single vein in it."
+	],
+	"npc_love": [
+		"{npc:jeweler} cuts what I dig. Partnership! A beautiful one."
+	],
+	"npc_hate": [],
+	"crowded": [
+		"Too many folks around. Someone's going to find my secret vein."
+	],
+	"alone": [
+		"Just me and the rocks. Perfect."
+	],
+	"progress": [
+		{
+			"after": "buried_king",
+			"line": "IRON! The iron's awake! I could kiss that dead king."
+		},
+		{
+			"after": "rotmother",
+			"line": "Gold's waking up too. Oh, this is a good year."
+		},
+		{
+			"after": "first_visitor",
+			"line": "Vortexium... I can hear it humming from here. Pulls toward the bottom, it does."
+		}
+	],
+	"lore": [
+		"Meteorite falls in the Stonebeds sometimes. Glows hot for days. Even a wooden pick'll crack it.",
+		"Mythril's down past the gold, in the crystal light. Light as a feather, hard as a grudge.",
+		"I'll buy your ore. Better price than the Merchant! Don't tell her."
+	],
+	"shop": [
+		"Picks, maps, potions — everything a digger needs."
+	],
+	"service": [
+		"Ore! Lovely ore! I'll pay you good coin for it."
+	]
+}
