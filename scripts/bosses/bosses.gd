@@ -1124,7 +1124,7 @@ func load_progress() -> void:
 	natural_day = dd.get("natural_day", {})
 	altar_day = int(dd.get("altar_day", -99))
 	day = int(dd.get("day", 0))
-	clock = float(dd.get("clock", 120.0))
+	clock = float(dd.get("clock", 480.0))
 
 
 func reset_progress() -> void:
@@ -1133,7 +1133,7 @@ func reset_progress() -> void:
 	natural_day = {}
 	altar_day = -99
 	day = 0
-	clock = 120.0
+	clock = 480.0
 
 
 ## Used by DayNight (sleeping, debug time). Wraps and advances `day` like _tick_clock.
