@@ -305,29 +305,31 @@ func _build_player() -> void:
 		music_manager.play_stinger("menu_theme")
 
 	# Phase 1: Spawn the Guide at spawn on a new world
-	if save_folder.is_empty() and Town != null:
-		if not Town.is_present("guide"):
-			var gspawn: Vector3i = world.find_spawn()
-			var spawn_pos: Vector2 = Constants.tile_to_screen(gspawn.x, gspawn.z)
-			# Find open air near spawn (within 3 tiles left/right)
-			var found_clear: bool = false
-			for offset in [-3, -2, -1, 0, 1, 2, 3]:
-				var test_x: int = gspawn.x + offset
-				var test_z: int = gspawn.z
-				if world.get_tile(test_x, 0, test_z) == Constants.T_AIR \
-						and world.get_tile(test_x, 0, test_z + 1) == Constants.T_AIR \
-						and world.get_tile(test_x, 0, test_z + 2) == Constants.T_AIR:
-					spawn_pos = Constants.tile_to_screen(test_x, test_z)
-					found_clear = true
-					break
-			var guide := TownNPC.new()
-			guide.npc_id = "guide"
-			guide.def = NpcRegistry.get_def("guide")
-			guide.global_position = spawn_pos
-			entities_root.add_child(guide)
-			_town_npcs["guide"] = guide
-			Town.set_present("guide", {"name": "Aldo", "house": null, "pos": Vector2(float(gspawn.x), float(gspawn.z)), "arrived_day": 0})
-			print("[TOWN] Guide registered: ", Town.is_present("guide"), " at ", spawn_pos)
+	print("[GUIDE DEBUG] save_folder empty: ", save_folder.is_empty(), " Town: ", Town != null, " entities_root: ", entities_root != null, " guide present: ", Town != null and Town.is_present("guide"))
+	if Town != null and not Town.is_present("guide"):
+		var gspawn: Vector3i = world.find_spawn()
+		var spawn_pos: Vector2 = Constants.tile_to_screen(gspawn.x, gspawn.z)
+		print("[GUIDE DEBUG] Spawn tile: ", gspawn, " screen pos: ", spawn_pos)
+		# Find open air near spawn (within 3 tiles left/right)
+		var found_clear: bool = false
+		for offset in [-3, -2, -1, 0, 1, 2, 3]:
+			var test_x: int = gspawn.x + offset
+			var test_z: int = gspawn.z
+			if world.get_tile(test_x, 0, test_z) == Constants.T_AIR \
+					and world.get_tile(test_x, 0, test_z + 1) == Constants.T_AIR \
+					and world.get_tile(test_x, 0, test_z + 2) == Constants.T_AIR:
+				spawn_pos = Constants.tile_to_screen(test_x, test_z)
+				found_clear = true
+				break
+		var guide := TownNPC.new()
+		guide.npc_id = "guide"
+		guide.def = NpcRegistry.get_def("guide")
+		print("[GUIDE DEBUG] Guide def empty: ", guide.def.is_empty())
+		guide.global_position = spawn_pos
+		entities_root.add_child(guide)
+		_town_npcs["guide"] = guide
+		Town.set_present("guide", {"name": "Aldo", "house": null, "pos": Vector2(float(gspawn.x), float(gspawn.z)), "arrived_day": 0})
+		print("[GUIDE DEBUG] Guide spawned at ", spawn_pos, " children count: ", entities_root.get_child_count())
 
 
 func _build_hover_overlay() -> void:
@@ -1484,11 +1486,13 @@ func _update_town_npcs() -> void:
 		var pos: Vector2 = data.get("pos", Vector2.ZERO)
 		if pos == Vector2.ZERO:
 			continue
+		# Stored pos is tile coordinates; convert to screen
+		var spawn_screen: Vector2 = Constants.tile_to_screen(int(floor(pos.x)), int(floor(pos.y)))
 		if absi(pos.x - px) <= TOWN_SPAWN_RADIUS:
 			var npc := TownNPC.new()
 			npc.npc_id = id
 			npc.def = NpcRegistry.get_def(id)
-			npc.global_position = pos
+			npc.global_position = spawn_screen
 			entities_root.add_child(npc)
 			_town_npcs[id] = npc
 
@@ -1499,6 +1503,7 @@ func _update_town_npcs() -> void:
 			_town_npcs.erase(id)
 			continue
 		var npc_pos: Vector2 = (node as Node2D).global_position
-		if absi(npc_pos.x - px) > TOWN_DESPAWN_RADIUS:
+		var npc_tile_x: int = int(floor(npc_pos.x / float(Constants.TILE_W)))
+		if absi(npc_tile_x - px) > TOWN_DESPAWN_RADIUS:
 			(node as Node2D).queue_free()
 			_town_npcs.erase(id)
