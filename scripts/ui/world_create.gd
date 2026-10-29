@@ -50,6 +50,7 @@ func _ready() -> void:
 	_refresh_seed_label(_seed_edit.text)
 	_name_edit.grab_focus()
 	_request_preview()
+	GameSession.pregen.preview_ready.connect(_on_preview_ready)
 
 
 func _exit_tree() -> void:
@@ -61,6 +62,13 @@ func _process(_delta: float) -> void:
 	if _preview_bar == null:
 		return
 	_preview_bar.visible = false
+	# Poll real pregen progress so the bar advances while the world generates.
+	if GameSession.pregen.is_busy():
+		_preview_bar.visible = true
+		_preview_bar.value = GameSession.pregen.progress()
+		var status := GameSession.pregen.current_status()
+		if not status.is_empty():
+			_preview_status.text = "Generating world: %s" % status
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -334,7 +342,27 @@ func _request_preview() -> void:
 	_preview_status.text = "Previewing seed \"%s\"…" % seed_text
 	var img := _make_preview_image(seed_value, _size)
 	_preview_rect.texture = ImageTexture.create_from_image(img)
+	_preview_bar.visible = true
+	_preview_bar.value = 0.0
 	_preview_status.text = "Seed \"%s\" · %s · instant preview" % [_effective_seed_text(), _size.capitalize()]
+	# Request the real whole-world preview in the background.
+	GameSession.pregen.request(seed_value, _size)
+
+
+# Called on the main thread when the background pregen finishes a real whole-world preview.
+func _on_preview_ready(image: Image, seed_value: int, size_name: String) -> void:
+	# Only apply if this is still the seed/size the player sees.
+	var current_seed_text := _effective_seed_text()
+	var current_seed_value := seed_to_int(current_seed_text)
+	if seed_value != current_seed_value or size_name != _size:
+		return
+	var tex := ImageTexture.create_from_image(image)
+	tex.flags = Texture.FLAG_FILTER_NEAREST
+	_preview_rect.texture = tex
+	_preview_rect.stretch_mode = TextureRect.STRETCH_SCALE
+	_preview_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_preview_bar.visible = false
+	_preview_status.text = "Seed \"%s\" · %s · whole-world preview" % [_effective_seed_text(), _size.capitalize()]
 
 
 # Fast, lightweight map preview: a side-view cross-section of the whole world
