@@ -20,3 +20,4 @@ data/recipes_14b.json
 
 # Reference folder is not imported by Godot
 assets/reference/.gdignore
+crafting_tree.html
