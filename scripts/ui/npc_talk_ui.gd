@@ -35,11 +35,10 @@ signal happiness_requested()
 
 func _ready() -> void:
 	_build_ui()
-	hide()
+	close_ui()
 
 func _build_ui() -> void:
 	layer = 100
-	mouse_filter = Control.MOUSE_FILTER_STOP
 
 	_root = PanelContainer.new()
 	_root.name = "NPCTalkRoot"
@@ -66,7 +65,6 @@ func _build_ui() -> void:
 	_portrait.size = Vector2(PORTRAIT_SIZE * 2.0, PORTRAIT_SIZE * 2.0)
 	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	header.add_child(_portrait)
 
 	var info := VBoxContainer.new()
@@ -106,11 +104,11 @@ func _build_ui() -> void:
 	_button_container.custom_minimum_size = Vector2(460.0, 40.0)
 	vb.add_child(_button_container)
 
-func show(npc_id_param: String) -> void:
+func open(npc_id_param: String) -> void:
 	npc_id = npc_id_param
 	def = NpcRegistry.get_def(npc_id)
 	if def.is_empty():
-		hide()
+		close_ui()
 		return
 
 	# Load dialogue
@@ -139,12 +137,10 @@ func show(npc_id_param: String) -> void:
 	_mood_label.text = _mood_word(multiplier)
 
 	_show_line(_pick_line())
-	show()
+	visible = true
 
 func _get_happiness_multiplier() -> float:
-	if Town != null and Happiness != null:
-		# Reuse Happiness computation if available
-		return 1.0
+	# Happiness not yet implemented in Phase 2a — return neutral multiplier
 	return 1.0
 
 func _mood_color(m: float) -> Color:
@@ -259,8 +255,16 @@ func _apply_placeholders(text: String) -> String:
 	text = text.replace("{player}", str(GameSession.character_name()) if GameSession != null else "traveler")
 	text = text.replace("{name}", str(def.get("name", npc_id)))
 	text = text.replace("{title}", str(def.get("title", "")))
-	text = text.replace("{day}", str(DayNight != null and DayNight.day() or 0))
-	text = text.replace("{moon}", DayNight != null and DayNight.moon_phase_name() or "moon")
+	var day_val: int = 0
+	if DayNight != null:
+		day_val = DayNight.day
+	text = text.replace("{day}", str(day_val))
+	var moon_val: String = "moon"
+	if DayNight != null and DayNight.has_method("moon_phase_name"):
+		moon_val = DayNight.moon_phase_name()
+		if moon_val.is_empty():
+			moon_val = "moon"
+	text = text.replace("{moon}", moon_val)
 	text = text.replace("{biome}", _current_biome())
 	# {npc:<id>}
 	var regex: RegEx = RegEx.new()
@@ -332,13 +336,15 @@ func _rebuild_buttons(entry: Dictionary) -> void:
 	for label in buttons:
 		var b := Button.new()
 		b.text = label
+		b.meta["label"] = label
 		UITheme.style_button(b, 14)
 		b.custom_minimum_size = Vector2(100.0, 32.0)
-		b.pressed.connect(_make_button_callable(label))
+		b.pressed.connect(func(): _on_button_pressed_from_btn(b))
 		_button_container.add_child(b)
 
-func _make_button_callable(label: String) -> Callable:
-	return Callable(self, "_on_button_pressed").bind(label)
+func _on_button_pressed_from_btn(btn: Button) -> void:
+	var label: String = str(btn.meta.get("label", ""))
+	_on_button_pressed(label)
 
 func _on_button_pressed(label: String) -> void:
 	match label:
@@ -347,18 +353,18 @@ func _on_button_pressed(label: String) -> void:
 		"Shop":
 			if Town != null:
 				Town.call("open_shop", npc_id)
-			hide()
+			close_ui()
 		"Happiness":
 			_reasons_label.visible = not _reasons_label.visible
 			if _reasons_label.visible:
 				_reasons_label.text = "Biome love/hate, neighbour opinions, solitude/crowding."
 		"Close":
-			hide()
+			close_ui()
 			talk_closed.emit()
-		default:
+		_:
 			if label in def.get("services", []):
 				service_requested.emit(label)
-				hide()
+				close_ui()
 
 func _process(delta: float) -> void:
 	if not visible:
@@ -378,7 +384,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_ESCAPE:
-			hide()
+			close_ui()
 			talk_closed.emit()
 			get_viewport().set_input_as_handheld()
 		elif event.keycode == KEY_SPACE or event.keycode == KEY_ENTER:
@@ -389,6 +395,6 @@ func _input(event: InputEvent) -> void:
 				_show_line(_pick_line())
 			get_viewport().set_input_as_handled()
 
-func hide() -> void:
+func close_ui() -> void:
 	visible = false
 	_typewriter_complete = true

@@ -1,0 +1,22 @@
+{
+	"version": 1,
+	"_comment": "Housing furniture definitions. Each entry maps an item_id (or tile constant) to a housing role used by scripts/npc/housing.gd.",
+	"placeables": [
+		{ "item_id": "torch", "tile": 29, "housing": "light" },
+		{ "item_id": "candle", "tile": 152, "housing": "light" },
+		{ "item_id": "lantern", "tile": 153, "housing": "light" },
+		{ "item_id": "campfire", "tile": 151, "housing": "light" },
+		{ "item_id": "door", "tile": 147, "housing": "door" },
+		{ "item_id": "iron_door", "tile": 148, "housing": "door" },
+		{ "item_id": "table", "tile": 150, "housing": "table" },
+		{ "item_id": "workbench", "tile": 0, "housing": "table" },
+		{ "item_id": "furnace", "tile": 156, "housing": "table" },
+		{ "item_id": "anvil", "tile": 157, "housing": "table" },
+		{ "item_id": "alchemy_table", "tile": 158, "housing": "table" },
+		{ "item_id": "chair", "tile": 149, "housing": "chair" },
+		{ "item_id": "bed", "tile": 154, "housing": "chair" },
+		{ "item_id": "chest", "tile": 155, "housing": "table" },
+		{ "item_id": "loom", "tile": 159, "housing": "table" },
+		{ "item_id": "sawmill", "tile": 160, "housing": "table" }
+	]
+}

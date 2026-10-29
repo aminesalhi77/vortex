@@ -1,0 +1,96 @@
+{
+	"version": 1,
+	"_comment": "Append to data/items_catalog.json.",
+	"items": [
+		{
+			"id": "pylon_verdant",
+			"name": "Verdant Pylon",
+			"category": "placeable",
+			"stack_size": 1,
+			"desc": "Teleports you to any other pylon. Must stand in Verdant Hills with two townsfolk nearby.",
+			"icon": "res://assets/items/pylon_verdant.png",
+			"icon_color": "#6ad06a",
+			"source": "19"
+		},
+		{
+			"id": "pylon_forest",
+			"name": "Forest Pylon",
+			"category": "placeable",
+			"stack_size": 1,
+			"desc": "Teleports you to any other pylon. Must stand in the Forest with two townsfolk nearby.",
+			"icon": "res://assets/items/pylon_forest.png",
+			"icon_color": "#3a9a4a",
+			"source": "19"
+		},
+		{
+			"id": "pylon_desert",
+			"name": "Desert Pylon",
+			"category": "placeable",
+			"stack_size": 1,
+			"desc": "Teleports you to any other pylon. Must stand in the Desert with two townsfolk nearby.",
+			"icon": "res://assets/items/pylon_desert.png",
+			"icon_color": "#f0c060",
+			"source": "19"
+		},
+		{
+			"id": "pylon_tundra",
+			"name": "Tundra Pylon",
+			"category": "placeable",
+			"stack_size": 1,
+			"desc": "Teleports you to any other pylon. Must stand in the Tundra with two townsfolk nearby.",
+			"icon": "res://assets/items/pylon_tundra.png",
+			"icon_color": "#a8e0ff",
+			"source": "19"
+		},
+		{
+			"id": "pylon_caverns",
+			"name": "Cavern Pylon",
+			"category": "placeable",
+			"stack_size": 1,
+			"desc": "Teleports you to any other pylon. Must stand in the Caverns with two townsfolk nearby.",
+			"icon": "res://assets/items/pylon_caverns.png",
+			"icon_color": "#c08a50",
+			"source": "19"
+		},
+		{
+			"id": "pylon_crystal",
+			"name": "Crystal Pylon",
+			"category": "placeable",
+			"stack_size": 1,
+			"desc": "Teleports you to any other pylon. Must stand in the Crystal Caverns with two townsfolk nearby.",
+			"icon": "res://assets/items/pylon_crystal.png",
+			"icon_color": "#70e8ff",
+			"source": "19"
+		},
+		{
+			"id": "pylon_fungal",
+			"name": "Fungal Pylon",
+			"category": "placeable",
+			"stack_size": 1,
+			"desc": "Teleports you to any other pylon. Must stand in the Fungal Deeps with two townsfolk nearby.",
+			"icon": "res://assets/items/pylon_fungal.png",
+			"icon_color": "#c070ff",
+			"source": "19"
+		},
+		{
+			"id": "pylon_ash",
+			"name": "Ash Pylon",
+			"category": "placeable",
+			"stack_size": 1,
+			"desc": "Teleports you to any other pylon. Must stand in the Ash Halls with two townsfolk nearby.",
+			"icon": "res://assets/items/pylon_ash.png",
+			"icon_color": "#ff6a30",
+			"source": "19"
+		},
+		{
+			"id": "pylon_well",
+			"name": "Well Pylon",
+			"category": "placeable",
+			"stack_size": 1,
+			"desc": "Teleport between pylons from anywhere. Works anywhere, needs no neighbours.",
+			"icon": "res://assets/items/pylon_well.png",
+			"icon_color": "#9a7aff",
+			"source": "19"
+		}
+	]
+}

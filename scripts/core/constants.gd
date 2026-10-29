@@ -198,6 +198,23 @@ const T_SKYSTONE_WALL := 144
 const T_SKYSTONE_BRICK_WALL := 145
 const T_STARBRASS_WALL := 146
 
+# --- Player-placed furniture (task 19). NPC housing checks look for these tiles.
+# Appended, never renumbered.
+const T_DOOR := 147
+const T_IRON_DOOR := 148
+const T_CHAIR := 149
+const T_TABLE := 150
+const T_CAMPFIRE := 151
+const T_CANDLE := 152
+const T_LANTERN := 153
+const T_BED := 154
+const T_CHEST := 155
+const T_FURNACE := 156
+const T_ANVIL := 157
+const T_ALCHEMY_TABLE := 158
+const T_LOOM := 159
+const T_SAWMILL := 160
+
 # A wall cell holds a T_*_WALL id. WALL_NONE encodes into WorldGrid.walls as 0,
 # exactly as T_AIR does in tiles.
 const WALL_NONE := T_AIR

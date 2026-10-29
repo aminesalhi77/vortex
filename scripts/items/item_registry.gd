@@ -117,6 +117,20 @@ const TILE_ITEMS := {
 # Items that place a tile rather than dropping one. The value is the tile id.
 const PLACEABLE := {
 	"torch": Constants.T_TORCH,
+	"door": Constants.T_DOOR,
+	"iron_door": Constants.T_IRON_DOOR,
+	"chair": Constants.T_CHAIR,
+	"table": Constants.T_TABLE,
+	"campfire": Constants.T_CAMPFIRE,
+	"candle": Constants.T_CANDLE,
+	"lantern": Constants.T_LANTERN,
+	"bed": Constants.T_BED,
+	"chest": Constants.T_CHEST,
+	"furnace": Constants.T_FURNACE,
+	"anvil": Constants.T_ANVIL,
+	"alchemy_table": Constants.T_ALCHEMY_TABLE,
+	"loom": Constants.T_LOOM,
+	"sawmill": Constants.T_SAWMILL,
 }
 
 # Wall id -> wall item id. Mining a wall drops the item here; placing the item

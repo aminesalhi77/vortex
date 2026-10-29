@@ -1,0 +1,59 @@
+{
+	"version": 1,
+	"biome": {
+		"love": 0.88,
+		"like": 0.94,
+		"dislike": 1.06,
+		"hate": 1.12
+	},
+	"npc": {
+		"love": 0.88,
+		"like": 0.94,
+		"dislike": 1.06,
+		"hate": 1.12
+	},
+	"neighbour_radius_tiles": 25,
+	"crowd_radius_tiles": 60,
+	"solitude": {
+		"max_neighbours": 2,
+		"mult": 0.95
+	},
+	"crowded": {
+		"over": 3,
+		"mult_each": 1.05
+	},
+	"far_from_home_mult": 1.0,
+	"clamp": [
+		0.75,
+		1.5
+	],
+	"pylon_max_mult": 0.9,
+	"sell_back_share": 0.2,
+	"moods": [
+		{
+			"max": 0.82,
+			"mood": "ecstatic",
+			"portrait": "happy"
+		},
+		{
+			"max": 0.92,
+			"mood": "happy",
+			"portrait": "happy"
+		},
+		{
+			"max": 1.05,
+			"mood": "content",
+			"portrait": "neutral"
+		},
+		{
+			"max": 1.2,
+			"mood": "unhappy",
+			"portrait": "sad"
+		},
+		{
+			"max": 9.0,
+			"mood": "miserable",
+			"portrait": "sad"
+		}
+	]
+}

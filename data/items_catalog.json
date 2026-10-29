@@ -3522,6 +3522,7 @@
       "category": "station",
       "desc": "Smelts ore into bars.",
       "stack_size": 99,
+      "places": 156,
       "icon": "res://assets/items/furnace.png",
       "icon_color": "#7a7a86"
     },
@@ -3531,6 +3532,7 @@
       "category": "station",
       "desc": "Forges tools, weapons and armour.",
       "stack_size": 99,
+      "places": 157,
       "icon": "res://assets/items/anvil.png",
       "icon_color": "#5e6577"
     },
@@ -3540,6 +3542,7 @@
       "category": "station",
       "desc": "Brews potions.",
       "stack_size": 99,
+      "places": 158,
       "icon": "res://assets/items/alchemy_table.png",
       "icon_color": "#6e4526"
     },
@@ -3558,6 +3561,7 @@
       "category": "station",
       "desc": "Weaves cloth and banners.",
       "stack_size": 99,
+      "places": 159,
       "icon": "res://assets/items/loom.png",
       "icon_color": "#3f5fcd"
     },
@@ -3567,6 +3571,7 @@
       "category": "station",
       "desc": "Advanced woodworking.",
       "stack_size": 99,
+      "places": 160,
       "icon": "res://assets/items/sawmill.png",
       "icon_color": "#5e6577"
     },
@@ -3585,6 +3590,7 @@
       "category": "storage",
       "desc": "Stores 40 items.",
       "stack_size": 99,
+      "places": 155,
       "icon": "res://assets/items/chest.png",
       "icon_color": "#94602f"
     },
@@ -3657,6 +3663,7 @@
       "category": "light",
       "desc": "A small, steady light.",
       "stack_size": 99,
+      "places": 152,
       "icon": "res://assets/items/candle.png",
       "icon_color": "#a9a08c"
     },
@@ -3666,6 +3673,7 @@
       "category": "light",
       "desc": "Bright, safe light.",
       "stack_size": 99,
+      "places": 153,
       "icon": "res://assets/items/lantern.png",
       "icon_color": "#9cc4d6"
     },
@@ -3684,6 +3692,7 @@
       "category": "light",
       "desc": "Rest here. Cooks food. Lowers Stress.",
       "stack_size": 99,
+      "places": 151,
       "icon": "res://assets/items/campfire.png",
       "icon_color": "#7a7a86"
     },
@@ -3693,6 +3702,7 @@
       "category": "furniture",
       "desc": "Keeps things out. Mostly.",
       "stack_size": 99,
+      "places": 147,
       "icon": "res://assets/items/door.png",
       "icon_color": "#94602f"
     },
@@ -3702,6 +3712,7 @@
       "category": "furniture",
       "desc": "Keeps more things out.",
       "stack_size": 99,
+      "places": 148,
       "icon": "res://assets/items/iron_door.png",
       "icon_color": "#5e6577"
     },
@@ -3711,6 +3722,7 @@
       "category": "furniture",
       "desc": "Sleep to skip the night. Sets your spawn.",
       "stack_size": 99,
+      "places": 154,
       "icon": "res://assets/items/bed.png",
       "icon_color": "#6e4526"
     },
@@ -3729,6 +3741,7 @@
       "category": "furniture",
       "desc": "Counts as comfort for NPC housing.",
       "stack_size": 99,
+      "places": 149,
       "icon": "res://assets/items/chair.png",
       "icon_color": "#6e4526"
     },
@@ -3738,6 +3751,7 @@
       "category": "furniture",
       "desc": "Counts as a surface for NPC housing.",
       "stack_size": 99,
+      "places": 150,
       "icon": "res://assets/items/table.png",
       "icon_color": "#6e4526"
     },

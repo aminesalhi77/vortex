@@ -68,6 +68,8 @@ var keybind_menu: Control
 var _keybind_menu_scene: PackedScene = preload("res://scenes/ui/keybind_menu.tscn")
 var renown_hud: Control
 var hud_hotbar: Hotbar
+var npc_talk_ui: NPCTalkUI
+var npc_shop_ui: NPCShopUI
 
 var selected_tile: int = Constants.T_GRASS
 var hover_cell: Vector3i = Vector3i(-9999, -9999, -9999)
@@ -169,6 +171,7 @@ func _process(delta: float) -> void:
 	_town_spawn_tick += 1
 	if _town_spawn_tick % 60 == 0:
 		_update_town_npcs()
+	_update_town_arrivals()
 
 
 # ============================================================
@@ -410,6 +413,24 @@ func _build_hud() -> void:
 	renown_hud.name = "RenownHUD"
 	canvas.add_child(renown_hud)
 
+	# NPC talk / shop UI
+	npc_talk_ui = NPCTalkUI.new()
+	npc_talk_ui.name = "NPCTalkUI"
+	canvas.add_child(npc_talk_ui)
+	npc_talk_ui.connect("shop_requested", _on_npc_shop_requested)
+	npc_talk_ui.connect("talk_closed", _on_npc_talk_closed)
+	npc_talk_ui.connect("service_requested", _on_npc_service_requested)
+
+	npc_shop_ui = NPCShopUI.new()
+	npc_shop_ui.name = "NPCShopUI"
+	canvas.add_child(npc_shop_ui)
+	npc_shop_ui.connect("shop_closed", _on_npc_shop_closed)
+	npc_shop_ui.connect("back_to_talk", _on_npc_back_to_talk)
+
+	# Town signals
+	Town.open_talk_requested.connect(_on_town_open_talk)
+	Town.open_shop_requested.connect(_on_town_open_shop)
+
 	# The keybind menu is an in-game overlay, not a scene change. It used to be
 	# reached through GameSession.go_to(), which unloaded main.tscn and rebuilt
 	# it — regenerating the world and snapping the player back to spawn every
@@ -601,6 +622,96 @@ func _update_hud() -> void:
 
 func _tile_display_name(t: int) -> String:
 	return Constants.tile_name(t)
+
+# ============================================================
+#	NPC talk / shop UI handlers
+# ============================================================
+
+func _on_town_open_talk(id: String) -> void:
+	if npc_talk_ui != null:
+		npc_talk_ui.open(id)
+
+func _on_town_open_shop(id: String) -> void:
+	if npc_shop_ui != null:
+		npc_shop_ui.open(id)
+
+func _on_npc_shop_requested() -> void:
+	if npc_talk_ui != null:
+		npc_talk_ui.hide()
+	if npc_shop_ui != null and npc_talk_ui != null:
+		npc_shop_ui.open(npc_talk_ui.npc_id)
+
+func _on_npc_talk_closed() -> void:
+	pass
+
+func _on_npc_shop_closed() -> void:
+	pass
+
+func _on_npc_back_to_talk() -> void:
+	if npc_shop_ui != null:
+		npc_shop_ui.hide()
+	if npc_talk_ui != null and npc_shop_ui != null:
+		npc_talk_ui.open(npc_shop_ui.npc_id)
+
+func _on_npc_service_requested(service: String) -> void:
+	# Placeholder for NPC services (heal, salvage, etc.)
+	push_warning("[NPC] Service '%s' not yet implemented" % service)
+
+# ============================================================
+#	Hourly NPC move-in checks
+# ============================================================
+
+var _town_hour_tick: int = 0
+const TOWN_HOUR_INTERVAL := 3600  # ticks checked every ~60 seconds at 60fps
+
+func _update_town_arrivals() -> void:
+	if Town == null or world == null or player == null:
+		return
+	# Only during daytime
+	if Bosses != null and not Bosses.is_day():
+		return
+	var hour_changed: bool = false
+	var h: float = Bosses.hour()
+	var h_int: int = int(floor(h))
+	if h_int != _town_last_hour:
+		_town_last_hour = h_int
+		hour_changed = true
+	if not hour_changed:
+		return
+	# Check each NPC not present
+	var npcs: Array = NpcRegistry.all() if NpcRegistry != null else []
+	if npcs.is_empty():
+		return
+	# Count housed NPCs
+	var housed: int = 0
+	for id in Town.present.keys():
+		if Town.get_npc(id).has("house") and Town.get_npc(id)["house"] != null:
+			housed += 1
+	# Find available houses (simple: any unoccupied house position)
+	# For now, just spawn at a valid position near player
+	var spawn_pos: Vector2 = player.global_position
+	for def in npcs:
+		if not (def is Dictionary):
+			continue
+		var id: String = str(def.get("id", ""))
+		if Town.is_present(id):
+			continue
+		if not Town.evaluate_arrival(def):
+			continue
+		# Assign a house position near spawn
+		var house: Vector2i = Vector2i(int(floor(spawn_pos.x / float(Constants.TILE_W))), int(floor(-spawn_pos.y / float(Constants.TILE_H))))
+		Town.set_present(id, {"name": str(def.get("name", id)), "house": house, "pos": spawn_pos, "arrived_day": int(Bosses.day) if Bosses != null else 0})
+		# Spawn the NPC
+		var npc := TownNPC.new()
+		npc.npc_id = id
+		npc.def = def
+		npc.global_position = spawn_pos
+		entities_root.add_child(npc)
+		_town_npcs[id] = npc
+		print("[TOWN] %s the %s has arrived!" % [str(def.get("name", id)), str(def.get("title", ""))])
+
+var _town_last_hour: int = -1
+
 
 # The player is a box roughly one tile wide and two tall standing on the ground
 # tile, so the two levels at and above the feet have to be walkable.

@@ -1,0 +1,249 @@
+{
+	"version": 1,
+	"_comment": "Append to data/placeables.json (17a format). One of each pylon per world.",
+	"placeables": [
+		{
+			"item_id": "pylon_verdant",
+			"tile_const": "T_OBJ_PYLON_VERDANT",
+			"tile_id": 163,
+			"footprint": [
+				2,
+				2
+			],
+			"sprite": "res://assets/props/pylon_verdant.png",
+			"function": "pylon",
+			"station": null,
+			"light": {
+				"color": "#6ad06a",
+				"radius": 6.0,
+				"strength": 0.8
+			},
+			"platform_top": false,
+			"solid": false,
+			"needs_floor": true,
+			"wall_mount": false,
+			"hardness": 0.6,
+			"min_tier": 0,
+			"drops": "pylon_verdant",
+			"biome": "verdant_hills",
+			"universal": false,
+			"status": "19e"
+		},
+		{
+			"item_id": "pylon_forest",
+			"tile_const": "T_OBJ_PYLON_FOREST",
+			"tile_id": 164,
+			"footprint": [
+				2,
+				2
+			],
+			"sprite": "res://assets/props/pylon_forest.png",
+			"function": "pylon",
+			"station": null,
+			"light": {
+				"color": "#3a9a4a",
+				"radius": 6.0,
+				"strength": 0.8
+			},
+			"platform_top": false,
+			"solid": false,
+			"needs_floor": true,
+			"wall_mount": false,
+			"hardness": 0.6,
+			"min_tier": 0,
+			"drops": "pylon_forest",
+			"biome": "forest",
+			"universal": false,
+			"status": "19e"
+		},
+		{
+			"item_id": "pylon_desert",
+			"tile_const": "T_OBJ_PYLON_DESERT",
+			"tile_id": 165,
+			"footprint": [
+				2,
+				2
+			],
+			"sprite": "res://assets/props/pylon_desert.png",
+			"function": "pylon",
+			"station": null,
+			"light": {
+				"color": "#f0c060",
+				"radius": 6.0,
+				"strength": 0.8
+			},
+			"platform_top": false,
+			"solid": false,
+			"needs_floor": true,
+			"wall_mount": false,
+			"hardness": 0.6,
+			"min_tier": 0,
+			"drops": "pylon_desert",
+			"biome": "desert",
+			"universal": false,
+			"status": "19e"
+		},
+		{
+			"item_id": "pylon_tundra",
+			"tile_const": "T_OBJ_PYLON_TUNDRA",
+			"tile_id": 166,
+			"footprint": [
+				2,
+				2
+			],
+			"sprite": "res://assets/props/pylon_tundra.png",
+			"function": "pylon",
+			"station": null,
+			"light": {
+				"color": "#a8e0ff",
+				"radius": 6.0,
+				"strength": 0.8
+			},
+			"platform_top": false,
+			"solid": false,
+			"needs_floor": true,
+			"wall_mount": false,
+			"hardness": 0.6,
+			"min_tier": 0,
+			"drops": "pylon_tundra",
+			"biome": "tundra",
+			"universal": false,
+			"status": "19e"
+		},
+		{
+			"item_id": "pylon_caverns",
+			"tile_const": "T_OBJ_PYLON_CAVERNS",
+			"tile_id": 167,
+			"footprint": [
+				2,
+				2
+			],
+			"sprite": "res://assets/props/pylon_caverns.png",
+			"function": "pylon",
+			"station": null,
+			"light": {
+				"color": "#c08a50",
+				"radius": 6.0,
+				"strength": 0.8
+			},
+			"platform_top": false,
+			"solid": false,
+			"needs_floor": true,
+			"wall_mount": false,
+			"hardness": 0.6,
+			"min_tier": 0,
+			"drops": "pylon_caverns",
+			"biome": "caverns",
+			"universal": false,
+			"status": "19e"
+		},
+		{
+			"item_id": "pylon_crystal",
+			"tile_const": "T_OBJ_PYLON_CRYSTAL",
+			"tile_id": 168,
+			"footprint": [
+				2,
+				2
+			],
+			"sprite": "res://assets/props/pylon_crystal.png",
+			"function": "pylon",
+			"station": null,
+			"light": {
+				"color": "#70e8ff",
+				"radius": 6.0,
+				"strength": 0.8
+			},
+			"platform_top": false,
+			"solid": false,
+			"needs_floor": true,
+			"wall_mount": false,
+			"hardness": 0.6,
+			"min_tier": 0,
+			"drops": "pylon_crystal",
+			"biome": "crystal",
+			"universal": false,
+			"status": "19e"
+		},
+		{
+			"item_id": "pylon_fungal",
+			"tile_const": "T_OBJ_PYLON_FUNGAL",
+			"tile_id": 169,
+			"footprint": [
+				2,
+				2
+			],
+			"sprite": "res://assets/props/pylon_fungal.png",
+			"function": "pylon",
+			"station": null,
+			"light": {
+				"color": "#c070ff",
+				"radius": 6.0,
+				"strength": 0.8
+			},
+			"platform_top": false,
+			"solid": false,
+			"needs_floor": true,
+			"wall_mount": false,
+			"hardness": 0.6,
+			"min_tier": 0,
+			"drops": "pylon_fungal",
+			"biome": "fungal",
+			"universal": false,
+			"status": "19e"
+		},
+		{
+			"item_id": "pylon_ash",
+			"tile_const": "T_OBJ_PYLON_ASH",
+			"tile_id": 170,
+			"footprint": [
+				2,
+				2
+			],
+			"sprite": "res://assets/props/pylon_ash.png",
+			"function": "pylon",
+			"station": null,
+			"light": {
+				"color": "#ff6a30",
+				"radius": 6.0,
+				"strength": 0.8
+			},
+			"platform_top": false,
+			"solid": false,
+			"needs_floor": true,
+			"wall_mount": false,
+			"hardness": 0.6,
+			"min_tier": 0,
+			"drops": "pylon_ash",
+			"biome": "ash",
+			"universal": false,
+			"status": "19e"
+		},
+		{
+			"item_id": "pylon_well",
+			"tile_const": "T_OBJ_PYLON_WELL",
+			"tile_id": 171,
+			"footprint": [
+				2,
+				2
+			],
+			"sprite": "res://assets/props/pylon_well.png",
+			"function": "pylon",
+			"station": null,
+			"light": {
+				"color": "#9a7aff",
+				"radius": 6.0,
+				"strength": 0.8
+			},
+			"platform_top": false,
+			"solid": false,
+			"needs_floor": true,
+			"wall_mount": false,
+			"hardness": 0.6,
+			"min_tier": 0,
+			"drops": "pylon_well",
+			"biome": "any",
+			"universal": true,
+			"status": "19e"
+		}
+	]
+}

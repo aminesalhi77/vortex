@@ -1,0 +1,1056 @@
+{
+	"version": 1,
+	"_comment": "Prices in copper. 'when' = all conditions must hold (after: boss defeated, night, day, moon full/new, rain, biome the NPC lives in, housed: town size). Pylons are added at runtime: every happy NPC (price mult <= pylon_max_mult) sells the pylon of the biome it lives in.",
+	"shops": {
+		"guide": [
+			{
+				"item": "torch",
+				"price": 40
+			},
+			{
+				"item": "rope",
+				"price": 600
+			},
+			{
+				"item": "wooden_arrow",
+				"price": 6
+			},
+			{
+				"item": "glass_bottle",
+				"price": 25
+			},
+			{
+				"item": "sticks",
+				"price": 25
+			}
+		],
+		"merchant": [
+			{
+				"item": "torch",
+				"price": 40
+			},
+			{
+				"item": "rope",
+				"price": 600
+			},
+			{
+				"item": "glass_bottle",
+				"price": 25
+			},
+			{
+				"item": "bucket",
+				"price": 600
+			},
+			{
+				"item": "wooden_arrow",
+				"price": 6
+			},
+			{
+				"item": "lesser_healing_potion",
+				"price": 250
+			},
+			{
+				"item": "potato_seeds",
+				"price": 50
+			},
+			{
+				"item": "carrot_seeds",
+				"price": 50
+			},
+			{
+				"item": "bread",
+				"price": 60
+			},
+			{
+				"item": "copper_pickaxe",
+				"price": 600
+			},
+			{
+				"item": "copper_axe",
+				"price": 1949
+			},
+			{
+				"item": "water_canteen",
+				"price": 60
+			},
+			{
+				"item": "candle",
+				"price": 100,
+				"when": {
+					"after": "buried_king"
+				}
+			},
+			{
+				"item": "lantern",
+				"price": 200,
+				"when": {
+					"after": "buried_king"
+				}
+			},
+			{
+				"item": "bomb",
+				"price": 25,
+				"when": {
+					"after": "iron_congregation"
+				}
+			},
+			{
+				"item": "chest",
+				"price": 500,
+				"when": {
+					"housed": 3
+				}
+			}
+		],
+		"mayor": [
+			{
+				"item": "sign",
+				"price": 200
+			},
+			{
+				"item": "door",
+				"price": 200
+			},
+			{
+				"item": "chair",
+				"price": 200
+			},
+			{
+				"item": "table",
+				"price": 200
+			},
+			{
+				"item": "chest",
+				"price": 500
+			},
+			{
+				"item": "torch",
+				"price": 40
+			},
+			{
+				"item": "bed",
+				"price": 1500,
+				"when": {
+					"housed": 3
+				}
+			},
+			{
+				"item": "barrel",
+				"price": 400,
+				"when": {
+					"housed": 5
+				}
+			},
+			{
+				"item": "gold_chest",
+				"price": 5000,
+				"when": {
+					"after": "rotmother"
+				}
+			}
+		],
+		"cook": [
+			{
+				"item": "bread",
+				"price": 60
+			},
+			{
+				"item": "cheese",
+				"price": 60
+			},
+			{
+				"item": "cooked_meat",
+				"price": 60
+			},
+			{
+				"item": "cooked_fish",
+				"price": 60
+			},
+			{
+				"item": "vegetable_soup",
+				"price": 60
+			},
+			{
+				"item": "berry_pie",
+				"price": 60
+			},
+			{
+				"item": "egg",
+				"price": 60
+			},
+			{
+				"item": "melon_slice",
+				"price": 60
+			},
+			{
+				"item": "campfire",
+				"price": 40
+			},
+			{
+				"item": "cauldron",
+				"price": 2500,
+				"when": {
+					"after": "buried_king"
+				}
+			},
+			{
+				"item": "mushroom_stew",
+				"price": 60,
+				"when": {
+					"night": true
+				}
+			},
+			{
+				"item": "honey_jar",
+				"price": 60,
+				"when": {
+					"after": "hive_mother"
+				}
+			},
+			{
+				"item": "golden_apple",
+				"price": 4000,
+				"when": {
+					"after": "warden"
+				}
+			}
+		],
+		"blacksmith": [
+			{
+				"item": "copper_bar",
+				"price": 90
+			},
+			{
+				"item": "furnace",
+				"price": 1200
+			},
+			{
+				"item": "bucket",
+				"price": 600
+			},
+			{
+				"item": "chest",
+				"price": 500
+			},
+			{
+				"item": "iron_bar",
+				"price": 254,
+				"when": {
+					"after": "buried_king"
+				}
+			},
+			{
+				"item": "anvil",
+				"price": 3000,
+				"when": {
+					"after": "buried_king"
+				}
+			},
+			{
+				"item": "iron_door",
+				"price": 800,
+				"when": {
+					"after": "buried_king"
+				}
+			},
+			{
+				"item": "silver_bar",
+				"price": 355,
+				"when": {
+					"after": "choir"
+				}
+			},
+			{
+				"item": "gold_bar",
+				"price": 467,
+				"when": {
+					"after": "rotmother"
+				}
+			},
+			{
+				"item": "obsidian_bar",
+				"price": 1322,
+				"when": {
+					"after": "mouths_keeper"
+				}
+			},
+			{
+				"item": "emberite_anvil",
+				"price": 50000,
+				"when": {
+					"after": "drowned_choir"
+				}
+			}
+		],
+		"stonemason": [
+			{
+				"item": "stone_brick",
+				"price": 4
+			},
+			{
+				"item": "cobblestone",
+				"price": 4
+			},
+			{
+				"item": "stone_tiles",
+				"price": 4
+			},
+			{
+				"item": "red_brick",
+				"price": 4
+			},
+			{
+				"item": "mossy_brick",
+				"price": 4
+			},
+			{
+				"item": "glass",
+				"price": 4
+			},
+			{
+				"item": "glass_pane",
+				"price": 4
+			},
+			{
+				"item": "ladder",
+				"price": 4
+			},
+			{
+				"item": "crate",
+				"price": 4
+			},
+			{
+				"item": "door",
+				"price": 200
+			},
+			{
+				"item": "marble_brick",
+				"price": 4,
+				"when": {
+					"biome": "crystal"
+				}
+			},
+			{
+				"item": "sandstone_brick",
+				"price": 4,
+				"when": {
+					"biome": "desert"
+				}
+			},
+			{
+				"item": "crystal_brick",
+				"price": 4,
+				"when": {
+					"after": "choir"
+				}
+			},
+			{
+				"item": "red_stained_glass",
+				"price": 4,
+				"when": {
+					"after": "choir"
+				}
+			},
+			{
+				"item": "blue_stained_glass",
+				"price": 4,
+				"when": {
+					"after": "choir"
+				}
+			},
+			{
+				"item": "obsidian_brick",
+				"price": 4,
+				"when": {
+					"after": "mouths_keeper"
+				}
+			}
+		],
+		"prospector": [
+			{
+				"item": "torch",
+				"price": 40
+			},
+			{
+				"item": "rope",
+				"price": 600
+			},
+			{
+				"item": "coal",
+				"price": 25
+			},
+			{
+				"item": "mining_potion",
+				"price": 250
+			},
+			{
+				"item": "bomb",
+				"price": 25,
+				"when": {
+					"after": "iron_congregation"
+				}
+			},
+			{
+				"item": "spelunker_potion",
+				"price": 250,
+				"when": {
+					"after": "rotmother"
+				}
+			},
+			{
+				"item": "meteorite_ore",
+				"price": 400,
+				"when": {
+					"night": true
+				}
+			},
+			{
+				"item": "lantern",
+				"price": 200,
+				"when": {
+					"after": "buried_king"
+				}
+			},
+			{
+				"item": "expedition_map",
+				"price": 3000,
+				"when": {
+					"after": "choir"
+				}
+			}
+		],
+		"healer": [
+			{
+				"item": "bottled_water",
+				"price": 25
+			},
+			{
+				"item": "lesser_healing_potion",
+				"price": 250
+			},
+			{
+				"item": "healing_potion",
+				"price": 250
+			},
+			{
+				"item": "antidote",
+				"price": 250
+			},
+			{
+				"item": "regeneration_potion",
+				"price": 500,
+				"when": {
+					"after": "choir"
+				}
+			},
+			{
+				"item": "greater_healing_potion",
+				"price": 900,
+				"when": {
+					"after": "rotmother"
+				}
+			},
+			{
+				"item": "calm_draught",
+				"price": 250,
+				"when": {
+					"night": true
+				}
+			}
+		],
+		"arcanist": [
+			{
+				"item": "mana_potion",
+				"price": 250
+			},
+			{
+				"item": "glowing_quartz",
+				"price": 150
+			},
+			{
+				"item": "copper_wand",
+				"price": 2274
+			},
+			{
+				"item": "bookshelf",
+				"price": 1200
+			},
+			{
+				"item": "iron_staff",
+				"price": 4531,
+				"when": {
+					"after": "buried_king"
+				}
+			},
+			{
+				"item": "greater_mana_potion",
+				"price": 900,
+				"when": {
+					"after": "rotmother"
+				}
+			},
+			{
+				"item": "crystal_lantern",
+				"price": 800,
+				"when": {
+					"after": "choir"
+				}
+			},
+			{
+				"item": "fallen_star",
+				"price": 800,
+				"when": {
+					"night": true
+				}
+			},
+			{
+				"item": "mana_star",
+				"price": 5000,
+				"when": {
+					"after": "choir"
+				}
+			}
+		],
+		"jeweler": [
+			{
+				"item": "amethyst",
+				"price": 600
+			},
+			{
+				"item": "glowing_quartz",
+				"price": 150
+			},
+			{
+				"item": "topaz",
+				"price": 800,
+				"when": {
+					"after": "choir"
+				}
+			},
+			{
+				"item": "sapphire",
+				"price": 800,
+				"when": {
+					"after": "choir"
+				}
+			},
+			{
+				"item": "emerald",
+				"price": 1000,
+				"when": {
+					"after": "rotmother"
+				}
+			},
+			{
+				"item": "ruby",
+				"price": 1500,
+				"when": {
+					"after": "singed_one"
+				}
+			},
+			{
+				"item": "diamond",
+				"price": 2500,
+				"when": {
+					"after": "frozen_vigil"
+				}
+			},
+			{
+				"item": "onyx",
+				"price": 4000,
+				"when": {
+					"after": "first_visitor"
+				}
+			},
+			{
+				"item": "moonstone",
+				"price": 3000,
+				"when": {
+					"moon": "full"
+				}
+			},
+			{
+				"item": "amethyst_ring",
+				"price": 12000,
+				"when": {
+					"after": "choir"
+				}
+			},
+			{
+				"item": "gold_bar_stack",
+				"price": 6000,
+				"when": {
+					"after": "rotmother"
+				}
+			}
+		],
+		"alchemist": [
+			{
+				"item": "glass_bottle",
+				"price": 25
+			},
+			{
+				"item": "bottled_water",
+				"price": 25
+			},
+			{
+				"item": "alchemy_table",
+				"price": 1500
+			},
+			{
+				"item": "lesser_healing_potion",
+				"price": 250
+			},
+			{
+				"item": "swiftness_potion",
+				"price": 250
+			},
+			{
+				"item": "night_sight_potion",
+				"price": 250
+			},
+			{
+				"item": "feather_fall_potion",
+				"price": 250
+			},
+			{
+				"item": "shine_potion",
+				"price": 250
+			},
+			{
+				"item": "glow_mushroom",
+				"price": 60
+			},
+			{
+				"item": "purple_mushroom",
+				"price": 60
+			},
+			{
+				"item": "warmth_potion",
+				"price": 250,
+				"when": {
+					"biome": "tundra"
+				}
+			},
+			{
+				"item": "calm_draught",
+				"price": 250,
+				"when": {
+					"night": true
+				}
+			},
+			{
+				"item": "recall_potion",
+				"price": 600,
+				"when": {
+					"after": "rotmother"
+				}
+			},
+			{
+				"item": "gills_potion",
+				"price": 250,
+				"when": {
+					"after": "drowned_choir"
+				}
+			},
+			{
+				"item": "fire_ward_potion",
+				"price": 250,
+				"when": {
+					"after": "mouths_keeper"
+				}
+			}
+		],
+		"beastkeeper": [
+			{
+				"item": "raw_meat",
+				"price": 60
+			},
+			{
+				"item": "leather",
+				"price": 25
+			},
+			{
+				"item": "feather",
+				"price": 25
+			},
+			{
+				"item": "moss_hatchling_egg",
+				"price": 25000
+			},
+			{
+				"item": "thorn_hare_egg",
+				"price": 25000,
+				"when": {
+					"biome": "forest"
+				}
+			},
+			{
+				"item": "cave_bat_egg",
+				"price": 25000,
+				"when": {
+					"night": true
+				}
+			},
+			{
+				"item": "glow_slug_egg",
+				"price": 25000,
+				"when": {
+					"after": "choir"
+				}
+			},
+			{
+				"item": "ridgeback_saddle",
+				"price": 60000,
+				"when": {
+					"after": "warden"
+				}
+			},
+			{
+				"item": "coral_whip",
+				"price": 3133,
+				"when": {
+					"after": "buried_king"
+				}
+			}
+		],
+		"druid": [
+			{
+				"item": "sapling",
+				"price": 50
+			},
+			{
+				"item": "fungal_sapling",
+				"price": 50
+			},
+			{
+				"item": "potato_seeds",
+				"price": 50
+			},
+			{
+				"item": "carrot_seeds",
+				"price": 50
+			},
+			{
+				"item": "berry_seeds",
+				"price": 50
+			},
+			{
+				"item": "glowberry_seeds",
+				"price": 50
+			},
+			{
+				"item": "leaves",
+				"price": 4
+			},
+			{
+				"item": "apple",
+				"price": 60
+			},
+			{
+				"item": "golden_apple",
+				"price": 4000,
+				"when": {
+					"after": "warden"
+				}
+			},
+			{
+				"item": "living_planks",
+				"price": 30,
+				"when": {
+					"after": "warden"
+				}
+			},
+			{
+				"item": "emerald",
+				"price": 1000,
+				"when": {
+					"biome": "fungal"
+				}
+			}
+		],
+		"angler": [
+			{
+				"item": "raw_fish",
+				"price": 60
+			},
+			{
+				"item": "cooked_fish",
+				"price": 60
+			},
+			{
+				"item": "bucket",
+				"price": 600
+			},
+			{
+				"item": "cave_fish",
+				"price": 60,
+				"when": {
+					"after": "choir"
+				}
+			},
+			{
+				"item": "glowfin",
+				"price": 60,
+				"when": {
+					"rain": true
+				}
+			},
+			{
+				"item": "golden_carp",
+				"price": 60,
+				"when": {
+					"moon": "full"
+				}
+			},
+			{
+				"item": "gills_potion",
+				"price": 250,
+				"when": {
+					"after": "drowned_choir"
+				}
+			}
+		],
+		"tinker": [
+			{
+				"item": "gunpowder",
+				"price": 25
+			},
+			{
+				"item": "rope",
+				"price": 600
+			},
+			{
+				"item": "lantern",
+				"price": 200
+			},
+			{
+				"item": "surveyors_compass",
+				"price": 5000
+			},
+			{
+				"item": "climbers_charm",
+				"price": 10000
+			},
+			{
+				"item": "sawmill",
+				"price": 2000
+			},
+			{
+				"item": "bomb",
+				"price": 25,
+				"when": {
+					"after": "iron_congregation"
+				}
+			},
+			{
+				"item": "feather_charm",
+				"price": 15000,
+				"when": {
+					"after": "choir"
+				}
+			},
+			{
+				"item": "miners_charm",
+				"price": 20000,
+				"when": {
+					"after": "rotmother"
+				}
+			}
+		],
+		"gunsmith": [
+			{
+				"item": "wooden_arrow",
+				"price": 6
+			},
+			{
+				"item": "copper_arrow",
+				"price": 8
+			},
+			{
+				"item": "gunpowder",
+				"price": 25
+			},
+			{
+				"item": "copper_bow",
+				"price": 2274
+			},
+			{
+				"item": "copper_throwing_knife",
+				"price": 2274
+			},
+			{
+				"item": "iron_arrow",
+				"price": 12,
+				"when": {
+					"after": "buried_king"
+				}
+			},
+			{
+				"item": "iron_bow",
+				"price": 4531,
+				"when": {
+					"after": "buried_king"
+				}
+			},
+			{
+				"item": "gold_arrow",
+				"price": 20,
+				"when": {
+					"after": "rotmother"
+				}
+			},
+			{
+				"item": "bone_pistol",
+				"price": 6502,
+				"when": {
+					"after": "buried_king"
+				}
+			}
+		],
+		"tailor": [
+			{
+				"item": "cloth",
+				"price": 25
+			},
+			{
+				"item": "silk",
+				"price": 25
+			},
+			{
+				"item": "leather",
+				"price": 25
+			},
+			{
+				"item": "white_wool",
+				"price": 4
+			},
+			{
+				"item": "red_wool",
+				"price": 4
+			},
+			{
+				"item": "blue_wool",
+				"price": 4
+			},
+			{
+				"item": "green_wool",
+				"price": 4
+			},
+			{
+				"item": "bedroll",
+				"price": 200
+			},
+			{
+				"item": "loom",
+				"price": 1500
+			},
+			{
+				"item": "rope",
+				"price": 600
+			}
+		],
+		"chronicler": [
+			{
+				"item": "candle",
+				"price": 100
+			},
+			{
+				"item": "quill_and_ink",
+				"price": 1500
+			},
+			{
+				"item": "ancient_scroll",
+				"price": 1500
+			},
+			{
+				"item": "expedition_map",
+				"price": 3000,
+				"when": {
+					"after": "choir"
+				}
+			},
+			{
+				"item": "chroniclers_lens",
+				"price": 6000,
+				"when": {
+					"after": "choir"
+				}
+			},
+			{
+				"item": "tome_of_the_wells",
+				"price": 8000,
+				"when": {
+					"after": "rotmother"
+				}
+			},
+			{
+				"item": "expedition_journal",
+				"price": 1500,
+				"when": {
+					"after": "buried_king"
+				}
+			}
+		],
+		"wellkeeper": [
+			{
+				"item": "well_water",
+				"price": 250
+			},
+			{
+				"item": "candle",
+				"price": 100
+			},
+			{
+				"item": "recall_potion",
+				"price": 600
+			},
+			{
+				"item": "well_bell",
+				"price": 5000,
+				"when": {
+					"after": "buried_king"
+				}
+			},
+			{
+				"item": "pylon_well",
+				"price": 100000,
+				"when": {
+					"after": "the_mouth"
+				}
+			}
+		],
+		"trader": []
+	},
+	"trader": {
+		"visit_chance_each_dawn": 0.25,
+		"needs_housed": 3,
+		"arrives_hour": 18.8,
+		"leaves_hour": 9.0,
+		"stock": {
+			"special_weapons": 4,
+			"from_sources": [
+				"chest",
+				"elite"
+			],
+			"max_tier_by_progress": true,
+			"extras_pick": 2,
+			"extras": [
+				"loot_bag",
+				"gold_bar_stack",
+				"pet_egg_any",
+				"mount_any",
+				"heart_crystal",
+				"fallen_star",
+				"golden_key",
+				"dungeon_key",
+				"voidpearl",
+				"aquamarine",
+				"jade"
+			]
+		},
+		"price_mult": 1.25,
+		"note": "Stock is rolled once per visit from a RandomNumberGenerator seeded by (world seed, day). The Grinning Trader boss is summoned by giving him a counterfeit_coin (Bosses already describes this)."
+	},
+	"pylon_price": 100000
+}
