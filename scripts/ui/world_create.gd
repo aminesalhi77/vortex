@@ -357,7 +357,6 @@ func _on_preview_ready(image: Image, seed_value: int, size_name: String) -> void
 	if seed_value != current_seed_value or size_name != _size:
 		return
 	var tex := ImageTexture.create_from_image(image)
-	tex.flags = Texture.FLAG_FILTER_NEAREST
 	_preview_rect.texture = tex
 	_preview_rect.stretch_mode = TextureRect.STRETCH_SCALE
 	_preview_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
