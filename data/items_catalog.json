@@ -3513,6 +3513,7 @@
       "category": "station",
       "desc": "Basic crafting station.",
       "stack_size": 99,
+      "places": 161,
       "icon": "res://assets/items/workbench.png",
       "icon_color": "#6c442b"
     },

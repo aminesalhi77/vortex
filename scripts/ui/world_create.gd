@@ -217,7 +217,7 @@ func _make_difficulty_button(value: String) -> Button:
 	b.button_group = _difficulty_group
 	b.button_pressed = value == _difficulty
 	b.custom_minimum_size = Vector2(160.0, 42.0)
-	b.pressed.connect(_on_difficulty_pressed.bind(value))
+	b.pressed.connect(Callable(self, "_on_difficulty_pressed").bind(value))
 	return b
 
 
@@ -226,7 +226,7 @@ func _make_size_button(value: String) -> Button:
 	b.button_group = _size_group
 	b.button_pressed = value == _size
 	b.custom_minimum_size = Vector2(120.0, 58.0)
-	b.pressed.connect(_on_size_pressed.bind(value))
+	b.pressed.connect(Callable(self, "_on_size_pressed").bind(value))
 	return b
 
 

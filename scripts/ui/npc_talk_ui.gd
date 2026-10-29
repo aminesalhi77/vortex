@@ -257,7 +257,7 @@ func _apply_placeholders(text: String) -> String:
 	text = text.replace("{title}", str(def.get("title", "")))
 	var day_val: int = 0
 	if DayNight != null:
-		day_val = DayNight.day
+		day_val = DayNight.day()
 	text = text.replace("{day}", str(day_val))
 	var moon_val: String = "moon"
 	if DayNight != null and DayNight.has_method("moon_phase_name"):

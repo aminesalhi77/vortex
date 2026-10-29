@@ -131,6 +131,7 @@ const PLACEABLE := {
 	"alchemy_table": Constants.T_ALCHEMY_TABLE,
 	"loom": Constants.T_LOOM,
 	"sawmill": Constants.T_SAWMILL,
+	"workbench": Constants.T_WORKBENCH,
 }
 
 # Wall id -> wall item id. Mining a wall drops the item here; placing the item

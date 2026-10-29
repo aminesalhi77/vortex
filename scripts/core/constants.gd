@@ -214,6 +214,7 @@ const T_ANVIL := 157
 const T_ALCHEMY_TABLE := 158
 const T_LOOM := 159
 const T_SAWMILL := 160
+const T_WORKBENCH := 161
 
 # A wall cell holds a T_*_WALL id. WALL_NONE encodes into WorldGrid.walls as 0,
 # exactly as T_AIR does in tiles.
