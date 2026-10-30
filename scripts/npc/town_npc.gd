@@ -10,13 +10,13 @@ var npc_id: String = ""
 var def: Dictionary = {}
 var rig: CharacterRig = null
 var bubble: SpeechBubble = null
-var talk_prompt: Label = null
 
 var state: String = "idle"        # idle | wander | home | talking | homeless
 var state_timer: float = 0.0
 var home_pos: Vector2 = Vector2.ZERO
 var wander_target: Vector2 = Vector2.ZERO
 var speed: float = 40.0
+var velocity: Vector2 = Vector2.ZERO
 
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _last_speech: float = 0.0
@@ -25,6 +25,8 @@ func _init() -> void:
 	name = "TownNPC"
 
 func _ready() -> void:
+	add_to_group("town_npcs")
+
 	# Build CharacterRig child
 	rig = CharacterRig.new()
 	rig.name = "CharacterRig"
@@ -38,20 +40,13 @@ func _ready() -> void:
 	bubble.name = "SpeechBubble"
 	add_child(bubble)
 
-	# Talk prompt label
-	talk_prompt = Label.new()
-	talk_prompt.name = "TalkPrompt"
-	talk_prompt.visible = false
-	talk_prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(talk_prompt)
-	UITheme.style_label(talk_prompt, 10, UITheme.GOLD_LIGHT, 3)
-
 	_rng.randomize()
 	_rng.seed = npc_id.hash() ^ Time.get_ticks_msec()
 
 	_enter_state("idle")
 
 func _process(delta: float) -> void:
+	print("[NPC] %s state=%s timer=%.2f" % [npc_id, state, state_timer])
 	var p: Node2D = null
 	if Bosses != null:
 		p = Bosses.player()
@@ -95,10 +90,8 @@ func _process(delta: float) -> void:
 			_walk_toward(Vector2.ZERO, delta)
 
 	# Face movement direction
-	if rig != null:
-		var dir: Vector2 = _current_velocity()
-		if dir.x != 0.0:
-			rig.set_facing(dir.x > 0.0)
+	if rig != null and velocity.x != 0.0:
+		rig.set_facing(velocity.x > 0.0)
 
 	# Ambient speech bubbles
 	var dist_to_player: float = global_position.distance_to(p.global_position)
@@ -109,6 +102,7 @@ func _process(delta: float) -> void:
 func _enter_state(new_state: String) -> void:
 	state = new_state
 	state_timer = 0.0
+	velocity = Vector2.ZERO
 	match new_state:
 		"idle":
 			state_timer = _rng.randf_range(2.0, 6.0)
@@ -130,9 +124,11 @@ func _pick_wander_target() -> Vector2:
 func _walk_toward(target: Vector2, delta: float) -> void:
 	var to_target: Vector2 = target - global_position
 	if to_target.length() < 8.0:
+		velocity = Vector2.ZERO
 		return
 	var dir: Vector2 = to_target.normalized()
-	var step: Vector2 = dir * speed * delta
+	velocity = dir * speed
+	var step: Vector2 = velocity * delta
 	# Simple collision: try X then Y
 	var new_pos: Vector2 = global_position + Vector2(step.x, 0.0)
 	if not _is_solid_at(new_pos):
@@ -141,6 +137,8 @@ func _walk_toward(target: Vector2, delta: float) -> void:
 		new_pos = global_position + Vector2(0.0, step.y)
 		if not _is_solid_at(new_pos):
 			global_position = new_pos
+		else:
+			velocity = Vector2.ZERO
 
 func _is_solid_at(pos: Vector2) -> bool:
 	var cell: Vector2i = Constants.screen_to_tile(pos)
@@ -150,7 +148,7 @@ func _is_solid_at(pos: Vector2) -> bool:
 	return w != null and w.get_tile(cell.x, 0, cell.y) != Constants.T_AIR
 
 func _current_velocity() -> Vector2:
-	return Vector2.ZERO  # Simplified; position is set directly
+	return velocity
 
 func _say_ambient() -> void:
 	_last_speech = Time.get_ticks_msec() / 1000.0
@@ -186,11 +184,3 @@ func _load_dialogue() -> Dictionary:
 func interact() -> void:
 	if Town != null:
 		Town.call("open_talk", npc_id)
-
-func show_talk_prompt(show: bool) -> void:
-	if talk_prompt != null:
-		talk_prompt.visible = show
-		if show:
-			var hp: Vector2 = global_position + Vector2(0.0, -24.0)
-			talk_prompt.position = hp - Vector2(talk_prompt.get_size().x / 2.0, 0.0)
-			talk_prompt.text = "E"

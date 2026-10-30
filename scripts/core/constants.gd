@@ -215,6 +215,7 @@ const T_ALCHEMY_TABLE := 158
 const T_LOOM := 159
 const T_SAWMILL := 160
 const T_WORKBENCH := 161
+const T_DOOR_OPEN := 162
 
 # A wall cell holds a T_*_WALL id. WALL_NONE encodes into WorldGrid.walls as 0,
 # exactly as T_AIR does in tiles.
@@ -423,6 +424,23 @@ const PALETTES := {
 	T_SKYSTONE_WALL:	{ "top": Color(0.209, 0.265, 0.364), "side": Color(0.125, 0.159, 0.218) },
 	T_SKYSTONE_BRICK_WALL:	{ "top": Color(0.205, 0.260, 0.355), "side": Color(0.123, 0.156, 0.213) },
 	T_STARBRASS_WALL:	{ "top": Color(0.449, 0.332, 0.106), "side": Color(0.269, 0.199, 0.063) },
+	# Player-placed furniture (task 19): props drawn as coloured quads.
+	T_DOOR:			{ "top": Color(0.541, 0.353, 0.169), "side": Color(0.420, 0.267, 0.137) },
+	T_IRON_DOOR:		{ "top": Color(0.420, 0.420, 0.478), "side": Color(0.290, 0.290, 0.353) },
+	T_DOOR_OPEN:		{ "top": Color(0.541, 0.353, 0.169), "side": Color(0.290, 0.165, 0.063) },
+	T_CHAIR:			{ "top": Color(0.541, 0.353, 0.169), "side": Color(0.420, 0.267, 0.137) },
+	T_TABLE:			{ "top": Color(0.627, 0.439, 0.188), "side": Color(0.478, 0.314, 0.125) },
+	T_CAMPFIRE:		{ "top": Color(1.0, 0.549, 0.227), "side": Color(0.753, 0.314, 0.063) },
+	T_CANDLE:			{ "top": Color(1.0, 0.847, 0.290), "side": Color(0.753, 0.627, 0.125) },
+	T_LANTERN:		{ "top": Color(1.0, 0.847, 0.290), "side": Color(0.627, 0.502, 0.000) },
+	T_BED:			{ "top": Color(0.627, 0.251, 0.251), "side": Color(0.478, 0.125, 0.125) },
+	T_CHEST:			{ "top": Color(0.541, 0.353, 0.169), "side": Color(0.420, 0.267, 0.137) },
+	T_FURNACE:		{ "top": Color(0.478, 0.478, 0.502), "side": Color(0.353, 0.353, 0.376) },
+	T_ANVIL:			{ "top": Color(0.290, 0.290, 0.314), "side": Color(0.188, 0.188, 0.220) },
+	T_ALCHEMY_TABLE:	{ "top": Color(0.478, 0.373, 0.659), "side": Color(0.353, 0.251, 0.502) },
+	T_LOOM:			{ "top": Color(0.541, 0.353, 0.169), "side": Color(0.420, 0.267, 0.137) },
+	T_SAWMILL:		{ "top": Color(0.541, 0.353, 0.169), "side": Color(0.420, 0.267, 0.137) },
+	T_WORKBENCH:		{ "top": Color(0.627, 0.439, 0.188), "side": Color(0.478, 0.314, 0.125) },
 }
 
 # --- Naming ---
@@ -783,6 +801,9 @@ static func is_solid(tile: int) -> bool:
 	# A torch is a prop standing in the world, not a block: the player walks
 	# through it and it never becomes load-bearing terrain.
 	if tile == T_TORCH:
+		return false
+	# Furniture is also a prop: walkable, never load-bearing.
+	if tile in [T_DOOR, T_IRON_DOOR, T_DOOR_OPEN, T_CHAIR, T_TABLE, T_CAMPFIRE, T_CANDLE, T_LANTERN, T_BED, T_CHEST, T_FURNACE, T_ANVIL, T_ALCHEMY_TABLE, T_LOOM, T_SAWMILL, T_WORKBENCH]:
 		return false
 	# Background walls (task 44c) are never load-bearing. They only ever live in
 	# WorldGrid.walls, so correct code never asks is_solid() about one — which is

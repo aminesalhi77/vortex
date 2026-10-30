@@ -24,6 +24,9 @@ const CHEST_DESPAWN_RADIUS := 40
 const TOWNNPC_SCENE := preload("res://scripts/npc/town_npc.gd")
 const TOWN_SPAWN_RADIUS := 20
 const TOWN_DESPAWN_RADIUS := 40
+# Hold-left-click placement: continuous placement at 20 blocks/sec.
+const PLACE_INTERVAL := 0.05
+var _place_cooldown: float = 0.0
 # Sideways speed range (px/s) for a stack thrown out of the inventory, so it
 # scatters a little instead of landing dead on the one below it.
 const TOSS_SPREAD := 70.0
@@ -172,6 +175,18 @@ func _process(delta: float) -> void:
 	if _town_spawn_tick % 60 == 0:
 		_update_town_npcs()
 	_update_town_arrivals()
+
+	# Hold left-click to place blocks continuously (paint style, 20/sec).
+	if _place_cooldown > 0.0:
+		_place_cooldown -= delta
+	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and _place_cooldown <= 0.0:
+		var cell: Vector3i = hover_cell
+		if cell.x >= -1000 and world != null:
+			# Don't place over enemies (let attack fire instead).
+			var enemy: Node = _enemy_at_world_pos(get_global_mouse_position())
+			if enemy == null:
+				_place_at(cell)
+				_place_cooldown = PLACE_INTERVAL
 
 
 # ============================================================
@@ -713,6 +728,48 @@ func _update_town_arrivals() -> void:
 var _town_last_hour: int = -1
 
 
+# Find a TownNPC whose hitbox contains the given world position.
+func _npc_at_world_pos(pos: Vector2) -> Node:
+	for npc in get_tree().get_nodes_in_group("town_npcs"):
+		if npc is TownNPC:
+			var r := Rect2(npc.global_position - Vector2(16.0, 48.0), Vector2(32.0, 64.0))
+			if r.has_point(pos):
+				return npc
+	return null
+
+# Stub: chest UI not yet implemented.
+func _open_chest_at(_cell: Vector3i) -> void:
+	print("[CHEST] Chest UI not yet implemented — placeholder")
+
+# Toggle a door between open and closed.
+func _toggle_door_at(cell: Vector3i) -> void:
+	var t: int = world.get_tile(cell.x, 0, cell.z)
+	var open_id: int
+	if t == Constants.T_DOOR:
+		open_id = Constants.T_DOOR_OPEN
+	elif t == Constants.T_IRON_DOOR:
+		# Iron door has no open variant yet; toggle to regular door open for now.
+		open_id = Constants.T_DOOR_OPEN
+	elif t == Constants.T_DOOR_OPEN:
+		open_id = Constants.T_DOOR
+	else:
+		return
+	world.set_tile(cell.x, 0, cell.z, open_id)
+	world_renderer.notify_tile_edited(cell)
+	chunk_manager.notify_tile_changed(cell.x, cell.z)
+
+# Find an enemy under the given world position, to avoid placing over them.
+func _enemy_at_world_pos(pos: Vector2) -> Node:
+	if player == null:
+		return null
+	var r := Rect2(pos - Vector2(16.0, 16.0), Vector2(32.0, 32.0))
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		var er := Rect2(enemy.global_position - Vector2(16.0, 16.0), Vector2(32.0, 32.0))
+		if er.has_point(pos):
+			return enemy
+	return null
+
+
 # The player is a box roughly one tile wide and two tall standing on the ground
 # tile, so the two levels at and above the feet have to be walkable.
 func _spawn_column_clear(x: int, body_z: int) -> bool:
@@ -779,7 +836,24 @@ func _unhandled_input(event: InputEvent) -> void:
 							if not item_id.is_empty():
 								_spawn_drop(item_id, cell)
 							return
-			_place_at(hover_cell)
+			# Right click now INTERACTS instead of placing blocks.
+			var world_pos: Vector2 = get_global_mouse_position()
+			var cell: Vector3i = hover_cell
+			# 1. NPC under cursor?
+			var npc: Node = _npc_at_world_pos(world_pos)
+			if npc != null and npc is TownNPC:
+				Town.open_talk(npc.npc_id)
+				return
+			# 2. Chest tile?
+			if cell.x >= -1000 and world != null and world.get_tile(cell.x, 0, cell.z) == Constants.T_CHEST:
+				_open_chest_at(cell)
+				return
+			# 3. Door tile?
+			if cell.x >= -1000 and world != null and world.get_tile(cell.x, 0, cell.z) in [Constants.T_DOOR, Constants.T_IRON_DOOR, Constants.T_DOOR_OPEN]:
+				_toggle_door_at(cell)
+				return
+			# 4. Crafting stations / furniture / empty → do nothing.
+			return
 
 
 # Gives the next `count` special weapons (cycling through all 208).

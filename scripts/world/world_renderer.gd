@@ -247,7 +247,15 @@ var _region_size: Vector2i = Vector2i.ZERO
 # in a tile square, not a block of terrain: it must never autotile with the wall
 # behind it, it is not solid, and it gets a single atlas cell instead of 16
 # masks x 3 variants.
-const EXTRA_TILES: Array = [Constants.T_TORCH]
+const EXTRA_TILES: Array = [
+	Constants.T_TORCH,
+	Constants.T_DOOR, Constants.T_IRON_DOOR, Constants.T_DOOR_OPEN,
+	Constants.T_CHAIR, Constants.T_TABLE, Constants.T_CAMPFIRE,
+	Constants.T_CANDLE, Constants.T_LANTERN, Constants.T_BED,
+	Constants.T_CHEST, Constants.T_FURNACE, Constants.T_ANVIL,
+	Constants.T_ALCHEMY_TABLE, Constants.T_LOOM, Constants.T_SAWMILL,
+	Constants.T_WORKBENCH,
+]
 
 var _material: ShaderMaterial = null
 
@@ -552,7 +560,14 @@ func _build_atlas() -> void:
 	# as drawn rather than cropped, scaled and border-bled like terrain.
 	for e in EXTRA_TILES:
 		var prop: int = e
-		var art: Image = TileGenerator.torch_image()
+		var art: Image
+		if prop == Constants.T_TORCH:
+			art = TileGenerator.torch_image()
+		else:
+			# Furniture: draw a solid-coloured quad so it is visible in-world.
+			art = Image.create(cell, cell, false, Image.FORMAT_RGBA8)
+			var color: Color = Constants.PALETTES.get(prop, {}).get("top", Color(1, 1, 1))
+			TileGenerator._fill_rect(art, 0, 0, cell - 1, cell - 1, color)
 		img.blit_rect(art, Rect2i(0, 0, cell, cell), _cell_origin(prop, 0, 0))
 	for t2 in TileGenerator.TYPES:
 		var tile2: int = t2
@@ -1538,6 +1553,14 @@ func _mask_for(x: int, z: int, tile: int) -> int:
 	# A torch is a prop: it must never fuse with the wall it stands against, or
 	# with another torch, so it always draws its bare art.
 	if tile == Constants.T_TORCH:
+		return 0
+	# Furniture is also a prop: draw bare art, never merge with neighbours.
+	if tile in [Constants.T_DOOR, Constants.T_IRON_DOOR, Constants.T_DOOR_OPEN,
+			Constants.T_CHAIR, Constants.T_TABLE, Constants.T_CAMPFIRE,
+			Constants.T_CANDLE, Constants.T_LANTERN, Constants.T_BED,
+			Constants.T_CHEST, Constants.T_FURNACE, Constants.T_ANVIL,
+			Constants.T_ALCHEMY_TABLE, Constants.T_LOOM, Constants.T_SAWMILL,
+			Constants.T_WORKBENCH]:
 		return 0
 	var m: int = 0
 	if TileGenerator.connects(tile, _tile_cached(x, z + 1)):
