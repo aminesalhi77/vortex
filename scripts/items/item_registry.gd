@@ -134,6 +134,17 @@ const PLACEABLE := {
 	"workbench": Constants.T_WORKBENCH,
 }
 
+# Reverse lookup: tile id -> item id, for rendering furniture PNGs.
+# Built from PLACEABLE at first use.
+static var _tile_to_item: Dictionary = {}
+
+static func tile_to_item(tile: int) -> String:
+	if _tile_to_item.is_empty():
+		for item_id in PLACEABLE.keys():
+			var tile_id: int = PLACEABLE[item_id]
+			_tile_to_item[tile_id] = item_id
+	return _tile_to_item.get(tile, "")
+
 # Wall id -> wall item id. Mining a wall drops the item here; placing the item
 # writes the wall id back. Only the seven wall types that exist in the tree
 # (Constants T_DIRT_WALL..T_VOID_WALL, 90-96). Read from Step 0.2, not assumed.

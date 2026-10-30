@@ -92,6 +92,7 @@ var needs_redraw: bool = false
 
 var _atlas: ImageTexture
 var _cell_uv: Dictionary = {}
+var _furniture_tex: Dictionary = {}
 var _atlas_size: Vector2i = Vector2i.ZERO
 
 # --- Smooth blocks (task 13) ---
@@ -1843,6 +1844,47 @@ func _draw() -> void:
 			if mesh != null:
 				draw_mesh(mesh as ArrayMesh, _atlas)
 
+	# Furniture overlay: draw item PNGs on top of furniture tiles.
+	_draw_furniture_overlay(screen)
+
+
+# Draw item PNGs for furniture tiles (doors, chairs, chests, etc.) on top of
+# their colored base tiles. PNGs are loaded once and cached.
+func _draw_furniture_overlay(screen: Rect2i) -> void:
+	if world == null:
+		return
+	var tile_w: float = float(Constants.TILE_W)
+	var tile_h: float = float(Constants.TILE_H)
+	# Draw furniture as 32x32 sprites anchored at the tile's bottom-left, so
+	# tall furniture overflows upward naturally (like Terraria).
+	var sprite_w: float = 32.0
+	var sprite_h: float = 32.0
+	var offset_x: float = (tile_w - sprite_w) / 2.0
+	var offset_y: float = tile_h - sprite_h
+	for bz in range(screen.position.y, screen.end.y):
+		for bx in range(screen.position.x, screen.end.x):
+			var tile: int = _tile_cached(bx, bz)
+			var item_id: String = ItemRegistry.tile_to_item(tile)
+			# door_open (162) isn't in PLACEABLE — map it manually.
+			if item_id.is_empty() and tile == Constants.T_DOOR_OPEN:
+				item_id = "door"
+			if item_id.is_empty():
+				continue
+			var tex: Texture2D = _furniture_tex.get(item_id, null)
+			if tex == null:
+				var path: String = "res://assets/items/%s.png" % item_id
+				if not ResourceLoader.exists(path):
+					continue
+				tex = load(path) as Texture2D
+				if tex == null:
+					continue
+				_furniture_tex[item_id] = tex
+			var rect: Rect2 = Rect2(
+				float(bx) * tile_w + offset_x,
+				-float(bz) * tile_h + offset_y,
+				sprite_w, sprite_h
+			)
+			draw_texture_rect(tex, rect, false)
 
 # ============================================================
 #	Picking
