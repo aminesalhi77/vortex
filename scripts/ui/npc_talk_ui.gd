@@ -336,14 +336,14 @@ func _rebuild_buttons(entry: Dictionary) -> void:
 	for label in buttons:
 		var b := Button.new()
 		b.text = label
-		b.meta["label"] = label
+		b.set_meta("label", label)
 		UITheme.style_button(b, 14)
 		b.custom_minimum_size = Vector2(100.0, 32.0)
 		b.pressed.connect(func(): _on_button_pressed_from_btn(b))
 		_button_container.add_child(b)
 
 func _on_button_pressed_from_btn(btn: Button) -> void:
-	var label: String = str(btn.meta.get("label", ""))
+	var label: String = str(btn.get_meta("label", ""))
 	_on_button_pressed(label)
 
 func _on_button_pressed(label: String) -> void:
@@ -386,7 +386,7 @@ func _input(event: InputEvent) -> void:
 		if event.keycode == KEY_ESCAPE:
 			close_ui()
 			talk_closed.emit()
-			get_viewport().set_input_as_handheld()
+			get_viewport().set_input_as_handled()
 		elif event.keycode == KEY_SPACE or event.keycode == KEY_ENTER:
 			if not _typewriter_complete:
 				_typewriter_chars = _full_text.length()

@@ -1861,8 +1861,13 @@ func _draw_furniture_overlay(screen: Rect2i) -> void:
 	var sprite_h: float = 32.0
 	var offset_x: float = (tile_w - sprite_w) / 2.0
 	var offset_y: float = tile_h - sprite_h
-	for bz in range(screen.position.y, screen.end.y):
-		for bx in range(screen.position.x, screen.end.x):
+	# `screen` is in block coordinates; expand to tile range for _tile_cached().
+	var tile_x0: int = screen.position.x * BLOCK - RING
+	var tile_x1: int = screen.end.x * BLOCK + RING
+	var tile_z0: int = screen.position.y * BLOCK - RING
+	var tile_z1: int = screen.end.y * BLOCK + RING
+	for bz in range(tile_z0, tile_z1):
+		for bx in range(tile_x0, tile_x1):
 			var tile: int = _tile_cached(bx, bz)
 			var item_id: String = ItemRegistry.tile_to_item(tile)
 			# door_open (162) isn't in PLACEABLE — map it manually.

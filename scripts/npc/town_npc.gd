@@ -46,7 +46,6 @@ func _ready() -> void:
 	_enter_state("idle")
 
 func _process(delta: float) -> void:
-	print("[NPC] %s state=%s timer=%.2f" % [npc_id, state, state_timer])
 	var p: Node2D = null
 	if Bosses != null:
 		p = Bosses.player()
@@ -129,13 +128,15 @@ func _walk_toward(target: Vector2, delta: float) -> void:
 	var dir: Vector2 = to_target.normalized()
 	velocity = dir * speed
 	var step: Vector2 = velocity * delta
-	# Simple collision: try X then Y
+	# Simple collision: try X then Y. Check body height (8px above feet) so
+	# standing on solid ground doesn't block horizontal movement.
+	var body_offset: Vector2 = Vector2(0.0, -8.0)
 	var new_pos: Vector2 = global_position + Vector2(step.x, 0.0)
-	if not _is_solid_at(new_pos):
+	if not _is_solid_at(new_pos + body_offset):
 		global_position = new_pos
 	else:
 		new_pos = global_position + Vector2(0.0, step.y)
-		if not _is_solid_at(new_pos):
+		if not _is_solid_at(new_pos + body_offset):
 			global_position = new_pos
 		else:
 			velocity = Vector2.ZERO
