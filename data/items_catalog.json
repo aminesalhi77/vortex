@@ -3518,6 +3518,96 @@
       "icon_color": "#6c442b"
     },
     {
+      "id": "pylon_verdant",
+      "name": "Verdant Pylon",
+      "category": "pylon",
+      "desc": "Teleports to other pylons when 2+ NPCs are nearby.",
+      "stack_size": 99,
+      "places": 163,
+      "icon": "res://assets/items/pylon_verdant.png",
+      "icon_color": "#20c020"
+    },
+    {
+      "id": "pylon_forest",
+      "name": "Forest Pylon",
+      "category": "pylon",
+      "desc": "Teleports to other pylons when 2+ NPCs are nearby.",
+      "stack_size": 99,
+      "places": 164,
+      "icon": "res://assets/items/pylon_forest.png",
+      "icon_color": "#40c040"
+    },
+    {
+      "id": "pylon_desert",
+      "name": "Desert Pylon",
+      "category": "pylon",
+      "desc": "Teleports to other pylons when 2+ NPCs are nearby.",
+      "stack_size": 99,
+      "places": 165,
+      "icon": "res://assets/items/pylon_desert.png",
+      "icon_color": "#e0b020"
+    },
+    {
+      "id": "pylon_tundra",
+      "name": "Tundra Pylon",
+      "category": "pylon",
+      "desc": "Teleports to other pylons when 2+ NPCs are nearby.",
+      "stack_size": 99,
+      "places": 166,
+      "icon": "res://assets/items/pylon_tundra.png",
+      "icon_color": "#60c0e0"
+    },
+    {
+      "id": "pylon_caverns",
+      "name": "Caverns Pylon",
+      "category": "pylon",
+      "desc": "Teleports to other pylons when 2+ NPCs are nearby.",
+      "stack_size": 99,
+      "places": 167,
+      "icon": "res://assets/items/pylon_caverns.png",
+      "icon_color": "#808080"
+    },
+    {
+      "id": "pylon_crystal",
+      "name": "Crystal Pylon",
+      "category": "pylon",
+      "desc": "Teleports to other pylons when 2+ NPCs are nearby.",
+      "stack_size": 99,
+      "places": 168,
+      "icon": "res://assets/items/pylon_crystal.png",
+      "icon_color": "#60c0ff"
+    },
+    {
+      "id": "pylon_fungal",
+      "name": "Fungal Pylon",
+      "category": "pylon",
+      "desc": "Teleports to other pylons when 2+ NPCs are nearby.",
+      "stack_size": 99,
+      "places": 169,
+      "icon": "res://assets/items/pylon_fungal.png",
+      "icon_color": "#c040c0"
+    },
+    {
+      "id": "pylon_ash",
+      "name": "Ash Pylon",
+      "category": "pylon",
+      "desc": "Teleports to other pylons when 2+ NPCs are nearby.",
+      "stack_size": 99,
+      "places": 170,
+      "icon": "res://assets/items/pylon_ash.png",
+      "icon_color": "#e04040"
+    },
+    {
+      "id": "pylon_well",
+      "name": "Well Pylon",
+      "category": "pylon",
+      "desc": "Always works; teleports to any other pylon.",
+      "stack_size": 99,
+      "places": 171,
+      "icon": "res://assets/items/pylon_well.png",
+      "icon_color": "#c0c0c0"
+    },
+    {
       "id": "furnace",
       "name": "Furnace",
       "category": "station",

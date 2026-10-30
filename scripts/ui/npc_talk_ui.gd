@@ -140,8 +140,14 @@ func open(npc_id_param: String) -> void:
 	visible = true
 
 func _get_happiness_multiplier() -> float:
-	# Happiness not yet implemented in Phase 2a — return neutral multiplier
-	return 1.0
+	if Town == null:
+		return 1.0
+	return Happiness.get_multiplier(npc_id)
+
+func _get_happiness_reasons() -> Array[String]:
+	if Town == null:
+		return []
+	return Happiness.get_reasons(npc_id)
 
 func _mood_color(m: float) -> Color:
 	if m <= 0.92:
@@ -355,9 +361,14 @@ func _on_button_pressed(label: String) -> void:
 				Town.call("open_shop", npc_id)
 			close_ui()
 		"Happiness":
+			var reasons: Array = _get_happiness_reasons()
 			_reasons_label.visible = not _reasons_label.visible
 			if _reasons_label.visible:
-				_reasons_label.text = "Biome love/hate, neighbour opinions, solitude/crowding."
+				var lines_str: String = ""
+				for i in range(reasons.size()):
+					if i > 0: lines_str += "\n"
+					lines_str += "• " + str(reasons[i])
+				_reasons_label.text = lines_str
 		"Close":
 			close_ui()
 			talk_closed.emit()
@@ -398,3 +409,14 @@ func _input(event: InputEvent) -> void:
 func close_ui() -> void:
 	visible = false
 	_typewriter_complete = true
+
+## Show a custom message line (used for service results) without loading dialogue.
+func show_custom_line(text: String) -> void:
+	_full_text = text
+	_typewriter_chars = 0
+	_typewriter_complete = false
+	_typewriter_t = 0.0
+	_text_label.text = ""
+	_reasons_label.visible = false
+	_rebuild_buttons({})
+	visible = true

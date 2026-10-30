@@ -217,6 +217,17 @@ const T_SAWMILL := 160
 const T_WORKBENCH := 161
 const T_DOOR_OPEN := 162
 
+# Pylon tile IDs (task 19e): 163-171, one per biome + Well Pylon.
+const T_PYLON_VERDANT := 163
+const T_PYLON_FOREST := 164
+const T_PYLON_DESERT := 165
+const T_PYLON_TUNDRA := 166
+const T_PYLON_CAVERNS := 167
+const T_PYLON_CRYSTAL := 168
+const T_PYLON_FUNGAL := 169
+const T_PYLON_ASH := 170
+const T_PYLON_WELL := 171
+
 # A wall cell holds a T_*_WALL id. WALL_NONE encodes into WorldGrid.walls as 0,
 # exactly as T_AIR does in tiles.
 const WALL_NONE := T_AIR
@@ -441,6 +452,16 @@ const PALETTES := {
 	T_LOOM:			{ "top": Color(0.541, 0.353, 0.169), "side": Color(0.420, 0.267, 0.137) },
 	T_SAWMILL:		{ "top": Color(0.541, 0.353, 0.169), "side": Color(0.420, 0.267, 0.137) },
 	T_WORKBENCH:		{ "top": Color(0.627, 0.439, 0.188), "side": Color(0.478, 0.314, 0.125) },
+	# Pylons (task 19e): glowing teleport pylons.
+	T_PYLON_VERDANT:	{ "top": Color(0.200, 0.800, 0.200), "side": Color(0.100, 0.400, 0.100) },
+	T_PYLON_FOREST:		{ "top": Color(0.400, 0.800, 0.400), "side": Color(0.200, 0.400, 0.200) },
+	T_PYLON_DESERT:		{ "top": Color(0.900, 0.700, 0.200), "side": Color(0.500, 0.350, 0.100) },
+	T_PYLON_TUNDRA:		{ "top": Color(0.600, 0.800, 0.900), "side": Color(0.300, 0.400, 0.450) },
+	T_PYLON_CAVERNS:	{ "top": Color(0.600, 0.600, 0.600), "side": Color(0.300, 0.300, 0.300) },
+	T_PYLON_CRYSTAL:	{ "top": Color(0.600, 0.800, 1.000), "side": Color(0.300, 0.400, 0.500) },
+	T_PYLON_FUNGAL:		{ "top": Color(0.800, 0.400, 0.800), "side": Color(0.400, 0.200, 0.400) },
+	T_PYLON_ASH:		{ "top": Color(0.800, 0.400, 0.400), "side": Color(0.400, 0.200, 0.200) },
+	T_PYLON_WELL:		{ "top": Color(0.800, 0.800, 0.800), "side": Color(0.400, 0.400, 0.400) },
 }
 
 # --- Naming ---

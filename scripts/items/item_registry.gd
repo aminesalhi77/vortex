@@ -132,6 +132,15 @@ const PLACEABLE := {
 	"loom": Constants.T_LOOM,
 	"sawmill": Constants.T_SAWMILL,
 	"workbench": Constants.T_WORKBENCH,
+	"pylon_verdant": Constants.T_PYLON_VERDANT,
+	"pylon_forest": Constants.T_PYLON_FOREST,
+	"pylon_desert": Constants.T_PYLON_DESERT,
+	"pylon_tundra": Constants.T_PYLON_TUNDRA,
+	"pylon_caverns": Constants.T_PYLON_CAVERNS,
+	"pylon_crystal": Constants.T_PYLON_CRYSTAL,
+	"pylon_fungal": Constants.T_PYLON_FUNGAL,
+	"pylon_ash": Constants.T_PYLON_ASH,
+	"pylon_well": Constants.T_PYLON_WELL,
 }
 
 # Reverse lookup: tile id -> item id, for rendering furniture PNGs.

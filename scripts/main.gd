@@ -129,6 +129,9 @@ func _ready() -> void:
 		var load_err := SaveManager.load_into(self, save_folder)
 		if load_err != OK:
 			push_error("[Vortex] could not load '%s' (error %d)" % [save_folder, load_err])
+	# Scan world edits for placed pylons and register them in Town
+	if Pylon != null and Town != null and world != null:
+		_scan_world_pylons()
 	var t1 := Time.get_ticks_msec()
 	print("[Vortex] world ready in %d ms (%d x %d, hash %s)" % [
 		t1 - t0, world.width, world.depth, world.grid.world_hash.substr(0, 16),
@@ -669,18 +672,81 @@ func _on_npc_back_to_talk() -> void:
 		npc_talk_ui.open(npc_shop_ui.npc_id)
 
 func _on_npc_service_requested(service: String) -> void:
-	# Placeholder for NPC services (heal, salvage, etc.)
-	push_warning("[NPC] Service '%s' not yet implemented" % service)
+	if npc_talk_ui == null:
+		return
+	var npc_id: String = npc_talk_ui.npc_id
+	if npc_id.is_empty():
+		return
+	var result: Dictionary = _run_npc_service(service, npc_id)
+	var text: String = str(result.get("text", ""))
+	var close: bool = bool(result.get("close", true))
+	if close:
+		npc_talk_ui.close_ui()
+	else:
+		npc_talk_ui.show_custom_line(text)
+
+func _run_npc_service(service: String, npc_id: String) -> Dictionary:
+	match service:
+		"guide_tips":
+			return { "text": GuideTips.get_tip(), "close": true }
+		"recipe_browser":
+			return RecipeBrowserService.run(npc_id)
+		"town_report":
+			return TownReportService.run(npc_id)
+		"housing_check":
+			return HousingCheckService.run(npc_id)
+		"salvage":
+			return SalvageService.run(npc_id)
+		"buy_ore":
+			return BuyOreService.run(npc_id)
+		"heal":
+			return HealService.run(npc_id)
+		"cure":
+			return CureService.run(npc_id)
+		"gem_trade":
+			return GemTradeService.run(npc_id)
+		"hatch_egg":
+			return HatchEggService.run(npc_id)
+		"read_the_land":
+			return ReadTheLandService.run(npc_id)
+		"daily_fish":
+			return DailyFishService.run(npc_id)
+		"restyle":
+			return RestyleService.run(npc_id)
+		"translate":
+			return TranslateService.run(npc_id)
+		"lore_codex":
+			return LoreCodexService.run(npc_id)
+		"recall":
+			return RecallService.run(npc_id)
+		"well_lore":
+			return WellLoreService.run(npc_id)
+		"counterfeit_coin":
+			# Only available if player carries counterfeit_coin
+			var inv: PlayerInventory = Bosses.inventory() if Bosses != null else null
+			if inv == null or inv.count_item("counterfeit_coin") < 1:
+				return { "text": "You don't have a counterfeit coin to show him.", "close": true }
+			if Trader != null:
+				var trader_pos: Vector2 = Vector2.ZERO
+				if _town_npcs.has("trader"):
+					var node: Variant = _town_npcs["trader"]
+					if is_instance_valid(node):
+						trader_pos = (node as Node2D).global_position
+				Trader.counterfeit_coin(trader_pos)
+			return { "text": "The Trader looks at the coin…", "close": true }
+		_:
+			return { "text": "Service '%s' not yet implemented." % service, "close": true }
 
 # ============================================================
 #	Hourly NPC move-in checks
 # ============================================================
 
 var _town_hour_tick: int = 0
+var _town_last_hour: int = -1
 const TOWN_HOUR_INTERVAL := 3600  # ticks checked every ~60 seconds at 60fps
 
 func _update_town_arrivals() -> void:
-	if Town == null or world == null or player == null:
+	if Town == null or world == null or player == null or entities_root == null:
 		return
 	# Only during daytime
 	if Bosses != null and not Bosses.is_day():
@@ -693,18 +759,25 @@ func _update_town_arrivals() -> void:
 		hour_changed = true
 	if not hour_changed:
 		return
+	# Trader dawn visit
+	if Trader != null:
+		Trader.check_dawn_visit()
+		Trader.check_leave()
+		_update_trader_npc()
+	# Find valid, unassigned houses near the player
+	var candidate_houses: Array = _find_valid_houses(player.get_tile_pos(), 20)
+	if candidate_houses.is_empty():
+		return
+	# Track which house tiles are already assigned
+	var assigned_houses: Array = []
+	for id in Town.present.keys():
+		var hse: Variant = Town.get_npc(id).get("house", null)
+		if hse is Vector2i:
+			assigned_houses.append(Vector2i(int(hse.x), int(hse.y)))
 	# Check each NPC not present
 	var npcs: Array = NpcRegistry.all() if NpcRegistry != null else []
 	if npcs.is_empty():
 		return
-	# Count housed NPCs
-	var housed: int = 0
-	for id in Town.present.keys():
-		if Town.get_npc(id).has("house") and Town.get_npc(id)["house"] != null:
-			housed += 1
-	# Find available houses (simple: any unoccupied house position)
-	# For now, just spawn at a valid position near player
-	var spawn_pos: Vector2 = player.global_position
 	for def in npcs:
 		if not (def is Dictionary):
 			continue
@@ -713,9 +786,32 @@ func _update_town_arrivals() -> void:
 			continue
 		if not Town.evaluate_arrival(def):
 			continue
-		# Assign a house position near spawn
-		var house: Vector2i = Vector2i(int(floor(spawn_pos.x / float(Constants.TILE_W))), int(floor(-spawn_pos.y / float(Constants.TILE_H))))
-		Town.set_present(id, {"name": str(def.get("name", id)), "house": house, "pos": spawn_pos, "arrived_day": int(Bosses.day) if Bosses != null else 0})
+		# Find an unassigned valid house
+		var chosen_house: Vector2i = Vector2i(-1, -1)
+		for house in candidate_houses:
+			var already: bool = false
+			for ah in assigned_houses:
+				if ah == house:
+					already = true
+					break
+			if not already:
+				chosen_house = house
+				break
+		if chosen_house == Vector2i(-1, -1):
+			continue  # no free house
+		assigned_houses.append(chosen_house)
+		# Spawn position: nearest screen edge, walking toward house
+		var house_screen: Vector2 = Constants.tile_to_screen(chosen_house.x, chosen_house.y)
+		var spawn_pos: Vector2 = _spawn_edge_position(house_screen)
+		# Give NPC a name
+		var names: Array = def.get("names", [])
+		var name: String = str(def.get("name", id))
+		if names is Array and names.size() > 0:
+			var seed: int = world_seed ^ String(id).hash()
+			var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+			rng.seed = seed
+			name = str(names[rng.randi() % names.size()])
+		Town.set_present(id, {"name": name, "house": chosen_house, "pos": spawn_pos, "arrived_day": int(Bosses.day) if Bosses != null else 0})
 		# Spawn the NPC
 		var npc := TownNPC.new()
 		npc.npc_id = id
@@ -723,9 +819,87 @@ func _update_town_arrivals() -> void:
 		npc.global_position = spawn_pos
 		entities_root.add_child(npc)
 		_town_npcs[id] = npc
-		print("[TOWN] %s the %s has arrived!" % [str(def.get("name", id)), str(def.get("title", ""))])
+		print("[TOWN] %s the %s has arrived!" % [name, str(def.get("title", ""))])
 
-var _town_last_hour: int = -1
+func _update_trader_npc() -> void:
+	if entities_root == null or Town == null:
+		return
+	if Trader.is_present() and not _town_npcs.has("trader"):
+		# Spawn trader at screen edge walking toward town centre
+		var town_pos: Vector2 = Vector2.ZERO
+		var mayor_house: Variant = null
+		for id in Town.present.keys():
+			var def: Dictionary = NpcRegistry.get_def(id)
+			if str(def.get("title", "")) == "Mayor":
+				mayor_house = Town.get_npc(id).get("house", null)
+				break
+		if mayor_house != null and mayor_house is Vector2i:
+			town_pos = Constants.tile_to_screen(int(mayor_house.x), int(mayor_house.y))
+		else:
+			# Fall back to Guide's position
+			var guide_data: Dictionary = Town.get_npc("guide")
+			var guide_pos: Variant = guide_data.get("pos", Vector2.ZERO)
+			if guide_pos != Vector2.ZERO:
+				town_pos = guide_pos
+		var spawn_pos: Vector2 = _spawn_edge_position(town_pos)
+		var trader := TownNPC.new()
+		trader.npc_id = "trader"
+		trader.def = NpcRegistry.get_def("trader")
+		trader.global_position = spawn_pos
+		entities_root.add_child(trader)
+		_town_npcs["trader"] = trader
+		Town.set_present("trader", {"name": "Pavel", "house": null, "pos": spawn_pos, "arrived_day": int(Bosses.day) if Bosses != null else 0})
+		print("[TOWN] Pavel the Wandering Trader has arrived!")
+	elif not Trader.is_present() and _town_npcs.has("trader"):
+		# Trader left
+		var node: Variant = _town_npcs["trader"]
+		if is_instance_valid(node):
+			(node as Node2D).queue_free()
+		_town_npcs.erase("trader")
+		Town.remove_npc("trader")
+
+# Scan for valid house rooms near a tile position.
+func _find_valid_houses(center: Vector2i, radius: int) -> Array:
+	var result: Array = []
+	if Housing == null:
+		return result
+	var x0: int = center.x - radius
+	var x1: int = center.x + radius
+	var z0: int = center.y - radius
+	var z1: int = center.y + radius
+	# Check each air cell as potential room center
+	for z in range(z0, z1 + 1):
+		for x in range(x0, x1 + 1):
+			if world.get_tile(x, 0, z) != Constants.T_AIR:
+				continue
+			var check: Dictionary = Housing.check(world, x, z)
+			if bool(check.get("ok", false)):
+				# Use the center of the rect as the house position
+				var rect: Rect2i = check.get("rect", Rect2i())
+				var hx: int = int(rect.position.x + rect.size.x / 2)
+				var hz: int = int(rect.position.y + rect.size.y / 2)
+				result.append(Vector2i(hx, hz))
+	return result
+
+# Pick a spawn position at the nearest screen edge, walking toward target.
+func _spawn_edge_position(target: Vector2) -> Vector2:
+	if player == null:
+		return target
+	var player_pos: Vector2 = player.global_position
+	var dx: float = target.x - player_pos.x
+	var dz: float = target.y - player_pos.y
+	# Spawn from the edge closest to the target direction
+	var margin: float = 60.0
+	if absi(dx) > absi(dz):
+		# Spawn from left or right edge
+		var sx: float = player_pos.x + (margin if dx > 0 else -margin)
+		var sy: float = player_pos.y
+		return Vector2(sx, sy)
+	else:
+		# Spawn from top or bottom edge
+		var sx: float = player_pos.x
+		var sy: float = player_pos.y + (margin if dz > 0 else -margin)
+		return Vector2(sx, sy)
 
 
 # Find a TownNPC whose hitbox contains the given world position.
@@ -757,6 +931,62 @@ func _toggle_door_at(cell: Vector3i) -> void:
 	world.set_tile(cell.x, 0, cell.z, open_id)
 	world_renderer.notify_tile_edited(cell)
 	chunk_manager.notify_tile_changed(cell.x, cell.z)
+
+# Open pylon teleport menu at the given pylon tile.
+func _open_pylon_menu(px: int, pz: int) -> void:
+	if Pylon == null or player == null:
+		return
+	var pylons: Array = Pylon.get_pylons()
+	var destinations: Array = []
+	for p in pylons:
+		var tile: Variant = p.get("tile", null)
+		if not (tile is Vector2i):
+			continue
+		if int(tile.x) == px and int(tile.y) == pz:
+			continue  # skip self
+		if not bool(p.get("working", false)):
+			continue  # skip non-working
+		destinations.append(p)
+	if destinations.is_empty():
+		print("[PYLON] No working pylons to travel to.")
+		return
+	# Teleport to the first available destination (simple implementation)
+	var dest: Dictionary = destinations[0]
+	var dtile: Vector2i = dest.get("tile", Vector2i(0, 0))
+	var dest_pos: Vector2 = Constants.tile_to_screen(dtile.x, dtile.y)
+	# Fade and teleport
+	if player != null:
+		player.global_position = dest_pos
+	print("[PYLON] Teleported to %s Pylon." % str(dest.get("biome", "unknown")))
+
+# Scan world edits for placed pylons and register them in Town.
+func _scan_world_pylons() -> void:
+	if Town == null or world == null:
+		return
+	var pylon_tiles: Array = [
+		Constants.T_PYLON_VERDANT, Constants.T_PYLON_FOREST, Constants.T_PYLON_DESERT,
+		Constants.T_PYLON_TUNDRA, Constants.T_PYLON_CAVERNS, Constants.T_PYLON_CRYSTAL,
+		Constants.T_PYLON_FUNGAL, Constants.T_PYLON_ASH, Constants.T_PYLON_WELL,
+	]
+	# Check a reasonable region around spawn for placed pylons
+	# (pylons are player-placed, so they'd be near towns)
+	var spawn: Vector3i = world.find_spawn()
+	var radius: int = 50
+	for z in range(spawn.z - radius, spawn.z + radius + 1):
+		for x in range(spawn.x - radius, spawn.x + radius + 1):
+			var t: int = world.get_tile(x, 0, z)
+			if t in pylon_tiles:
+				# Only register if not already in Town.pylons
+				var already: bool = false
+				for p in Town.pylons:
+					var pt: Variant = p.get("tile", null)
+					if pt is Vector2i and int(pt.x) == x and int(pt.y) == z:
+						already = true
+						break
+				if not already:
+					Town.pylons.append({ "id": t, "tile": Vector2i(x, z), "biome": Pylon.PYLON_TILE_BIOME.get(t, "") })
+	if Town.pylons.size() > 0:
+		Town.town_changed.emit()
 
 # Find an enemy under the given world position, to avoid placing over them.
 func _enemy_at_world_pos(pos: Vector2) -> Node:
@@ -852,7 +1082,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			if cell.x >= -1000 and world != null and world.get_tile(cell.x, 0, cell.z) in [Constants.T_DOOR, Constants.T_IRON_DOOR, Constants.T_DOOR_OPEN]:
 				_toggle_door_at(cell)
 				return
-			# 4. Crafting stations / furniture / empty → do nothing.
+			# 4. Pylon tile?
+			if cell.x >= -1000 and world != null and Pylon != null:
+				var p_tile: int = world.get_tile(cell.x, 0, cell.z)
+				if Pylon.pylon_at(cell.x, cell.z) != null:
+					_open_pylon_menu(cell.x, cell.z)
+					return
+			# 5. Crafting stations / furniture / empty → do nothing.
 			return
 
 
@@ -1132,6 +1368,14 @@ func _place_at(cell: Vector3i) -> void:
 			return
 		if not _has_solid_neighbour(cell):
 			return
+		# Pylon placement validation
+		if Pylon != null and tile in [Constants.T_PYLON_VERDANT, Constants.T_PYLON_FOREST, Constants.T_PYLON_DESERT,
+				Constants.T_PYLON_TUNDRA, Constants.T_PYLON_CAVERNS, Constants.T_PYLON_CRYSTAL,
+				Constants.T_PYLON_FUNGAL, Constants.T_PYLON_ASH, Constants.T_PYLON_WELL]:
+			var pcheck: Dictionary = Pylon.can_place_pylon(tile, cell.x, cell.z, world)
+			if not bool(pcheck.get("ok", false)):
+				print("[PYLON] %s" % str(pcheck.get("reason", "")))
+				return
 	if world.place(cell.x, 0, cell.z, tile):
 		Bosses.on_tile_placed(tile)
 		if not item_id.is_empty():
@@ -1141,6 +1385,13 @@ func _place_at(cell: Vector3i) -> void:
 				renown.call("on_tile_placed")
 		world_renderer.notify_tile_edited(cell)
 		chunk_manager.notify_tile_changed(cell.x, cell.z)
+		# Register pylon in Town state
+		if Pylon != null and tile in [Constants.T_PYLON_VERDANT, Constants.T_PYLON_FOREST, Constants.T_PYLON_DESERT,
+				Constants.T_PYLON_TUNDRA, Constants.T_PYLON_CAVERNS, Constants.T_PYLON_CRYSTAL,
+				Constants.T_PYLON_FUNGAL, Constants.T_PYLON_ASH, Constants.T_PYLON_WELL]:
+			var presult: Dictionary = Pylon.place_pylon(tile, cell.x, cell.z, world)
+			if not bool(presult.get("ok", false)):
+				print("[PYLON] %s" % str(presult.get("reason", "")))
 		if audio_manager != null:
 			var material := AudioManager.get_material_for_tile(tile)
 			if material != "":

@@ -256,6 +256,9 @@ const EXTRA_TILES: Array = [
 	Constants.T_CHEST, Constants.T_FURNACE, Constants.T_ANVIL,
 	Constants.T_ALCHEMY_TABLE, Constants.T_LOOM, Constants.T_SAWMILL,
 	Constants.T_WORKBENCH,
+	Constants.T_PYLON_VERDANT, Constants.T_PYLON_FOREST, Constants.T_PYLON_DESERT,
+	Constants.T_PYLON_TUNDRA, Constants.T_PYLON_CAVERNS, Constants.T_PYLON_CRYSTAL,
+	Constants.T_PYLON_FUNGAL, Constants.T_PYLON_ASH, Constants.T_PYLON_WELL,
 ]
 
 var _material: ShaderMaterial = null
@@ -1561,7 +1564,10 @@ func _mask_for(x: int, z: int, tile: int) -> int:
 			Constants.T_CANDLE, Constants.T_LANTERN, Constants.T_BED,
 			Constants.T_CHEST, Constants.T_FURNACE, Constants.T_ANVIL,
 			Constants.T_ALCHEMY_TABLE, Constants.T_LOOM, Constants.T_SAWMILL,
-			Constants.T_WORKBENCH]:
+			Constants.T_WORKBENCH,
+			Constants.T_PYLON_VERDANT, Constants.T_PYLON_FOREST, Constants.T_PYLON_DESERT,
+			Constants.T_PYLON_TUNDRA, Constants.T_PYLON_CAVERNS, Constants.T_PYLON_CRYSTAL,
+			Constants.T_PYLON_FUNGAL, Constants.T_PYLON_ASH, Constants.T_PYLON_WELL]:
 		return 0
 	var m: int = 0
 	if TileGenerator.connects(tile, _tile_cached(x, z + 1)):

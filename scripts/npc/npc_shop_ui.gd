@@ -8,12 +8,14 @@ const SLOT_SIZE := 48.0
 const GAP := 8.0
 const TYPE_BUY := 0
 const TYPE_SELL := 1
+const TYPE_BUYBACK := 2
 
 var npc_id: String = ""
 var def: Dictionary = {}
-var shop_entries: Array = []     # {item_id, price, when, ...}
+var shop_entries: Array = []     # {item_id, price, when, available, reason}
 var mode: int = TYPE_BUY         # TYPE_BUY or TYPE_SELL
 var sell_back_share: float = 0.2
+var buy_back: Array = []         # {item_id, price, count}
 
 var _root: PanelContainer = null
 var _title_label: Label = null
@@ -109,11 +111,28 @@ func open(npc_id_param: String) -> void:
 		close_ui()
 		return
 
-	# Load shop entries from shops.json
-	shop_entries = _load_shop_entries(npc_id)
+	# Trader uses dynamic stock, not shops.json
+	if npc_id_param == "trader" and Trader != null and Trader.is_present():
+		shop_entries = Trader.get_stock()
+		# Convert to expected format
+		var converted: Array = []
+		for entry in shop_entries:
+			converted.append({
+				"item": str(entry.get("item", "")),
+				"price": int(entry.get("price", 0)),
+				"base_price": int(entry.get("price", 0)),
+				"available": true,
+				"reason": "",
+				"trader_item": true,
+			})
+		shop_entries = converted
+	else:
+		# Load shop entries from shops.json
+		shop_entries = _load_shop_entries(npc_id)
 	mode = TYPE_BUY
 	_mode_button.text = "Sell"
 	_title_label.text = "%s's Shop" % str(def.get("name", npc_id))
+	buy_back.clear()
 	_refresh()
 	visible = true
 
@@ -131,45 +150,74 @@ func _load_shop_entries(npc_id_param: String) -> Array:
 	var entries: Variant = shops.get(npc_id_param, [])
 	if not (entries is Array):
 		return result
+	# Get happiness multiplier for this NPC
+	var mult: float = 1.0
+	if Town != null and Happiness != null:
+		mult = Happiness.get_multiplier(npc_id_param)
 	for entry in entries:
 		if not (entry is Dictionary):
 			continue
 		var item_id: String = str(entry.get("item", ""))
 		if item_id.is_empty():
 			continue
+		# Compute final price with happiness multiplier
+		var base_price: int = int(entry.get("price", 0))
+		var final_price: int = maxi(1, round(base_price * mult))
 		# Check `when` conditions
-		if not _entry_available(entry):
-			continue
-		result.append(entry.duplicate())
+		var when: Variant = entry.get("when", null)
+		var available: bool = true
+		var reason: String = ""
+		if when is Dictionary:
+			var check: Dictionary = _check_when(when)
+			available = bool(check.get("ok", true))
+			reason = str(check.get("reason", ""))
+		result.append({
+			"item": item_id,
+			"price": final_price,
+			"base_price": base_price,
+			"available": available,
+			"reason": reason,
+		})
+	# Append pylon entries for happy, housed NPCs (not Trader)
+	if Pylon != null and npc_id_param != "trader":
+		var pylon_entries: Array = Pylon.shop_entries_for_npc(npc_id_param)
+		for pe in pylon_entries:
+			result.append({
+				"item": str(pe.get("item", "")),
+				"price": int(pe.get("price", 0)),
+				"base_price": int(pe.get("price", 0)),
+				"available": true,
+				"reason": "",
+			})
 	return result
 
-func _entry_available(entry: Dictionary) -> bool:
-	var when: Variant = entry.get("when", null)
-	if when == null:
-		return true
-	if not (when is Dictionary):
-		return true
+func _check_when(when: Dictionary) -> Dictionary:
 	var ok: bool = true
+	var reason: String = ""
 	for key in when.keys():
 		var val: Variant = when.get(key)
 		match key:
 			"after":
 				if Bosses == null or not Bosses.is_defeated(str(val)):
 					ok = false
+					reason = "after %s" % str(val)
 			"night":
 				if bool(val) and not (Bosses != null and Bosses.is_night()):
 					ok = false
+					reason = "at night"
 			"day":
 				if bool(val) and not (Bosses != null and Bosses.is_day()):
 					ok = false
+					reason = "by day"
 			"rain":
 				if bool(val) and not _is_rain():
 					ok = false
+					reason = "in the rain"
 			"moon":
 				# Full moon check - simplified
 				pass
 			"biome":
-				# Biome check - simplified
+				# Biome check - needs world biome data
 				pass
 			"housed":
 				if Town != null:
@@ -179,11 +227,12 @@ func _entry_available(entry: Dictionary) -> bool:
 							count += 1
 					if count < int(val):
 						ok = false
+						reason = "town of %d" % int(val)
 		if not ok:
-			return false
-	return true
+			break
+	return { "ok": ok, "reason": reason }
 
-func _is_rain() -> bool:
+static func _is_rain() -> bool:
 	if Weather != null and Weather.has_method("current"):
 		var w: Variant = Weather.current()
 		if w is String:
@@ -191,8 +240,17 @@ func _is_rain() -> bool:
 	return false
 
 func _toggle_mode() -> void:
-	mode = TYPE_SELL if mode == TYPE_BUY else TYPE_BUY
-	_mode_button.text = "Buy" if mode == TYPE_SELL else "Sell"
+	mode = (mode + 1) % 3
+	match mode:
+		TYPE_BUY:
+			_mode_button.text = "Sell"
+			_status_label.text = "Buy items (click to buy, shift-click for stack)"
+		TYPE_SELL:
+			_mode_button.text = "Buy Back"
+			_status_label.text = "Sell items (right-click inventory slot to sell)"
+		TYPE_BUYBACK:
+			_mode_button.text = "Buy"
+			_status_label.text = "Buy back (last 12 sold items)"
 	_refresh()
 
 func _refresh() -> void:
@@ -206,17 +264,21 @@ func _refresh() -> void:
 	_coin_label.text = Wallet.format(total_copper)
 
 	if mode == TYPE_BUY:
-		_status_label.text = "Buy items (click to buy, shift-click for stack)"
 		for entry in shop_entries:
 			_add_buy_row(entry)
-	else:
+	elif mode == TYPE_SELL:
 		_status_label.text = "Sell items (right-click inventory slot to sell)"
 		# Show player's sellable items
 		_add_sell_rows()
+	else:
+		# Buy back tab
+		_add_buyback_rows()
 
 func _add_buy_row(entry: Dictionary) -> void:
 	var item_id: String = str(entry.get("item", ""))
 	var price: int = int(entry.get("price", 0))
+	var available: bool = bool(entry.get("available", true))
+	var reason: String = str(entry.get("reason", ""))
 	var def: ItemDef = ItemRegistry.get_item(item_id)
 	if def == null:
 		return
@@ -235,24 +297,35 @@ func _add_buy_row(entry: Dictionary) -> void:
 	var icon_path: String = def.icon if def.has("icon") else ""
 	if not icon_path.is_empty() and ResourceLoader.exists(icon_path):
 		icon_tex.texture = load(icon_path) as Texture2D
+	if not available:
+		icon_tex.modulate = Color(0.5, 0.5, 0.5, 1.0)
 	row.add_child(icon_tex)
 
 	# Name
-	var name_label := UITheme.make_label(str(def.item_name), 14, UITheme.TEXT)
+	var name_color: Color = UITheme.TEXT
+	if not available:
+		name_color = Color(0.6, 0.6, 0.6, 1.0)
+	var name_label := UITheme.make_label(str(def.item_name), 14, name_color)
 	name_label.custom_minimum_size = Vector2(160.0, 0.0)
 	row.add_child(name_label)
 
 	row.add_child(Control.new())  # spacer
 
 	# Price
-	var price_label := UITheme.make_label(Wallet.format(price), 14, UITheme.GOLD)
+	var price_color: Color = UITheme.GOLD
+	if not available:
+		price_color = Color(0.6, 0.6, 0.6, 1.0)
+	var price_label := UITheme.make_label(Wallet.format(price), 14, price_color)
 	row.add_child(price_label)
 
-	# Buy button
+	# Buy button (disabled if unavailable)
 	var buy_btn := Button.new()
 	buy_btn.text = "Buy"
 	buy_btn.custom_minimum_size = Vector2(70.0, 30.0)
 	UITheme.style_button(buy_btn, 12)
+	buy_btn.disabled = not available
+	if not available and not reason.is_empty():
+		buy_btn.tooltip_text = reason
 	buy_btn.pressed.connect(func(): _on_buy(entry))
 	row.add_child(buy_btn)
 
@@ -332,7 +405,7 @@ func _on_buy(entry: Dictionary) -> void:
 	if not Wallet.pay(inv, price):
 		_status_label.text = "Not enough coin."
 		return
-	inventory_add_item(inv, item_id, 1)
+	inv.add_item(item_id, 1)
 	_status_label.text = "Bought %s." % item_id
 	_refresh()
 
@@ -355,11 +428,81 @@ func _on_sell(item_id: String) -> void:
 
 	inv.remove_item(item_id, 1)
 	Wallet.give(inv, sell_price)
+	# Add to buy-back list
+	var found: bool = false
+	for entry in buy_back:
+		if str(entry.get("item_id", "")) == item_id:
+			entry["count"] = int(entry.get("count", 1)) + 1
+			found = true
+			break
+	if not found:
+		buy_back.append({ "item_id": item_id, "price": sell_price, "count": 1 })
 	_status_label.text = "Sold %s." % item_id
 	_refresh()
 
-func inventory_add_item(inv: PlayerInventory, item_id: String, count: int) -> void:
-	inv.add_item(item_id, count)
+func _add_buyback_rows() -> void:
+	# Show last 12 sold items this visit, at their sell price
+	var start: int = maxi(0, buy_back.size() - 12)
+	for i in range(start, buy_back.size()):
+		var entry: Dictionary = buy_back[i]
+		var item_id: String = str(entry.get("item_id", ""))
+		var price: int = int(entry.get("price", 0))
+		var count: int = int(entry.get("count", 1))
+		var def: ItemDef = ItemRegistry.get_item(item_id)
+		if def == null:
+			continue
+
+		var row := HBoxContainer.new()
+		row.name = "BuybackRow"
+		row.custom_minimum_size = Vector2(420.0, 40.0)
+		row.alignment = BoxContainer.ALIGNMENT_BEGIN
+
+		var icon_tex := TextureRect.new()
+		icon_tex.custom_minimum_size = Vector2(32.0, 32.0)
+		icon_tex.size = Vector2(32.0, 32.0)
+		icon_tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon_tex.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		var icon_path: String = def.icon if def.has("icon") else ""
+		if not icon_path.is_empty() and ResourceLoader.exists(icon_path):
+			icon_tex.texture = load(icon_path) as Texture2D
+		row.add_child(icon_tex)
+
+		var name_label := UITheme.make_label("%s x%d" % [str(def.item_name), count], 14, UITheme.TEXT)
+		name_label.custom_minimum_size = Vector2(180.0, 0.0)
+		row.add_child(name_label)
+
+		row.add_child(Control.new())
+
+		var price_label := UITheme.make_label(Wallet.format(price), 14, UITheme.GOLD)
+		row.add_child(price_label)
+
+		var bb_btn := Button.new()
+		bb_btn.text = "Buy"
+		bb_btn.custom_minimum_size = Vector2(70.0, 30.0)
+		UITheme.style_button(bb_btn, 12)
+		bb_btn.pressed.connect(func(): _on_buyback(entry))
+		row.add_child(bb_btn)
+
+		_item_vbox.add_child(row)
+
+func _on_buyback(entry: Dictionary) -> void:
+	var item_id: String = str(entry.get("item_id", ""))
+	var price: int = int(entry.get("price", 0))
+	var inv: PlayerInventory = Bosses.inventory() if Bosses != null else null
+	if inv == null:
+		return
+	if not Wallet.pay(inv, price):
+		_status_label.text = "Not enough coin."
+		return
+	inv.add_item(item_id, 1)
+	# Remove one from buyback stack
+	var count: int = int(entry.get("count", 1)) - 1
+	if count <= 0:
+		buy_back.erase(entry)
+	else:
+		entry["count"] = count
+	_status_label.text = "Bought back %s." % item_id
+	_refresh()
 
 func _on_back() -> void:
 	close_ui()

@@ -146,7 +146,23 @@ func _is_solid_at(pos: Vector2) -> bool:
 	var w: WorldData = null
 	if Combat != null:
 		w = Combat.world
-	return w != null and w.get_tile(cell.x, 0, cell.y) != Constants.T_AIR
+	if w == null:
+		return false
+	var tile: int = w.get_tile(cell.x, 0, cell.y)
+	if tile == Constants.T_AIR:
+		return false
+	# Furniture and pylons are props: walkable, never load-bearing.
+	if tile in [Constants.T_DOOR, Constants.T_IRON_DOOR, Constants.T_DOOR_OPEN,
+			Constants.T_CHAIR, Constants.T_TABLE, Constants.T_CAMPFIRE,
+			Constants.T_CANDLE, Constants.T_LANTERN, Constants.T_BED,
+			Constants.T_CHEST, Constants.T_FURNACE, Constants.T_ANVIL,
+			Constants.T_ALCHEMY_TABLE, Constants.T_LOOM, Constants.T_SAWMILL,
+			Constants.T_WORKBENCH,
+			Constants.T_PYLON_VERDANT, Constants.T_PYLON_FOREST, Constants.T_PYLON_DESERT,
+			Constants.T_PYLON_TUNDRA, Constants.T_PYLON_CAVERNS, Constants.T_PYLON_CRYSTAL,
+			Constants.T_PYLON_FUNGAL, Constants.T_PYLON_ASH, Constants.T_PYLON_WELL]:
+		return false
+	return true
 
 func _current_velocity() -> Vector2:
 	return velocity
