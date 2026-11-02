@@ -33,7 +33,7 @@ const EMISSION: Dictionary = {
 	Constants.T_VORTEXIUM: {"color": Color(0.55, 0.36, 0.96), "radius": 3.0, "strength": 0.7},
 	Constants.T_SPORE_SOIL: {"color": Color(1.0, 0.82, 0.25), "radius": 2.0, "strength": 0.4},
 	Constants.T_SPORE_BLOCK: {"color": Color(1.0, 0.82, 0.25), "radius": 2.0, "strength": 0.4},
-	Constants.T_GLOWING_QUARTZ: {"color": Color(0.95, 0.95, 1.0), "radius": 4.0, "strength": 0.6},
+	Constants.T_GLOWING_QUARTZ: {"color": Color(0.95, 0.95, 1.0), "radius": 4.0, "strength": 1.0},
 	Constants.T_AMETHYST: {"color": Color(0.77, 0.6, 1.0), "radius": 3.0, "strength": 0.6},
 	Constants.T_VOID_CRYSTAL: {"color": Color(0.63, 0.4, 0.94), "radius": 4.0, "strength": 0.6},
 	Constants.T_WELL_STONE: {"color": Color(0.55, 0.36, 0.96), "radius": 5.0, "strength": 0.7},
@@ -297,6 +297,8 @@ const TYPES := [
 	Constants.T_AETHER_GRASS, Constants.T_AETHER_SOIL, Constants.T_SKYSTONE,
 	Constants.T_SKYSTONE_BRICK, Constants.T_STARBRASS_PLATE, Constants.T_SUNGLASS,
 	Constants.T_RAIN_CLOUD,
+	# Structures pack (task 02): aged masonry, ids 107-108.
+	Constants.T_MOSSY_BRICK, Constants.T_CRACKED_BRICK,
 	# Biome walls (14c/14d): ids 127-146. Backdrop only, like 90-96.
 	Constants.T_SANDSTONE_WALL, Constants.T_HARDENED_SAND_WALL, Constants.T_SNOW_WALL,
 	Constants.T_ICE_WALL, Constants.T_ICE_STONE_WALL, Constants.T_SLATE_WALL,
@@ -445,6 +447,9 @@ const IMAGE_TILES := {
 	Constants.T_STARBRASS_PLATE: "starbrass_plate_16x16.png",
 	Constants.T_SUNGLASS: "sunglass_16x16.png",
 	Constants.T_RAIN_CLOUD: "rain_cloud_16x16.png",
+	# Structures pack: aged masonry, already in the 121-block set.
+	Constants.T_MOSSY_BRICK: "mossy_brick_16x16.png",
+	Constants.T_CRACKED_BRICK: "cracked_brick_16x16.png",
 	# Biome walls (14c/14d): ids 127-146, art from make_biome_tiles.py.
 	Constants.T_SANDSTONE_WALL: "sandstone_wall_16x16.png",
 	Constants.T_HARDENED_SAND_WALL: "hardened_sand_wall_16x16.png",

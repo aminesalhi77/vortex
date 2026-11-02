@@ -72,7 +72,7 @@ func _build_ui() -> void:
 	_item_list = ScrollContainer.new()
 	_item_list.name = "ItemList"
 	_item_list.custom_minimum_size = Vector2(440.0, 280.0)
-	_item_list.v_scroll_bar_mode = 2
+	_item_list.vertical_scroll_mode = 2
 	vb.add_child(_item_list)
 
 	_item_vbox = VBoxContainer.new()

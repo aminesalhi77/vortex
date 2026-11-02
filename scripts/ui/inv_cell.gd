@@ -29,6 +29,7 @@ const KIND_TRASH := 2
 const KIND_RECIPE := 3		# crafting result: recipe
 const KIND_INGREDIENT := 4	# crafting input: item_id
 const KIND_HUD := 5		# HUD hotbar (display only)
+const KIND_ACC := 6		# accessories pack: equipment grid slot: column + slot_name (row)
 
 const GHOST_MODULATE := Color(0.80, 0.82, 1.0, 0.30)
 const FONT_COUNT := 13
@@ -38,6 +39,7 @@ var kind: int = KIND_INV
 var area: int = 0
 var index: int = 0
 var slot_name: String = ""
+var column: String = ""		# KIND_ACC: "equip" | "vanity" | "dye"
 var item_id: String = ""
 var recipe: Recipe = null
 var tint: Color = UITheme.SLOT_TINT_STORAGE

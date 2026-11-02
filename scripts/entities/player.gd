@@ -84,8 +84,15 @@ var current_biome: String = ""
 var speech: PlayerSpeech = null
 # Task 37: armor equipment (slots, defense, set bonuses, save/load).
 var equipment: PlayerEquipment = null
+# Accessories pack: accessory / wing / vanity / dye slots, and the movement
+# abilities they give (wings, extra jumps, dash, wall cling, liquid walking).
+var accessories: PlayerAccessories = null
+var flight: PlayerFlight = null
 # Mounts pack: the mount state machine (child "Mount").
 var mount: MountController = null
+# Rails pack: the minecart ride (a child named "Minecart"). While it reports
+# is_riding(), it owns the physics step the way ghost mode does.
+var minecart: MinecartRider = null
 # Task 15e: dodge roll, hurt/die and action-pose state (read by PlayerAnimation v2).
 var can_dash: bool = false
 var dodging: bool = false
@@ -285,6 +292,8 @@ func _on_player_respawned() -> void:
 # respawn, so the next frame reads idle (PlayerAnimation v2, driven live by
 # PlayerBody._process; the dodge roll has no tween/timer to kill — it is tick-based).
 func _reset_locomotion_state() -> void:
+	if minecart != null:
+		minecart.force_exit()
 	dodging = false
 	crawling = false
 	dodge_time = 0.0
@@ -305,12 +314,23 @@ func _physics_process(delta: float) -> void:
 	if bool(get_meta(GHOST_MODE_META, false)):
 		_ghost_physics(delta)
 		return
+	# Rails pack: riding a minecart replaces the whole step. No dodge, crawl,
+	# gravity or status force while the cart has the body.
+	if minecart != null and minecart.is_riding():
+		minecart.physics_tick(delta)
+		_sync_from_screen()
+		anim.update(delta, facing, false)
+		sprite.texture = anim.texture()
+		sprite.flip_h = anim.flipped
+		return
 	# Mounts pack: while a mount is active it owns the step (no dodge, no crawl,
 	# no _horizontal/_vertical); move_and_slide() and the resolver still run.
 	var riding: bool = mount != null and mount.is_active()
 	if riding:
 		mount.physics_tick(delta)
 	else:
+		# Accessories pack: a worn dash accessory enables the dodge roll.
+		can_dash = flight != null and flight.dash() != {}
 		PlayerMotion.update_dodge(self, delta)
 		PlayerMotion.update_crawl(self)
 		_horizontal(delta)
@@ -325,6 +345,31 @@ func _physics_process(delta: float) -> void:
 	var ext: Vector2 = _status_force()
 	velocity += ext
 	move_and_slide()
+	# Hard world boundaries
+	var ww: float = float(world.width * Constants.TILE_W) if world != null else 9000.0
+	var wh: float = float(world.depth * Constants.TILE_H) if world != null else 4000.0
+	var clamped_x: bool = false
+	var clamped_y: bool = false
+	var left_bound: float = float(world.min_x) * float(Constants.TILE_W) + 16.0 if world != null else 16.0
+	var right_bound: float = float(world.max_x) * float(Constants.TILE_W) - 16.0 if world != null else 9000.0 * 16.0 - 16.0
+	if global_position.x < left_bound:
+		global_position.x = left_bound
+		velocity.x = 0.0
+		clamped_x = true
+	elif global_position.x > right_bound:
+		global_position.x = right_bound
+		velocity.x = 0.0
+		clamped_x = true
+	var bottom_y: float = -(wh - 16.0)
+	var top_y: float = -16.0
+	if global_position.y < bottom_y:
+		global_position.y = bottom_y
+		velocity.y = 0.0
+		clamped_y = true
+	elif global_position.y > top_y:
+		global_position.y = top_y
+		velocity.y = 0.0
+		clamped_y = true
 	_resolve_collision()
 	if ext != Vector2.ZERO:
 		if velocity.x != 0.0:
@@ -404,6 +449,12 @@ func _horizontal(delta: float) -> void:
 		return
 	var input: float = Input.get_axis("move_left", "move_right")
 	var speed: float = move_speed() * PlayerMotion.move_mult(self) * game_speed_mult
+	# Accessories pack: wings speed up air movement; a wing boost overrides it.
+	if flight != null:
+		speed *= flight.air_speed_mult()
+		var boost: Variant = flight.boost_velocity()
+		if boost != null and not _on_floor:
+			velocity.x = boost.x
 	if Input.is_action_pressed("sprint") and not crawling:
 		speed *= SPRINT_MULT
 	# Boss status effects (task 14): Dissonance/Seasick swap left and right,
@@ -445,6 +496,9 @@ func _vertical(delta: float) -> void:
 	var fall_k: float = float(fx.call("fall_mult")) if fx != null else 1.0
 	# Task 14l: low gravity in Space (Z > 3880).
 	var grav_mult: float = 1.0
+	# Accessories pack: wings / glider / rocket reduce gravity mid-flight.
+	if flight != null and not _on_floor:
+		grav_mult *= flight.gravity_mult()
 	if world != null:
 		var z: int = -floori(global_position.y / 16.0)
 		if z > 3880:
@@ -484,6 +538,12 @@ func _vertical(delta: float) -> void:
 	# controllable rather than fixed.
 	if velocity.y < 0.0 and not Input.is_action_pressed("jump"):
 		velocity.y += GRAVITY * delta * 0.9
+
+	# Accessories pack: PlayerFlight owns jump climb, wing ascent, glide,
+	# rocket boots and slow fall when wings are worn. It reads the velocity
+	# set above and overrides it while airborne with wings.
+	if flight != null and not _on_floor:
+		flight.vertical(delta, true)
 
 
 func _status_force() -> Vector2:
@@ -617,6 +677,12 @@ func _resolve_axis_y(was_falling: bool) -> void:
 		if velocity.y > 0.0 and mount != null and mount.is_floor_tile(x, z):
 			blocked = true
 			break
+		# Accessories pack: wings / liquid walking count as floor while flying.
+		if velocity.y > 0.0 and flight != null:
+			var t: int = world.get_tile(x, 0, z) if world != null else Constants.T_AIR
+			if flight.liquid_floor(t):
+				blocked = true
+				break
 	if not blocked:
 		return
 	if velocity.y > 0.0:
@@ -792,7 +858,8 @@ func _follow_target(delta: float) -> Vector2:
 	# step, so the aim is re-acquired.
 	var falling_fast: bool = (not _on_floor) and velocity.y > FALL_TRACK_SPEED
 	var air_track: bool = mount != null and mount.camera_tracks_air()
-	if _on_floor or air_track or falling_fast or absf(target.y - _ground_y) > MAX_LAG_Y:
+	var in_flight: bool = flight != null
+	if _on_floor or air_track or in_flight or falling_fast or absf(target.y - _ground_y) > MAX_LAG_Y:
 		_ground_y = target.y
 	return target
 
@@ -884,15 +951,43 @@ func _unhandled_input(event: InputEvent) -> void:
 		if mount != null:
 			mount.toggle()
 		return
+	# Rails pack: board the track at your feet, or get out.
+	if event.is_action_pressed("minecart") and minecart != null:
+		minecart.toggle()
+		return
 	if event.is_action_pressed("drop"):
 		var dropped: Variant = inventory.drop_from_hotbar()
 		if dropped != null:
 			drop_requested.emit(str((dropped as Dictionary)["item_id"]))
 		return
+	# Interact with nearby NPCs (F key).
+	if event.is_action_pressed("interact"):
+		_interact_with_npc()
+		return
 	# The wheel is not handled here: it belongs to the hotbar (see
 	# Hotbar._handle_wheel). It used to step the zoom from here too, so one
 	# notch changed the slot AND the camera. Zoom is held-key only now, and
 	# _apply_held_zoom() keeps the continuous sweep.
+
+
+# Find the nearest TownNPC within interact range and call its interact().
+func _interact_with_npc() -> void:
+	var p: Node2D = null
+	if Bosses != null:
+		p = Bosses.player()
+	if p == null:
+		return
+	var npcs: Array = get_tree().get_nodes_in_group("town_npcs")
+	var nearest: Node2D = null
+	var nearest_dist: float = 200.0
+	for n in npcs:
+		if n is TownNPC:
+			var d: float = n.global_position.distance_to(p.global_position)
+			if d < nearest_dist:
+				nearest_dist = d
+				nearest = n
+	if nearest != null:
+		(nearest as TownNPC).interact()
 
 
 # ============================================================
@@ -957,10 +1052,34 @@ func _build() -> void:
 	equipment.set_inventory(inventory)
 	add_child(equipment)
 
+	# Accessories pack: accessory / wing / vanity / dye slots (PlayerAccessories),
+	# movement abilities (PlayerFlight), worn wing sprite (WingVisual), status
+	# overlay (PlayerStatusOverlay), ore glint (OreSense), and the UIRouter that
+	# owns Escape / inventory / pause.
+	accessories = PlayerAccessories.new()
+	accessories.name = "PlayerAccessories"
+	add_child(accessories)
+	flight = PlayerFlight.new()
+	flight.name = "PlayerFlight"
+	add_child(flight)
+	var wing_v: WingVisual = WingVisual.new()
+	wing_v.name = "WingVisual"
+	add_child(wing_v)
+	var status: PlayerStatusOverlay = PlayerStatusOverlay.new()
+	add_child(status)
+	var ore: OreSense = OreSense.new()
+	ore.top_level = true
+	add_child(ore)
+
 	# Mounts pack: the mount state machine. It adds MountVisual/MountFx itself.
 	mount = MountController.new()
 	mount.name = MountController.NODE_NAME
 	add_child(mount)
+
+	# Rails pack: the minecart (hidden until boarded).
+	minecart = MinecartRider.new()
+	add_child(minecart)
+	minecart.set_world(world)
 
 	camera = Camera2D.new()
 	# Built-in position_smoothing is deliberately OFF. It is a single scalar
@@ -974,6 +1093,14 @@ func _build() -> void:
 	camera.zoom = Vector2.ONE * ZOOM_DEFAULT
 	add_child(camera)
 	camera.make_current()
+	# Hard world boundaries for the camera
+	var cl: float = float(world.min_x) * float(Constants.TILE_W) if world != null else 0.0
+	var cr: float = float(world.max_x) * float(Constants.TILE_W) if world != null else 9000.0 * 16.0
+	var ct: float = -(float(world.depth) * float(Constants.TILE_H)) if world != null else -4000.0 * 16.0
+	camera.limit_left = cl
+	camera.limit_right = cr
+	camera.limit_top = ct
+	camera.limit_bottom = 0.0
 
 
 func _make_shadow_texture(w: int, h: int) -> Texture2D:

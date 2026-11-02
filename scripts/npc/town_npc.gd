@@ -1,10 +1,12 @@
 class_name TownNPC
-extends Node2D
+extends CharacterBody2D
 
 ## TownNPC — a townsfolk that walks on CharacterRig, wanders, goes home at night, and talks.
 
 const CHARACTER_RIG_SCENE := "res://scripts/entities/character_rig.gd"
 const SPEECH_BUBBLE_SCENE := "res://scripts/bosses/speech_bubble.gd"
+const GRAVITY := 900.0
+const INTERACT_RANGE := 120.0
 
 var npc_id: String = ""
 var def: Dictionary = {}
@@ -16,7 +18,9 @@ var state_timer: float = 0.0
 var home_pos: Vector2 = Vector2.ZERO
 var wander_target: Vector2 = Vector2.ZERO
 var speed: float = 40.0
-var velocity: Vector2 = Vector2.ZERO
+var current_health: float = 250.0
+var _on_floor: bool = false
+var _interact_prompt: Label = null
 
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _last_speech: float = 0.0
@@ -45,6 +49,15 @@ func _ready() -> void:
 
 	_enter_state("idle")
 
+	# Proximity interact prompt (shown when the player is near)
+	_interact_prompt = Label.new()
+	_interact_prompt.name = "InteractPrompt"
+	_interact_prompt.text = "Press F to talk"
+	_interact_prompt.visible = false
+	_interact_prompt.add_theme_color_override("font_color", Color(1, 1, 1))
+	_interact_prompt.add_theme_font_size_override("font_size", 14)
+	add_child(_interact_prompt)
+
 func _process(delta: float) -> void:
 	var p: Node2D = null
 	if Bosses != null:
@@ -69,7 +82,12 @@ func _process(delta: float) -> void:
 	elif not is_night and state == "home":
 		_enter_state("idle")
 
-	# State machine
+	# Apply gravity when not on floor
+	if not is_on_floor():
+		velocity.y += GRAVITY * delta
+	_on_floor = is_on_floor()
+
+	# State machine sets velocity
 	match state:
 		"idle":
 			if state_timer <= 0.0:
@@ -88,12 +106,40 @@ func _process(delta: float) -> void:
 		"homeless":
 			_walk_toward(Vector2.ZERO, delta)
 
+	# Move and slide (physics)
+	move_and_slide()
+	# Hard world boundaries for NPCs
+	var w: WorldData = null
+	if Combat != null:
+		w = Combat.world
+	var ww: float = float(w.width * Constants.TILE_W) if w != null else 9000.0
+	var wh: float = float(Constants.WORLD_DEPTH * Constants.TILE_H) if w != null else 4000.0
+	if global_position.x < 16.0:
+		global_position.x = 16.0
+		velocity.x = 0.0
+	elif global_position.x > ww - 16.0:
+		global_position.x = ww - 16.0
+		velocity.x = 0.0
+	if global_position.y < 16.0:
+		global_position.y = 16.0
+		velocity.y = 0.0
+	elif global_position.y > wh - 16.0:
+		global_position.y = wh - 16.0
+		velocity.y = 0.0
+
 	# Face movement direction
 	if rig != null and velocity.x != 0.0:
 		rig.set_facing(velocity.x > 0.0)
 
-	# Ambient speech bubbles
+	# Proximity interact prompt
 	var dist_to_player: float = global_position.distance_to(p.global_position)
+	if dist_to_player < INTERACT_RANGE:
+		_interact_prompt.visible = true
+		_interact_prompt.position = global_position + Vector2(0.0, -40.0)
+	else:
+		_interact_prompt.visible = false
+
+	# Ambient speech bubbles
 	if dist_to_player < 120.0 and Time.get_ticks_msec() / 1000.0 - _last_speech > 25.0:
 		if _rng.randf() < 0.02:
 			_say_ambient()
@@ -127,19 +173,6 @@ func _walk_toward(target: Vector2, delta: float) -> void:
 		return
 	var dir: Vector2 = to_target.normalized()
 	velocity = dir * speed
-	var step: Vector2 = velocity * delta
-	# Simple collision: try X then Y. Check body height (8px above feet) so
-	# standing on solid ground doesn't block horizontal movement.
-	var body_offset: Vector2 = Vector2(0.0, -8.0)
-	var new_pos: Vector2 = global_position + Vector2(step.x, 0.0)
-	if not _is_solid_at(new_pos + body_offset):
-		global_position = new_pos
-	else:
-		new_pos = global_position + Vector2(0.0, step.y)
-		if not _is_solid_at(new_pos + body_offset):
-			global_position = new_pos
-		else:
-			velocity = Vector2.ZERO
 
 func _is_solid_at(pos: Vector2) -> bool:
 	var cell: Vector2i = Constants.screen_to_tile(pos)
@@ -201,3 +234,16 @@ func _load_dialogue() -> Dictionary:
 func interact() -> void:
 	if Town != null:
 		Town.call("open_talk", npc_id)
+
+func take_damage(amount: float, source: Node2D) -> void:
+	# Ignore damage from the player (friendly fire)
+	if source != null and (source.name == "Player" or source.is_in_group("player_attack")):
+		return
+	current_health -= amount
+	if current_health <= 0.0:
+		die()
+
+func die() -> void:
+	queue_free()
+	if Town != null:
+		Town.call("npc_died", npc_id)

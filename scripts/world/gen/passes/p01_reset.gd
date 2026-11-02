@@ -38,3 +38,7 @@ func run(grid: WorldGrid) -> void:
 	grid.rooms.clear()
 	grid.props.clear()
 	grid.chests.clear()
+	grid.chest_tags.clear()
+	grid.chest_loot.clear()				# rails pack
+	grid.rail_cells = PackedInt32Array()	# rails pack
+	grid.structures.clear()

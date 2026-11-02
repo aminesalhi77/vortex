@@ -3119,6 +3119,235 @@
       ],
       "station": "sigil_forge",
       "unlocked_by_default": false
+    },
+    {
+      "id": "minecart_track",
+      "output": {
+        "item_id": "minecart_track",
+        "count": 20
+      },
+      "inputs": [
+        {
+          "item_id": "iron_bar",
+          "count": 1
+        },
+        {
+          "item_id": "planks",
+          "count": 1
+        }
+      ],
+      "station": "anvil",
+      "unlocked_by_default": false
+    },
+    {
+      "id": "booster_track",
+      "output": {
+        "item_id": "booster_track",
+        "count": 3
+      },
+      "inputs": [
+        {
+          "item_id": "minecart_track",
+          "count": 3
+        },
+        {
+          "item_id": "gold_bar",
+          "count": 1
+        },
+        {
+          "item_id": "gel",
+          "count": 2
+        }
+      ],
+      "station": "anvil",
+      "unlocked_by_default": false
+    },
+    {
+      "id": "brake_track",
+      "output": {
+        "item_id": "brake_track",
+        "count": 3
+      },
+      "inputs": [
+        {
+          "item_id": "minecart_track",
+          "count": 3
+        },
+        {
+          "item_id": "iron_bar",
+          "count": 1
+        }
+      ],
+      "station": "anvil",
+      "unlocked_by_default": false
+    },
+    {
+      "id": "track_bumper",
+      "output": {
+        "item_id": "track_bumper",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item_id": "minecart_track",
+          "count": 1
+        },
+        {
+          "item_id": "planks",
+          "count": 4
+        }
+      ],
+      "station": "workbench",
+      "unlocked_by_default": false
+    },
+    {
+      "id": "timber_minecart",
+      "output": {
+        "item_id": "timber_minecart",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item_id": "planks",
+          "count": 24
+        },
+        {
+          "item_id": "copper_bar",
+          "count": 4
+        }
+      ],
+      "station": "workbench",
+      "unlocked_by_default": false
+    },
+    {
+      "id": "iron_minecart",
+      "output": {
+        "item_id": "iron_minecart",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item_id": "iron_bar",
+          "count": 12
+        },
+        {
+          "item_id": "planks",
+          "count": 6
+        }
+      ],
+      "station": "anvil",
+      "unlocked_by_default": false
+    },
+    {
+      "id": "steam_minecart",
+      "output": {
+        "item_id": "steam_minecart",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item_id": "iron_bar",
+          "count": 10
+        },
+        {
+          "item_id": "saw_gear",
+          "count": 4
+        },
+        {
+          "item_id": "boiler_heart",
+          "count": 1
+        }
+      ],
+      "station": "anvil",
+      "unlocked_by_default": false
+    },
+    {
+      "id": "prospector_minecart",
+      "output": {
+        "item_id": "prospector_minecart",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item_id": "gold_bar",
+          "count": 10
+        },
+        {
+          "item_id": "mythril_bar",
+          "count": 4
+        },
+        {
+          "item_id": "glowing_quartz",
+          "count": 3
+        }
+      ],
+      "station": "anvil",
+      "unlocked_by_default": false
+    },
+    {
+      "id": "sporeroot_minecart",
+      "output": {
+        "item_id": "sporeroot_minecart",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item_id": "sporesteel_bar",
+          "count": 12
+        },
+        {
+          "item_id": "adamantite_bar",
+          "count": 4
+        },
+        {
+          "item_id": "spore_pod",
+          "count": 4
+        }
+      ],
+      "station": "anvil",
+      "unlocked_by_default": false
+    },
+    {
+      "id": "cinder_minecart",
+      "output": {
+        "item_id": "cinder_minecart",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item_id": "emberite_bar",
+          "count": 12
+        },
+        {
+          "item_id": "obsidian_bar",
+          "count": 6
+        },
+        {
+          "item_id": "ember_core",
+          "count": 2
+        }
+      ],
+      "station": "emberite_anvil",
+      "unlocked_by_default": false
+    },
+    {
+      "id": "vortex_minecart",
+      "output": {
+        "item_id": "vortex_minecart",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item_id": "vortexium_bar",
+          "count": 12
+        },
+        {
+          "item_id": "aether_bar",
+          "count": 6
+        }
+      ],
+      "station": "emberite_anvil",
+      "unlocked_by_default": false
     }
   ]
 }

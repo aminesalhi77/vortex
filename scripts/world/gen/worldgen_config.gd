@@ -9,7 +9,7 @@ extends RefCounted
 
 # Bump whenever any pass's output changes on purpose. It is part of a world's
 # identity (seed + size + GEN_VERSION), so cached worlds regenerate.
-const GEN_VERSION := 12
+const GEN_VERSION := 14		# rails pack: +1 (world railways)
 
 # --- Frame ---
 const HEIGHT := 4000
@@ -321,3 +321,60 @@ const ORE_PLACE_ATTEMPTS := 12		# tries per planned cluster before it is dropped
 const ORE_COUNT_TOLERANCE := 0.40	# OR03: placed tiles within +-40% of target
 const ORE_PASS_BUDGET_MS := 1600	# OR29: all four passes together on a Small world
 const OCEAN_EDGE_COLUMNS := 350		# D14b-9: salt spawns within this of a world edge
+
+
+# --- World railways (rails pack) ---
+# Every count is keyed by world size; every length and spacing is in columns or
+# tiles, so a wider world gets more of each automatically. Depth is fixed
+# (HEIGHT is the same for every size), so depth numbers are plain tiles.
+const RAILWAYS_GEN_VERSION := 14	# first GEN_VERSION that carves world railways
+const RAIL_BAND_COUNT := {
+	"test": 1, "small": 3, "medium": 4, "large": 5, "massive": 7,
+}
+# Inclines per pair of depth-adjacent bands (rusted connector lines).
+const RAIL_INCLINES_PER_PAIR := {
+	"test": 0, "small": 1, "medium": 1, "large": 2, "massive": 2,
+}
+# Mine portals: surface entrances that ride down into the shallowest band.
+const RAIL_PORTAL_COUNT := {
+	"test": 1, "small": 2, "medium": 2, "large": 3, "massive": 4,
+}
+# Band slots in priority order: [centre depth below SEA_LEVEL, layer]. A world
+# with N bands takes the first N, so a small world keeps the iconic shallow
+# line and a massive one reaches the Ash. The Mouth never gets a railway.
+const RAIL_BAND_SLOTS: Array = [
+	[210, LAYER_STONEBEDS],
+	[880, LAYER_CRYSTAL],
+	[470, LAYER_STONEBEDS],
+	[1760, LAYER_FUNGAL],
+	[2720, LAYER_ASH],
+	[1220, LAYER_CRYSTAL],
+	[2080, LAYER_FUNGAL],
+]
+const RAIL_BAND_JITTER := 24			# +- tiles on a slot's centre depth, per world
+const RAIL_BAND_SPAN := Vector2(0.55, 0.85)	# share of the world width one band covers
+const RAIL_EDGE_MARGIN := 160			# no rail this close to a world edge
+const RAIL_DRIFT := 18.0				# how far a band wanders up and down, tiles
+const RAIL_DRIFT_PERIOD := 640.0		# wavelength of that wander, columns
+const RAIL_STEP_GAP := 6				# a main line climbs/dips at most 1 tile per this many columns
+const RAIL_CLEARANCE := 5				# air rows from the rail cell up (rider is 3.4 tiles)
+const RAIL_INCLINE_RUN := 2				# connector grade: 1 tile per this many columns
+const RAIL_INCLINE_BOOST_SPACING := 24	# an uphill booster every N cells of a connector
+const RAIL_STATION_SPACING := 720		# columns between stations along a band
+const RAIL_STATION_HALF_W := 10
+const RAIL_STATION_ROOF := 7
+const RAIL_STATION_BRAKES := 4			# brake cells each side of a station's centre (9 stop a 830 px/s cart)
+const RAIL_SUPPORT_SPACING := 14		# plank roof beam every N tunnel columns
+const RAIL_PILLAR_SPACING := 6			# trestle pillar under a bridge deck every N columns
+const RAIL_PILLAR_MAX := 48				# deepest a pillar reaches before it gives up
+const RAIL_PORTAL_PLATFORM := 8			# flat surface run before a portal dives
+const RAIL_SPAWN_GUARD := 300			# no portal or station this close to x = 0
+const RAIL_WELL_GUARD := 40				# columns kept clear around a Well of Vael
+const RAIL_BOSS_MARGIN := 40			# columns either side of an arena a band dives under it
+const RAIL_BOSS_DIVE := 8				# rows of rock kept between a dive and the arena floor
+const RAIL_PLAN_ATTEMPTS := 48			# tries for a portal / incline position
+# Station chest loot: [item id, min count, max count]; the cart rolls separately.
+const RAIL_STATION_LOOT: Array = [
+	["minecart_track", 20, 40], ["torch", 3, 6], ["iron_bar", 1, 3],
+]
+const RAIL_STATION_CART_CHANCE := 0.35	# a band station also holds a Rusty Minecart

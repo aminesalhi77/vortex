@@ -15,6 +15,10 @@ const WEAPONS_PATH := "res://data/weapons_catalog.json"
 const ARMOR_PATH := "res://data/armor_catalog.json"
 # Task 14: boss summon items, keys, boss weapons/armor/accessories/pets/mounts, materials.
 const BOSS_ITEMS_PATH := "res://data/boss_items.json"
+# Accessories pack: 275 accessories, 45 wings, 16 dyes and the Tinkerer's Workshop.
+# Loaded last; for the 38 accessory ids that already existed it owns desc and
+# tier (their effects are defined by data/accessories.json now).
+const ACCESSORY_ITEMS_PATH := "res://data/items_catalog_accessories.json"
 const ICON_DIR := "res://assets/items/"
 const ICON_SIZE := 32
 
@@ -110,6 +114,23 @@ const TILE_ITEMS := {
 	Constants.T_AETHER_SOIL: "aether_soil", Constants.T_SKYSTONE: "skystone",
 	Constants.T_SKYSTONE_BRICK: "skystone_brick", Constants.T_STARBRASS_PLATE: "starbrass_plate",
 	Constants.T_SUNGLASS: "sunglass", Constants.T_RAIN_CLOUD: "rain_cloud",
+	# Structures pack: aged ruin masonry gives back plain stone brick.
+	Constants.T_MOSSY_BRICK: "stone_brick", Constants.T_CRACKED_BRICK: "stone_brick",
+	# Minecart rails (rails pack). T_RAIL comes first, so placing a Minecart
+	# Track places the flat rail (tile_for_item keeps the FIRST tile per item)
+	# and main.gd re-shapes it; every shape and the rusted world track drop the
+	# same item back. Booster east is the booster's placement tile; main.gd
+	# turns it west when the player faces west.
+	Constants.T_RAIL: "minecart_track",
+	Constants.T_RAIL_RAMP_E: "minecart_track",
+	Constants.T_RAIL_RAMP_W: "minecart_track",
+	Constants.T_RAIL_RUSTED: "minecart_track",
+	Constants.T_RAIL_RUSTED_RAMP_E: "minecart_track",
+	Constants.T_RAIL_RUSTED_RAMP_W: "minecart_track",
+	Constants.T_RAIL_BOOST_E: "booster_track",
+	Constants.T_RAIL_BOOST_W: "booster_track",
+	Constants.T_RAIL_BRAKE: "brake_track",
+	Constants.T_RAIL_BUMPER: "track_bumper",
 	# T_LAVA is deliberately absent: it is unbreakable, so digging never
 	# succeeds and no drop is ever requested. The item def exists for later use.
 }
@@ -203,8 +224,27 @@ static func get_item(id: String) -> ItemDef:
 	_ensure_loaded()
 	var found: Variant = _items.get(id, null)
 	if found == null:
+		# Accessories pack: fall back to AccessoryCatalog for accessory/wing/dye ids.
+		var acc: Dictionary = AccessoryCatalog.get_accessory(id)
+		if acc != null:
+			return _item_def_from_accessory(acc)
 		return null
 	var def: ItemDef = found
+	return def
+
+
+# Accessories pack: build an ItemDef from an AccessoryCatalog accessory record.
+static func _item_def_from_accessory(acc: Dictionary) -> ItemDef:
+	var def := ItemDef.new()
+	def.id = str(acc.get("id", ""))
+	def.item_name = str(acc.get("name", def.id))
+	def.desc = str(acc.get("desc", ""))
+	def.tier = int(acc.get("tier", 0))
+	def.category = str(acc.get("category", "accessory"))
+	def.slot = str(acc.get("slot", ""))
+	def.stack_size = 1
+	def.icon_path = str(acc.get("icon", ""))
+	def.raw = acc
 	return def
 
 
@@ -351,3 +391,44 @@ static func _fallback_icon(fill: Color) -> Texture2D:
 			var edge: bool = x == 6 or y == 6 or x == 25 or y == 25
 			img.set_pixel(x, y, outline if edge else fill)
 	return ImageTexture.create_from_image(img)
+
+
+# ---------------------------------------------------------------------------
+# HD armor base-string resolution
+# ---------------------------------------------------------------------------
+# The HD armor pack stores one full-frame sprite per piece:
+#   armor_hd/<base>_helm/_helmet/_hood/_cowl.png      (head)
+#   armor_hd/<base>_chestplate/_plate/_robe.png      (body/torso)
+#   armor_hd/<base>_leggings/_greaves/_breeches.png  (legs)
+#   armor_hd/<base>_boots/_treads/_slippers/_sandals.png (feet)
+#   armor_hd/<base>_<chest_suffix>_arm_back.png
+#   armor_hd/<base>_<chest_suffix>_arm_front.png
+#
+# Armor item ids end with the piece suffix (e.g. "iron_chestplate",
+# "abyssal_robe", "ash_walkers_cloak_jerkin"), so stripping the known suffix
+# yields the base string used to locate the HD textures.
+
+const HD_HEAD_SUFFIXES := ["_helm", "_helmet", "_hood", "_cowl"]
+const HD_BODY_SUFFIXES := ["_chestplate", "_plate", "_robe", "_jerkin", "_vestment", "_coat", "_shell"]
+const HD_LEGS_SUFFIXES := ["_leggings", "_greaves", "_breeches"]
+const HD_FEET_SUFFIXES := ["_boots", "_treads", "_slippers", "_sandals"]
+
+
+# Strip the slot's piece suffix from `item_id` to recover the HD armor base
+# string (e.g. "iron_chestplate" + "body" -> "iron"). Returns "" when the id
+# does not end in any known suffix for that slot, meaning no HD art exists.
+static func armor_hd_base(item_id: String, slot: String) -> String:
+	var suffixes: Array[String]
+	match slot:
+		"head": suffixes = HD_HEAD_SUFFIXES
+		"body": suffixes = HD_BODY_SUFFIXES
+		"legs": suffixes = HD_LEGS_SUFFIXES
+		"feet": suffixes = HD_FEET_SUFFIXES
+		_: return ""
+	for suf: String in suffixes:
+		if item_id.ends_with(suf):
+			var base: String = item_id.substr(0, item_id.length() - suf.length())
+			if not base.is_empty():
+				return base
+			break
+	return ""

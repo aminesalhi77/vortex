@@ -15,6 +15,7 @@ var pylons: Array = []                # {id, tile: Vector3i, biome}
 var lore_seen: Array = []             # lore lines the player has read
 var trader_visited_days: Array = []   # days the trader has visited
 var trader_ledger: bool = false       # if counterfeit coin was revealed
+var dead_npcs: Dictionary = {}        # npc_id -> seconds until respawn
 
 const SAVE_KEY := "town"
 
@@ -217,4 +218,25 @@ func open_talk(id: String) -> void:
 
 func open_shop(id: String) -> void:
 	open_shop_requested.emit(id)
+
+# --- NPC death / respawn -----------------------------------------------------
+func npc_died(npc_id: String) -> void:
+	dead_npcs[npc_id] = 300.0  # 5 minutes in seconds
+
+func _process(delta: float) -> void:
+	if dead_npcs.is_empty():
+		return
+	var to_respawn: Array = []
+	for npc_id in dead_npcs.keys():
+		dead_npcs[npc_id] -= delta
+		if dead_npcs[npc_id] <= 0.0:
+			to_respawn.append(npc_id)
+	for npc_id in to_respawn:
+		respawn_npc(npc_id)
+		dead_npcs.erase(npc_id)
+
+func respawn_npc(npc_id: String) -> void:
+	var scene: Node = get_tree().current_scene
+	if scene != null and scene.has_method("spawn_npc_by_id"):
+		scene.call("spawn_npc_by_id", npc_id, Vector2.ZERO)
 

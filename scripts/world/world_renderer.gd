@@ -180,6 +180,7 @@ var _light_last_w: int = 0
 var _light_last_h: int = 0
 # Set when a tile changed: the map has to be recomputed, not just re-uploaded.
 var _light_dirty: bool = true
+var _redraw_t: float = 0.0	# throttle queue_redraw() to 20 Hz
 
 # --- Amortized light sweep (task 44c) ---
 # A full rebuild is spread across LIGHT_CHUNKS frames instead of blocking one
@@ -217,6 +218,9 @@ enum LightPhase { IDLE, SCAN, SEED, FORWARD, BACKWARD, FORWARD2, BACKWARD2 }
 
 var _light_phase: int = LightPhase.IDLE
 var _light_step: int = 0			# strips of the current phase already done
+# Cache for _light_rect(): recompute only when the camera's tile rect changes.
+var _light_rect_last_cam: Vector2 = Vector2(-1e9, -1e9)
+var _light_rect_last: Rect2i = Rect2i()
 # The in-flight rebuild builds here; _light_buf keeps the last COMPLETE map.
 var _light_work: PackedFloat32Array = PackedFloat32Array()
 # The rect the in-flight rebuild is for. _light_region stays the rect the
@@ -346,8 +350,8 @@ void fragment() {
 		discard;
 	}
 	vec2 tile = vec2(floor(world_pos.x / %d.0), ceil(-world_pos.y / %d.0));
-	// Player light: bright at the centre, fades to zero at the radius.
-	float t = clamp(1.0 - distance(tile, light_pos) / light_radius, 0.0, 1.0);
+	// Player light: bright at the centre, fades smoothly to zero at the radius.
+	float t = smoothstep(0.0, 1.0, 1.0 - distance(tile, light_pos) / light_radius);
 	float mul = light_min + (1.0 - light_min) * t * t;
 	// Propagated grid light: sky, torches, lava, glow mushrooms.
 	vec2 uv = (tile - light_origin + vec2(0.5)) / light_size;
@@ -360,7 +364,10 @@ void fragment() {
 			lamp = max(lamp, dyn_c[i].rgb * f * L.w);
 		}
 	}
-	vec3 light = max(vec3(mul), lamp);
+	vec3 calculated_light = max(vec3(mul), lamp);
+	// Ambient floor so caves are never pitch black.
+	vec3 ambient = vec3(0.02, 0.02, 0.05);
+	vec3 light = max(ambient, calculated_light);
 	COLOR = vec4(COLOR.rgb * light, COLOR.a);
 }
 """
@@ -451,9 +458,13 @@ func _process(_delta: float) -> void:
 	_stream_blocks()
 	_update_light()
 	_update_uniforms()
-	# Repainting is cheap now — one draw call per visible block — so it happens
-	# every frame, which keeps the view band in step with the camera too.
-	queue_redraw()
+	# Repainting is cheap now — one draw call per visible block — but throttle
+	# it to 20 Hz so it doesn't burn the GPU every frame (helps Vulkan/GL
+	# stability on older cards).
+	_redraw_t += _delta
+	if _redraw_t >= 0.05:
+		_redraw_t = 0.0
+		queue_redraw()
 
 
 # The player's light and the view band are uniforms, so following the player
@@ -481,6 +492,9 @@ func _update_uniforms() -> void:
 const MAX_DYN_LIGHTS := 8
 const DYN_TTL := 0.3
 var _dyn: Dictionary = {}
+# Reused each frame so _push_dynamic_lights() does not allocate on the hot path.
+var _dyn_a: PackedVector4Array = PackedVector4Array()
+var _dyn_c: PackedVector4Array = PackedVector4Array()
 
 
 func set_dynamic_light(key: String, tile_pos: Vector2, color: Color, radius: float, strength: float) -> void:
@@ -496,10 +510,10 @@ func dynamic_light_count() -> int:
 
 
 func _push_dynamic_lights() -> void:
-	var a := PackedVector4Array()
-	var c := PackedVector4Array()
-	a.resize(MAX_DYN_LIGHTS)
-	c.resize(MAX_DYN_LIGHTS)
+	if _dyn_a.size() != MAX_DYN_LIGHTS:
+		_dyn_a.resize(MAX_DYN_LIGHTS)
+	if _dyn_c.size() != MAX_DYN_LIGHTS:
+		_dyn_c.resize(MAX_DYN_LIGHTS)
 	var dt: float = get_process_delta_time()
 	var i: int = 0
 	for key: Variant in _dyn.keys():
@@ -509,12 +523,12 @@ func _push_dynamic_lights() -> void:
 			_dyn.erase(key)
 			continue
 		if i < MAX_DYN_LIGHTS:
-			a[i] = e[0]
+			_dyn_a[i] = e[0]
 			var col: Color = e[1]
-			c[i] = Vector4(col.r, col.g, col.b, 1.0)
+			_dyn_c[i] = Vector4(col.r, col.g, col.b, 1.0)
 			i += 1
-	_material.set_shader_parameter("dyn_a", a)
-	_material.set_shader_parameter("dyn_c", c)
+	_material.set_shader_parameter("dyn_a", _dyn_a)
+	_material.set_shader_parameter("dyn_c", _dyn_c)
 
 
 
@@ -870,9 +884,14 @@ func _stream_blocks() -> void:
 	var t0: int = Time.get_ticks_usec()
 	var built: int = 0
 	var screen: Rect2i = _block_range(_screen_tiles(), 0)
-	# On screen: build now, whatever it costs, so the player never sees a hole.
+	# On screen: build now, but within a per-frame budget so a burst of new
+	# blocks scrolling into view doesn't freeze the frame. Remaining blocks
+	# finish next frame; the player might see a one-frame hole but never a hitch.
+	var deadline: int = t0 + int(PREBUILD_BUDGET_MS * 1000.0)
 	for bz in range(screen.position.y, screen.end.y):
 		for bx in range(screen.position.x, screen.end.x):
+			if Time.get_ticks_usec() >= deadline:
+				break
 			var key := Vector2i(bx, bz)
 			if not _blocks.has(key):
 				_fill_block_tiles(key)
@@ -886,9 +905,10 @@ func _stream_blocks() -> void:
 				# backdrop vanished for good.
 				_wall_blocks[key] = _build_wall_block(key)
 				built += 1
+		if Time.get_ticks_usec() >= deadline:
+			break
 	# Just off screen: fill the tile buffers a row at a time within a time
 	# budget, then build, so a block is ready before it scrolls into view.
-	var deadline: int = t0 + int(PREBUILD_BUDGET_MS * 1000.0)
 	var around: Rect2i = screen.grow(PREBUILD_MARGIN)
 	for bz2 in range(around.position.y, around.end.y):
 		for bx2 in range(around.position.x, around.end.x):
@@ -924,7 +944,12 @@ func _fill_block_tiles(key: Vector2i) -> void:
 		if wz < 0 or wz >= world.depth:
 			continue
 		for dx in TILE_STRIDE:
-			buf[dz * TILE_STRIDE + dx] = world.get_tile(x0 + dx, 0, wz)
+			var t: int = world.get_tile(x0 + dx, 0, wz)
+			# Rails pack: a rail is drawn by RailLayer, never by the terrain mesh,
+			# so the mesh, the smooth-block memo and the light scan all see air.
+			if t >= Constants.RAIL_FIRST and t <= Constants.RAIL_LAST:
+				t = Constants.T_AIR
+			buf[dz * TILE_STRIDE + dx] = t
 	_tile_blocks[key] = buf
 
 
@@ -951,7 +976,10 @@ func _warm_block(key: Vector2i, deadline: int) -> bool:
 		var wz: int = z0 + row
 		if wz >= 0 and wz < world.depth:
 			for dx in TILE_STRIDE:
-				buf[row * TILE_STRIDE + dx] = world.get_tile(x0 + dx, 0, wz)
+				var t: int = world.get_tile(x0 + dx, 0, wz)
+				if t >= Constants.RAIL_FIRST and t <= Constants.RAIL_LAST:
+					t = Constants.T_AIR
+				buf[row * TILE_STRIDE + dx] = t
 		row += 1
 	_warming.erase(key)
 	_warming_buf.erase(key)
@@ -988,23 +1016,51 @@ func _evict_far_blocks(screen: Rect2i) -> void:
 			_wall_blocks.erase(key4)
 
 
-# A tile changed at a known cell: drop the blocks that show it. main.gd calls
-# this from its dig and place handlers, because a cell that is edited twice —
-# dig a hole, drop a block back in it, dig again — overwrites the same key in
-# WorldData's edit overlay, so watching that overlay for new keys cannot see the
-# second and third edit. This is the exact path; the poll below is the net for
-# edits made without it.
+# A tile changed at a known cell: only the block holding the cell is touched.
+# The edited cell is written into the block's tile buffer in place, then that
+# block and its eight neighbours are rebuilt synchronously so neighbours' masks
+# pick up the edited tile. Dictionary assignment is atomic, so _draw() never
+# sees a missing block — the old mesh stays on screen until the new one lands.
+# Only the broken cell disappears; nothing else vanishes from screen.
 func notify_tile_edited(cell: Vector3i) -> void:
 	if cell.y != 0:
 		return
-	_invalidate_around(cell.x, cell.z)
+	var b: Vector2i = _block_of(cell.x, cell.z)
+	_apply_edit_to_buffer(cell)
+	# Rebuild this block and its neighbours synchronously. Neighbours need new
+	# meshes because their autotile masks read the edited tile across the border.
+	_rebuild_around(cell.x, cell.z)
 	_light_dirty = true
+	# Force an immediate redraw so the edit lands on screen on the next frame
+	# instead of waiting up to 50 ms for the throttled _draw() in _process().
+	queue_redraw()
 	# This edit is already accounted for, so _poll_edits() must not raise
 	# _light_dirty a second time for it on the next frame (bug B4, defect 1).
 	# world.edits only ever grows, so advancing the watermark past this one key
 	# is safe; an edit that overwrote an existing key leaves the size unchanged
 	# and the clamp below handles it.
 	_edits_seen = mini(world.edits.size(), _edits_seen + 1)
+
+
+# Writes the current tile for `cell` into its block's tile buffer in place.
+# No full regeneration, no new array allocation. No-op when the block isn't
+# cached yet — it will build fresh from world data (which already reflects the
+# edit) when it scrolls into view.
+func _apply_edit_to_buffer(cell: Vector3i) -> void:
+	var b: Vector2i = _block_of(cell.x, cell.z)
+	if not _tile_blocks.has(b):
+		return
+	var buf: PackedInt32Array = _tile_blocks[b]
+	var dx: int = cell.x - (b.x * BLOCK - RING)
+	var dz: int = cell.z - (b.y * BLOCK - RING)
+	if dx >= 0 and dx < TILE_STRIDE and dz >= 0 and dz < TILE_STRIDE:
+		buf[dz * TILE_STRIDE + dx] = world.get_tile(cell.x, 0, cell.z)
+		# Rails pack: a rail is drawn by RailLayer, never by the terrain mesh,
+		# so the mesh, the smooth-block memo and the light scan all see air.
+		var t: int = world.get_tile(cell.x, 0, cell.z)
+		if t >= Constants.RAIL_FIRST and t <= Constants.RAIL_LAST:
+			t = Constants.T_AIR
+		buf[dz * TILE_STRIDE + dx] = t
 
 
 # WorldData keeps every player edit in one dictionary and only ever adds to it,
@@ -1024,7 +1080,7 @@ func _poll_edits() -> void:
 		_warming.clear()
 		_warming_buf.clear()
 		# A block mesh and its wall mesh are always dropped together
-		# elsewhere (_invalidate_around, _evict_far_blocks, redraw_all);
+		# elsewhere (_rebuild_block, _evict_far_blocks, redraw_all);
 		# leaving the wall half of the cache behind here was the one
 		# exception.
 		_wall_blocks.clear()
@@ -1033,7 +1089,10 @@ func _poll_edits() -> void:
 	var found: int = 0
 	while i < n:
 		var key: Vector3i = keys[i]
-		_invalidate_around(key.x, key.z)
+		# Refresh the block's tile buffer before rebuilding so neighbours'
+		# masks read the current tile data, not a stale buffer.
+		_apply_edit_to_buffer(key)
+		_rebuild_around(key.x, key.z)
 		i += 1
 		found += 1
 	_edits_seen = n
@@ -1056,26 +1115,41 @@ func _poll_wall_edits() -> void:
 	var i: int = mini(_wall_edits_seen, keys.size())
 	while i < n:
 		var key: Vector3i = keys[i]
-		_invalidate_around(key.x, key.z)
+		_rebuild_around(key.x, key.z)
 		i += 1
 	_wall_edits_seen = n
 	_light_dirty = true
 
 
-# A tile changed: drop the block holding it plus the eight around it, whose
-# autotile masks read across the border. They rebuild on the next frame. One wall
-# mesh and one block mesh are dropped together, which is correct and costs
-# nothing extra.
-func _invalidate_around(x: int, z: int) -> void:
+# Rebuild one cached block's mesh and wall mesh atomically. Dictionary
+# assignment replaces the reference in one step, so _draw() never observes a
+# missing block — the old mesh stays until the new one is assigned. Skips
+# blocks that were never cached (off-screen): they build fresh from world data
+# when they scroll into view.
+func _rebuild_block(key: Vector2i) -> void:
+	# Drop any in-flight warming so a partially-filled buffer can't hold stale
+	# data for the edited cell; warming restarts from world data (which already
+	# reflects the edit) when the block next comes into range.
+	_warming.erase(key)
+	_warming_buf.erase(key)
+	# Only rebuild blocks that are already cached; off-screen blocks build
+	# fresh from world data when they scroll into view.
+	if not _blocks.has(key) and not _tile_blocks.has(key):
+		return
+	# Dictionary assignment is atomic, so _draw() never observes a missing
+	# block — the old mesh stays until the new one is assigned.
+	_blocks[key] = _build_block(key)
+	_wall_blocks[key] = _build_wall_block(key)
+
+
+# Rebuild the block holding (x, z) plus its eight neighbours synchronously.
+# Neighbours need new meshes because their autotile masks read the edited tile
+# across the block border. Only cached blocks are touched.
+func _rebuild_around(x: int, z: int) -> void:
 	var b: Vector2i = _block_of(x, z)
 	for dz in range(-1, 2):
 		for dx in range(-1, 2):
-			var key := Vector2i(b.x + dx, b.y + dz)
-			_blocks.erase(key)
-			_tile_blocks.erase(key)
-			_warming.erase(key)
-			_warming_buf.erase(key)
-			_wall_blocks.erase(key)
+			_rebuild_block(Vector2i(b.x + dx, b.y + dz))
 
 
 # ============================================================
@@ -1087,29 +1161,31 @@ func _invalidate_around(x: int, z: int) -> void:
 # Deliberately NOT _screen_tiles() (the cull band, ~120 tiles tall):
 # tiles outside the viewport are discarded by the shader anyway.
 func _light_rect() -> Rect2i:
-	# Light only needs to cover what the camera shows. _screen_tiles()
-	# returns the CULL BAND (120 tiles tall) which is much larger than
-	# the visible viewport (~35 tiles at zoom 1.3). Compute the visible
-	# rect from the camera directly.
-	var x0: int = -32
-	var x1: int = 32
-	var z0: int = 0
-	var z1: int = 64
 	var cam := _camera()
 	if cam != null:
+		var cpos: Vector2 = cam.get_screen_center_position()
+		var tile_cx: int = int(floor(cpos.x / 16.0))
+		var tile_cz: int = int(floor(-cpos.y / 16.0))
+		var last_cx: int = int(floor(_light_rect_last_cam.x / 16.0))
+		var last_cz: int = int(floor(-_light_rect_last_cam.y / 16.0))
+		if tile_cx == last_cx and tile_cz == last_cz:
+			return _light_rect_last
+		_light_rect_last_cam = cpos
 		var half: Vector2 = get_viewport_rect().size * 0.5 / cam.zoom
 		var center: Vector2 = cam.get_screen_center_position()
 		var a: Vector2i = Constants.screen_to_tile(center - half)
 		var b: Vector2i = Constants.screen_to_tile(center + half)
-		x0 = mini(a.x, b.x) - LIGHT_MARGIN
-		x1 = maxi(a.x, b.x) + LIGHT_MARGIN
-		z0 = mini(a.y, b.y) - LIGHT_MARGIN
-		z1 = maxi(a.y, b.y) + LIGHT_MARGIN
-	z0 = maxi(z0, 0)
-	z1 = mini(z1, world.depth - 1)
-	if z1 < z0:
-		z1 = z0
-	return Rect2i(x0, z0, x1 - x0 + 1, z1 - z0 + 1)
+		var x0: int = mini(a.x, b.x) - LIGHT_MARGIN
+		var x1: int = maxi(a.x, b.x) + LIGHT_MARGIN
+		var z0: int = mini(a.y, b.y) - LIGHT_MARGIN
+		var z1: int = maxi(a.y, b.y) + LIGHT_MARGIN
+		z0 = maxi(z0, 0)
+		z1 = mini(z1, world.depth - 1)
+		if z1 < z0:
+			z1 = z0
+		_light_rect_last = Rect2i(x0, z0, x1 - x0 + 1, z1 - z0 + 1)
+		return _light_rect_last
+	return _light_rect_last
 
 
 # Drives the amortized sweep (task 44c). A rebuild started by an edit or the
@@ -1317,7 +1393,7 @@ func _push_wall(
 	# generator already guarantees this, so a wall arriving here above that line
 	# means the wall layer was corrupted (a bad save, a future wall-edit feature,
 	# a mis-ordered pass). Drop it rather than paint backdrop into the sky.
-	if z >= world.get_surface_z(x, 0) - WorldGenConfig.WALL_TOP_GAP:
+	if z >= world.get_surface_z(x, 0) - WorldGenConfig.WALL_TOP_GAP and not world.is_structure_cell(x, z):
 		return
 	var variant: int = _variant_for(wall, x, z)
 	var mask: int = _wall_mask_for(x, z, wall)
@@ -1551,7 +1627,7 @@ func _tile_color(x: int, z: int) -> Color:
 #
 # Recomputed for every tile when its block is built rather than cached per tile:
 # the block tile buffer holds a one-tile ring, so the four neighbours are always
-# in the same buffer, and _invalidate_around() drops every block whose ring read
+# in the same buffer, and _rebuild_around() drops every block whose ring read
 # an edited tile — which is what keeps this always current.
 func _mask_for(x: int, z: int, tile: int) -> int:
 	# A torch is a prop: it must never fuse with the wall it stands against, or
@@ -1734,7 +1810,10 @@ func _tile_cached(x: int, z: int) -> int:
 		var dx: int = x - (key.x * BLOCK - RING)
 		var dz: int = z - (key.y * BLOCK - RING)
 		return buf[dz * TILE_STRIDE + dx]
-	return world.get_tile(x, 0, z)
+	var t: int = world.get_tile(x, 0, z)
+	if t >= Constants.RAIL_FIRST and t <= Constants.RAIL_LAST:
+		return Constants.T_AIR
+	return t
 
 
 # Uploads the light map for the shader: one RGB8 texel per tile, nearest
@@ -1875,6 +1954,9 @@ func _draw_furniture_overlay(screen: Rect2i) -> void:
 	for bz in range(tile_z0, tile_z1):
 		for bx in range(tile_x0, tile_x1):
 			var tile: int = _tile_cached(bx, bz)
+			# Air tiles have no furniture; skip before the item lookup.
+			if tile < 0:
+				continue
 			var item_id: String = ItemRegistry.tile_to_item(tile)
 			# door_open (162) isn't in PLACEABLE — map it manually.
 			if item_id.is_empty() and tile == Constants.T_DOOR_OPEN:

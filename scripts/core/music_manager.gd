@@ -51,12 +51,16 @@ func _create_players() -> void:
 func _connect_signals() -> void:
 	var bosses: Node = get_node_or_null("/root/Bosses")
 	if bosses != null:
-		bosses.connect("boss_spawned", _on_boss_spawned)
-		bosses.connect("boss_defeated", _on_boss_defeated)
+		if bosses.has_signal("boss_spawned"):
+			bosses.connect("boss_spawned", _on_boss_spawned)
+		if bosses.has_signal("boss_defeated"):
+			bosses.connect("boss_defeated", _on_boss_defeated)
 	var combat: Node = get_node_or_null("/root/Combat")
 	if combat != null:
-		combat.connect("combat_started", _on_combat_started)
-		combat.connect("combat_ended", _on_combat_ended)
+		if combat.has_signal("combat_started"):
+			combat.connect("combat_started", _on_combat_started)
+		if combat.has_signal("combat_ended"):
+			combat.connect("combat_ended", _on_combat_ended)
 
 
 func _get_stream(path: String) -> AudioStream:

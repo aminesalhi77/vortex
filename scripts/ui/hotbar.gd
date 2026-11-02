@@ -123,7 +123,7 @@ func _build() -> void:
 	add_child(_held_name)
 
 	for i in range(PlayerInventory.HOTBAR_SIZE):
-		var cell := InvCell.new(SLOT_SIZE, UITheme.SLOT_TINT_STORAGE, false)
+		var cell := InvCell.new(SLOT_SIZE, UITheme.SLOT_TINT_HOTBAR, false)
 		cell.kind = InvCell.KIND_HUD
 		cell.index = i
 		cell.position = ORIGIN + Vector2(float(i) * (SLOT_SIZE + GAP), 0.0)

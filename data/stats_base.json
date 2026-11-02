@@ -162,10 +162,16 @@
    "hook": "later"
   },
   "hazard_dps": {
-   "base": 0.0,
-   "unit": "damage per second from the surroundings (Quenched)",
-   "kind": "add",
-   "hook": "15f"
+    "base": 0.0,
+    "unit": "damage per second from the surroundings (Quenched)",
+    "kind": "add",
+    "hook": "15f"
+  },
+  "flight_time": {
+    "base": 1.0,
+    "unit": "x flight duration",
+    "kind": "mult",
+    "hook": "11C"
   }
  },
  "stat_order": [
@@ -193,8 +199,29 @@
   "burn_duration",
   "notice_range",
   "minion_slots",
-  "hazard_dps"
- ],
+  "hazard_dps",
+  "attack_speed",
+  "damage_taken",
+  "block_chance",
+  "dodge_chance",
+  "life_steal",
+  "thorns",
+  "knockback_dealt",
+  "pickup_range",
+  "fall_damage_taken",
+  "breath",
+  "flight_time",
+  "flight_speed",
+  "mana_cost",
+  "debuff_duration",
+  "ore_sense_radius",
+  "fire_damage",
+  "frost_damage",
+  "storm_damage",
+  "void_damage",
+  "spore_damage",
+  "light_damage"
+],
  "clamp": {
   "move_speed": [
    0.25,
@@ -269,8 +296,92 @@
    null
   ],
   "reach": [
-   1,
-   null
+    1,
+    null
+  ],
+  "attack_speed": [
+   0.5,
+   2.0
+  ],
+  "damage_taken": [
+   0.3,
+   2.0
+  ],
+  "block_chance": [
+   0.0,
+   0.5
+  ],
+  "dodge_chance": [
+   0.0,
+   0.4
+  ],
+  "life_steal": [
+   0.0,
+   0.2
+  ],
+  "thorns": [
+   0.0,
+   3.0
+  ],
+  "knockback_dealt": [
+   0.0,
+   3.0
+  ],
+  "pickup_range": [
+   0.5,
+   6.0
+  ],
+  "fall_damage_taken": [
+   0.0,
+   3.0
+  ],
+  "breath": [
+   0.5,
+   10.0
+  ],
+  "flight_time": [
+   0.5,
+   3.0
+  ],
+  "flight_speed": [
+   0.5,
+   2.0
+  ],
+  "mana_cost": [
+   0.3,
+   2.0
+  ],
+  "debuff_duration": [
+   0.2,
+   3.0
+  ],
+  "ore_sense_radius": [
+   0.0,
+   20.0
+  ],
+  "fire_damage": [
+   -1.0,
+   3.0
+  ],
+  "frost_damage": [
+   -1.0,
+   3.0
+  ],
+  "storm_damage": [
+   -1.0,
+   3.0
+  ],
+  "void_damage": [
+   -1.0,
+   3.0
+  ],
+  "spore_damage": [
+   -1.0,
+   3.0
+  ],
+  "light_damage": [
+   -1.0,
+   3.0
   ]
  },
  "flag_overrides": {
@@ -281,14 +392,24 @@
    "burn_duration": 0.0
   },
   "immune_poison": {
-   "poison_taken": 0.0
+    "poison_taken": 0.0
+  },
+  "immune_lava": {
+    "lava_taken": 0.0
+  },
+  "no_fall_damage": {
+    "fall_damage_taken": 0.0
   }
  },
  "flags": {
   "immune_knockback": "Never knocked back (overrides any knockback increase).",
   "immune_burn": "Burning is rejected when it is applied.",
   "immune_poison": "Poison is rejected when it is applied.",
-  "ore_sense": "Ore within 3 tiles glints through walls (15f, mining_controller)."
+  "ore_sense": "Ore within 3 tiles glints through walls (15f, mining_controller).",
+  "immune_lava": "Lava deals no damage (accessories pack hazards).",
+  "no_fall_damage": "Falls deal no damage (accessories pack hazards).",
+  "water_breathing": "Breath never runs out underwater (accessories pack hazards).",
+  "unsnuffable": "Status effects cannot shrink your light radius."
  },
  "situational": [
   {

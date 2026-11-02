@@ -67,13 +67,26 @@ signal wall_changed(x: int, y: int, z: int)
 # A pre-generated grid can be passed in (the loading screen generates on a
 # thread; probes share one grid between checks). Otherwise the world is
 # generated here, synchronously.
-func _init(seed_val: int, size: String = WorldGenConfig.DEFAULT_SIZE, pre_generated: WorldGrid = null) -> void:
+# Rails pack: the passes a pre-railways save generates without.
+const RAILWAY_PASSES: Array[String] = ["rail_plan", "railways"]
+# The GEN_VERSION this world's terrain was made with. A legacy save keeps the
+# version it was written with, so it stays railway-free across saves.
+var gen_version: int = WorldGenConfig.GEN_VERSION
+
+
+func _init(seed_val: int, size: String = WorldGenConfig.DEFAULT_SIZE, pre_generated: WorldGrid = null,
+		disabled_passes: Array[String] = []) -> void:
 	seed_value = seed_val
 	size_name = size if WorldGenConfig.is_valid_size(size) else WorldGenConfig.DEFAULT_SIZE
 	if pre_generated != null:
 		grid = pre_generated
 	else:
-		grid = WorldGenerator.new().generate(seed_value, size_name)
+		var gen := WorldGenerator.new()
+		for pass_name: String in disabled_passes:
+			gen.disabled[pass_name] = true
+		grid = gen.generate(seed_value, size_name)
+	if disabled_passes.has("railways"):
+		gen_version = WorldGenConfig.RAILWAYS_GEN_VERSION - 1
 	_tiles = grid.tiles
 	_walls = grid.walls
 	_half_width = grid.half_width
@@ -352,6 +365,27 @@ func treasure_chests_in_region(x0: int, y0: int, x1: int, y1: int) -> Array[Vect
 	return found
 
 
+# Structures pack: true for a cell a structure pass built (wall, floor or room
+# air). The renderer lets these keep a back wall above the surface line.
+func is_structure_cell(x: int, z: int) -> bool:
+	return (grid.get_meta_bits(x, z) & WorldGrid.META_STRUCTURE) != 0
+
+
+# Structures pack: a structure chest's tag, {"pool": loot pool, "lock": item id
+# or ""}. Empty for an untagged chest (TreasureChest then uses its own pool).
+func chest_tag(cell: Vector3i) -> Dictionary:
+	return grid.chest_tags.get(Vector3i(cell.x, 0, cell.z), {})
+
+
+# A chest that appears after generation (the fallen meteorite). Same lists as
+# generated chests, so the chest scan in main.gd finds it.
+func add_runtime_chest(cell: Vector3i, pool: String, lock: String = "") -> void:
+	var c := Vector3i(cell.x, 0, cell.z)
+	if not grid.chest_tags.has(c):
+		grid.chests.append(c)
+	grid.chest_tags[c] = {"pool": pool, "lock": lock}
+
+
 func set_chest_opened(cell: Vector3i) -> void:
 	object_state[cell] = Constants.CAVE_CHEST_OPENED
 
@@ -384,6 +418,13 @@ func in_xy(x: int, _y: int) -> bool:
 # ============================================================
 
 func find_spawn() -> Vector3i:
-	# Always spawn at the surface above x = 0, never deep underground.
-	var z := grid.surface_at(0)
-	return Vector3i(0, 0, z + 2)
+	# Spawn at the first dry-land patch inward from x=16 (edges are ocean).
+	var spawn_x := 16
+	for x in range(16, 1000):
+		var z := grid.surface_at(x)
+		var tile := grid.get_tile(x, z)
+		if tile != Constants.T_WATER:
+			spawn_x = x
+			break
+	var final_z := grid.surface_at(spawn_x)
+	return Vector3i(spawn_x, 0, final_z + 1)

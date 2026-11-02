@@ -1,0 +1,2944 @@
+{
+ "format": "vortex.wings",
+ "version": 1,
+ "doc": "45 wings. Flight keys: cline_tasks_accessories/04_flight_system.md. Loaded by AccessoryCatalog.",
+ "wings": [
+  {
+   "id": "broadleaf_glider",
+   "name": "Broadleaf Glider",
+   "tier": 3,
+   "band": "crystal",
+   "kind": "glider",
+   "flight": {
+    "time": 0.0,
+    "ascent": 0,
+    "glide": 90,
+    "horizontal": 1.18,
+    "hover": false,
+    "hover_drain": 1.5,
+    "recharge": 0.0,
+    "steady": false
+   },
+   "effects": {},
+   "trail": {
+    "theme": "leaves",
+    "colors": [
+     "#6aa84f",
+     "#c2e88a"
+    ],
+    "rate": 10,
+    "life": 1.2,
+    "gravity": 40,
+    "speed": 12,
+    "size": 1.5
+   },
+   "sprite": {
+    "path": "res://assets/wings/broadleaf_glider.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [],
+    "flap_fps": 14
+   },
+   "text": [
+    "Glider: hold jump while falling (max fall 90 px/s)",
+    "+18% air speed"
+   ],
+   "sources": {
+    "craft": "acc_broadleaf_glider"
+   }
+  },
+  {
+   "id": "paper_kite_wings",
+   "name": "Paper Kite Wings",
+   "tier": 3,
+   "band": "crystal",
+   "kind": "glider",
+   "flight": {
+    "time": 0.0,
+    "ascent": 0,
+    "glide": 100,
+    "horizontal": 1.22,
+    "hover": false,
+    "hover_drain": 1.5,
+    "recharge": 0.0,
+    "steady": false
+   },
+   "effects": {},
+   "trail": {
+    "theme": "petals",
+    "colors": [
+     "#f0e8d0",
+     "#d8c8a8"
+    ],
+    "rate": 8,
+    "life": 1.0,
+    "gravity": 30,
+    "speed": 10,
+    "size": 1.0
+   },
+   "sprite": {
+    "path": "res://assets/wings/paper_kite_wings.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [],
+    "flap_fps": 14
+   },
+   "text": [
+    "Glider: hold jump while falling (max fall 100 px/s)",
+    "+22% air speed"
+   ],
+   "sources": {
+    "craft": "acc_paper_kite_wings"
+   }
+  },
+  {
+   "id": "bat_wing_cloak",
+   "name": "Bat-Wing Cloak",
+   "tier": 3,
+   "band": "crystal",
+   "kind": "glider",
+   "flight": {
+    "time": 0.0,
+    "ascent": 0,
+    "glide": 85,
+    "horizontal": 1.12,
+    "hover": false,
+    "hover_drain": 1.5,
+    "recharge": 0.0,
+    "steady": false
+   },
+   "effects": {
+    "pct": {
+     "notice_range": -0.1
+    }
+   },
+   "trail": {
+    "theme": "smoke",
+    "colors": [
+     "#4a3a5a",
+     "#2a2030"
+    ],
+    "rate": 10,
+    "life": 0.8,
+    "gravity": -10,
+    "speed": 6,
+    "size": 2.0
+   },
+   "sprite": {
+    "path": "res://assets/wings/bat_wing_cloak.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [],
+    "flap_fps": 14
+   },
+   "text": [
+    "Glider: hold jump while falling (max fall 85 px/s)",
+    "+12% air speed",
+    "-10% enemy notice range"
+   ],
+   "sources": {
+    "chest": [
+     "crystal"
+    ]
+   }
+  },
+  {
+   "id": "crystal_kite",
+   "name": "Crystal Kite",
+   "tier": 3,
+   "band": "crystal",
+   "kind": "glider",
+   "flight": {
+    "time": 0.0,
+    "ascent": 0,
+    "glide": 95,
+    "horizontal": 1.2,
+    "hover": false,
+    "hover_drain": 1.5,
+    "recharge": 0.0,
+    "steady": false
+   },
+   "effects": {
+    "pct": {
+     "light_radius": 0.05
+    }
+   },
+   "trail": {
+    "theme": "sparkles",
+    "colors": [
+     "#9adcf6",
+     "#e6faff"
+    ],
+    "rate": 14,
+    "life": 0.5,
+    "gravity": 0.0,
+    "speed": 8,
+    "size": 1.0
+   },
+   "sprite": {
+    "path": "res://assets/wings/crystal_kite.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [],
+    "flap_fps": 14
+   },
+   "text": [
+    "Glider: hold jump while falling (max fall 95 px/s)",
+    "+20% air speed",
+    "+5% light radius"
+   ],
+   "sources": {
+    "craft": "acc_crystal_kite"
+   }
+  },
+  {
+   "id": "cavern_umbrella",
+   "name": "Cavern Umbrella",
+   "tier": 3,
+   "band": "crystal",
+   "kind": "glider",
+   "flight": {
+    "time": 0.0,
+    "ascent": 0,
+    "glide": 70,
+    "horizontal": 1.08,
+    "hover": false,
+    "hover_drain": 1.5,
+    "recharge": 0.0,
+    "steady": false
+   },
+   "effects": {},
+   "trail": {
+    "theme": "drops",
+    "colors": [
+     "#7ab8f0",
+     "#c8e8ff"
+    ],
+    "rate": 8,
+    "life": 0.7,
+    "gravity": 200,
+    "speed": 10,
+    "size": 1.0
+   },
+   "sprite": {
+    "path": "res://assets/wings/cavern_umbrella.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [],
+    "flap_fps": 14
+   },
+   "text": [
+    "Glider: hold jump while falling (max fall 70 px/s)",
+    "+8% air speed"
+   ],
+   "sources": {
+    "chest": [
+     "crystal"
+    ]
+   }
+  },
+  {
+   "id": "owl_feather_cape",
+   "name": "Owl Feather Cape",
+   "tier": 3,
+   "band": "crystal",
+   "kind": "glider",
+   "flight": {
+    "time": 0.0,
+    "ascent": 0,
+    "glide": 88,
+    "horizontal": 1.15,
+    "hover": false,
+    "hover_drain": 1.5,
+    "recharge": 0.0,
+    "steady": false
+   },
+   "effects": {
+    "pct": {
+     "notice_range": -0.2
+    }
+   },
+   "trail": {
+    "theme": "feathers",
+    "colors": [
+     "#c8b090",
+     "#8a7050"
+    ],
+    "rate": 6,
+    "life": 1.4,
+    "gravity": 25,
+    "speed": 8,
+    "size": 1.5
+   },
+   "sprite": {
+    "path": "res://assets/wings/owl_feather_cape.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [],
+    "flap_fps": 14
+   },
+   "text": [
+    "Glider: hold jump while falling (max fall 88 px/s)",
+    "+15% air speed",
+    "-20% enemy notice range"
+   ],
+   "sources": {
+    "craft": "acc_owl_feather_cape"
+   }
+  },
+  {
+   "id": "dragonfly_glider",
+   "name": "Dragonfly Glider",
+   "tier": 3,
+   "band": "crystal",
+   "kind": "glider",
+   "flight": {
+    "time": 0.0,
+    "ascent": 0,
+    "glide": 92,
+    "horizontal": 1.24,
+    "hover": false,
+    "hover_drain": 1.5,
+    "recharge": 0.0,
+    "steady": false
+   },
+   "effects": {},
+   "trail": {
+    "theme": "sparkles",
+    "colors": [
+     "#7ae8a0",
+     "#e8fff0"
+    ],
+    "rate": 12,
+    "life": 0.4,
+    "gravity": 0.0,
+    "speed": 10,
+    "size": 1.0
+   },
+   "sprite": {
+    "path": "res://assets/wings/dragonfly_glider.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [],
+    "flap_fps": 14
+   },
+   "text": [
+    "Glider: hold jump while falling (max fall 92 px/s)",
+    "+24% air speed"
+   ],
+   "sources": {
+    "craft": "acc_dragonfly_glider"
+   }
+  },
+  {
+   "id": "moth_silk_glider",
+   "name": "Moth Silk Glider",
+   "tier": 3,
+   "band": "crystal",
+   "kind": "glider",
+   "flight": {
+    "time": 0.0,
+    "ascent": 0,
+    "glide": 80,
+    "horizontal": 1.1,
+    "hover": false,
+    "hover_drain": 1.5,
+    "recharge": 0.0,
+    "steady": false
+   },
+   "effects": {
+    "pct": {
+     "light_radius": 0.1
+    }
+   },
+   "trail": {
+    "theme": "motes",
+    "colors": [
+     "#f0e0c0",
+     "#c8b8a0"
+    ],
+    "rate": 14,
+    "life": 1.0,
+    "gravity": -8,
+    "speed": 6,
+    "size": 1.0
+   },
+   "sprite": {
+    "path": "res://assets/wings/moth_silk_glider.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [],
+    "flap_fps": 14
+   },
+   "text": [
+    "Glider: hold jump while falling (max fall 80 px/s)",
+    "+10% air speed",
+    "+10% light radius"
+   ],
+   "sources": {
+    "craft": "acc_moth_silk_glider"
+   }
+  },
+  {
+   "id": "bone_kite",
+   "name": "Bone Kite",
+   "tier": 3,
+   "band": "crystal",
+   "kind": "glider",
+   "flight": {
+    "time": 0.0,
+    "ascent": 0,
+    "glide": 100,
+    "horizontal": 1.16,
+    "hover": false,
+    "hover_drain": 1.5,
+    "recharge": 0.0,
+    "steady": false
+   },
+   "effects": {
+    "add": {
+     "defense": 1
+    }
+   },
+   "trail": {
+    "theme": "smoke",
+    "colors": [
+     "#c6baa4",
+     "#8f8470"
+    ],
+    "rate": 8,
+    "life": 0.6,
+    "gravity": -6,
+    "speed": 4,
+    "size": 1.5
+   },
+   "sprite": {
+    "path": "res://assets/wings/bone_kite.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [],
+    "flap_fps": 14
+   },
+   "text": [
+    "Glider: hold jump while falling (max fall 100 px/s)",
+    "+16% air speed",
+    "+1 defense"
+   ],
+   "sources": {
+    "craft": "acc_bone_kite"
+   }
+  },
+  {
+   "id": "quartz_sail",
+   "name": "Quartz Sail",
+   "tier": 3,
+   "band": "crystal",
+   "kind": "glider",
+   "flight": {
+    "time": 0.0,
+    "ascent": 0,
+    "glide": 96,
+    "horizontal": 1.26,
+    "hover": false,
+    "hover_drain": 1.5,
+    "recharge": 0.0,
+    "steady": false
+   },
+   "effects": {},
+   "trail": {
+    "theme": "sparkles",
+    "colors": [
+     "#f0e8f8",
+     "#c8b8e8"
+    ],
+    "rate": 10,
+    "life": 0.5,
+    "gravity": 0.0,
+    "speed": 6,
+    "size": 1.0
+   },
+   "sprite": {
+    "path": "res://assets/wings/quartz_sail.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [],
+    "flap_fps": 14
+   },
+   "text": [
+    "Glider: hold jump while falling (max fall 96 px/s)",
+    "+26% air speed"
+   ],
+   "sources": {
+    "craft": "acc_quartz_sail"
+   }
+  },
+  {
+   "id": "sporecap_wings",
+   "name": "Sporecap Wings",
+   "tier": 4,
+   "band": "fungal",
+   "kind": "wings",
+   "flight": {
+    "time": 1.2,
+    "ascent": 180,
+    "glide": 115,
+    "horizontal": 1.18,
+    "hover": false,
+    "hover_drain": 1.5,
+    "recharge": 0.5,
+    "steady": false
+   },
+   "effects": {
+    "immune": [
+     "spore_sleep"
+    ]
+   },
+   "trail": {
+    "theme": "spores",
+    "colors": [
+     "#9fe05a",
+     "#e8ffb0"
+    ],
+    "rate": 18,
+    "life": 0.9,
+    "gravity": -15,
+    "speed": 8,
+    "size": 1.0
+   },
+   "sprite": {
+    "path": "res://assets/wings/sporecap_wings.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [
+     1,
+     2,
+     3,
+     2
+    ],
+    "flap_fps": 14
+   },
+   "text": [
+    "Flight: 1.2s at 180 px/s",
+    "+18% air speed",
+    "Immune to Spore Sleep"
+   ],
+   "sources": {
+    "boss": {
+     "boss": "rotmother",
+     "chance": 0.2
+    }
+   }
+  },
+  {
+   "id": "queens_gossamer",
+   "name": "Queen's Gossamer",
+   "tier": 4,
+   "band": "fungal",
+   "kind": "wings",
+   "flight": {
+    "time": 1.4,
+    "ascent": 190,
+    "glide": 110,
+    "horizontal": 1.22,
+    "hover": false,
+    "hover_drain": 1.5,
+    "recharge": 0.5,
+    "steady": false
+   },
+   "effects": {
+    "add": {
+     "summon_damage": 0.05
+    }
+   },
+   "trail": {
+    "theme": "drops",
+    "colors": [
+     "#ffc840",
+     "#e8a020"
+    ],
+    "rate": 10,
+    "life": 0.8,
+    "gravity": 180,
+    "speed": 8,
+    "size": 1.0
+   },
+   "sprite": {
+    "path": "res://assets/wings/queens_gossamer.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [
+     1,
+     2,
+     3,
+     2
+    ],
+    "flap_fps": 14
+   },
+   "text": [
+    "Flight: 1.4s at 190 px/s",
+    "+22% air speed",
+    "+5% summon damage"
+   ],
+   "sources": {
+    "boss": {
+     "boss": "hive_mother",
+     "chance": 0.2
+    }
+   }
+  },
+  {
+   "id": "luminous_moth_wings",
+   "name": "Luminous Moth Wings",
+   "tier": 4,
+   "band": "fungal",
+   "kind": "wings",
+   "flight": {
+    "time": 1.1,
+    "ascent": 175,
+    "glide": 120,
+    "horizontal": 1.15,
+    "hover": false,
+    "hover_drain": 1.5,
+    "recharge": 0.5,
+    "steady": false
+   },
+   "effects": {
+    "pct": {
+     "light_radius": 0.2
+    }
+   },
+   "trail": {
+    "theme": "motes",
+    "colors": [
+     "#7ae8ff",
+     "#c8ffff"
+    ],
+    "rate": 20,
+    "life": 1.0,
+    "gravity": -10,
+    "speed": 6,
+    "size": 1.0
+   },
+   "sprite": {
+    "path": "res://assets/wings/luminous_moth_wings.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [
+     1,
+     2,
+     3,
+     2
+    ],
+    "flap_fps": 14
+   },
+   "text": [
+    "Flight: 1.1s at 175 px/s",
+    "+15% air speed",
+    "+20% light radius"
+   ],
+   "sources": {
+    "craft": "acc_luminous_moth_wings"
+   }
+  },
+  {
+   "id": "mycelium_wings",
+   "name": "Mycelium Wings",
+   "tier": 4,
+   "band": "fungal",
+   "kind": "wings",
+   "flight": {
+    "time": 1.5,
+    "ascent": 185,
+    "glide": 115,
+    "horizontal": 1.2,
+    "hover": false,
+    "hover_drain": 1.5,
+    "recharge": 0.5,
+    "steady": false
+   },
+   "effects": {
+    "pct": {
+     "poison_taken": -0.2
+    }
+   },
+   "trail": {
+    "theme": "spores",
+    "colors": [
+     "#e8e0d0",
+     "#a8a090"
+    ],
+    "rate": 14,
+    "life": 1.2,
+    "gravity": -6,
+    "speed": 5,
+    "size": 1.0
+   },
+   "sprite": {
+    "path": "res://assets/wings/mycelium_wings.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [
+     1,
+     2,
+     3,
+     2
+    ],
+    "flap_fps": 14
+   },
+   "text": [
+    "Flight: 1.5s at 185 px/s",
+    "+20% air speed",
+    "-20% poison damage taken"
+   ],
+   "sources": {
+    "craft": "acc_mycelium_wings"
+   }
+  },
+  {
+   "id": "harpy_wings",
+   "name": "Harpy Wings",
+   "tier": 4,
+   "band": "fungal",
+   "kind": "wings",
+   "flight": {
+    "time": 1.6,
+    "ascent": 195,
+    "glide": 110,
+    "horizontal": 1.24,
+    "hover": false,
+    "hover_drain": 1.5,
+    "recharge": 0.5,
+    "steady": false
+   },
+   "effects": {},
+   "trail": {
+    "theme": "feathers",
+    "colors": [
+     "#a07850",
+     "#e8d0a0"
+    ],
+    "rate": 8,
+    "life": 1.2,
+    "gravity": 30,
+    "speed": 10,
+    "size": 1.5
+   },
+   "sprite": {
+    "path": "res://assets/wings/harpy_wings.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [
+     1,
+     2,
+     3,
+     2
+    ],
+    "flap_fps": 14
+   },
+   "text": [
+    "Flight: 1.6s at 195 px/s",
+    "+24% air speed"
+   ],
+   "sources": {
+    "craft": "acc_harpy_wings",
+    "chest": [
+     "fungal"
+    ]
+   }
+  },
+  {
+   "id": "beetle_shell_wings",
+   "name": "Beetle Shell Wings",
+   "tier": 4,
+   "band": "fungal",
+   "kind": "wings",
+   "flight": {
+    "time": 1.0,
+    "ascent": 170,
+    "glide": 125,
+    "horizontal": 1.15,
+    "hover": false,
+    "hover_drain": 1.5,
+    "recharge": 0.5,
+    "steady": false
+   },
+   "effects": {
+    "add": {
+     "defense": 2
+    }
+   },
+   "trail": {
+    "theme": "smoke",
+    "colors": [
+     "#6a8a5a",
+     "#3a4a3a"
+    ],
+    "rate": 8,
+    "life": 0.5,
+    "gravity": 0.0,
+    "speed": 6,
+    "size": 1.5
+   },
+   "sprite": {
+    "path": "res://assets/wings/beetle_shell_wings.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [
+     1,
+     2,
+     3,
+     2
+    ],
+    "flap_fps": 14
+   },
+   "text": [
+    "Flight: 1s at 170 px/s",
+    "+15% air speed",
+    "+2 defense"
+   ],
+   "sources": {
+    "craft": "acc_beetle_shell_wings"
+   }
+  },
+  {
+   "id": "glowcap_wings",
+   "name": "Glowcap Wings",
+   "tier": 4,
+   "band": "fungal",
+   "kind": "wings",
+   "flight": {
+    "time": 1.3,
+    "ascent": 180,
+    "glide": 115,
+    "horizontal": 1.18,
+    "hover": false,
+    "hover_drain": 1.5,
+    "recharge": 0.5,
+    "steady": false
+   },
+   "effects": {
+    "pct": {
+     "light_radius": 0.15
+    }
+   },
+   "trail": {
+    "theme": "sparkles",
+    "colors": [
+     "#3ad0e8",
+     "#c8ffff"
+    ],
+    "rate": 16,
+    "life": 0.6,
+    "gravity": 0.0,
+    "speed": 8,
+    "size": 1.0
+   },
+   "sprite": {
+    "path": "res://assets/wings/glowcap_wings.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [
+     1,
+     2,
+     3,
+     2
+    ],
+    "flap_fps": 14
+   },
+   "text": [
+    "Flight: 1.3s at 180 px/s",
+    "+18% air speed",
+    "+15% light radius"
+   ],
+   "sources": {
+    "craft": "acc_glowcap_wings"
+   }
+  },
+  {
+   "id": "amberwing",
+   "name": "Amberwing",
+   "tier": 4,
+   "band": "fungal",
+   "kind": "wings",
+   "flight": {
+    "time": 1.7,
+    "ascent": 200,
+    "glide": 110,
+    "horizontal": 1.26,
+    "hover": false,
+    "hover_drain": 1.5,
+    "recharge": 0.5,
+    "steady": false
+   },
+   "effects": {},
+   "trail": {
+    "theme": "drops",
+    "colors": [
+     "#e8a030",
+     "#ffd070"
+    ],
+    "rate": 10,
+    "life": 0.6,
+    "gravity": 150,
+    "speed": 8,
+    "size": 1.0
+   },
+   "sprite": {
+    "path": "res://assets/wings/amberwing.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [
+     1,
+     2,
+     3,
+     2
+    ],
+    "flap_fps": 14
+   },
+   "text": [
+    "Flight: 1.7s at 200 px/s",
+    "+26% air speed"
+   ],
+   "sources": {
+    "craft": "acc_amberwing"
+   }
+  },
+  {
+   "id": "emerald_feather_wings",
+   "name": "Emerald Feather Wings",
+   "tier": 4,
+   "band": "fungal",
+   "kind": "wings",
+   "flight": {
+    "time": 1.5,
+    "ascent": 190,
+    "glide": 112,
+    "horizontal": 1.22,
+    "hover": false,
+    "hover_drain": 1.5,
+    "recharge": 0.5,
+    "steady": false
+   },
+   "effects": {
+    "pct": {
+     "life_regen": 0.25
+    }
+   },
+   "trail": {
+    "theme": "leaves",
+    "colors": [
+     "#2fbf6a",
+     "#9fe0a0"
+    ],
+    "rate": 8,
+    "life": 1.2,
+    "gravity": 30,
+    "speed": 10,
+    "size": 1.5
+   },
+   "sprite": {
+    "path": "res://assets/wings/emerald_feather_wings.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [
+     1,
+     2,
+     3,
+     2
+    ],
+    "flap_fps": 14
+   },
+   "text": [
+    "Flight: 1.5s at 190 px/s",
+    "+22% air speed",
+    "+25% life regeneration"
+   ],
+   "sources": {
+    "craft": "acc_emerald_feather_wings"
+   }
+  },
+  {
+   "id": "cave_bat_wings",
+   "name": "Cave Bat Wings",
+   "tier": 4,
+   "band": "fungal",
+   "kind": "wings",
+   "flight": {
+    "time": 1.4,
+    "ascent": 185,
+    "glide": 115,
+    "horizontal": 1.2,
+    "hover": false,
+    "hover_drain": 1.5,
+    "recharge": 0.5,
+    "steady": false
+   },
+   "effects": {
+    "pct": {
+     "notice_range": -0.15
+    }
+   },
+   "trail": {
+    "theme": "smoke",
+    "colors": [
+     "#3a2a3a",
+     "#1a1020"
+    ],
+    "rate": 10,
+    "life": 0.6,
+    "gravity": -6,
+    "speed": 6,
+    "size": 1.5
+   },
+   "sprite": {
+    "path": "res://assets/wings/cave_bat_wings.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [
+     1,
+     2,
+     3,
+     2
+    ],
+    "flap_fps": 14
+   },
+   "text": [
+    "Flight: 1.4s at 185 px/s",
+    "+20% air speed",
+    "-15% enemy notice range"
+   ],
+   "sources": {
+    "craft": "acc_cave_bat_wings",
+    "chest": [
+     "fungal"
+    ]
+   }
+  },
+  {
+   "id": "adamant_frame_wings",
+   "name": "Adamant Frame Wings",
+   "tier": 4,
+   "band": "fungal",
+   "kind": "wings",
+   "flight": {
+    "time": 2.0,
+    "ascent": 175,
+    "glide": 120,
+    "horizontal": 1.15,
+    "hover": false,
+    "hover_drain": 1.5,
+    "recharge": 0.4,
+    "steady": false
+   },
+   "effects": {},
+   "trail": {
+    "theme": "sparks",
+    "colors": [
+     "#6fe08a",
+     "#e8fff0"
+    ],
+    "rate": 16,
+    "life": 0.3,
+    "gravity": 200,
+    "speed": 30,
+    "size": 1.0
+   },
+   "sprite": {
+    "path": "res://assets/wings/adamant_frame_wings.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [
+     1,
+     2,
+     3,
+     2
+    ],
+    "flap_fps": 14
+   },
+   "text": [
+    "Flight: 2s at 175 px/s",
+    "+15% air speed"
+   ],
+   "sources": {
+    "craft": "acc_adamant_frame_wings"
+   }
+  },
+  {
+   "id": "ember_wings",
+   "name": "Ember Wings",
+   "tier": 5,
+   "band": "ash",
+   "kind": "wings",
+   "flight": {
+    "time": 2.4,
+    "ascent": 235,
+    "glide": 105,
+    "horizontal": 1.32,
+    "hover": false,
+    "hover_drain": 1.5,
+    "recharge": 0.5,
+    "steady": false
+   },
+   "effects": {
+    "pct": {
+     "light_radius": 0.2,
+     "fire_taken": -0.1
+    }
+   },
+   "trail": {
+    "theme": "embers",
+    "colors": [
+     "#f49d37",
+     "#ffd98a"
+    ],
+    "rate": 30,
+    "life": 0.7,
+    "gravity": -40,
+    "speed": 14,
+    "size": 1.0
+   },
+   "sprite": {
+    "path": "res://assets/wings/ember_wings.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [
+     1,
+     2,
+     3,
+     2
+    ],
+    "flap_fps": 14
+   },
+   "text": [
+    "Flight: 2.4s at 235 px/s",
+    "+32% air speed",
+    "+20% light radius",
+    "-10% fire damage taken"
+   ],
+   "sources": {
+    "craft": "acc_ember_wings"
+   }
+  },
+  {
+   "id": "keepers_brazier_wings",
+   "name": "Keeper's Brazier Wings",
+   "tier": 5,
+   "band": "ash",
+   "kind": "wings",
+   "flight": {
+    "time": 2.6,
+    "ascent": 240,
+    "glide": 105,
+    "horizontal": 1.3,
+    "hover": false,
+    "hover_drain": 1.5,
+    "recharge": 0.5,
+    "steady": true
+   },
+   "effects": {
+    "flags": [
+     "immune_burn"
+    ]
+   },
+   "trail": {
+    "theme": "embers",
+    "colors": [
+     "#d8541c",
+     "#ffd98a"
+    ],
+    "rate": 26,
+    "life": 0.8,
+    "gravity": -30,
+    "speed": 12,
+    "size": 1.0
+   },
+   "sprite": {
+    "path": "res://assets/wings/keepers_brazier_wings.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [],
+    "flap_fps": 14
+   },
+   "text": [
+    "Flight: 2.6s at 240 px/s",
+    "+30% air speed",
+    "Hits never interrupt the climb",
+    "Immune to burning"
+   ],
+   "sources": {
+    "boss": {
+     "boss": "mouths_keeper",
+     "chance": 0.2
+    }
+   }
+  },
+  {
+   "id": "ash_drake_wings",
+   "name": "Ash Drake Wings",
+   "tier": 5,
+   "band": "ash",
+   "kind": "wings",
+   "flight": {
+    "time": 2.8,
+    "ascent": 245,
+    "glide": 108,
+    "horizontal": 1.34,
+    "hover": false,
+    "hover_drain": 1.5,
+    "recharge": 0.5,
+    "steady": false
+   },
+   "effects": {
+    "pct": {
+     "damage": 0.04
+    }
+   },
+   "trail": {
+    "theme": "ash",
+    "colors": [
+     "#7a7070",
+     "#4a4040"
+    ],
+    "rate": 16,
+    "life": 1.0,
+    "gravity": 20,
+    "speed": 8,
+    "size": 1.5
+   },
+   "sprite": {
+    "path": "res://assets/wings/ash_drake_wings.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [
+     1,
+     2,
+     3,
+     2
+    ],
+    "flap_fps": 14
+   },
+   "text": [
+    "Flight: 2.8s at 245 px/s",
+    "+34% air speed",
+    "+4% damage"
+   ],
+   "sources": {
+    "craft": "acc_ash_drake_wings"
+   }
+  },
+  {
+   "id": "obsidian_wings",
+   "name": "Obsidian Wings",
+   "tier": 5,
+   "band": "ash",
+   "kind": "wings",
+   "flight": {
+    "time": 2.2,
+    "ascent": 230,
+    "glide": 110,
+    "horizontal": 1.28,
+    "hover": false,
+    "hover_drain": 1.5,
+    "recharge": 0.5,
+    "steady": false
+   },
+   "effects": {
+    "add": {
+     "defense": 3
+    }
+   },
+   "trail": {
+    "theme": "sparkles",
+    "colors": [
+     "#b8a8ff",
+     "#e8e0ff"
+    ],
+    "rate": 14,
+    "life": 0.5,
+    "gravity": 0.0,
+    "speed": 6,
+    "size": 1.0
+   },
+   "sprite": {
+    "path": "res://assets/wings/obsidian_wings.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [
+     1,
+     2,
+     3,
+     2
+    ],
+    "flap_fps": 14
+   },
+   "text": [
+    "Flight: 2.2s at 230 px/s",
+    "+28% air speed",
+    "+3 defense"
+   ],
+   "sources": {
+    "craft": "acc_obsidian_wings"
+   }
+  },
+  {
+   "id": "phoenix_wings",
+   "name": "Phoenix Wings",
+   "tier": 5,
+   "band": "ash",
+   "kind": "wings",
+   "flight": {
+    "time": 3.0,
+    "ascent": 250,
+    "glide": 100,
+    "horizontal": 1.36,
+    "hover": true,
+    "hover_drain": 1.6,
+    "recharge": 0.5,
+    "steady": false
+   },
+   "effects": {
+    "pct": {
+     "life_regen": 0.5
+    }
+   },
+   "trail": {
+    "theme": "embers",
+    "colors": [
+     "#ffd98a",
+     "#f49d37"
+    ],
+    "rate": 28,
+    "life": 0.9,
+    "gravity": -30,
+    "speed": 12,
+    "size": 1.0
+   },
+   "sprite": {
+    "path": "res://assets/wings/phoenix_wings.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [
+     1,
+     2,
+     3,
+     2
+    ],
+    "flap_fps": 14
+   },
+   "text": [
+    "Flight: 3s at 250 px/s",
+    "+36% air speed",
+    "Hover: hold down + jump",
+    "+50% life regeneration"
+   ],
+   "sources": {
+    "craft": "acc_phoenix_wings"
+   }
+  },
+  {
+   "id": "abyssal_fins",
+   "name": "Abyssal Fins",
+   "tier": 5,
+   "band": "ash",
+   "kind": "wings",
+   "flight": {
+    "time": 2.6,
+    "ascent": 235,
+    "glide": 110,
+    "horizontal": 1.3,
+    "hover": false,
+    "hover_drain": 1.5,
+    "recharge": 0.5,
+    "steady": false,
+    "swim": true
+   },
+   "effects": {
+    "pct": {
+     "breath": 0.5
+    }
+   },
+   "trail": {
+    "theme": "bubbles",
+    "colors": [
+     "#9adcf6",
+     "#e6faff"
+    ],
+    "rate": 14,
+    "life": 1.0,
+    "gravity": -60,
+    "speed": 6,
+    "size": 1.0
+   },
+   "sprite": {
+    "path": "res://assets/wings/abyssal_fins.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [
+     1,
+     2,
+     3,
+     2
+    ],
+    "flap_fps": 14
+   },
+   "text": [
+    "Flight: 2.6s at 235 px/s",
+    "+30% air speed",
+    "Flies underwater",
+    "+50% breath"
+   ],
+   "sources": {
+    "boss": {
+     "boss": "drowned_choir",
+     "chance": 0.2
+    }
+   }
+  },
+  {
+   "id": "smoke_wraith_wings",
+   "name": "Smoke Wraith Wings",
+   "tier": 5,
+   "band": "ash",
+   "kind": "wings",
+   "flight": {
+    "time": 2.4,
+    "ascent": 235,
+    "glide": 100,
+    "horizontal": 1.34,
+    "hover": false,
+    "hover_drain": 1.5,
+    "recharge": 0.5,
+    "steady": false
+   },
+   "effects": {
+    "add": {
+     "dodge_chance": 0.03
+    }
+   },
+   "trail": {
+    "theme": "smoke",
+    "colors": [
+     "#6a6a7a",
+     "#3a3a4a"
+    ],
+    "rate": 24,
+    "life": 1.2,
+    "gravity": -15,
+    "speed": 8,
+    "size": 2.5
+   },
+   "sprite": {
+    "path": "res://assets/wings/smoke_wraith_wings.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [
+     1,
+     2,
+     3,
+     2
+    ],
+    "flap_fps": 14
+   },
+   "text": [
+    "Flight: 2.4s at 235 px/s",
+    "+34% air speed",
+    "3% chance to dodge a hit"
+   ],
+   "sources": {
+    "craft": "acc_smoke_wraith_wings",
+    "chest": [
+     "ash"
+    ]
+   }
+  },
+  {
+   "id": "brimstone_wings",
+   "name": "Brimstone Wings",
+   "tier": 5,
+   "band": "ash",
+   "kind": "wings",
+   "flight": {
+    "time": 2.6,
+    "ascent": 240,
+    "glide": 105,
+    "horizontal": 1.3,
+    "hover": false,
+    "hover_drain": 1.5,
+    "recharge": 0.5,
+    "steady": false
+   },
+   "effects": {
+    "add": {
+     "thorns": 0.2
+    }
+   },
+   "trail": {
+    "theme": "smoke",
+    "colors": [
+     "#e8d040",
+     "#8a7a20"
+    ],
+    "rate": 16,
+    "life": 0.8,
+    "gravity": -20,
+    "speed": 8,
+    "size": 2.0
+   },
+   "sprite": {
+    "path": "res://assets/wings/brimstone_wings.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [
+     1,
+     2,
+     3,
+     2
+    ],
+    "flap_fps": 14
+   },
+   "text": [
+    "Flight: 2.6s at 240 px/s",
+    "+30% air speed",
+    "20% of melee damage taken returned to the attacker"
+   ],
+   "sources": {
+    "craft": "acc_brimstone_wings"
+   }
+  },
+  {
+   "id": "aether_feather_wings",
+   "name": "Aether Feather Wings",
+   "tier": 5,
+   "band": "ash",
+   "kind": "wings",
+   "flight": {
+    "time": 3.2,
+    "ascent": 255,
+    "glide": 100,
+    "horizontal": 1.38,
+    "hover": true,
+    "hover_drain": 1.5,
+    "recharge": 0.5,
+    "steady": false
+   },
+   "effects": {},
+   "trail": {
+    "theme": "sparkles",
+    "colors": [
+     "#fff2c0",
+     "#ffffff"
+    ],
+    "rate": 20,
+    "life": 0.7,
+    "gravity": 10,
+    "speed": 8,
+    "size": 1.0
+   },
+   "sprite": {
+    "path": "res://assets/wings/aether_feather_wings.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [
+     1,
+     2,
+     3,
+     2
+    ],
+    "flap_fps": 14
+   },
+   "text": [
+    "Flight: 3.2s at 255 px/s",
+    "+38% air speed",
+    "Hover: hold down + jump"
+   ],
+   "sources": {
+    "craft": "acc_aether_feather_wings"
+   }
+  },
+  {
+   "id": "singed_moth_wings",
+   "name": "Singed Moth Wings",
+   "tier": 5,
+   "band": "ash",
+   "kind": "wings",
+   "flight": {
+    "time": 2.8,
+    "ascent": 240,
+    "glide": 95,
+    "horizontal": 1.32,
+    "hover": true,
+    "hover_drain": 1.7,
+    "recharge": 0.5,
+    "steady": false
+   },
+   "effects": {
+    "flags": [
+     "unsnuffable"
+    ]
+   },
+   "trail": {
+    "theme": "ash",
+    "colors": [
+     "#5a5050",
+     "#a89a90"
+    ],
+    "rate": 18,
+    "life": 1.2,
+    "gravity": 15,
+    "speed": 6,
+    "size": 1.0
+   },
+   "sprite": {
+    "path": "res://assets/wings/singed_moth_wings.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [
+     1,
+     2,
+     3,
+     2
+    ],
+    "flap_fps": 14
+   },
+   "text": [
+    "Flight: 2.8s at 240 px/s",
+    "+32% air speed",
+    "Hover: hold down + jump",
+    "Your light cannot be snuffed out"
+   ],
+   "sources": {
+    "boss": {
+     "boss": "singed_one",
+     "chance": 0.2
+    }
+   }
+  },
+  {
+   "id": "storm_wings",
+   "name": "Storm Wings",
+   "tier": 5,
+   "band": "ash",
+   "kind": "wings",
+   "flight": {
+    "time": 2.5,
+    "ascent": 260,
+    "glide": 110,
+    "horizontal": 1.42,
+    "hover": false,
+    "hover_drain": 1.5,
+    "recharge": 0.5,
+    "steady": false
+   },
+   "effects": {
+    "pct": {
+     "move_speed": 0.05
+    }
+   },
+   "trail": {
+    "theme": "bolts",
+    "colors": [
+     "#f6e050",
+     "#ffffff"
+    ],
+    "rate": 12,
+    "life": 0.2,
+    "gravity": 0.0,
+    "speed": 40,
+    "size": 1.0
+   },
+   "sprite": {
+    "path": "res://assets/wings/storm_wings.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [
+     1,
+     2,
+     3,
+     2
+    ],
+    "flap_fps": 14
+   },
+   "text": [
+    "Flight: 2.5s at 260 px/s",
+    "+42% air speed",
+    "+5% movement speed"
+   ],
+   "sources": {
+    "craft": "acc_storm_wings"
+   }
+  },
+  {
+   "id": "brass_ornithopter",
+   "name": "Brass Ornithopter",
+   "tier": 5,
+   "band": "ash",
+   "kind": "wings",
+   "flight": {
+    "time": 3.4,
+    "ascent": 225,
+    "glide": 110,
+    "horizontal": 1.28,
+    "hover": false,
+    "hover_drain": 1.5,
+    "recharge": 0.25,
+    "steady": false
+   },
+   "effects": {},
+   "trail": {
+    "theme": "steam",
+    "colors": [
+     "#e8e8f0",
+     "#a8a8b8"
+    ],
+    "rate": 16,
+    "life": 0.7,
+    "gravity": -30,
+    "speed": 10,
+    "size": 2.0
+   },
+   "sprite": {
+    "path": "res://assets/wings/brass_ornithopter.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [
+     1,
+     2,
+     3,
+     2
+    ],
+    "flap_fps": 14
+   },
+   "text": [
+    "Flight: 3.4s at 225 px/s",
+    "+28% air speed"
+   ],
+   "sources": {
+    "craft": "acc_brass_ornithopter"
+   }
+  },
+  {
+   "id": "void_wings",
+   "name": "Void Wings",
+   "tier": 6,
+   "band": "mouth",
+   "kind": "wings",
+   "flight": {
+    "time": 5.0,
+    "ascent": 290,
+    "glide": 95,
+    "horizontal": 1.46,
+    "hover": true,
+    "hover_drain": 1.4,
+    "recharge": 0.3,
+    "steady": false
+   },
+   "effects": {
+    "when": [
+     {
+      "if": {
+       "underground": true
+      },
+      "pct": {
+       "light_radius": 0.25
+      }
+     }
+    ]
+   },
+   "trail": {
+    "theme": "motes",
+    "colors": [
+     "#8b5cf6",
+     "#d6c2ff"
+    ],
+    "rate": 26,
+    "life": 1.0,
+    "gravity": -10,
+    "speed": 8,
+    "size": 1.0
+   },
+   "sprite": {
+    "path": "res://assets/wings/void_wings.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [
+     1,
+     2,
+     3,
+     2
+    ],
+    "flap_fps": 14
+   },
+   "text": [
+    "Flight: 5s at 290 px/s",
+    "+46% air speed",
+    "Hover: hold down + jump",
+    "+25% light radius underground"
+   ],
+   "sources": {
+    "craft": "acc_void_wings"
+   }
+  },
+  {
+   "id": "maw_wings",
+   "name": "Maw Wings",
+   "tier": 6,
+   "band": "mouth",
+   "kind": "wings",
+   "flight": {
+    "time": 5.5,
+    "ascent": 300,
+    "glide": 100,
+    "horizontal": 1.48,
+    "hover": false,
+    "hover_drain": 1.5,
+    "recharge": 0.3,
+    "steady": true
+   },
+   "effects": {
+    "pct": {
+     "damage": 0.05
+    }
+   },
+   "trail": {
+    "theme": "motes",
+    "colors": [
+     "#a01838",
+     "#3a0a14"
+    ],
+    "rate": 20,
+    "life": 0.9,
+    "gravity": 10,
+    "speed": 8,
+    "size": 1.0
+   },
+   "sprite": {
+    "path": "res://assets/wings/maw_wings.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [
+     1,
+     2,
+     3,
+     2
+    ],
+    "flap_fps": 14
+   },
+   "text": [
+    "Flight: 5.5s at 300 px/s",
+    "+48% air speed",
+    "Hits never interrupt the climb",
+    "+5% damage"
+   ],
+   "sources": {
+    "boss": {
+     "boss": "the_mouth",
+     "chance": 0.2
+    }
+   }
+  },
+  {
+   "id": "halo_wings",
+   "name": "Visitor's Halo Wings",
+   "tier": 6,
+   "band": "mouth",
+   "kind": "wings",
+   "flight": {
+    "time": 5.0,
+    "ascent": 285,
+    "glide": 95,
+    "horizontal": 1.46,
+    "hover": true,
+    "hover_drain": 1.2,
+    "recharge": 0.3,
+    "steady": false
+   },
+   "effects": {
+    "add": {
+     "crit": 0.03
+    },
+    "flags": [
+     "ore_sense"
+    ]
+   },
+   "trail": {
+    "theme": "glyphs",
+    "colors": [
+     "#e8e0ff",
+     "#8b5cf6"
+    ],
+    "rate": 12,
+    "life": 1.0,
+    "gravity": -5,
+    "speed": 6,
+    "size": 1.5
+   },
+   "sprite": {
+    "path": "res://assets/wings/halo_wings.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [],
+    "flap_fps": 14
+   },
+   "text": [
+    "Flight: 5s at 285 px/s",
+    "+46% air speed",
+    "Hover: hold down + jump",
+    "+3% critical strike chance",
+    "Ore glints through walls"
+   ],
+   "sources": {
+    "boss": {
+     "boss": "first_visitor",
+     "chance": 0.2
+    }
+   }
+  },
+  {
+   "id": "seraph_wings",
+   "name": "Seraph Wings",
+   "tier": 6,
+   "band": "mouth",
+   "kind": "wings",
+   "flight": {
+    "time": 6.0,
+    "ascent": 300,
+    "glide": 90,
+    "horizontal": 1.5,
+    "hover": true,
+    "hover_drain": 1.3,
+    "recharge": 0.25,
+    "steady": false
+   },
+   "effects": {
+    "pct": {
+     "life_regen": 1.0
+    }
+   },
+   "trail": {
+    "theme": "feathers",
+    "colors": [
+     "#ffffff",
+     "#fff2c0"
+    ],
+    "rate": 12,
+    "life": 1.6,
+    "gravity": 25,
+    "speed": 10,
+    "size": 1.5
+   },
+   "sprite": {
+    "path": "res://assets/wings/seraph_wings.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [
+     1,
+     2,
+     3,
+     2
+    ],
+    "flap_fps": 14
+   },
+   "text": [
+    "Flight: 6s at 300 px/s",
+    "+50% air speed",
+    "Hover: hold down + jump",
+    "+100% life regeneration"
+   ],
+   "sources": {
+    "craft": "acc_seraph_wings"
+   }
+  },
+  {
+   "id": "starlight_wings",
+   "name": "Starlight Wings",
+   "tier": 6,
+   "band": "mouth",
+   "kind": "wings",
+   "flight": {
+    "time": 5.5,
+    "ascent": 295,
+    "glide": 95,
+    "horizontal": 1.5,
+    "hover": true,
+    "hover_drain": 1.4,
+    "recharge": 0.3,
+    "steady": false
+   },
+   "effects": {
+    "add": {
+     "crit": 0.03
+    }
+   },
+   "trail": {
+    "theme": "stars",
+    "colors": [
+     "#fff3b0",
+     "#ffffff"
+    ],
+    "rate": 16,
+    "life": 0.9,
+    "gravity": 20,
+    "speed": 10,
+    "size": 1.5
+   },
+   "sprite": {
+    "path": "res://assets/wings/starlight_wings.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [
+     1,
+     2,
+     3,
+     2
+    ],
+    "flap_fps": 14
+   },
+   "text": [
+    "Flight: 5.5s at 295 px/s",
+    "+50% air speed",
+    "Hover: hold down + jump",
+    "+3% critical strike chance"
+   ],
+   "sources": {
+    "craft": "acc_starlight_wings"
+   }
+  },
+  {
+   "id": "eclipse_wings",
+   "name": "Eclipse Wings",
+   "tier": 6,
+   "band": "mouth",
+   "kind": "wings",
+   "flight": {
+    "time": 5.0,
+    "ascent": 310,
+    "glide": 100,
+    "horizontal": 1.52,
+    "hover": false,
+    "hover_drain": 1.5,
+    "recharge": 0.3,
+    "steady": false,
+    "boost": {
+     "speed": 520,
+     "cost": 0.8
+    }
+   },
+   "effects": {
+    "pct": {
+     "attack_speed": 0.05
+    }
+   },
+   "trail": {
+    "theme": "embers",
+    "colors": [
+     "#f49d37",
+     "#1a1430"
+    ],
+    "rate": 22,
+    "life": 0.7,
+    "gravity": -20,
+    "speed": 12,
+    "size": 1.0
+   },
+   "sprite": {
+    "path": "res://assets/wings/eclipse_wings.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [
+     1,
+     2,
+     3,
+     2
+    ],
+    "flap_fps": 14
+   },
+   "text": [
+    "Flight: 5s at 310 px/s",
+    "+52% air speed",
+    "Boost: double-tap jump",
+    "+5% attack speed"
+   ],
+   "sources": {
+    "craft": "acc_eclipse_wings"
+   }
+  },
+  {
+   "id": "vortex_jetpack",
+   "name": "Vortex Jetpack",
+   "tier": 6,
+   "band": "mouth",
+   "kind": "wings",
+   "flight": {
+    "time": 4.5,
+    "ascent": 340,
+    "glide": 120,
+    "horizontal": 1.44,
+    "hover": false,
+    "hover_drain": 1.5,
+    "recharge": 0.35,
+    "steady": false,
+    "boost": {
+     "speed": 600,
+     "cost": 1.0
+    }
+   },
+   "effects": {},
+   "trail": {
+    "theme": "smoke",
+    "colors": [
+     "#d6c2ff",
+     "#5a22a0"
+    ],
+    "rate": 30,
+    "life": 0.5,
+    "gravity": 60,
+    "speed": 40,
+    "size": 2.0
+   },
+   "sprite": {
+    "path": "res://assets/wings/vortex_jetpack.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [],
+    "flap_fps": 14
+   },
+   "text": [
+    "Flight: 4.5s at 340 px/s",
+    "+44% air speed",
+    "Boost: double-tap jump"
+   ],
+   "sources": {
+    "craft": "acc_vortex_jetpack"
+   }
+  },
+  {
+   "id": "celestial_moth_wings",
+   "name": "Celestial Moth Wings",
+   "tier": 6,
+   "band": "mouth",
+   "kind": "wings",
+   "flight": {
+    "time": 5.5,
+    "ascent": 285,
+    "glide": 85,
+    "horizontal": 1.46,
+    "hover": true,
+    "hover_drain": 1.1,
+    "recharge": 0.3,
+    "steady": false
+   },
+   "effects": {
+    "pct": {
+     "light_radius": 0.3
+    }
+   },
+   "trail": {
+    "theme": "sparkles",
+    "colors": [
+     "#c8f0ff",
+     "#d6c2ff"
+    ],
+    "rate": 24,
+    "life": 0.9,
+    "gravity": -8,
+    "speed": 6,
+    "size": 1.0
+   },
+   "sprite": {
+    "path": "res://assets/wings/celestial_moth_wings.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [
+     1,
+     2,
+     3,
+     2
+    ],
+    "flap_fps": 14
+   },
+   "text": [
+    "Flight: 5.5s at 285 px/s",
+    "+46% air speed",
+    "Hover: hold down + jump",
+    "+30% light radius"
+   ],
+   "sources": {
+    "craft": "acc_celestial_moth_wings"
+   }
+  },
+  {
+   "id": "bone_dragon_wings",
+   "name": "Bone Dragon Wings",
+   "tier": 6,
+   "band": "mouth",
+   "kind": "wings",
+   "flight": {
+    "time": 5.0,
+    "ascent": 290,
+    "glide": 105,
+    "horizontal": 1.44,
+    "hover": false,
+    "hover_drain": 1.5,
+    "recharge": 0.3,
+    "steady": true
+   },
+   "effects": {
+    "add": {
+     "defense": 6
+    }
+   },
+   "trail": {
+    "theme": "smoke",
+    "colors": [
+     "#c6baa4",
+     "#5c5244"
+    ],
+    "rate": 18,
+    "life": 0.8,
+    "gravity": -10,
+    "speed": 8,
+    "size": 2.0
+   },
+   "sprite": {
+    "path": "res://assets/wings/bone_dragon_wings.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [
+     1,
+     2,
+     3,
+     2
+    ],
+    "flap_fps": 14
+   },
+   "text": [
+    "Flight: 5s at 290 px/s",
+    "+44% air speed",
+    "Hits never interrupt the climb",
+    "+6 defense"
+   ],
+   "sources": {
+    "craft": "acc_bone_dragon_wings"
+   }
+  },
+  {
+   "id": "rift_wings",
+   "name": "Rift Wings",
+   "tier": 6,
+   "band": "mouth",
+   "kind": "wings",
+   "flight": {
+    "time": 4.8,
+    "ascent": 305,
+    "glide": 100,
+    "horizontal": 1.54,
+    "hover": false,
+    "hover_drain": 1.5,
+    "recharge": 0.3,
+    "steady": false,
+    "boost": {
+     "speed": 480,
+     "cost": 0.6
+    }
+   },
+   "effects": {
+    "pct": {
+     "move_speed": 0.06
+    }
+   },
+   "trail": {
+    "theme": "glyphs",
+    "colors": [
+     "#d6c2ff",
+     "#5a22a0"
+    ],
+    "rate": 14,
+    "life": 0.6,
+    "gravity": 0,
+    "speed": 4,
+    "size": 1.5
+   },
+   "sprite": {
+    "path": "res://assets/wings/rift_wings.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [
+     1,
+     2,
+     3,
+     2
+    ],
+    "flap_fps": 14
+   },
+   "text": [
+    "Flight: 4.8s at 305 px/s",
+    "+54% air speed",
+    "Boost: double-tap jump",
+    "+6% movement speed"
+   ],
+   "sources": {
+    "craft": "acc_rift_wings"
+   }
+  },
+  {
+   "id": "aurora_wings",
+   "name": "Aurora Wings",
+   "tier": 6,
+   "band": "mouth",
+   "kind": "wings",
+   "flight": {
+    "time": 5.5,
+    "ascent": 290,
+    "glide": 90,
+    "horizontal": 1.48,
+    "hover": true,
+    "hover_drain": 1.3,
+    "recharge": 0.3,
+    "steady": false
+   },
+   "effects": {
+    "pct": {
+     "mana_regen": 0.5
+    }
+   },
+   "trail": {
+    "theme": "sparkles",
+    "colors": [
+     "#7af0a0",
+     "#c49aff"
+    ],
+    "rate": 22,
+    "life": 1.1,
+    "gravity": -6,
+    "speed": 5,
+    "size": 1.0
+   },
+   "sprite": {
+    "path": "res://assets/wings/aurora_wings.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [
+     1,
+     2,
+     3,
+     2
+    ],
+    "flap_fps": 14
+   },
+   "text": [
+    "Flight: 5.5s at 290 px/s",
+    "+48% air speed",
+    "Hover: hold down + jump",
+    "+50% mana regeneration"
+   ],
+   "sources": {
+    "craft": "acc_aurora_wings"
+   }
+  },
+  {
+   "id": "wings_of_the_ninth_city",
+   "name": "Wings of the Ninth City",
+   "tier": 6,
+   "band": "mouth",
+   "kind": "wings",
+   "flight": {
+    "time": 7.0,
+    "ascent": 320,
+    "glide": 85,
+    "horizontal": 1.56,
+    "hover": true,
+    "hover_drain": 1.0,
+    "recharge": 0.2,
+    "steady": true,
+    "boost": {
+     "speed": 500,
+     "cost": 0.7
+    }
+   },
+   "effects": {
+    "pct": {
+     "damage": 0.04
+    },
+    "add": {
+     "max_life": 20
+    }
+   },
+   "trail": {
+    "theme": "petals",
+    "colors": [
+     "#ffd98a",
+     "#ffffff"
+    ],
+    "rate": 18,
+    "life": 1.4,
+    "gravity": 20,
+    "speed": 8,
+    "size": 1.5
+   },
+   "sprite": {
+    "path": "res://assets/wings/wings_of_the_ninth_city.png",
+    "frame": [
+     40,
+     40
+    ],
+    "attach": [
+     30,
+     21
+    ],
+    "frames": {
+     "furled": 0,
+     "spread": 1,
+     "mid": 2,
+     "down": 3
+    },
+    "flap": [
+     1,
+     2,
+     3,
+     2
+    ],
+    "flap_fps": 14
+   },
+   "text": [
+    "Flight: 7s at 320 px/s",
+    "+56% air speed",
+    "Hover: hold down + jump",
+    "Boost: double-tap jump",
+    "Hits never interrupt the climb",
+    "+20 max life",
+    "+4% damage"
+   ],
+   "sources": {
+    "craft": "acc_wings_of_the_ninth_city"
+   }
+  }
+ ]
+}

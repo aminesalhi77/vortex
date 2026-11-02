@@ -31,6 +31,7 @@ signal anim_changed(lower: String, upper: String)
 const RIG_PATH := "res://data/character_rig.json"
 const ANCHORS_PATH := "res://data/character_rig_anchors.json"
 const ART_DIR := "res://assets/sprites/character/"
+const HD_ART_DIR := "res://assets/sprites/character/armor_hd/"
 const SHADER_PATH := "res://assets/shaders/character_layer.gdshader"
 const FRAME := Vector2i(48, 72)
 const STRIDE := Vector2i(50, 74)
@@ -62,6 +63,13 @@ const ARMOR_NODES := {"helmet": ["ArmorHelmet"], "chest": ["ArmorChest", "ArmorA
 const ARMOR_SLOTS := {"helmet": [22, 23], "chest": [24, 25], "legs": [26, 27], "boots": [28, 29]}
 const LOWER_LAYERS: Array[String] = ["BodyLower", "FootwearUnder", "Bottom", "ArmorLegs", "FootwearOver", "ArmorBoots"]
 const ARM_LAYERS: Array[String] = ["ArmBack", "SleeveBack", "ArmorArmBack", "ArmFront", "SleeveFront", "ArmorArmFront"]
+# HD armor pack: full-frame single-frame sprites that bypass the palette shader.
+const HD_HEAD_SUFFIXES := ["_helm", "_helmet", "_hood", "_cowl"]
+const HD_BODY_SUFFIXES := ["_chestplate", "_plate", "_robe", "_jerkin", "_vestment", "_coat", "_shell"]
+const HD_LEGS_SUFFIXES := ["_leggings", "_greaves", "_breeches"]
+const HD_FEET_SUFFIXES := ["_boots", "_treads", "_slippers", "_sandals"]
+const HD_ARM_BACK_SUFFIX := "_arm_back"
+const HD_ARM_FRONT_SUFFIX := "_arm_front"
 
 static var _rig: Dictionary = {}
 static var _anchors: Dictionary = {}
@@ -97,6 +105,7 @@ var palette: Image
 var palette_tex: ImageTexture
 
 var _sprites: Dictionary = {}       # layer -> Sprite2D
+var _hd_sprites: Dictionary = {}    # hd node name -> Sprite2D (full-frame, shader bypass)
 var _glow: Dictionary = {}          # layer -> Sprite2D (inside the Glow node)
 var _keys: Dictionary = {}          # layer -> art key ("" = hidden)
 var _armor: Dictionary = {}         # piece -> {key, main, accent, hair_mode}
@@ -296,6 +305,28 @@ func _init() -> void:
 		add_child(s)
 		_sprites[layer] = s
 
+	# HD armor pack sprites: full-frame single-frame art, each on its own
+	# ShaderMaterial bypass (material = null). Z-order back -> front:
+	# arm_back(-2) < torso(-1) < legs(0) < boots(1) < head(2) < arm_front(3).
+	var hd_defs: Array[Dictionary] = [
+		{"name": "HDArmBack", "z": 0},
+		{"name": "HDTorso", "z": 0},
+		{"name": "HDLegs", "z": 0},
+		{"name": "HDBoots", "z": 0},
+		{"name": "HDHead", "z": 0},
+		{"name": "HDArmFront", "z": 0},
+	]
+	for def in hd_defs:
+		var s := Sprite2D.new()
+		s.name = str(def["name"])
+		s.centered = false
+		s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		s.material = null
+		s.visible = false
+		s.z_index = int(def["z"])
+		add_child(s)
+		_hd_sprites[str(def["name"])] = s
+
 
 func _make_sprite(n: String, mat: ShaderMaterial) -> Sprite2D:
 	var s := Sprite2D.new()
@@ -481,6 +512,90 @@ func armor_pieces() -> Dictionary:
 	return _armor.duplicate(true)
 
 
+# ---------------------------------------------------------------------------
+# HD armor pack loading (full-frame sprites, palette shader bypass)
+# ---------------------------------------------------------------------------
+
+# Find the first existing HD texture for `base` + each suffix, e.g.
+# _find_hd("iron", ["_chestplate", "_plate", "_robe"]) -> "iron_chestplate"
+# or "" when none exist. Never crashes on missing files.
+static func _find_hd(base: String, suffixes: Array) -> String:
+	if base.is_empty():
+		return ""
+	for suf: String in suffixes:
+		var key: String = "%s%s" % [base, suf]
+		if ResourceLoader.exists(HD_ART_DIR + key + ".png"):
+			return key
+	return ""
+
+
+# Load HD textures for up to four equipped slots. `bases` maps slot ->
+# base string ("head","body","legs","feet"); empty string clears that piece.
+# Arms always use <body_base>_arm_back / _arm_front. Missing textures hide
+# the corresponding HD sprite instead of erroring.
+func load_hd_armor(bases: Dictionary) -> void:
+	var head_base: String = str(bases.get("head", ""))
+	var body_base: String = str(bases.get("body", ""))
+	var legs_base: String = str(bases.get("legs", ""))
+	var feet_base: String = str(bases.get("feet", ""))
+
+	# Torso / chestpiece drives the arm textures too.
+	var chest_key: String = _find_hd(body_base, HD_BODY_SUFFIXES)
+	var arm_back_key: String = ""
+	var arm_front_key: String = ""
+	if not body_base.is_empty():
+		var back: String = "%s%s" % [body_base, HD_ARM_BACK_SUFFIX]
+		var front: String = "%s%s" % [body_base, HD_ARM_FRONT_SUFFIX]
+		if ResourceLoader.exists(HD_ART_DIR + back + ".png"):
+			arm_back_key = back
+		elif not chest_key.is_empty():
+			# Fall back to chest-suffixed arms when the bare-base arm is absent.
+			var cback: String = chest_key + HD_ARM_BACK_SUFFIX
+			var cfront: String = chest_key + HD_ARM_FRONT_SUFFIX
+			if ResourceLoader.exists(HD_ART_DIR + cback + ".png"):
+				arm_back_key = cback
+			if ResourceLoader.exists(HD_ART_DIR + cfront + ".png"):
+				arm_front_key = cfront
+		if ResourceLoader.exists(HD_ART_DIR + front + ".png"):
+			arm_front_key = front
+		elif arm_front_key.is_empty() and not chest_key.is_empty():
+			var cfront: String = chest_key + HD_ARM_FRONT_SUFFIX
+			if ResourceLoader.exists(HD_ART_DIR + cfront + ".png"):
+				arm_front_key = cfront
+
+	_set_hd("HDHead", _find_hd(head_base, HD_HEAD_SUFFIXES))
+	_set_hd("HDTorso", chest_key)
+	_set_hd("HDLegs", _find_hd(legs_base, HD_LEGS_SUFFIXES))
+	_set_hd("HDBoots", _find_hd(feet_base, HD_FEET_SUFFIXES))
+	_set_hd("HDArmBack", arm_back_key)
+	_set_hd("HDArmFront", arm_front_key)
+
+
+# Assign a texture to one HD sprite; hide it when the key is empty.
+func _set_hd(node: String, key: String) -> void:
+	var s: Sprite2D = _hd_sprites.get(node, null)
+	if s == null:
+		return
+	if key.is_empty():
+		s.texture = null
+		s.visible = false
+		return
+	var tex: Texture2D = null
+	var path: String = HD_ART_DIR + key + ".png"
+	if ResourceLoader.exists(path):
+		tex = load(path) as Texture2D
+	s.texture = tex
+	s.visible = tex != null
+	# Keep region disabled: HD art is a single full frame, not a strip.
+	s.region_enabled = false
+
+
+# Clear every HD armor sprite (called when nothing HD-equipped is worn).
+func clear_hd_armor() -> void:
+	for node: String in _hd_sprites.keys():
+		_set_hd(node, "")
+
+
 # ------------------------------------------------------------ frames
 
 func set_facing(right: bool) -> void:
@@ -631,6 +746,15 @@ func apply() -> void:
 		gs.position = base.position
 		gs.offset = base.offset
 		gs.rotation = base.rotation
+	# Position HD armor sprites (full-frame single-frame art, no region) at the
+	# frame origin so they align with the body layers beneath them.
+	for node: String in _hd_sprites:
+		var s: Sprite2D = _hd_sprites[node]
+		if not s.visible:
+			continue
+		s.rotation = 0.0
+		s.offset = Vector2.ZERO
+		s.position = top_left
 	if held_slot != null:
 		held_slot.position = hand_front_local()
 

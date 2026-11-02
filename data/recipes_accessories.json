@@ -1,0 +1,6682 @@
+{
+ "_comment": "Accessories pack: base accessory, wing, dye, tinkering and workshop recipes. Merged after recipes.json by RecipeRegistry.",
+ "recipes": [
+  {
+   "id": "acc_running_shoes",
+   "output": {
+    "item_id": "running_shoes",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "wood",
+     "count": 6
+    },
+    {
+     "item_id": "gel",
+     "count": 4
+    }
+   ],
+   "station": "workbench",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_springheel_sandals",
+   "output": {
+    "item_id": "springheel_sandals",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "wood",
+     "count": 4
+    },
+    {
+     "item_id": "copper_bar",
+     "count": 3
+    },
+    {
+     "item_id": "gel",
+     "count": 2
+    }
+   ],
+   "station": "workbench",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_copper_anklet",
+   "output": {
+    "item_id": "copper_anklet",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "copper_bar",
+     "count": 5
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_dewstep_wraps",
+   "output": {
+    "item_id": "dewstep_wraps",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "wood",
+     "count": 3
+    },
+    {
+     "item_id": "gel",
+     "count": 6
+    },
+    {
+     "item_id": "red_berries",
+     "count": 2
+    }
+   ],
+   "station": "workbench",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_surefoot_treads",
+   "output": {
+    "item_id": "surefoot_treads",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "stone",
+     "count": 10
+    },
+    {
+     "item_id": "wood",
+     "count": 4
+    },
+    {
+     "item_id": "gel",
+     "count": 3
+    }
+   ],
+   "station": "workbench",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_ironshod_boots",
+   "output": {
+    "item_id": "ironshod_boots",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "iron_bar",
+     "count": 8
+    },
+    {
+     "item_id": "gel",
+     "count": 4
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_sprinters_spats",
+   "output": {
+    "item_id": "sprinters_spats",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "silver_bar",
+     "count": 5
+    },
+    {
+     "item_id": "gel",
+     "count": 5
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_bounding_greaves",
+   "output": {
+    "item_id": "bounding_greaves",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "iron_bar",
+     "count": 6
+    },
+    {
+     "item_id": "copper_bar",
+     "count": 4
+    },
+    {
+     "item_id": "gel",
+     "count": 2
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_quiet_moccasins",
+   "output": {
+    "item_id": "quiet_moccasins",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "gel",
+     "count": 8
+    },
+    {
+     "item_id": "bone",
+     "count": 4
+    },
+    {
+     "item_id": "salt",
+     "count": 3
+    }
+   ],
+   "station": "workbench",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_meteor_spurs",
+   "output": {
+    "item_id": "meteor_spurs",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "meteorite_bar",
+     "count": 6
+    },
+    {
+     "item_id": "gel",
+     "count": 4
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_bottled_gust",
+   "output": {
+    "item_id": "bottled_gust",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "glass",
+     "count": 4
+    },
+    {
+     "item_id": "crystal_shard",
+     "count": 6
+    },
+    {
+     "item_id": "quartz",
+     "count": 4
+    }
+   ],
+   "station": "alchemy_table",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_shadow_tabi",
+   "output": {
+    "item_id": "shadow_tabi",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "silver_bar",
+     "count": 4
+    },
+    {
+     "item_id": "amethyst",
+     "count": 3
+    },
+    {
+     "item_id": "gel",
+     "count": 6
+    }
+   ],
+   "station": "loom",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_crystal_skates",
+   "output": {
+    "item_id": "crystal_skates",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "silver_bar",
+     "count": 6
+    },
+    {
+     "item_id": "crystal_shard",
+     "count": 8
+    },
+    {
+     "item_id": "sapphire",
+     "count": 2
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_skimmer_boots",
+   "output": {
+    "item_id": "skimmer_boots",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "silver_bar",
+     "count": 5
+    },
+    {
+     "item_id": "sapphire",
+     "count": 3
+    },
+    {
+     "item_id": "gel",
+     "count": 10
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_climbers_charm",
+   "output": {
+    "item_id": "climbers_charm",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "gold_bar",
+     "count": 4
+    },
+    {
+     "item_id": "bone",
+     "count": 6
+    },
+    {
+     "item_id": "gel",
+     "count": 4
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_prism_springs",
+   "output": {
+    "item_id": "prism_springs",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "gold_bar",
+     "count": 6
+    },
+    {
+     "item_id": "topaz",
+     "count": 3
+    },
+    {
+     "item_id": "crystal_shard",
+     "count": 4
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_sporeburner_boots",
+   "output": {
+    "item_id": "sporeburner_boots",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "sporesteel_bar",
+     "count": 8
+    },
+    {
+     "item_id": "glow_mushroom",
+     "count": 6
+    },
+    {
+     "item_id": "gel",
+     "count": 8
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_bottled_spores",
+   "output": {
+    "item_id": "bottled_spores",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "glass",
+     "count": 4
+    },
+    {
+     "item_id": "glow_mushroom",
+     "count": 10
+    },
+    {
+     "item_id": "emerald",
+     "count": 2
+    }
+   ],
+   "station": "alchemy_table",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_mycelium_treads",
+   "output": {
+    "item_id": "mycelium_treads",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "sporesteel_bar",
+     "count": 6
+    },
+    {
+     "item_id": "fungal_log",
+     "count": 6
+    },
+    {
+     "item_id": "glow_mushroom",
+     "count": 4
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_puffcap_balloon",
+   "output": {
+    "item_id": "puffcap_balloon",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "glow_mushroom",
+     "count": 8
+    },
+    {
+     "item_id": "gel",
+     "count": 12
+    },
+    {
+     "item_id": "sporesteel_bar",
+     "count": 2
+    }
+   ],
+   "station": "workbench",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_sticky_soles",
+   "output": {
+    "item_id": "sticky_soles",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "adamantite_bar",
+     "count": 4
+    },
+    {
+     "item_id": "gel",
+     "count": 20
+    },
+    {
+     "item_id": "amber",
+     "count": 3
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_amber_heelguards",
+   "output": {
+    "item_id": "amber_heelguards",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "adamantite_bar",
+     "count": 6
+    },
+    {
+     "item_id": "amber",
+     "count": 6
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_cinderwalk_boots",
+   "output": {
+    "item_id": "cinderwalk_boots",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "obsidian_bar",
+     "count": 8
+    },
+    {
+     "item_id": "emberite_bar",
+     "count": 4
+    },
+    {
+     "item_id": "ruby",
+     "count": 2
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_bottled_firestorm",
+   "output": {
+    "item_id": "bottled_firestorm",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "glass",
+     "count": 5
+    },
+    {
+     "item_id": "sulfur",
+     "count": 8
+    },
+    {
+     "item_id": "ruby",
+     "count": 2
+    },
+    {
+     "item_id": "emberite_bar",
+     "count": 2
+    }
+   ],
+   "station": "alchemy_table",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_ashrunner_greaves",
+   "output": {
+    "item_id": "ashrunner_greaves",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "emberite_bar",
+     "count": 8
+    },
+    {
+     "item_id": "obsidian_bar",
+     "count": 4
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_emberstep_boots",
+   "output": {
+    "item_id": "emberstep_boots",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "emberite_bar",
+     "count": 10
+    },
+    {
+     "item_id": "sulfur",
+     "count": 10
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_obsidian_sabatons",
+   "output": {
+    "item_id": "obsidian_sabatons",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "obsidian_bar",
+     "count": 10
+    },
+    {
+     "item_id": "ruby",
+     "count": 2
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_voidstride_boots",
+   "output": {
+    "item_id": "voidstride_boots",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "vortexium_bar",
+     "count": 12
+    },
+    {
+     "item_id": "voidstone_shard",
+     "count": 6
+    },
+    {
+     "item_id": "onyx",
+     "count": 2
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_bottled_void",
+   "output": {
+    "item_id": "bottled_void",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "glass",
+     "count": 6
+    },
+    {
+     "item_id": "voidstone_shard",
+     "count": 8
+    },
+    {
+     "item_id": "onyx",
+     "count": 3
+    }
+   ],
+   "station": "alchemy_table",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_horizon_anklets",
+   "output": {
+    "item_id": "horizon_anklets",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "vortexium_bar",
+     "count": 8
+    },
+    {
+     "item_id": "aether_bar",
+     "count": 6
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_rift_treads",
+   "output": {
+    "item_id": "rift_treads",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "vortexium_bar",
+     "count": 10
+    },
+    {
+     "item_id": "aether_bar",
+     "count": 4
+    },
+    {
+     "item_id": "void_crystal",
+     "count": 4
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_plank_buckler",
+   "output": {
+    "item_id": "plank_buckler",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "planks",
+     "count": 10
+    },
+    {
+     "item_id": "copper_bar",
+     "count": 2
+    }
+   ],
+   "station": "workbench",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_copper_bracer",
+   "output": {
+    "item_id": "copper_bracer",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "copper_bar",
+     "count": 6
+    },
+    {
+     "item_id": "gel",
+     "count": 2
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_fossil_buckler",
+   "output": {
+    "item_id": "fossil_buckler",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "fossil",
+     "count": 6
+    },
+    {
+     "item_id": "bone",
+     "count": 4
+    }
+   ],
+   "station": "workbench",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_bark_targe",
+   "output": {
+    "item_id": "bark_targe",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "wood",
+     "count": 12
+    },
+    {
+     "item_id": "amber",
+     "count": 1
+    }
+   ],
+   "station": "workbench",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_amulet_of_iron_skin",
+   "output": {
+    "item_id": "amulet_of_iron_skin",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "iron_bar",
+     "count": 8
+    },
+    {
+     "item_id": "quartz",
+     "count": 2
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_iron_kite_shield",
+   "output": {
+    "item_id": "iron_kite_shield",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "iron_bar",
+     "count": 10
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_studded_bracers",
+   "output": {
+    "item_id": "studded_bracers",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "iron_bar",
+     "count": 6
+    },
+    {
+     "item_id": "silver_bar",
+     "count": 2
+    },
+    {
+     "item_id": "gel",
+     "count": 4
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_bone_ward",
+   "output": {
+    "item_id": "bone_ward",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "bone",
+     "count": 14
+    },
+    {
+     "item_id": "coal",
+     "count": 4
+    }
+   ],
+   "station": "workbench",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_meteor_targe",
+   "output": {
+    "item_id": "meteor_targe",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "meteorite_bar",
+     "count": 8
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_diamond_ring",
+   "output": {
+    "item_id": "diamond_ring",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "gold_bar",
+     "count": 4
+    },
+    {
+     "item_id": "diamond",
+     "count": 2
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_mirror_buckler",
+   "output": {
+    "item_id": "mirror_buckler",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "silver_bar",
+     "count": 6
+    },
+    {
+     "item_id": "glass",
+     "count": 6
+    },
+    {
+     "item_id": "moonstone",
+     "count": 2
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_crystal_aegis",
+   "output": {
+    "item_id": "crystal_aegis",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "gold_bar",
+     "count": 6
+    },
+    {
+     "item_id": "crystal_shard",
+     "count": 10
+    },
+    {
+     "item_id": "sapphire",
+     "count": 2
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_cross_of_lumen",
+   "output": {
+    "item_id": "cross_of_lumen",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "gold_bar",
+     "count": 5
+    },
+    {
+     "item_id": "moonstone",
+     "count": 3
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_sporeshell_shield",
+   "output": {
+    "item_id": "sporeshell_shield",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "sporesteel_bar",
+     "count": 10
+    },
+    {
+     "item_id": "glow_mushroom",
+     "count": 6
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_bulwark_of_roots",
+   "output": {
+    "item_id": "bulwark_of_roots",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "adamantite_bar",
+     "count": 6
+    },
+    {
+     "item_id": "fungal_log",
+     "count": 10
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_charging_shield",
+   "output": {
+    "item_id": "charging_shield",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "adamantite_bar",
+     "count": 8
+    },
+    {
+     "item_id": "emerald",
+     "count": 2
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_thornback_shield",
+   "output": {
+    "item_id": "thornback_shield",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "sporesteel_bar",
+     "count": 8
+    },
+    {
+     "item_id": "bone",
+     "count": 10
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_adamant_bracers",
+   "output": {
+    "item_id": "adamant_bracers",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "adamantite_bar",
+     "count": 10
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_obsidian_tower",
+   "output": {
+    "item_id": "obsidian_tower",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "obsidian_bar",
+     "count": 14
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_emberward_shield",
+   "output": {
+    "item_id": "emberward_shield",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "emberite_bar",
+     "count": 10
+    },
+    {
+     "item_id": "ruby",
+     "count": 2
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_aether_parma",
+   "output": {
+    "item_id": "aether_parma",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "aether_bar",
+     "count": 8
+    },
+    {
+     "item_id": "sunstone",
+     "count": 2
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_brimstone_barbs",
+   "output": {
+    "item_id": "brimstone_barbs",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "obsidian_bar",
+     "count": 6
+    },
+    {
+     "item_id": "sulfur",
+     "count": 12
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_maw_bulwark",
+   "output": {
+    "item_id": "maw_bulwark",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "vortexium_bar",
+     "count": 14
+    },
+    {
+     "item_id": "onyx",
+     "count": 3
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_event_horizon",
+   "output": {
+    "item_id": "event_horizon",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "vortexium_bar",
+     "count": 10
+    },
+    {
+     "item_id": "voidstone_shard",
+     "count": 8
+    },
+    {
+     "item_id": "void_crystal",
+     "count": 2
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_wardens_oath",
+   "output": {
+    "item_id": "wardens_oath",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "vortexium_bar",
+     "count": 8
+    },
+    {
+     "item_id": "aether_bar",
+     "count": 8
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_starfall_aegis",
+   "output": {
+    "item_id": "starfall_aegis",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "aether_bar",
+     "count": 10
+    },
+    {
+     "item_id": "moonstone",
+     "count": 4
+    },
+    {
+     "item_id": "vortexium_bar",
+     "count": 4
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_sapling_locket",
+   "output": {
+    "item_id": "sapling_locket",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "wood",
+     "count": 6
+    },
+    {
+     "item_id": "red_berries",
+     "count": 4
+    },
+    {
+     "item_id": "amber",
+     "count": 1
+    }
+   ],
+   "station": "workbench",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_gel_heart",
+   "output": {
+    "item_id": "gel_heart",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "gel",
+     "count": 15
+    },
+    {
+     "item_id": "copper_bar",
+     "count": 2
+    }
+   ],
+   "station": "workbench",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_salt_charm",
+   "output": {
+    "item_id": "salt_charm",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "salt",
+     "count": 8
+    },
+    {
+     "item_id": "wood",
+     "count": 2
+    }
+   ],
+   "station": "workbench",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_copper_torc",
+   "output": {
+    "item_id": "copper_torc",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "copper_bar",
+     "count": 6
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_ember_bead_string",
+   "output": {
+    "item_id": "ember_bead_string",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "coal",
+     "count": 6
+    },
+    {
+     "item_id": "amber",
+     "count": 2
+    },
+    {
+     "item_id": "gel",
+     "count": 2
+    }
+   ],
+   "station": "workbench",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_amulet_of_warmth",
+   "output": {
+    "item_id": "amulet_of_warmth",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "copper_bar",
+     "count": 4
+    },
+    {
+     "item_id": "coal",
+     "count": 8
+    },
+    {
+     "item_id": "amber",
+     "count": 2
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_iron_heart_locket",
+   "output": {
+    "item_id": "iron_heart_locket",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "iron_bar",
+     "count": 6
+    },
+    {
+     "item_id": "silver_bar",
+     "count": 2
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_quartz_focus",
+   "output": {
+    "item_id": "quartz_focus",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "silver_bar",
+     "count": 4
+    },
+    {
+     "item_id": "quartz",
+     "count": 6
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_bloodstone_pendant",
+   "output": {
+    "item_id": "bloodstone_pendant",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "meteorite_bar",
+     "count": 4
+    },
+    {
+     "item_id": "coal",
+     "count": 4
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_silver_moon_charm",
+   "output": {
+    "item_id": "silver_moon_charm",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "silver_bar",
+     "count": 6
+    },
+    {
+     "item_id": "quartz",
+     "count": 2
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_sapphire_ring",
+   "output": {
+    "item_id": "sapphire_ring",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "silver_bar",
+     "count": 4
+    },
+    {
+     "item_id": "sapphire",
+     "count": 3
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_crystal_heart",
+   "output": {
+    "item_id": "crystal_heart",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "gold_bar",
+     "count": 4
+    },
+    {
+     "item_id": "crystal_shard",
+     "count": 10
+    },
+    {
+     "item_id": "diamond",
+     "count": 1
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_amethyst_rosary",
+   "output": {
+    "item_id": "amethyst_rosary",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "silver_bar",
+     "count": 3
+    },
+    {
+     "item_id": "amethyst",
+     "count": 6
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_vampire_tooth",
+   "output": {
+    "item_id": "vampire_tooth",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "gold_bar",
+     "count": 3
+    },
+    {
+     "item_id": "bone",
+     "count": 8
+    },
+    {
+     "item_id": "amethyst",
+     "count": 2
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_moonwell_locket",
+   "output": {
+    "item_id": "moonwell_locket",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "silver_bar",
+     "count": 4
+    },
+    {
+     "item_id": "moonstone",
+     "count": 3
+    },
+    {
+     "item_id": "glass",
+     "count": 2
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_emerald_ring",
+   "output": {
+    "item_id": "emerald_ring",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "gold_bar",
+     "count": 4
+    },
+    {
+     "item_id": "emerald",
+     "count": 3
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_sporeheart",
+   "output": {
+    "item_id": "sporeheart",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "sporesteel_bar",
+     "count": 6
+    },
+    {
+     "item_id": "glow_mushroom",
+     "count": 10
+    },
+    {
+     "item_id": "emerald",
+     "count": 1
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_mycelial_torc",
+   "output": {
+    "item_id": "mycelial_torc",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "sporesteel_bar",
+     "count": 4
+    },
+    {
+     "item_id": "glow_mushroom",
+     "count": 8
+    },
+    {
+     "item_id": "crystal_shard",
+     "count": 4
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_ghost_iron_choker",
+   "output": {
+    "item_id": "ghost_iron_choker",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "ghost_iron_bar",
+     "count": 8
+    },
+    {
+     "item_id": "bone",
+     "count": 4
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_glowcap_pendant",
+   "output": {
+    "item_id": "glowcap_pendant",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "glow_mushroom",
+     "count": 12
+    },
+    {
+     "item_id": "glass",
+     "count": 3
+    }
+   ],
+   "station": "workbench",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_ruby_ring",
+   "output": {
+    "item_id": "ruby_ring",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "gold_bar",
+     "count": 6
+    },
+    {
+     "item_id": "ruby",
+     "count": 3
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_heart_of_embers",
+   "output": {
+    "item_id": "heart_of_embers",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "emberite_bar",
+     "count": 6
+    },
+    {
+     "item_id": "ruby",
+     "count": 2
+    },
+    {
+     "item_id": "sulfur",
+     "count": 6
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_sunstone_torc",
+   "output": {
+    "item_id": "sunstone_torc",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "aether_bar",
+     "count": 6
+    },
+    {
+     "item_id": "sunstone",
+     "count": 4
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_bloodthirst_fang",
+   "output": {
+    "item_id": "bloodthirst_fang",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "obsidian_bar",
+     "count": 4
+    },
+    {
+     "item_id": "bone",
+     "count": 10
+    },
+    {
+     "item_id": "ruby",
+     "count": 2
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_phoenix_ash_locket",
+   "output": {
+    "item_id": "phoenix_ash_locket",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "emberite_bar",
+     "count": 4
+    },
+    {
+     "item_id": "sunstone",
+     "count": 2
+    },
+    {
+     "item_id": "ash_block",
+     "count": 10
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_voidheart_amulet",
+   "output": {
+    "item_id": "voidheart_amulet",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "vortexium_bar",
+     "count": 8
+    },
+    {
+     "item_id": "onyx",
+     "count": 2
+    },
+    {
+     "item_id": "voidstone_shard",
+     "count": 6
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_abyssal_chalice",
+   "output": {
+    "item_id": "abyssal_chalice",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "vortexium_bar",
+     "count": 6
+    },
+    {
+     "item_id": "aether_bar",
+     "count": 4
+    },
+    {
+     "item_id": "onyx",
+     "count": 2
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_stillwater_pendant",
+   "output": {
+    "item_id": "stillwater_pendant",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "aether_bar",
+     "count": 6
+    },
+    {
+     "item_id": "moonstone",
+     "count": 4
+    },
+    {
+     "item_id": "sapphire",
+     "count": 3
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_last_city_ward",
+   "output": {
+    "item_id": "last_city_ward",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "vortexium_bar",
+     "count": 6
+    },
+    {
+     "item_id": "aether_bar",
+     "count": 6
+    },
+    {
+     "item_id": "ruby",
+     "count": 2
+    },
+    {
+     "item_id": "sapphire",
+     "count": 2
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_knuckle_band",
+   "output": {
+    "item_id": "knuckle_band",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "copper_bar",
+     "count": 4
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_fletchers_ring",
+   "output": {
+    "item_id": "fletchers_ring",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "wood",
+     "count": 4
+    },
+    {
+     "item_id": "copper_bar",
+     "count": 2
+    },
+    {
+     "item_id": "gel",
+     "count": 2
+    }
+   ],
+   "station": "workbench",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_hedge_witch_ring",
+   "output": {
+    "item_id": "hedge_witch_ring",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "wood",
+     "count": 3
+    },
+    {
+     "item_id": "glow_mushroom",
+     "count": 2
+    },
+    {
+     "item_id": "copper_bar",
+     "count": 1
+    }
+   ],
+   "station": "workbench",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_bone_whistle_ring",
+   "output": {
+    "item_id": "bone_whistle_ring",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "bone",
+     "count": 6
+    },
+    {
+     "item_id": "gel",
+     "count": 2
+    }
+   ],
+   "station": "workbench",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_lucky_copper",
+   "output": {
+    "item_id": "lucky_copper",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "copper_bar",
+     "count": 3
+    },
+    {
+     "item_id": "copper_coin",
+     "count": 5
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_iron_signet",
+   "output": {
+    "item_id": "iron_signet",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "iron_bar",
+     "count": 6
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_silver_thumb_ring",
+   "output": {
+    "item_id": "silver_thumb_ring",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "silver_bar",
+     "count": 5
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_warriors_band",
+   "output": {
+    "item_id": "warriors_band",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "iron_bar",
+     "count": 5
+    },
+    {
+     "item_id": "copper_bar",
+     "count": 2
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_spellwire_coil",
+   "output": {
+    "item_id": "spellwire_coil",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "silver_bar",
+     "count": 3
+    },
+    {
+     "item_id": "copper_bar",
+     "count": 3
+    },
+    {
+     "item_id": "quartz",
+     "count": 2
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_meteor_shard_ring",
+   "output": {
+    "item_id": "meteor_shard_ring",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "meteorite_bar",
+     "count": 5
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_amethyst_ring",
+   "output": {
+    "item_id": "amethyst_ring",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "gold_bar",
+     "count": 3
+    },
+    {
+     "item_id": "amethyst",
+     "count": 3
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_prismatic_band",
+   "output": {
+    "item_id": "prismatic_band",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "gold_bar",
+     "count": 4
+    },
+    {
+     "item_id": "diamond",
+     "count": 1
+    },
+    {
+     "item_id": "crystal_shard",
+     "count": 4
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_stormglass_ring",
+   "output": {
+    "item_id": "stormglass_ring",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "gold_bar",
+     "count": 3
+    },
+    {
+     "item_id": "topaz",
+     "count": 3
+    },
+    {
+     "item_id": "glass",
+     "count": 2
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_mycelium_crown_ring",
+   "output": {
+    "item_id": "mycelium_crown_ring",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "sporesteel_bar",
+     "count": 6
+    },
+    {
+     "item_id": "glow_mushroom",
+     "count": 8
+    },
+    {
+     "item_id": "emerald",
+     "count": 2
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_sporefang_ring",
+   "output": {
+    "item_id": "sporefang_ring",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "sporesteel_bar",
+     "count": 4
+    },
+    {
+     "item_id": "emerald",
+     "count": 2
+    },
+    {
+     "item_id": "bone",
+     "count": 4
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_adamant_emblem",
+   "output": {
+    "item_id": "adamant_emblem",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "adamantite_bar",
+     "count": 6
+    },
+    {
+     "item_id": "emerald",
+     "count": 1
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_deadeye_lens",
+   "output": {
+    "item_id": "deadeye_lens",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "adamantite_bar",
+     "count": 3
+    },
+    {
+     "item_id": "glass",
+     "count": 4
+    },
+    {
+     "item_id": "topaz",
+     "count": 1
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_mycelial_sigil",
+   "output": {
+    "item_id": "mycelial_sigil",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "sporesteel_bar",
+     "count": 5
+    },
+    {
+     "item_id": "glow_mushroom",
+     "count": 6
+    },
+    {
+     "item_id": "sapphire",
+     "count": 1
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_inferno_band",
+   "output": {
+    "item_id": "inferno_band",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "emberite_bar",
+     "count": 5
+    },
+    {
+     "item_id": "ruby",
+     "count": 2
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_ashen_grip",
+   "output": {
+    "item_id": "ashen_grip",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "obsidian_bar",
+     "count": 6
+    },
+    {
+     "item_id": "emberite_bar",
+     "count": 3
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_emberstring_quiver",
+   "output": {
+    "item_id": "emberstring_quiver",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "emberite_bar",
+     "count": 4
+    },
+    {
+     "item_id": "obsidian_bar",
+     "count": 2
+    },
+    {
+     "item_id": "bone",
+     "count": 6
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_sunfire_focus",
+   "output": {
+    "item_id": "sunfire_focus",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "aether_bar",
+     "count": 4
+    },
+    {
+     "item_id": "sunstone",
+     "count": 3
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_warhorn_signet",
+   "output": {
+    "item_id": "warhorn_signet",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "obsidian_bar",
+     "count": 4
+    },
+    {
+     "item_id": "bone",
+     "count": 8
+    },
+    {
+     "item_id": "ruby",
+     "count": 1
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_rimebound_ring",
+   "output": {
+    "item_id": "rimebound_ring",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "aether_bar",
+     "count": 3
+    },
+    {
+     "item_id": "sapphire",
+     "count": 3
+    },
+    {
+     "item_id": "ice",
+     "count": 10
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_onyx_ring",
+   "output": {
+    "item_id": "onyx_ring",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "vortexium_bar",
+     "count": 3
+    },
+    {
+     "item_id": "onyx",
+     "count": 3
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_destroyers_signet",
+   "output": {
+    "item_id": "destroyers_signet",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "vortexium_bar",
+     "count": 8
+    },
+    {
+     "item_id": "ruby",
+     "count": 2
+    },
+    {
+     "item_id": "onyx",
+     "count": 2
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_voidfang_ring",
+   "output": {
+    "item_id": "voidfang_ring",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "vortexium_bar",
+     "count": 6
+    },
+    {
+     "item_id": "voidstone_shard",
+     "count": 6
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_eclipse_band",
+   "output": {
+    "item_id": "eclipse_band",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "vortexium_bar",
+     "count": 6
+    },
+    {
+     "item_id": "aether_bar",
+     "count": 4
+    },
+    {
+     "item_id": "moonstone",
+     "count": 2
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_miners_charm",
+   "output": {
+    "item_id": "miners_charm",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "copper_bar",
+     "count": 3
+    },
+    {
+     "item_id": "stone",
+     "count": 6
+    }
+   ],
+   "station": "workbench",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_amulet_of_the_lantern",
+   "output": {
+    "item_id": "amulet_of_the_lantern",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "copper_bar",
+     "count": 4
+    },
+    {
+     "item_id": "glass",
+     "count": 2
+    },
+    {
+     "item_id": "torch",
+     "count": 3
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_diggers_thimble",
+   "output": {
+    "item_id": "diggers_thimble",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "copper_bar",
+     "count": 4
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_magnet_pebble",
+   "output": {
+    "item_id": "magnet_pebble",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "copper_bar",
+     "count": 2
+    },
+    {
+     "item_id": "iron_ore",
+     "count": 6
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_reed_snorkel",
+   "output": {
+    "item_id": "reed_snorkel",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "wood",
+     "count": 4
+    },
+    {
+     "item_id": "gel",
+     "count": 4
+    }
+   ],
+   "station": "workbench",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_amulet_of_breath",
+   "output": {
+    "item_id": "amulet_of_breath",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "silver_bar",
+     "count": 3
+    },
+    {
+     "item_id": "glass",
+     "count": 3
+    },
+    {
+     "item_id": "gel",
+     "count": 6
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_iron_horseshoe",
+   "output": {
+    "item_id": "iron_horseshoe",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "iron_bar",
+     "count": 6
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_miners_headlamp",
+   "output": {
+    "item_id": "miners_headlamp",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "iron_bar",
+     "count": 4
+    },
+    {
+     "item_id": "glass",
+     "count": 2
+    },
+    {
+     "item_id": "torch",
+     "count": 6
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_topaz_ring",
+   "output": {
+    "item_id": "topaz_ring",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "gold_bar",
+     "count": 3
+    },
+    {
+     "item_id": "topaz",
+     "count": 3
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_feather_charm",
+   "output": {
+    "item_id": "feather_charm",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "silver_bar",
+     "count": 3
+    },
+    {
+     "item_id": "bone",
+     "count": 4
+    },
+    {
+     "item_id": "quartz",
+     "count": 3
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_gill_charm",
+   "output": {
+    "item_id": "gill_charm",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "silver_bar",
+     "count": 3
+    },
+    {
+     "item_id": "sapphire",
+     "count": 2
+    },
+    {
+     "item_id": "gel",
+     "count": 10
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_armor_polish",
+   "output": {
+    "item_id": "armor_polish",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "silver_bar",
+     "count": 2
+    },
+    {
+     "item_id": "gel",
+     "count": 6
+    },
+    {
+     "item_id": "quartz",
+     "count": 2
+    }
+   ],
+   "station": "alchemy_table",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_blindfold",
+   "output": {
+    "item_id": "blindfold",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "gel",
+     "count": 6
+    },
+    {
+     "item_id": "bone",
+     "count": 2
+    },
+    {
+     "item_id": "amethyst",
+     "count": 1
+    }
+   ],
+   "station": "loom",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_trifold_map",
+   "output": {
+    "item_id": "trifold_map",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "wood",
+     "count": 2
+    },
+    {
+     "item_id": "gel",
+     "count": 4
+    },
+    {
+     "item_id": "copper_bar",
+     "count": 1
+    }
+   ],
+   "station": "workbench",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_spore_ward",
+   "output": {
+    "item_id": "spore_ward",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "sporesteel_bar",
+     "count": 4
+    },
+    {
+     "item_id": "glow_mushroom",
+     "count": 6
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_ember_ward",
+   "output": {
+    "item_id": "ember_ward",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "sporesteel_bar",
+     "count": 3
+    },
+    {
+     "item_id": "obsidian",
+     "count": 4
+    },
+    {
+     "item_id": "amber",
+     "count": 2
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_bezoar",
+   "output": {
+    "item_id": "bezoar",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "emerald",
+     "count": 2
+    },
+    {
+     "item_id": "bone",
+     "count": 6
+    },
+    {
+     "item_id": "glow_mushroom",
+     "count": 4
+    }
+   ],
+   "station": "alchemy_table",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_quickening_clock",
+   "output": {
+    "item_id": "quickening_clock",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "adamantite_bar",
+     "count": 3
+    },
+    {
+     "item_id": "gold_bar",
+     "count": 3
+    },
+    {
+     "item_id": "glass",
+     "count": 2
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_pocket_mirror",
+   "output": {
+    "item_id": "pocket_mirror",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "silver_bar",
+     "count": 4
+    },
+    {
+     "item_id": "glass",
+     "count": 4
+    },
+    {
+     "item_id": "diamond",
+     "count": 1
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_nazar_charm",
+   "output": {
+    "item_id": "nazar_charm",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "glass",
+     "count": 4
+    },
+    {
+     "item_id": "sapphire",
+     "count": 1
+    },
+    {
+     "item_id": "moonstone",
+     "count": 1
+    }
+   ],
+   "station": "alchemy_table",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_molten_rose",
+   "output": {
+    "item_id": "molten_rose",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "obsidian",
+     "count": 10
+    },
+    {
+     "item_id": "ruby",
+     "count": 2
+    },
+    {
+     "item_id": "emberite_bar",
+     "count": 2
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_prospectors_lamp",
+   "output": {
+    "item_id": "prospectors_lamp",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "emberite_bar",
+     "count": 4
+    },
+    {
+     "item_id": "glass",
+     "count": 4
+    },
+    {
+     "item_id": "sunstone",
+     "count": 1
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_reaching_harness",
+   "output": {
+    "item_id": "reaching_harness",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "obsidian_bar",
+     "count": 4
+    },
+    {
+     "item_id": "bone",
+     "count": 6
+    },
+    {
+     "item_id": "gel",
+     "count": 8
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_void_lodestone",
+   "output": {
+    "item_id": "void_lodestone",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "vortexium_bar",
+     "count": 6
+    },
+    {
+     "item_id": "voidstone_shard",
+     "count": 6
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_worldpiercer_charm",
+   "output": {
+    "item_id": "worldpiercer_charm",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "vortexium_bar",
+     "count": 8
+    },
+    {
+     "item_id": "aether_bar",
+     "count": 4
+    },
+    {
+     "item_id": "diamond",
+     "count": 2
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_wellspring_lantern",
+   "output": {
+    "item_id": "wellspring_lantern",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "aether_bar",
+     "count": 8
+    },
+    {
+     "item_id": "moonstone",
+     "count": 4
+    },
+    {
+     "item_id": "glass",
+     "count": 6
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_static_charm",
+   "output": {
+    "item_id": "static_charm",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "gold_bar",
+     "count": 3
+    },
+    {
+     "item_id": "topaz",
+     "count": 2
+    },
+    {
+     "item_id": "copper_bar",
+     "count": 4
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_stinging_nettle_band",
+   "output": {
+    "item_id": "stinging_nettle_band",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "glow_mushroom",
+     "count": 4
+    },
+    {
+     "item_id": "gel",
+     "count": 6
+    },
+    {
+     "item_id": "sapphire",
+     "count": 1
+    }
+   ],
+   "station": "workbench",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_frost_pin",
+   "output": {
+    "item_id": "frost_pin",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "silver_bar",
+     "count": 3
+    },
+    {
+     "item_id": "sapphire",
+     "count": 2
+    },
+    {
+     "item_id": "ice",
+     "count": 6
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_serrated_tooth",
+   "output": {
+    "item_id": "serrated_tooth",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "bone",
+     "count": 8
+    },
+    {
+     "item_id": "silver_bar",
+     "count": 2
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_wisp_lantern",
+   "output": {
+    "item_id": "wisp_lantern",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "ghost_iron_bar",
+     "count": 4
+    },
+    {
+     "item_id": "glass",
+     "count": 3
+    },
+    {
+     "item_id": "glow_mushroom",
+     "count": 4
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_venom_vial",
+   "output": {
+    "item_id": "venom_vial",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "glass",
+     "count": 3
+    },
+    {
+     "item_id": "emerald",
+     "count": 2
+    },
+    {
+     "item_id": "glow_mushroom",
+     "count": 6
+    }
+   ],
+   "station": "alchemy_table",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_mana_siphon",
+   "output": {
+    "item_id": "mana_siphon",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "ghost_iron_bar",
+     "count": 3
+    },
+    {
+     "item_id": "sapphire",
+     "count": 3
+    },
+    {
+     "item_id": "crystal_shard",
+     "count": 6
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_shock_collar",
+   "output": {
+    "item_id": "shock_collar",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "adamantite_bar",
+     "count": 3
+    },
+    {
+     "item_id": "topaz",
+     "count": 2
+    },
+    {
+     "item_id": "copper_bar",
+     "count": 6
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_puffball_bomb",
+   "output": {
+    "item_id": "puffball_bomb",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "glow_mushroom",
+     "count": 8
+    },
+    {
+     "item_id": "coal",
+     "count": 6
+    },
+    {
+     "item_id": "gel",
+     "count": 6
+    }
+   ],
+   "station": "alchemy_table",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_magma_stone",
+   "output": {
+    "item_id": "magma_stone",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "obsidian",
+     "count": 8
+    },
+    {
+     "item_id": "emberite_bar",
+     "count": 3
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_thunder_knuckle",
+   "output": {
+    "item_id": "thunder_knuckle",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "aether_bar",
+     "count": 3
+    },
+    {
+     "item_id": "topaz",
+     "count": 3
+    },
+    {
+     "item_id": "copper_bar",
+     "count": 6
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_frostburn_brand",
+   "output": {
+    "item_id": "frostburn_brand",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "aether_bar",
+     "count": 4
+    },
+    {
+     "item_id": "sapphire",
+     "count": 2
+    },
+    {
+     "item_id": "ruby",
+     "count": 2
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_bloodletters_hook",
+   "output": {
+    "item_id": "bloodletters_hook",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "obsidian_bar",
+     "count": 4
+    },
+    {
+     "item_id": "bone",
+     "count": 6
+    },
+    {
+     "item_id": "ruby",
+     "count": 1
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_detonator_skull",
+   "output": {
+    "item_id": "detonator_skull",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "obsidian_bar",
+     "count": 4
+    },
+    {
+     "item_id": "sulfur",
+     "count": 10
+    },
+    {
+     "item_id": "bone",
+     "count": 8
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_ember_wisp_censer",
+   "output": {
+    "item_id": "ember_wisp_censer",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "emberite_bar",
+     "count": 5
+    },
+    {
+     "item_id": "glass",
+     "count": 2
+    },
+    {
+     "item_id": "sulfur",
+     "count": 6
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_ashen_armorbreaker",
+   "output": {
+    "item_id": "ashen_armorbreaker",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "obsidian_bar",
+     "count": 6
+    },
+    {
+     "item_id": "emberite_bar",
+     "count": 2
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_hearthfang",
+   "output": {
+    "item_id": "hearthfang",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "emberite_bar",
+     "count": 3
+    },
+    {
+     "item_id": "bone",
+     "count": 10
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_stormcallers_coil",
+   "output": {
+    "item_id": "stormcallers_coil",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "vortexium_bar",
+     "count": 4
+    },
+    {
+     "item_id": "aether_bar",
+     "count": 4
+    },
+    {
+     "item_id": "topaz",
+     "count": 4
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_hellfire_signet",
+   "output": {
+    "item_id": "hellfire_signet",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "vortexium_bar",
+     "count": 4
+    },
+    {
+     "item_id": "emberite_bar",
+     "count": 6
+    },
+    {
+     "item_id": "ruby",
+     "count": 3
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_absolute_zero_pin",
+   "output": {
+    "item_id": "absolute_zero_pin",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "aether_bar",
+     "count": 6
+    },
+    {
+     "item_id": "sapphire",
+     "count": 4
+    },
+    {
+     "item_id": "ice",
+     "count": 20
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_plague_censer",
+   "output": {
+    "item_id": "plague_censer",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "vortexium_bar",
+     "count": 4
+    },
+    {
+     "item_id": "emerald",
+     "count": 4
+    },
+    {
+     "item_id": "glow_mushroom",
+     "count": 10
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_starfury_pendant",
+   "output": {
+    "item_id": "starfury_pendant",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "aether_bar",
+     "count": 6
+    },
+    {
+     "item_id": "moonstone",
+     "count": 4
+    },
+    {
+     "item_id": "vortexium_bar",
+     "count": 2
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_soul_lantern",
+   "output": {
+    "item_id": "soul_lantern",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "vortexium_bar",
+     "count": 4
+    },
+    {
+     "item_id": "ghost_iron_bar",
+     "count": 6
+    },
+    {
+     "item_id": "glass",
+     "count": 4
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_bloodbound_chalice",
+   "output": {
+    "item_id": "bloodbound_chalice",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "vortexium_bar",
+     "count": 4
+    },
+    {
+     "item_id": "ruby",
+     "count": 4
+    },
+    {
+     "item_id": "gold_bar",
+     "count": 6
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_void_harrower",
+   "output": {
+    "item_id": "void_harrower",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "vortexium_bar",
+     "count": 6
+    },
+    {
+     "item_id": "voidstone_shard",
+     "count": 6
+    },
+    {
+     "item_id": "onyx",
+     "count": 2
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_echoing_bell",
+   "output": {
+    "item_id": "echoing_bell",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "aether_bar",
+     "count": 6
+    },
+    {
+     "item_id": "gold_bar",
+     "count": 6
+    },
+    {
+     "item_id": "resonance_ore",
+     "count": 6
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_depth_meter",
+   "output": {
+    "item_id": "depth_meter",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "copper_bar",
+     "count": 4
+    },
+    {
+     "item_id": "glass",
+     "count": 1
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_pocket_compass",
+   "output": {
+    "item_id": "pocket_compass",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "copper_bar",
+     "count": 3
+    },
+    {
+     "item_id": "iron_ore",
+     "count": 2
+    },
+    {
+     "item_id": "glass",
+     "count": 1
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_brass_watch",
+   "output": {
+    "item_id": "brass_watch",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "copper_bar",
+     "count": 5
+    },
+    {
+     "item_id": "glass",
+     "count": 1
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_chroniclers_locket",
+   "output": {
+    "item_id": "chroniclers_locket",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "silver_bar",
+     "count": 3
+    },
+    {
+     "item_id": "gold_bar",
+     "count": 1
+    },
+    {
+     "item_id": "quartz",
+     "count": 2
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_prospectors_rod",
+   "output": {
+    "item_id": "prospectors_rod",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "iron_bar",
+     "count": 4
+    },
+    {
+     "item_id": "copper_bar",
+     "count": 4
+    },
+    {
+     "item_id": "quartz",
+     "count": 2
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_stopwatch",
+   "output": {
+    "item_id": "stopwatch",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "silver_bar",
+     "count": 3
+    },
+    {
+     "item_id": "glass",
+     "count": 1
+    },
+    {
+     "item_id": "copper_bar",
+     "count": 2
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_battle_tally",
+   "output": {
+    "item_id": "battle_tally",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "bone",
+     "count": 6
+    },
+    {
+     "item_id": "wood",
+     "count": 4
+    },
+    {
+     "item_id": "crystal_shard",
+     "count": 2
+    }
+   ],
+   "station": "workbench",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_lifeform_lens",
+   "output": {
+    "item_id": "lifeform_lens",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "gold_bar",
+     "count": 3
+    },
+    {
+     "item_id": "glass",
+     "count": 4
+    },
+    {
+     "item_id": "moonstone",
+     "count": 1
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_void_compass_charm",
+   "output": {
+    "item_id": "void_compass_charm",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "silver_bar",
+     "count": 3
+    },
+    {
+     "item_id": "amethyst",
+     "count": 2
+    },
+    {
+     "item_id": "obsidian",
+     "count": 2
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_band_of_the_ninth_well",
+   "output": {
+    "item_id": "band_of_the_ninth_well",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "sporesteel_bar",
+     "count": 3
+    },
+    {
+     "item_id": "amethyst",
+     "count": 3
+    },
+    {
+     "item_id": "moonstone",
+     "count": 1
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_blink_stone",
+   "output": {
+    "item_id": "blink_stone",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "adamantite_bar",
+     "count": 4
+    },
+    {
+     "item_id": "amethyst",
+     "count": 4
+    },
+    {
+     "item_id": "crystal_shard",
+     "count": 6
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_gravity_lens",
+   "output": {
+    "item_id": "gravity_lens",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "adamantite_bar",
+     "count": 4
+    },
+    {
+     "item_id": "glass",
+     "count": 4
+    },
+    {
+     "item_id": "diamond",
+     "count": 1
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_grave_marker",
+   "output": {
+    "item_id": "grave_marker",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "sporesteel_bar",
+     "count": 3
+    },
+    {
+     "item_id": "stone",
+     "count": 20
+    },
+    {
+     "item_id": "bone",
+     "count": 6
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_hourglass_of_stillness",
+   "output": {
+    "item_id": "hourglass_of_stillness",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "aether_bar",
+     "count": 4
+    },
+    {
+     "item_id": "glass",
+     "count": 6
+    },
+    {
+     "item_id": "sand",
+     "count": 20
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_phase_veil",
+   "output": {
+    "item_id": "phase_veil",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "aether_bar",
+     "count": 4
+    },
+    {
+     "item_id": "amethyst",
+     "count": 4
+    },
+    {
+     "item_id": "glass",
+     "count": 4
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_heart_of_vael",
+   "output": {
+    "item_id": "heart_of_vael",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "vortexium_bar",
+     "count": 6
+    },
+    {
+     "item_id": "ruby",
+     "count": 4
+    },
+    {
+     "item_id": "sunstone",
+     "count": 2
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_phoenix_plume",
+   "output": {
+    "item_id": "phoenix_plume",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "aether_bar",
+     "count": 6
+    },
+    {
+     "item_id": "emberite_bar",
+     "count": 6
+    },
+    {
+     "item_id": "sunstone",
+     "count": 3
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_void_anchor",
+   "output": {
+    "item_id": "void_anchor",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "vortexium_bar",
+     "count": 10
+    },
+    {
+     "item_id": "voidstone_shard",
+     "count": 4
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_gale_treads",
+   "output": {
+    "item_id": "gale_treads",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "running_shoes",
+     "count": 1
+    },
+    {
+     "item_id": "springheel_sandals",
+     "count": 1
+    },
+    {
+     "item_id": "copper_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_pathfinder_boots",
+   "output": {
+    "item_id": "pathfinder_boots",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "dewstep_wraps",
+     "count": 1
+    },
+    {
+     "item_id": "surefoot_treads",
+     "count": 1
+    },
+    {
+     "item_id": "copper_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_couriers_boots",
+   "output": {
+    "item_id": "couriers_boots",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "sprinters_spats",
+     "count": 1
+    },
+    {
+     "item_id": "meteor_spurs",
+     "count": 1
+    },
+    {
+     "item_id": "iron_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_ironclad_striders",
+   "output": {
+    "item_id": "ironclad_striders",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "ironshod_boots",
+     "count": 1
+    },
+    {
+     "item_id": "bounding_greaves",
+     "count": 1
+    },
+    {
+     "item_id": "iron_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_tempest_bottle",
+   "output": {
+    "item_id": "tempest_bottle",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "bottled_gust",
+     "count": 1
+    },
+    {
+     "item_id": "bottled_spores",
+     "count": 1
+    },
+    {
+     "item_id": "sporesteel_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_storm_bundle",
+   "output": {
+    "item_id": "storm_bundle",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "tempest_bottle",
+     "count": 1
+    },
+    {
+     "item_id": "bottled_firestorm",
+     "count": 1
+    },
+    {
+     "item_id": "emberite_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_frostspark_skates",
+   "output": {
+    "item_id": "frostspark_skates",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "crystal_skates",
+     "count": 1
+    },
+    {
+     "item_id": "prism_springs",
+     "count": 1
+    },
+    {
+     "item_id": "gold_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_wavedancer_boots",
+   "output": {
+    "item_id": "wavedancer_boots",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "skimmer_boots",
+     "count": 1
+    },
+    {
+     "item_id": "cinderwalk_boots",
+     "count": 1
+    },
+    {
+     "item_id": "emberite_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_terrastep_boots",
+   "output": {
+    "item_id": "terrastep_boots",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "frostspark_skates",
+     "count": 1
+    },
+    {
+     "item_id": "wavedancer_boots",
+     "count": 1
+    },
+    {
+     "item_id": "emberite_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_shadow_climbers_kit",
+   "output": {
+    "item_id": "shadow_climbers_kit",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "shadow_tabi",
+     "count": 1
+    },
+    {
+     "item_id": "climbers_charm",
+     "count": 1
+    },
+    {
+     "item_id": "gold_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_wall_runners_kit",
+   "output": {
+    "item_id": "wall_runners_kit",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "shadow_climbers_kit",
+     "count": 1
+    },
+    {
+     "item_id": "sticky_soles",
+     "count": 1
+    },
+    {
+     "item_id": "sporesteel_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_horizon_striders",
+   "output": {
+    "item_id": "horizon_striders",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "voidstride_boots",
+     "count": 1
+    },
+    {
+     "item_id": "horizon_anklets",
+     "count": 1
+    },
+    {
+     "item_id": "vortexium_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_iron_bulwark_bracers",
+   "output": {
+    "item_id": "iron_bulwark_bracers",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "copper_bracer",
+     "count": 1
+    },
+    {
+     "item_id": "studded_bracers",
+     "count": 1
+    },
+    {
+     "item_id": "iron_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_thornbone_buckler",
+   "output": {
+    "item_id": "thornbone_buckler",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "fossil_buckler",
+     "count": 1
+    },
+    {
+     "item_id": "bone_ward",
+     "count": 1
+    },
+    {
+     "item_id": "iron_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_lumen_mirror",
+   "output": {
+    "item_id": "lumen_mirror",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "mirror_buckler",
+     "count": 1
+    },
+    {
+     "item_id": "cross_of_lumen",
+     "count": 1
+    },
+    {
+     "item_id": "gold_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_crystal_paladins_shield",
+   "output": {
+    "item_id": "crystal_paladins_shield",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "crystal_aegis",
+     "count": 1
+    },
+    {
+     "item_id": "diamond_ring",
+     "count": 1
+    },
+    {
+     "item_id": "gold_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_rootwall",
+   "output": {
+    "item_id": "rootwall",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "bulwark_of_roots",
+     "count": 1
+    },
+    {
+     "item_id": "sporeshell_shield",
+     "count": 1
+    },
+    {
+     "item_id": "sporesteel_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_ram_shield",
+   "output": {
+    "item_id": "ram_shield",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "charging_shield",
+     "count": 1
+    },
+    {
+     "item_id": "thornback_shield",
+     "count": 1
+    },
+    {
+     "item_id": "sporesteel_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_obsidian_ward",
+   "output": {
+    "item_id": "obsidian_ward",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "obsidian_tower",
+     "count": 1
+    },
+    {
+     "item_id": "emberward_shield",
+     "count": 1
+    },
+    {
+     "item_id": "emberite_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_brimstone_bulwark",
+   "output": {
+    "item_id": "brimstone_bulwark",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "brimstone_barbs",
+     "count": 1
+    },
+    {
+     "item_id": "thornback_shield",
+     "count": 1
+    },
+    {
+     "item_id": "emberite_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_aegis_of_the_last_star",
+   "output": {
+    "item_id": "aegis_of_the_last_star",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "starfall_aegis",
+     "count": 1
+    },
+    {
+     "item_id": "aether_parma",
+     "count": 1
+    },
+    {
+     "item_id": "vortexium_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_horizon_bulwark",
+   "output": {
+    "item_id": "horizon_bulwark",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "event_horizon",
+     "count": 1
+    },
+    {
+     "item_id": "maw_bulwark",
+     "count": 1
+    },
+    {
+     "item_id": "vortexium_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_oathkeeper",
+   "output": {
+    "item_id": "oathkeeper",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "wardens_oath",
+     "count": 1
+    },
+    {
+     "item_id": "crystal_paladins_shield",
+     "count": 1
+    },
+    {
+     "item_id": "vortexium_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_living_heart",
+   "output": {
+    "item_id": "living_heart",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "sapling_locket",
+     "count": 1
+    },
+    {
+     "item_id": "gel_heart",
+     "count": 1
+    },
+    {
+     "item_id": "copper_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_bloodmoon_pendant",
+   "output": {
+    "item_id": "bloodmoon_pendant",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "bloodstone_pendant",
+     "count": 1
+    },
+    {
+     "item_id": "vampire_tooth",
+     "count": 1
+    },
+    {
+     "item_id": "gold_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_moonwell_rosary",
+   "output": {
+    "item_id": "moonwell_rosary",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "moonwell_locket",
+     "count": 1
+    },
+    {
+     "item_id": "amethyst_rosary",
+     "count": 1
+    },
+    {
+     "item_id": "gold_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_heartroot_amulet",
+   "output": {
+    "item_id": "heartroot_amulet",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "crystal_heart",
+     "count": 1
+    },
+    {
+     "item_id": "sporeheart",
+     "count": 1
+    },
+    {
+     "item_id": "sporesteel_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_sporemind_torc",
+   "output": {
+    "item_id": "sporemind_torc",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "sapphire_ring",
+     "count": 1
+    },
+    {
+     "item_id": "mycelial_torc",
+     "count": 1
+    },
+    {
+     "item_id": "sporesteel_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_ghost_fang",
+   "output": {
+    "item_id": "ghost_fang",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "ghost_iron_choker",
+     "count": 1
+    },
+    {
+     "item_id": "vampire_tooth",
+     "count": 1
+    },
+    {
+     "item_id": "sporesteel_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_phoenix_heart",
+   "output": {
+    "item_id": "phoenix_heart",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "heart_of_embers",
+     "count": 1
+    },
+    {
+     "item_id": "phoenix_ash_locket",
+     "count": 1
+    },
+    {
+     "item_id": "emberite_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_abyssal_wellspring",
+   "output": {
+    "item_id": "abyssal_wellspring",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "abyssal_chalice",
+     "count": 1
+    },
+    {
+     "item_id": "sunstone_torc",
+     "count": 1
+    },
+    {
+     "item_id": "vortexium_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_undying_heart",
+   "output": {
+    "item_id": "undying_heart",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "voidheart_amulet",
+     "count": 1
+    },
+    {
+     "item_id": "stillwater_pendant",
+     "count": 1
+    },
+    {
+     "item_id": "vortexium_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_brawlers_knuckles",
+   "output": {
+    "item_id": "brawlers_knuckles",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "knuckle_band",
+     "count": 1
+    },
+    {
+     "item_id": "warriors_band",
+     "count": 1
+    },
+    {
+     "item_id": "iron_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_hunters_loop",
+   "output": {
+    "item_id": "hunters_loop",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "fletchers_ring",
+     "count": 1
+    },
+    {
+     "item_id": "silver_thumb_ring",
+     "count": 1
+    },
+    {
+     "item_id": "iron_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_witchwire_band",
+   "output": {
+    "item_id": "witchwire_band",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "hedge_witch_ring",
+     "count": 1
+    },
+    {
+     "item_id": "spellwire_coil",
+     "count": 1
+    },
+    {
+     "item_id": "iron_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_prism_of_storms",
+   "output": {
+    "item_id": "prism_of_storms",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "prismatic_band",
+     "count": 1
+    },
+    {
+     "item_id": "stormglass_ring",
+     "count": 1
+    },
+    {
+     "item_id": "gold_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_choir_signet",
+   "output": {
+    "item_id": "choir_signet",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "tuning_fork_pendant",
+     "count": 1
+    },
+    {
+     "item_id": "forgotten_signet",
+     "count": 1
+    },
+    {
+     "item_id": "gold_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_warlords_emblem",
+   "output": {
+    "item_id": "warlords_emblem",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "adamant_emblem",
+     "count": 1
+    },
+    {
+     "item_id": "ashen_grip",
+     "count": 1
+    },
+    {
+     "item_id": "emberite_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_marksmans_quiver",
+   "output": {
+    "item_id": "marksmans_quiver",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "deadeye_lens",
+     "count": 1
+    },
+    {
+     "item_id": "emberstring_quiver",
+     "count": 1
+    },
+    {
+     "item_id": "emberite_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_archmages_focus",
+   "output": {
+    "item_id": "archmages_focus",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "mycelial_sigil",
+     "count": 1
+    },
+    {
+     "item_id": "sunfire_focus",
+     "count": 1
+    },
+    {
+     "item_id": "emberite_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_legion_crown",
+   "output": {
+    "item_id": "legion_crown",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "mycelium_crown_ring",
+     "count": 1
+    },
+    {
+     "item_id": "warhorn_signet",
+     "count": 1
+    },
+    {
+     "item_id": "emberite_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_avatars_signet",
+   "output": {
+    "item_id": "avatars_signet",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "destroyers_signet",
+     "count": 1
+    },
+    {
+     "item_id": "eclipse_band",
+     "count": 1
+    },
+    {
+     "item_id": "vortexium_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_miners_kit",
+   "output": {
+    "item_id": "miners_kit",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "miners_charm",
+     "count": 1
+    },
+    {
+     "item_id": "diggers_thimble",
+     "count": 1
+    },
+    {
+     "item_id": "copper_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_deep_divers_gear",
+   "output": {
+    "item_id": "deep_divers_gear",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "reed_snorkel",
+     "count": 1
+    },
+    {
+     "item_id": "amulet_of_breath",
+     "count": 1
+    },
+    {
+     "item_id": "iron_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_featherfall_horseshoe",
+   "output": {
+    "item_id": "featherfall_horseshoe",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "iron_horseshoe",
+     "count": 1
+    },
+    {
+     "item_id": "feather_charm",
+     "count": 1
+    },
+    {
+     "item_id": "gold_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_ward_of_sight",
+   "output": {
+    "item_id": "ward_of_sight",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "blindfold",
+     "count": 1
+    },
+    {
+     "item_id": "trifold_map",
+     "count": 1
+    },
+    {
+     "item_id": "gold_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_mirrored_polish",
+   "output": {
+    "item_id": "mirrored_polish",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "armor_polish",
+     "count": 1
+    },
+    {
+     "item_id": "pocket_mirror",
+     "count": 1
+    },
+    {
+     "item_id": "sporesteel_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_medicine_bundle",
+   "output": {
+    "item_id": "medicine_bundle",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "bezoar",
+     "count": 1
+    },
+    {
+     "item_id": "quickening_clock",
+     "count": 1
+    },
+    {
+     "item_id": "sporesteel_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_wardstone_ankh",
+   "output": {
+    "item_id": "wardstone_ankh",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "ward_of_sight",
+     "count": 1
+    },
+    {
+     "item_id": "mirrored_polish",
+     "count": 1
+    },
+    {
+     "item_id": "medicine_bundle",
+     "count": 1
+    },
+    {
+     "item_id": "nazar_charm",
+     "count": 1
+    },
+    {
+     "item_id": "sporesteel_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_warded_bulwark",
+   "output": {
+    "item_id": "warded_bulwark",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "wardstone_ankh",
+     "count": 1
+    },
+    {
+     "item_id": "obsidian_ward",
+     "count": 1
+    },
+    {
+     "item_id": "emberite_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_magma_divers_rose",
+   "output": {
+    "item_id": "magma_divers_rose",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "molten_rose",
+     "count": 1
+    },
+    {
+     "item_id": "ember_ward",
+     "count": 1
+    },
+    {
+     "item_id": "emberite_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_prospectors_toolbelt",
+   "output": {
+    "item_id": "prospectors_toolbelt",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "miners_kit",
+     "count": 1
+    },
+    {
+     "item_id": "topaz_ring",
+     "count": 1
+    },
+    {
+     "item_id": "reaching_harness",
+     "count": 1
+    },
+    {
+     "item_id": "emberite_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_worldshaper_kit",
+   "output": {
+    "item_id": "worldshaper_kit",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "worldpiercer_charm",
+     "count": 1
+    },
+    {
+     "item_id": "prospectors_toolbelt",
+     "count": 1
+    },
+    {
+     "item_id": "vortexium_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_venom_nettle_ring",
+   "output": {
+    "item_id": "venom_nettle_ring",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "stinging_nettle_band",
+     "count": 1
+    },
+    {
+     "item_id": "venom_vial",
+     "count": 1
+    },
+    {
+     "item_id": "sporesteel_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_hive_lantern",
+   "output": {
+    "item_id": "hive_lantern",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "wisp_lantern",
+     "count": 1
+    },
+    {
+     "item_id": "royal_hive_pack",
+     "count": 1
+    },
+    {
+     "item_id": "sporesteel_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_inferno_brand",
+   "output": {
+    "item_id": "inferno_brand",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "keepers_cinder_brand",
+     "count": 1
+    },
+    {
+     "item_id": "magma_stone",
+     "count": 1
+    },
+    {
+     "item_id": "emberite_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_thunderstrike_knuckle",
+   "output": {
+    "item_id": "thunderstrike_knuckle",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "thunder_knuckle",
+     "count": 1
+    },
+    {
+     "item_id": "shock_collar",
+     "count": 1
+    },
+    {
+     "item_id": "emberite_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_cataclysm_skull",
+   "output": {
+    "item_id": "cataclysm_skull",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "detonator_skull",
+     "count": 1
+    },
+    {
+     "item_id": "puffball_bomb",
+     "count": 1
+    },
+    {
+     "item_id": "emberite_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_plaguefire_censer",
+   "output": {
+    "item_id": "plaguefire_censer",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "plague_censer",
+     "count": 1
+    },
+    {
+     "item_id": "hellfire_signet",
+     "count": 1
+    },
+    {
+     "item_id": "vortexium_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_celestial_reliquary",
+   "output": {
+    "item_id": "celestial_reliquary",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "starfury_pendant",
+     "count": 1
+    },
+    {
+     "item_id": "soul_lantern",
+     "count": 1
+    },
+    {
+     "item_id": "vortexium_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_surveyors_kit",
+   "output": {
+    "item_id": "surveyors_kit",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "depth_meter",
+     "count": 1
+    },
+    {
+     "item_id": "pocket_compass",
+     "count": 1
+    },
+    {
+     "item_id": "brass_watch",
+     "count": 1
+    },
+    {
+     "item_id": "copper_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_field_journal",
+   "output": {
+    "item_id": "field_journal",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "chroniclers_locket",
+     "count": 1
+    },
+    {
+     "item_id": "stopwatch",
+     "count": 1
+    },
+    {
+     "item_id": "lifeform_lens",
+     "count": 1
+    },
+    {
+     "item_id": "gold_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_cartographers_codex",
+   "output": {
+    "item_id": "cartographers_codex",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "surveyors_kit",
+     "count": 1
+    },
+    {
+     "item_id": "field_journal",
+     "count": 1
+    },
+    {
+     "item_id": "battle_tally",
+     "count": 1
+    },
+    {
+     "item_id": "prospectors_rod",
+     "count": 1
+    },
+    {
+     "item_id": "gold_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_wellseekers_astrolabe",
+   "output": {
+    "item_id": "wellseekers_astrolabe",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "void_compass_charm",
+     "count": 1
+    },
+    {
+     "item_id": "band_of_the_ninth_well",
+     "count": 1
+    },
+    {
+     "item_id": "sporesteel_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_phase_blink_veil",
+   "output": {
+    "item_id": "phase_blink_veil",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "phase_veil",
+     "count": 1
+    },
+    {
+     "item_id": "blink_stone",
+     "count": 1
+    },
+    {
+     "item_id": "emberite_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "tinker_eternal_flame",
+   "output": {
+    "item_id": "eternal_flame",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "heart_of_vael",
+     "count": 1
+    },
+    {
+     "item_id": "phoenix_plume",
+     "count": 1
+    },
+    {
+     "item_id": "vortexium_bar",
+     "count": 2
+    }
+   ],
+   "station": "tinkerers_workshop",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_broadleaf_glider",
+   "output": {
+    "item_id": "broadleaf_glider",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "wood",
+     "count": 20
+    },
+    {
+     "item_id": "gel",
+     "count": 10
+    },
+    {
+     "item_id": "gold_bar",
+     "count": 2
+    }
+   ],
+   "station": "workbench",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_paper_kite_wings",
+   "output": {
+    "item_id": "paper_kite_wings",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "wood",
+     "count": 10
+    },
+    {
+     "item_id": "gel",
+     "count": 6
+    },
+    {
+     "item_id": "crystal_shard",
+     "count": 4
+    }
+   ],
+   "station": "workbench",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_crystal_kite",
+   "output": {
+    "item_id": "crystal_kite",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "crystal_shard",
+     "count": 20
+    },
+    {
+     "item_id": "gold_bar",
+     "count": 4
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_owl_feather_cape",
+   "output": {
+    "item_id": "owl_feather_cape",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "bone",
+     "count": 10
+    },
+    {
+     "item_id": "gel",
+     "count": 8
+    },
+    {
+     "item_id": "gold_bar",
+     "count": 2
+    }
+   ],
+   "station": "workbench",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_dragonfly_glider",
+   "output": {
+    "item_id": "dragonfly_glider",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "gold_bar",
+     "count": 3
+    },
+    {
+     "item_id": "glass",
+     "count": 6
+    },
+    {
+     "item_id": "gel",
+     "count": 10
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_moth_silk_glider",
+   "output": {
+    "item_id": "moth_silk_glider",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "gold_bar",
+     "count": 2
+    },
+    {
+     "item_id": "glow_mushroom",
+     "count": 8
+    },
+    {
+     "item_id": "gel",
+     "count": 10
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_bone_kite",
+   "output": {
+    "item_id": "bone_kite",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "bone",
+     "count": 20
+    },
+    {
+     "item_id": "gel",
+     "count": 12
+    },
+    {
+     "item_id": "gold_bar",
+     "count": 1
+    }
+   ],
+   "station": "workbench",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_quartz_sail",
+   "output": {
+    "item_id": "quartz_sail",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "quartz",
+     "count": 12
+    },
+    {
+     "item_id": "gold_bar",
+     "count": 3
+    },
+    {
+     "item_id": "glass",
+     "count": 4
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_luminous_moth_wings",
+   "output": {
+    "item_id": "luminous_moth_wings",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "sporesteel_bar",
+     "count": 6
+    },
+    {
+     "item_id": "glow_mushroom",
+     "count": 20
+    },
+    {
+     "item_id": "glass",
+     "count": 4
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_mycelium_wings",
+   "output": {
+    "item_id": "mycelium_wings",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "sporesteel_bar",
+     "count": 8
+    },
+    {
+     "item_id": "glow_mushroom",
+     "count": 10
+    },
+    {
+     "item_id": "fungal_log",
+     "count": 6
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_harpy_wings",
+   "output": {
+    "item_id": "harpy_wings",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "sporesteel_bar",
+     "count": 6
+    },
+    {
+     "item_id": "bone",
+     "count": 12
+    },
+    {
+     "item_id": "amber",
+     "count": 4
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_beetle_shell_wings",
+   "output": {
+    "item_id": "beetle_shell_wings",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "adamantite_bar",
+     "count": 6
+    },
+    {
+     "item_id": "emerald",
+     "count": 2
+    },
+    {
+     "item_id": "gel",
+     "count": 10
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_glowcap_wings",
+   "output": {
+    "item_id": "glowcap_wings",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "sporesteel_bar",
+     "count": 5
+    },
+    {
+     "item_id": "glow_mushroom",
+     "count": 24
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_amberwing",
+   "output": {
+    "item_id": "amberwing",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "adamantite_bar",
+     "count": 6
+    },
+    {
+     "item_id": "amber",
+     "count": 10
+    },
+    {
+     "item_id": "glass",
+     "count": 4
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_emerald_feather_wings",
+   "output": {
+    "item_id": "emerald_feather_wings",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "sporesteel_bar",
+     "count": 6
+    },
+    {
+     "item_id": "emerald",
+     "count": 4
+    },
+    {
+     "item_id": "bone",
+     "count": 8
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_cave_bat_wings",
+   "output": {
+    "item_id": "cave_bat_wings",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "adamantite_bar",
+     "count": 4
+    },
+    {
+     "item_id": "bone",
+     "count": 10
+    },
+    {
+     "item_id": "gel",
+     "count": 12
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_adamant_frame_wings",
+   "output": {
+    "item_id": "adamant_frame_wings",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "adamantite_bar",
+     "count": 14
+    },
+    {
+     "item_id": "copper_bar",
+     "count": 6
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_ember_wings",
+   "output": {
+    "item_id": "ember_wings",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "emberite_bar",
+     "count": 10
+    },
+    {
+     "item_id": "sulfur",
+     "count": 10
+    },
+    {
+     "item_id": "ruby",
+     "count": 2
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_ash_drake_wings",
+   "output": {
+    "item_id": "ash_drake_wings",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "obsidian_bar",
+     "count": 8
+    },
+    {
+     "item_id": "emberite_bar",
+     "count": 4
+    },
+    {
+     "item_id": "bone",
+     "count": 12
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_obsidian_wings",
+   "output": {
+    "item_id": "obsidian_wings",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "obsidian_bar",
+     "count": 14
+    },
+    {
+     "item_id": "amethyst",
+     "count": 4
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_phoenix_wings",
+   "output": {
+    "item_id": "phoenix_wings",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "emberite_bar",
+     "count": 10
+    },
+    {
+     "item_id": "sunstone",
+     "count": 4
+    },
+    {
+     "item_id": "ruby",
+     "count": 3
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_smoke_wraith_wings",
+   "output": {
+    "item_id": "smoke_wraith_wings",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "obsidian_bar",
+     "count": 6
+    },
+    {
+     "item_id": "ash_block",
+     "count": 30
+    },
+    {
+     "item_id": "amethyst",
+     "count": 3
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_brimstone_wings",
+   "output": {
+    "item_id": "brimstone_wings",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "obsidian_bar",
+     "count": 8
+    },
+    {
+     "item_id": "sulfur",
+     "count": 20
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_aether_feather_wings",
+   "output": {
+    "item_id": "aether_feather_wings",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "aether_bar",
+     "count": 12
+    },
+    {
+     "item_id": "sunstone",
+     "count": 2
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_storm_wings",
+   "output": {
+    "item_id": "storm_wings",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "aether_bar",
+     "count": 8
+    },
+    {
+     "item_id": "topaz",
+     "count": 6
+    },
+    {
+     "item_id": "copper_bar",
+     "count": 10
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_brass_ornithopter",
+   "output": {
+    "item_id": "brass_ornithopter",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "gold_bar",
+     "count": 12
+    },
+    {
+     "item_id": "copper_bar",
+     "count": 12
+    },
+    {
+     "item_id": "emberite_bar",
+     "count": 4
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_void_wings",
+   "output": {
+    "item_id": "void_wings",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "vortexium_bar",
+     "count": 14
+    },
+    {
+     "item_id": "voidstone_shard",
+     "count": 10
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_seraph_wings",
+   "output": {
+    "item_id": "seraph_wings",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "aether_bar",
+     "count": 14
+    },
+    {
+     "item_id": "moonstone",
+     "count": 6
+    },
+    {
+     "item_id": "vortexium_bar",
+     "count": 4
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_starlight_wings",
+   "output": {
+    "item_id": "starlight_wings",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "aether_bar",
+     "count": 10
+    },
+    {
+     "item_id": "moonstone",
+     "count": 8
+    },
+    {
+     "item_id": "vortexium_bar",
+     "count": 6
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_eclipse_wings",
+   "output": {
+    "item_id": "eclipse_wings",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "vortexium_bar",
+     "count": 12
+    },
+    {
+     "item_id": "sunstone",
+     "count": 4
+    },
+    {
+     "item_id": "onyx",
+     "count": 4
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_vortex_jetpack",
+   "output": {
+    "item_id": "vortex_jetpack",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "vortexium_bar",
+     "count": 16
+    },
+    {
+     "item_id": "emberite_bar",
+     "count": 6
+    },
+    {
+     "item_id": "sulfur",
+     "count": 10
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_celestial_moth_wings",
+   "output": {
+    "item_id": "celestial_moth_wings",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "aether_bar",
+     "count": 8
+    },
+    {
+     "item_id": "moonstone",
+     "count": 6
+    },
+    {
+     "item_id": "glow_mushroom",
+     "count": 20
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_bone_dragon_wings",
+   "output": {
+    "item_id": "bone_dragon_wings",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "vortexium_bar",
+     "count": 10
+    },
+    {
+     "item_id": "bone",
+     "count": 40
+    },
+    {
+     "item_id": "onyx",
+     "count": 2
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_rift_wings",
+   "output": {
+    "item_id": "rift_wings",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "vortexium_bar",
+     "count": 12
+    },
+    {
+     "item_id": "void_crystal",
+     "count": 6
+    },
+    {
+     "item_id": "aether_bar",
+     "count": 4
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_aurora_wings",
+   "output": {
+    "item_id": "aurora_wings",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "aether_bar",
+     "count": 10
+    },
+    {
+     "item_id": "emerald",
+     "count": 4
+    },
+    {
+     "item_id": "amethyst",
+     "count": 4
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "acc_wings_of_the_ninth_city",
+   "output": {
+    "item_id": "wings_of_the_ninth_city",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "vortexium_bar",
+     "count": 20
+    },
+    {
+     "item_id": "aether_bar",
+     "count": 12
+    },
+    {
+     "item_id": "onyx",
+     "count": 4
+    },
+    {
+     "item_id": "sunstone",
+     "count": 4
+    }
+   ],
+   "station": "emberite_anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "dye_crimson_dye",
+   "output": {
+    "item_id": "crimson_dye",
+    "count": 3
+   },
+   "inputs": [
+    {
+     "item_id": "ruby",
+     "count": 1
+    },
+    {
+     "item_id": "gel",
+     "count": 3
+    }
+   ],
+   "station": "anvil",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "dye_ember_dye",
+   "output": {
+    "item_id": "ember_dye",
+    "count": 3
+   },
+   "inputs": [
+    {
+     "item_id": "sulfur",
+     "count": 3
+    },
+    {
+     "item_id": "gel",
+     "count": 3
+    }
+   ],
+   "station": "alchemy_table",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "dye_amber_dye",
+   "output": {
+    "item_id": "amber_dye",
+    "count": 3
+   },
+   "inputs": [
+    {
+     "item_id": "amber",
+     "count": 1
+    },
+    {
+     "item_id": "gel",
+     "count": 3
+    }
+   ],
+   "station": "alchemy_table",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "dye_sunflower_dye",
+   "output": {
+    "item_id": "sunflower_dye",
+    "count": 3
+   },
+   "inputs": [
+    {
+     "item_id": "topaz",
+     "count": 1
+    },
+    {
+     "item_id": "gel",
+     "count": 3
+    }
+   ],
+   "station": "alchemy_table",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "dye_moss_dye",
+   "output": {
+    "item_id": "moss_dye",
+    "count": 3
+   },
+   "inputs": [
+    {
+     "item_id": "spore_soil",
+     "count": 6
+    },
+    {
+     "item_id": "gel",
+     "count": 3
+    }
+   ],
+   "station": "alchemy_table",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "dye_emerald_dye",
+   "output": {
+    "item_id": "emerald_dye",
+    "count": 3
+   },
+   "inputs": [
+    {
+     "item_id": "emerald",
+     "count": 1
+    },
+    {
+     "item_id": "gel",
+     "count": 3
+    }
+   ],
+   "station": "alchemy_table",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "dye_glowcap_dye",
+   "output": {
+    "item_id": "glowcap_dye",
+    "count": 3
+   },
+   "inputs": [
+    {
+     "item_id": "glow_mushroom",
+     "count": 3
+    },
+    {
+     "item_id": "gel",
+     "count": 3
+    }
+   ],
+   "station": "alchemy_table",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "dye_sapphire_dye",
+   "output": {
+    "item_id": "sapphire_dye",
+    "count": 3
+   },
+   "inputs": [
+    {
+     "item_id": "sapphire",
+     "count": 1
+    },
+    {
+     "item_id": "gel",
+     "count": 3
+    }
+   ],
+   "station": "alchemy_table",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "dye_amethyst_dye",
+   "output": {
+    "item_id": "amethyst_dye",
+    "count": 3
+   },
+   "inputs": [
+    {
+     "item_id": "amethyst",
+     "count": 1
+    },
+    {
+     "item_id": "gel",
+     "count": 3
+    }
+   ],
+   "station": "alchemy_table",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "dye_void_dye",
+   "output": {
+    "item_id": "void_dye",
+    "count": 3
+   },
+   "inputs": [
+    {
+     "item_id": "voidstone_shard",
+     "count": 1
+    },
+    {
+     "item_id": "gel",
+     "count": 3
+    }
+   ],
+   "station": "alchemy_table",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "dye_rose_dye",
+   "output": {
+    "item_id": "rose_dye",
+    "count": 3
+   },
+   "inputs": [
+    {
+     "item_id": "red_berries",
+     "count": 6
+    },
+    {
+     "item_id": "salt",
+     "count": 2
+    },
+    {
+     "item_id": "gel",
+     "count": 3
+    }
+   ],
+   "station": "alchemy_table",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "dye_bone_dye",
+   "output": {
+    "item_id": "bone_dye",
+    "count": 3
+   },
+   "inputs": [
+    {
+     "item_id": "bone",
+     "count": 4
+    },
+    {
+     "item_id": "gel",
+     "count": 3
+    }
+   ],
+   "station": "alchemy_table",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "dye_ash_dye",
+   "output": {
+    "item_id": "ash_dye",
+    "count": 3
+   },
+   "inputs": [
+    {
+     "item_id": "ash_block",
+     "count": 6
+    },
+    {
+     "item_id": "gel",
+     "count": 3
+    }
+   ],
+   "station": "alchemy_table",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "dye_coal_dye",
+   "output": {
+    "item_id": "coal_dye",
+    "count": 3
+   },
+   "inputs": [
+    {
+     "item_id": "coal",
+     "count": 4
+    },
+    {
+     "item_id": "gel",
+     "count": 3
+    }
+   ],
+   "station": "alchemy_table",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "dye_silver_dye",
+   "output": {
+    "item_id": "silver_dye",
+    "count": 3
+   },
+   "inputs": [
+    {
+     "item_id": "silver_bar",
+     "count": 1
+    },
+    {
+     "item_id": "gel",
+     "count": 3
+    }
+   ],
+   "station": "alchemy_table",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "dye_gold_dye",
+   "output": {
+    "item_id": "gold_dye",
+    "count": 3
+   },
+   "inputs": [
+    {
+     "item_id": "gold_bar",
+     "count": 1
+    },
+    {
+     "item_id": "gel",
+     "count": 3
+    }
+   ],
+   "station": "alchemy_table",
+   "unlocked_by_default": false
+  },
+  {
+   "id": "smelt_silver_bar",
+   "output": {
+    "item_id": "silver_bar",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "silver_ore",
+     "count": 3
+    }
+   ],
+   "station": "furnace",
+   "unlocked_by_default": true,
+   "only_if_missing": true
+  },
+  {
+   "id": "smelt_sporesteel_bar",
+   "output": {
+    "item_id": "sporesteel_bar",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "sporesteel_ore",
+     "count": 3
+    }
+   ],
+   "station": "furnace",
+   "unlocked_by_default": true,
+   "only_if_missing": true
+  },
+  {
+   "id": "smelt_obsidian_bar",
+   "output": {
+    "item_id": "obsidian_bar",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "obsidian",
+     "count": 3
+    }
+   ],
+   "station": "furnace",
+   "unlocked_by_default": true,
+   "only_if_missing": true
+  },
+  {
+   "id": "smelt_emberite_bar",
+   "output": {
+    "item_id": "emberite_bar",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "emberite_ore",
+     "count": 3
+    }
+   ],
+   "station": "furnace",
+   "unlocked_by_default": true,
+   "only_if_missing": true
+  },
+  {
+   "id": "smelt_vortexium_bar",
+   "output": {
+    "item_id": "vortexium_bar",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "vortexium_ore",
+     "count": 3
+    }
+   ],
+   "station": "furnace",
+   "unlocked_by_default": true,
+   "only_if_missing": true
+  },
+  {
+   "id": "torch_from_gel",
+   "output": {
+    "item_id": "torch",
+    "count": 3
+   },
+   "inputs": [
+    {
+     "item_id": "wood",
+     "count": 1
+    },
+    {
+     "item_id": "gel",
+     "count": 1
+    }
+   ],
+   "station": "hand",
+   "unlocked_by_default": true,
+   "only_if_missing": true
+  },
+  {
+   "id": "tinkerers_workshop",
+   "output": {
+    "item_id": "tinkerers_workshop",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item_id": "planks",
+     "count": 20
+    },
+    {
+     "item_id": "iron_bar",
+     "count": 8
+    },
+    {
+     "item_id": "copper_bar",
+     "count": 6
+    }
+   ],
+   "station": "workbench",
+   "unlocked_by_default": false
+  }
+ ]
+}

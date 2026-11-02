@@ -113,6 +113,10 @@ func _measure_top_z(world: WorldData) -> void:
 		if top != surf and world.get_tile(x, 0, top) == Constants.T_WELL_STONE:
 			entrances_skipped += 1
 			continue
+		# Structures pack: a ruin standing on the ground is the column's top.
+		if top != surf and (world.grid.get_meta_bits(x, top) & WorldGrid.META_STRUCTURE) != 0:
+			entrances_skipped += 1
+			continue
 		if top != surf:
 			mismatch += 1
 	_assert(mismatch == 0, "untouched columns report surface as top (%d bad, %d entrances skipped)" % [
@@ -286,8 +290,9 @@ func _measure_palette() -> void:
 		"pickaxe chain: gold needs iron (3), voidstone needs emberite (8)")
 	_assert(Constants.TIER_NAMES.size() == 10, "ten pickaxe tiers are named, Hand to Vortexium")
 
-	_assert(TileGenerator.TYPES.size() == 126,
-		"126 tile types generated, got %d" % TileGenerator.TYPES.size())
+	# 126 + the structures pack's mossy_brick and cracked_brick (107, 108).
+	_assert(TileGenerator.TYPES.size() == 128,
+		"128 tile types generated, got %d" % TileGenerator.TYPES.size())
 
 
 func _buried_ore_of(exposed: int) -> int:

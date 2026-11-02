@@ -288,6 +288,9 @@ static func build_world_data(game: Node) -> Dictionary:
 	var session := _session(game)
 	var data: Dictionary = {
 		"format_version": FORMAT_VERSION,
+		# Rails pack: which terrain this world was generated with (absent in older
+		# saves = before the world railways).
+		"gen_version": int(world.gen_version),
 		"name": str(session.call("world_name")) if session != null else "",
 		"seed": int(world.seed_value),
 		"seed_text": str(session.call("active_seed_text")) if session != null else str(world.seed_value),
@@ -302,6 +305,8 @@ static func build_world_data(game: Node) -> Dictionary:
 		"felled_trees": _felled_trees_data(world),
 		"object_state": _object_state_data(world),
 	}
+	# Accessories pack: save equipped accessory / wing / vanity / dye slots.
+	data["accessories"] = _accessories_data(game)
 	var town: Dictionary = _town_data(game)
 	if not town.is_empty():
 		data["town"] = town
@@ -410,6 +415,17 @@ static func _equipment_data(game: Node) -> Dictionary:
 	if equip == null or not equip.has_method("to_dict"):
 		return {"equipped": {"head": "", "body": "", "legs": "", "feet": ""}}
 	return equip.to_dict()
+
+
+# Accessories pack: {"version": 1, "slots": {"equip/acc0": id, "vanity/wings": id, ...}}.
+# A new key, so FORMAT_VERSION stays 1: an older save has no block and loads
+# with empty slots; an older build ignores the key.
+static func _accessories_data(game: Node) -> Dictionary:
+	var player: Node = game.get("player")
+	var acc: Node = player.get_node_or_null("PlayerAccessories") if player != null else null
+	if acc == null or not acc.has_method("to_dict"):
+		return {"version": 1, "slots": {}}
+	return acc.call("to_dict")
 
 
 # SaveManager is a RefCounted and never enters the tree, so it can neither call
@@ -554,10 +570,6 @@ static func apply_player_state(game: Node, meta: Dictionary) -> void:
 		# set_tile_pos() rather than position: a VortexPlayer derives its screen
 		# position from its tile position.
 		player.call("set_tile_pos", Vector2(float(p.get("x", 0.0)), float(p.get("z", 0.0))))
-		var combat: Node = game.get("player_combat")
-		var health: Node = combat.get("health") if combat != null else null
-		if health != null:
-			health.set("hp", clampi(int(p.get("hp", 0)), 0, int(p.get("max_hp", 0))))
 
 	var saved_inv: Variant = meta.get("inventory", {})
 	if saved_inv is Dictionary:
@@ -573,6 +585,27 @@ static func apply_player_state(game: Node, meta: Dictionary) -> void:
 		var equip: Node = player.get_node_or_null("PlayerEquipment")
 		if equip != null and equip.has_method("from_dict"):
 			equip.from_dict(saved_equip)
+	# Accessories pack: restore equipped accessory / wing / vanity / dye slots.
+	var saved_acc: Variant = meta.get("accessories", {})
+	if saved_acc is Dictionary:
+		var acc: Node = player.get_node_or_null("PlayerAccessories")
+		if acc != null and acc.has_method("from_dict"):
+			acc.from_dict(saved_acc)
+		# Force stats recompute so Health.max_hp reflects the new accessories
+		# before we clamp saved hp to it.
+		var rt: Node = player.get_node_or_null("StatsRuntime")
+		if rt != null:
+			rt.call("tick", 0.0)
+		# Clamp hp to the (possibly changed) max_hp after stats recompute.
+		var combat: Node = game.get("player_combat")
+		var health: Node = combat.get("health") if combat != null else null
+		if health != null:
+			var hp: int = int(health.get("hp"))
+			# Restore saved hp if the save block carried it (max_hp now reflects
+			# accessories, so the saved hp value is valid again).
+			if saved_player is Dictionary:
+				var saved_hp: int = int((saved_player as Dictionary).get("hp", hp))
+				health.set("hp", saved_hp)
 	# Mounts pack: both keys are optional; an older save has neither and loads
 	# with no active mount and nothing unlocked.
 	var mount: Node = player.get_node_or_null("Mount")

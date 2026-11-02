@@ -23,6 +23,10 @@ var _current_weather: String = ""
 var player: VortexPlayer = null
 
 
+func setup(p: VortexPlayer) -> void:
+	player = p
+
+
 func _ready() -> void:
 	_load_catalog()
 	_setup_players()
@@ -80,7 +84,8 @@ func _fade(name: String, on: bool, target_linear: float = 1.0) -> void:
 	var speed := FADE_SPEED_GLOBAL
 	if name.begins_with("rain") or name.begins_with("wind") or name.begins_with("thunder"):
 		speed = FADE_SPEED_WEATHER
-	p.volume_db = lerpf(p.volume_db, target_db, speed)
+	var safe_vol: float = -80.0 if (is_nan(target_db) or is_inf(target_db)) else clampf(target_db, -80.0, 6.0)
+	p.volume_db = lerpf(p.volume_db, safe_vol, speed)
 	if on and not p.playing:
 		var entry: Variant = _ambience_cache.get(name, {})
 		if entry is Dictionary:
@@ -116,6 +121,9 @@ func _apply_bed(p: AudioStreamPlayer, on: bool, target_linear: float) -> void:
 	if on:
 		target = clampf(target_linear, 0.0001, 1.0)
 	var target_db := linear_to_db(target)
+	if is_inf(target_db) or is_nan(target_db):
+		target_db = -80.0
+	target_db = clampf(target_db, -80.0, 6.0)
 	p.volume_db = lerpf(p.volume_db, target_db, FADE_SPEED_BED)
 	if on and not p.playing:
 		p.play()

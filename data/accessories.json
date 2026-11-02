@@ -1,0 +1,9182 @@
+{
+ "format": "vortex.accessories",
+ "version": 1,
+ "doc": "Accessories pack. Effect schema: cline_tasks_accessories/01_accessory_catalog.md. Loaded by AccessoryCatalog.",
+ "slots": {
+  "accessory": 6,
+  "vanity": 6,
+  "dye": 6
+ },
+ "tiers": {
+  "1": {
+   "band": "topsoil",
+   "name": "Topsoil",
+   "item_tier": 1
+  },
+  "2": {
+   "band": "stonebeds",
+   "name": "Stonebeds",
+   "item_tier": 3
+  },
+  "3": {
+   "band": "crystal",
+   "name": "Crystal Caverns",
+   "item_tier": 4
+  },
+  "4": {
+   "band": "fungal",
+   "name": "Fungal Deeps",
+   "item_tier": 6
+  },
+  "5": {
+   "band": "ash",
+   "name": "Ash Halls",
+   "item_tier": 7
+  },
+  "6": {
+   "band": "mouth",
+   "name": "The Mouth",
+   "item_tier": 9
+  }
+ },
+ "categories": [
+  "boots",
+  "shields",
+  "amulets",
+  "rings",
+  "utility",
+  "triggers",
+  "info",
+  "special",
+  "tinkered"
+ ],
+ "chest": {
+  "chance": 0.2,
+  "pools": {
+   "stonebeds": [
+    {
+     "id": "amulet_of_iron_skin",
+     "weight": 5
+    },
+    {
+     "id": "amulet_of_warmth",
+     "weight": 5
+    },
+    {
+     "id": "amulet_of_breath",
+     "weight": 5
+    },
+    {
+     "id": "iron_horseshoe",
+     "weight": 5
+    },
+    {
+     "id": "chroniclers_locket",
+     "weight": 5
+    },
+    {
+     "id": "prospectors_rod",
+     "weight": 5
+    }
+   ],
+   "crystal": [
+    {
+     "id": "bottled_gust",
+     "weight": 4
+    },
+    {
+     "id": "shadow_tabi",
+     "weight": 4
+    },
+    {
+     "id": "skimmer_boots",
+     "weight": 4
+    },
+    {
+     "id": "climbers_charm",
+     "weight": 4
+    },
+    {
+     "id": "diamond_ring",
+     "weight": 4
+    },
+    {
+     "id": "mirror_buckler",
+     "weight": 4
+    },
+    {
+     "id": "cross_of_lumen",
+     "weight": 4
+    },
+    {
+     "id": "sapphire_ring",
+     "weight": 4
+    },
+    {
+     "id": "amethyst_rosary",
+     "weight": 4
+    },
+    {
+     "id": "vampire_tooth",
+     "weight": 4
+    },
+    {
+     "id": "amethyst_ring",
+     "weight": 4
+    },
+    {
+     "id": "stormglass_ring",
+     "weight": 4
+    },
+    {
+     "id": "topaz_ring",
+     "weight": 4
+    },
+    {
+     "id": "feather_charm",
+     "weight": 4
+    },
+    {
+     "id": "gill_charm",
+     "weight": 4
+    },
+    {
+     "id": "armor_polish",
+     "weight": 4
+    },
+    {
+     "id": "blindfold",
+     "weight": 4
+    },
+    {
+     "id": "trifold_map",
+     "weight": 4
+    },
+    {
+     "id": "static_charm",
+     "weight": 4
+    },
+    {
+     "id": "stinging_nettle_band",
+     "weight": 4
+    },
+    {
+     "id": "frost_pin",
+     "weight": 4
+    },
+    {
+     "id": "serrated_tooth",
+     "weight": 4
+    },
+    {
+     "id": "lifeform_lens",
+     "weight": 4
+    },
+    {
+     "id": "void_compass_charm",
+     "weight": 4
+    },
+    {
+     "id": "bat_wing_cloak",
+     "weight": 4
+    },
+    {
+     "id": "cavern_umbrella",
+     "weight": 4
+    }
+   ],
+   "fungal": [
+    {
+     "id": "sporeburner_boots",
+     "weight": 3
+    },
+    {
+     "id": "bottled_spores",
+     "weight": 3
+    },
+    {
+     "id": "puffcap_balloon",
+     "weight": 3
+    },
+    {
+     "id": "amber_heelguards",
+     "weight": 3
+    },
+    {
+     "id": "charging_shield",
+     "weight": 3
+    },
+    {
+     "id": "emerald_ring",
+     "weight": 3
+    },
+    {
+     "id": "ghost_iron_choker",
+     "weight": 3
+    },
+    {
+     "id": "mycelium_crown_ring",
+     "weight": 3
+    },
+    {
+     "id": "deadeye_lens",
+     "weight": 3
+    },
+    {
+     "id": "spore_ward",
+     "weight": 3
+    },
+    {
+     "id": "ember_ward",
+     "weight": 3
+    },
+    {
+     "id": "bezoar",
+     "weight": 3
+    },
+    {
+     "id": "quickening_clock",
+     "weight": 3
+    },
+    {
+     "id": "pocket_mirror",
+     "weight": 3
+    },
+    {
+     "id": "nazar_charm",
+     "weight": 3
+    },
+    {
+     "id": "wisp_lantern",
+     "weight": 3
+    },
+    {
+     "id": "venom_vial",
+     "weight": 3
+    },
+    {
+     "id": "shock_collar",
+     "weight": 3
+    },
+    {
+     "id": "puffball_bomb",
+     "weight": 3
+    },
+    {
+     "id": "band_of_the_ninth_well",
+     "weight": 3
+    },
+    {
+     "id": "blink_stone",
+     "weight": 3
+    },
+    {
+     "id": "grave_marker",
+     "weight": 3
+    },
+    {
+     "id": "harpy_wings",
+     "weight": 3
+    },
+    {
+     "id": "cave_bat_wings",
+     "weight": 3
+    }
+   ],
+   "ash": [
+    {
+     "id": "bottled_firestorm",
+     "weight": 2
+    },
+    {
+     "id": "emberstep_boots",
+     "weight": 2
+    },
+    {
+     "id": "brimstone_barbs",
+     "weight": 2
+    },
+    {
+     "id": "ruby_ring",
+     "weight": 2
+    },
+    {
+     "id": "bloodthirst_fang",
+     "weight": 2
+    },
+    {
+     "id": "phoenix_ash_locket",
+     "weight": 2
+    },
+    {
+     "id": "inferno_band",
+     "weight": 2
+    },
+    {
+     "id": "emberstring_quiver",
+     "weight": 2
+    },
+    {
+     "id": "warhorn_signet",
+     "weight": 2
+    },
+    {
+     "id": "molten_rose",
+     "weight": 2
+    },
+    {
+     "id": "magma_stone",
+     "weight": 2
+    },
+    {
+     "id": "thunder_knuckle",
+     "weight": 2
+    },
+    {
+     "id": "bloodletters_hook",
+     "weight": 2
+    },
+    {
+     "id": "ember_wisp_censer",
+     "weight": 2
+    },
+    {
+     "id": "hearthfang",
+     "weight": 2
+    },
+    {
+     "id": "phase_veil",
+     "weight": 2
+    },
+    {
+     "id": "smoke_wraith_wings",
+     "weight": 2
+    }
+   ],
+   "mouth": []
+  }
+ },
+ "boss_drops": {
+  "the_mouth": [
+   {
+    "id": "crimson_maw_fang",
+    "chance": 0.25
+   },
+   {
+    "id": "maw_shard",
+    "chance": 0.33
+   },
+   {
+    "id": "maw_wings",
+    "chance": 0.2
+   }
+  ],
+  "rotmother": [
+   {
+    "id": "brood_sac",
+    "chance": 0.33
+   },
+   {
+    "id": "sporecap_wings",
+    "chance": 0.2
+   }
+  ],
+  "hive_mother": [
+   {
+    "id": "royal_hive_pack",
+    "chance": 0.33
+   },
+   {
+    "id": "queens_gossamer",
+    "chance": 0.2
+   }
+  ],
+  "mouths_keeper": [
+   {
+    "id": "keepers_cinder_brand",
+    "chance": 0.33
+   },
+   {
+    "id": "keepers_brazier_wings",
+    "chance": 0.2
+   }
+  ],
+  "singed_one": [
+   {
+    "id": "singed_wick",
+    "chance": 0.33
+   },
+   {
+    "id": "singed_moth_wings",
+    "chance": 0.2
+   }
+  ],
+  "drowned_choir": [
+   {
+    "id": "choirmasters_conch",
+    "chance": 0.33
+   },
+   {
+    "id": "abyssal_fins",
+    "chance": 0.2
+   }
+  ],
+  "the_silence": [
+   {
+    "id": "hush_veil",
+    "chance": 0.33
+   }
+  ],
+  "first_visitor": [
+   {
+    "id": "visitors_lens",
+    "chance": 0.33
+   },
+   {
+    "id": "halo_wings",
+    "chance": 0.2
+   }
+  ]
+ },
+ "arena_rewards": {
+  "arena_topsoil": "dewstep_wraps",
+  "arena_stonebeds": "sprinters_spats",
+  "arena_crystal": "static_charm",
+  "arena_fungal": "charging_shield",
+  "arena_ash": "phase_veil",
+  "arena_mouth": "event_horizon"
+ },
+ "accessories": [
+  {
+   "id": "running_shoes",
+   "name": "Running Shoes",
+   "tier": 1,
+   "band": "topsoil",
+   "category": "boots",
+   "effects": {
+    "pct": {
+     "move_speed": 0.06
+    }
+   },
+   "lineage": [
+    "running_shoes"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+6% movement speed"
+   ],
+   "sources": {
+    "craft": "acc_running_shoes"
+   }
+  },
+  {
+   "id": "springheel_sandals",
+   "name": "Springheel Sandals",
+   "tier": 1,
+   "band": "topsoil",
+   "category": "boots",
+   "effects": {
+    "pct": {
+     "jump": 0.08
+    }
+   },
+   "lineage": [
+    "springheel_sandals"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+8% jump height"
+   ],
+   "sources": {
+    "craft": "acc_springheel_sandals"
+   }
+  },
+  {
+   "id": "copper_anklet",
+   "name": "Copper Anklet",
+   "tier": 1,
+   "band": "topsoil",
+   "category": "boots",
+   "effects": {
+    "pct": {
+     "move_speed": 0.04,
+     "jump": 0.04
+    }
+   },
+   "lineage": [
+    "copper_anklet"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+4% movement speed",
+    "+4% jump height"
+   ],
+   "sources": {
+    "craft": "acc_copper_anklet"
+   }
+  },
+  {
+   "id": "dewstep_wraps",
+   "name": "Dewstep Wraps",
+   "tier": 1,
+   "band": "topsoil",
+   "category": "boots",
+   "effects": {
+    "pct": {
+     "move_speed": 0.03
+    },
+    "when": [
+     {
+      "if": {
+       "on_tile": [
+        "grass",
+        "moss",
+        "mud"
+       ]
+      },
+      "pct": {
+       "move_speed": 0.07
+      }
+     }
+    ]
+   },
+   "lineage": [
+    "dewstep_wraps"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+3% movement speed",
+    "+7% movement speed on grass or moss or mud"
+   ],
+   "sources": {
+    "craft": "acc_dewstep_wraps",
+    "arena": "arena_topsoil"
+   }
+  },
+  {
+   "id": "surefoot_treads",
+   "name": "Surefoot Treads",
+   "tier": 1,
+   "band": "topsoil",
+   "category": "boots",
+   "effects": {
+    "pct": {
+     "knockback_taken": -0.15
+    },
+    "add": {
+     "defense": 1
+    }
+   },
+   "lineage": [
+    "surefoot_treads"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+1 defense",
+    "-15% knockback taken"
+   ],
+   "sources": {
+    "craft": "acc_surefoot_treads"
+   }
+  },
+  {
+   "id": "ironshod_boots",
+   "name": "Ironshod Boots",
+   "tier": 2,
+   "band": "stonebeds",
+   "category": "boots",
+   "effects": {
+    "pct": {
+     "move_speed": 0.06,
+     "knockback_taken": -0.2
+    },
+    "add": {
+     "defense": 1
+    }
+   },
+   "lineage": [
+    "ironshod_boots"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+1 defense",
+    "+6% movement speed",
+    "-20% knockback taken"
+   ],
+   "sources": {
+    "craft": "acc_ironshod_boots"
+   }
+  },
+  {
+   "id": "sprinters_spats",
+   "name": "Sprinter's Spats",
+   "tier": 2,
+   "band": "stonebeds",
+   "category": "boots",
+   "effects": {
+    "pct": {
+     "move_speed": 0.04
+    },
+    "when": [
+     {
+      "if": {
+       "sprinting": true
+      },
+      "pct": {
+       "move_speed": 0.12
+      }
+     }
+    ]
+   },
+   "lineage": [
+    "sprinters_spats"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+4% movement speed",
+    "+12% movement speed while sprinting"
+   ],
+   "sources": {
+    "craft": "acc_sprinters_spats",
+    "arena": "arena_stonebeds"
+   }
+  },
+  {
+   "id": "bounding_greaves",
+   "name": "Bounding Greaves",
+   "tier": 2,
+   "band": "stonebeds",
+   "category": "boots",
+   "effects": {
+    "pct": {
+     "jump": 0.12
+    }
+   },
+   "lineage": [
+    "bounding_greaves"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+12% jump height"
+   ],
+   "sources": {
+    "craft": "acc_bounding_greaves"
+   }
+  },
+  {
+   "id": "quiet_moccasins",
+   "name": "Quiet Moccasins",
+   "tier": 2,
+   "band": "stonebeds",
+   "category": "boots",
+   "effects": {
+    "pct": {
+     "notice_range": -0.25,
+     "move_speed": 0.05
+    }
+   },
+   "lineage": [
+    "quiet_moccasins"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "-25% enemy notice range",
+    "+5% movement speed"
+   ],
+   "sources": {
+    "craft": "acc_quiet_moccasins"
+   }
+  },
+  {
+   "id": "meteor_spurs",
+   "name": "Meteor Spurs",
+   "tier": 2,
+   "band": "stonebeds",
+   "category": "boots",
+   "effects": {
+    "pct": {
+     "move_speed": 0.1
+    }
+   },
+   "lineage": [
+    "meteor_spurs"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+10% movement speed"
+   ],
+   "sources": {
+    "craft": "acc_meteor_spurs"
+   }
+  },
+  {
+   "id": "bottled_gust",
+   "name": "Bottled Gust",
+   "tier": 3,
+   "band": "crystal",
+   "category": "boots",
+   "effects": {
+    "abilities": {
+     "double_jump": {
+      "jumps": 1,
+      "power": 0.8
+     }
+    }
+   },
+   "lineage": [
+    "bottled_gust"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "Double jump"
+   ],
+   "sources": {
+    "craft": "acc_bottled_gust",
+    "chest": [
+     "crystal"
+    ]
+   }
+  },
+  {
+   "id": "shadow_tabi",
+   "name": "Shadow Tabi",
+   "tier": 3,
+   "band": "crystal",
+   "category": "boots",
+   "effects": {
+    "abilities": {
+     "dash": {
+      "distance": 112,
+      "cooldown": 0.9,
+      "air": false,
+      "iframes": 0.26
+     }
+    },
+    "pct": {
+     "move_speed": 0.04
+    }
+   },
+   "lineage": [
+    "shadow_tabi"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+4% movement speed",
+    "Dodge roll: 7 tiles, 0.9s cooldown"
+   ],
+   "sources": {
+    "craft": "acc_shadow_tabi",
+    "chest": [
+     "crystal"
+    ]
+   }
+  },
+  {
+   "id": "crystal_skates",
+   "name": "Crystal Skates",
+   "tier": 3,
+   "band": "crystal",
+   "category": "boots",
+   "effects": {
+    "pct": {
+     "move_speed": 0.05
+    },
+    "when": [
+     {
+      "if": {
+       "on_tile": [
+        "ice",
+        "snow",
+        "ice_stone"
+       ]
+      },
+      "pct": {
+       "move_speed": 0.35
+      }
+     }
+    ]
+   },
+   "lineage": [
+    "crystal_skates"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+5% movement speed",
+    "+35% movement speed on ice or snow or ice stone"
+   ],
+   "sources": {
+    "craft": "acc_crystal_skates"
+   }
+  },
+  {
+   "id": "skimmer_boots",
+   "name": "Skimmer Boots",
+   "tier": 3,
+   "band": "crystal",
+   "category": "boots",
+   "effects": {
+    "abilities": {
+     "water_walk": {}
+    }
+   },
+   "lineage": [
+    "skimmer_boots"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "Walk on water"
+   ],
+   "sources": {
+    "craft": "acc_skimmer_boots",
+    "chest": [
+     "crystal"
+    ]
+   }
+  },
+  {
+   "id": "climbers_charm",
+   "name": "Climber's Charm",
+   "tier": 3,
+   "band": "crystal",
+   "category": "boots",
+   "effects": {
+    "abilities": {
+     "wall_cling": {
+      "slide": 80,
+      "jump": true
+     }
+    }
+   },
+   "lineage": [
+    "climbers_charm"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": true,
+   "text": [
+    "Slide down walls and jump off them"
+   ],
+   "sources": {
+    "craft": "acc_climbers_charm",
+    "chest": [
+     "crystal"
+    ]
+   }
+  },
+  {
+   "id": "prism_springs",
+   "name": "Prism Springs",
+   "tier": 3,
+   "band": "crystal",
+   "category": "boots",
+   "effects": {
+    "pct": {
+     "jump": 0.16,
+     "move_speed": 0.05
+    }
+   },
+   "lineage": [
+    "prism_springs"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+16% jump height",
+    "+5% movement speed"
+   ],
+   "sources": {
+    "craft": "acc_prism_springs"
+   }
+  },
+  {
+   "id": "sporeburner_boots",
+   "name": "Sporeburner Boots",
+   "tier": 4,
+   "band": "fungal",
+   "category": "boots",
+   "effects": {
+    "abilities": {
+     "rocket": {
+      "time": 1.0,
+      "speed": 190
+     }
+    }
+   },
+   "lineage": [
+    "sporeburner_boots"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "Rocket boots: 1s of thrust"
+   ],
+   "sources": {
+    "craft": "acc_sporeburner_boots",
+    "chest": [
+     "fungal"
+    ]
+   }
+  },
+  {
+   "id": "bottled_spores",
+   "name": "Bottled Spores",
+   "tier": 4,
+   "band": "fungal",
+   "category": "boots",
+   "effects": {
+    "abilities": {
+     "double_jump": {
+      "jumps": 1,
+      "power": 0.9
+     },
+     "slow_fall": {
+      "fall": 160
+     }
+    }
+   },
+   "lineage": [
+    "bottled_spores"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "Double jump",
+    "Fall slowly (hold down to drop)"
+   ],
+   "sources": {
+    "craft": "acc_bottled_spores",
+    "chest": [
+     "fungal"
+    ]
+   }
+  },
+  {
+   "id": "mycelium_treads",
+   "name": "Mycelium Treads",
+   "tier": 4,
+   "band": "fungal",
+   "category": "boots",
+   "effects": {
+    "pct": {
+     "move_speed": 0.15
+    },
+    "immune": [
+     "spore_sleep"
+    ]
+   },
+   "lineage": [
+    "mycelium_treads"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+15% movement speed",
+    "Immune to Spore Sleep"
+   ],
+   "sources": {
+    "craft": "acc_mycelium_treads"
+   }
+  },
+  {
+   "id": "puffcap_balloon",
+   "name": "Puffcap Balloon",
+   "tier": 4,
+   "band": "fungal",
+   "category": "boots",
+   "effects": {
+    "pct": {
+     "jump": 0.3
+    }
+   },
+   "lineage": [
+    "puffcap_balloon"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+30% jump height"
+   ],
+   "sources": {
+    "craft": "acc_puffcap_balloon",
+    "chest": [
+     "fungal"
+    ]
+   }
+  },
+  {
+   "id": "sticky_soles",
+   "name": "Sticky Soles",
+   "tier": 4,
+   "band": "fungal",
+   "category": "boots",
+   "effects": {
+    "abilities": {
+     "wall_cling": {
+      "slide": 55,
+      "jump": true
+     }
+    },
+    "pct": {
+     "move_speed": 0.08
+    }
+   },
+   "lineage": [
+    "sticky_soles"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+8% movement speed",
+    "Slide down walls and jump off them"
+   ],
+   "sources": {
+    "craft": "acc_sticky_soles"
+   }
+  },
+  {
+   "id": "amber_heelguards",
+   "name": "Amber Heelguards",
+   "tier": 4,
+   "band": "fungal",
+   "category": "boots",
+   "effects": {
+    "abilities": {
+     "dash": {
+      "distance": 128,
+      "cooldown": 0.8,
+      "air": true,
+      "iframes": 0.3
+     }
+    },
+    "pct": {
+     "move_speed": 0.06
+    }
+   },
+   "lineage": [
+    "amber_heelguards"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+6% movement speed",
+    "Dodge roll: 8 tiles, 0.8s cooldown, works in mid-air"
+   ],
+   "sources": {
+    "craft": "acc_amber_heelguards",
+    "chest": [
+     "fungal"
+    ]
+   }
+  },
+  {
+   "id": "cinderwalk_boots",
+   "name": "Cinderwalk Boots",
+   "tier": 5,
+   "band": "ash",
+   "category": "boots",
+   "effects": {
+    "abilities": {
+     "lava_walk": {}
+    },
+    "pct": {
+     "lava_taken": -0.3
+    },
+    "flags": [
+     "immune_burn"
+    ]
+   },
+   "lineage": [
+    "cinderwalk_boots"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "-30% lava damage taken",
+    "Walk on lava",
+    "Immune to burning"
+   ],
+   "sources": {
+    "craft": "acc_cinderwalk_boots"
+   }
+  },
+  {
+   "id": "bottled_firestorm",
+   "name": "Bottled Firestorm",
+   "tier": 5,
+   "band": "ash",
+   "category": "boots",
+   "effects": {
+    "abilities": {
+     "double_jump": {
+      "jumps": 1,
+      "power": 1.05
+     }
+    }
+   },
+   "lineage": [
+    "bottled_firestorm"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "Double jump"
+   ],
+   "sources": {
+    "craft": "acc_bottled_firestorm",
+    "chest": [
+     "ash"
+    ]
+   }
+  },
+  {
+   "id": "ashrunner_greaves",
+   "name": "Ashrunner Greaves",
+   "tier": 5,
+   "band": "ash",
+   "category": "boots",
+   "effects": {
+    "pct": {
+     "move_speed": 0.14
+    },
+    "when": [
+     {
+      "if": {
+       "sprinting": true
+      },
+      "pct": {
+       "move_speed": 0.1
+      }
+     }
+    ]
+   },
+   "lineage": [
+    "ashrunner_greaves"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+14% movement speed",
+    "+10% movement speed while sprinting"
+   ],
+   "sources": {
+    "craft": "acc_ashrunner_greaves"
+   }
+  },
+  {
+   "id": "emberstep_boots",
+   "name": "Emberstep Boots",
+   "tier": 5,
+   "band": "ash",
+   "category": "boots",
+   "effects": {
+    "abilities": {
+     "rocket": {
+      "time": 1.6,
+      "speed": 230
+     }
+    },
+    "pct": {
+     "move_speed": 0.08
+    }
+   },
+   "lineage": [
+    "emberstep_boots"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+8% movement speed",
+    "Rocket boots: 1.6s of thrust"
+   ],
+   "sources": {
+    "craft": "acc_emberstep_boots",
+    "chest": [
+     "ash"
+    ]
+   }
+  },
+  {
+   "id": "obsidian_sabatons",
+   "name": "Obsidian Sabatons",
+   "tier": 5,
+   "band": "ash",
+   "category": "boots",
+   "effects": {
+    "abilities": {
+     "dash": {
+      "distance": 144,
+      "cooldown": 0.7,
+      "air": true,
+      "iframes": 0.34
+     }
+    },
+    "add": {
+     "defense": 2
+    }
+   },
+   "lineage": [
+    "obsidian_sabatons"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+2 defense",
+    "Dodge roll: 9 tiles, 0.7s cooldown, works in mid-air"
+   ],
+   "sources": {
+    "craft": "acc_obsidian_sabatons"
+   }
+  },
+  {
+   "id": "voidstride_boots",
+   "name": "Voidstride Boots",
+   "tier": 6,
+   "band": "mouth",
+   "category": "boots",
+   "effects": {
+    "pct": {
+     "move_speed": 0.22,
+     "jump": 0.15
+    },
+    "abilities": {
+     "dash": {
+      "distance": 160,
+      "cooldown": 0.6,
+      "air": true,
+      "iframes": 0.36
+     }
+    }
+   },
+   "lineage": [
+    "voidstride_boots"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+22% movement speed",
+    "+15% jump height",
+    "Dodge roll: 10 tiles, 0.6s cooldown, works in mid-air"
+   ],
+   "sources": {
+    "craft": "acc_voidstride_boots"
+   }
+  },
+  {
+   "id": "bottled_void",
+   "name": "Bottled Void",
+   "tier": 6,
+   "band": "mouth",
+   "category": "boots",
+   "effects": {
+    "abilities": {
+     "double_jump": {
+      "jumps": 2,
+      "power": 0.95
+     }
+    }
+   },
+   "lineage": [
+    "bottled_void"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "2 extra jumps"
+   ],
+   "sources": {
+    "craft": "acc_bottled_void"
+   }
+  },
+  {
+   "id": "horizon_anklets",
+   "name": "Horizon Anklets",
+   "tier": 6,
+   "band": "mouth",
+   "category": "boots",
+   "effects": {
+    "pct": {
+     "move_speed": 0.12
+    },
+    "when": [
+     {
+      "if": {
+       "sprinting": true
+      },
+      "pct": {
+       "move_speed": 0.18
+      }
+     }
+    ]
+   },
+   "lineage": [
+    "horizon_anklets"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+12% movement speed",
+    "+18% movement speed while sprinting"
+   ],
+   "sources": {
+    "craft": "acc_horizon_anklets"
+   }
+  },
+  {
+   "id": "rift_treads",
+   "name": "Rift Treads",
+   "tier": 6,
+   "band": "mouth",
+   "category": "boots",
+   "effects": {
+    "abilities": {
+     "rocket": {
+      "time": 2.2,
+      "speed": 270
+     },
+     "slow_fall": {
+      "fall": 220
+     }
+    }
+   },
+   "lineage": [
+    "rift_treads"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "Rocket boots: 2.2s of thrust",
+    "Fall slowly (hold down to drop)"
+   ],
+   "sources": {
+    "craft": "acc_rift_treads"
+   }
+  },
+  {
+   "id": "plank_buckler",
+   "name": "Plank Buckler",
+   "tier": 1,
+   "band": "topsoil",
+   "category": "shields",
+   "effects": {
+    "add": {
+     "defense": 1
+    }
+   },
+   "lineage": [
+    "plank_buckler"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+1 defense"
+   ],
+   "sources": {
+    "craft": "acc_plank_buckler"
+   }
+  },
+  {
+   "id": "copper_bracer",
+   "name": "Copper Bracer",
+   "tier": 1,
+   "band": "topsoil",
+   "category": "shields",
+   "effects": {
+    "add": {
+     "defense": 1
+    },
+    "pct": {
+     "knockback_taken": -0.1
+    }
+   },
+   "lineage": [
+    "copper_bracer"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+1 defense",
+    "-10% knockback taken"
+   ],
+   "sources": {
+    "craft": "acc_copper_bracer"
+   }
+  },
+  {
+   "id": "fossil_buckler",
+   "name": "Fossil Buckler",
+   "tier": 1,
+   "band": "topsoil",
+   "category": "shields",
+   "effects": {
+    "add": {
+     "defense": 1,
+     "thorns": 0.1
+    }
+   },
+   "lineage": [
+    "fossil_buckler"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+1 defense",
+    "10% of melee damage taken returned to the attacker"
+   ],
+   "sources": {
+    "craft": "acc_fossil_buckler"
+   }
+  },
+  {
+   "id": "bark_targe",
+   "name": "Bark Targe",
+   "tier": 1,
+   "band": "topsoil",
+   "category": "shields",
+   "effects": {
+    "add": {
+     "defense": 1,
+     "max_life": 5
+    }
+   },
+   "lineage": [
+    "bark_targe"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+1 defense",
+    "+5 max life"
+   ],
+   "sources": {
+    "craft": "acc_bark_targe"
+   }
+  },
+  {
+   "id": "amulet_of_iron_skin",
+   "name": "Amulet of Iron Skin",
+   "tier": 2,
+   "band": "stonebeds",
+   "category": "shields",
+   "effects": {
+    "add": {
+     "defense": 3
+    }
+   },
+   "lineage": [
+    "amulet_of_iron_skin"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": true,
+   "text": [
+    "+3 defense"
+   ],
+   "sources": {
+    "craft": "acc_amulet_of_iron_skin",
+    "chest": [
+     "stonebeds"
+    ]
+   }
+  },
+  {
+   "id": "iron_kite_shield",
+   "name": "Iron Kite Shield",
+   "tier": 2,
+   "band": "stonebeds",
+   "category": "shields",
+   "effects": {
+    "add": {
+     "defense": 2,
+     "block_chance": 0.04
+    }
+   },
+   "lineage": [
+    "iron_kite_shield"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+2 defense",
+    "4% chance to block a hit"
+   ],
+   "sources": {
+    "craft": "acc_iron_kite_shield"
+   }
+  },
+  {
+   "id": "studded_bracers",
+   "name": "Studded Bracers",
+   "tier": 2,
+   "band": "stonebeds",
+   "category": "shields",
+   "effects": {
+    "add": {
+     "defense": 2
+    },
+    "pct": {
+     "knockback_taken": -0.2
+    }
+   },
+   "lineage": [
+    "studded_bracers"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+2 defense",
+    "-20% knockback taken"
+   ],
+   "sources": {
+    "craft": "acc_studded_bracers"
+   }
+  },
+  {
+   "id": "bone_ward",
+   "name": "Bone Ward",
+   "tier": 2,
+   "band": "stonebeds",
+   "category": "shields",
+   "effects": {
+    "add": {
+     "defense": 1,
+     "thorns": 0.2
+    }
+   },
+   "lineage": [
+    "bone_ward"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+1 defense",
+    "20% of melee damage taken returned to the attacker"
+   ],
+   "sources": {
+    "craft": "acc_bone_ward"
+   }
+  },
+  {
+   "id": "meteor_targe",
+   "name": "Meteor Targe",
+   "tier": 2,
+   "band": "stonebeds",
+   "category": "shields",
+   "effects": {
+    "add": {
+     "defense": 2
+    },
+    "pct": {
+     "fire_taken": -0.2
+    }
+   },
+   "lineage": [
+    "meteor_targe"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+2 defense",
+    "-20% fire damage taken"
+   ],
+   "sources": {
+    "craft": "acc_meteor_targe"
+   }
+  },
+  {
+   "id": "diamond_ring",
+   "name": "Diamond Ring",
+   "tier": 3,
+   "band": "crystal",
+   "category": "shields",
+   "effects": {
+    "add": {
+     "defense": 4
+    }
+   },
+   "lineage": [
+    "diamond_ring"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": true,
+   "text": [
+    "+4 defense"
+   ],
+   "sources": {
+    "craft": "acc_diamond_ring",
+    "chest": [
+     "crystal"
+    ]
+   }
+  },
+  {
+   "id": "mirror_buckler",
+   "name": "Mirror Buckler",
+   "tier": 3,
+   "band": "crystal",
+   "category": "shields",
+   "effects": {
+    "add": {
+     "defense": 2
+    },
+    "abilities": {
+     "reflect": {
+      "chance": 0.2
+     }
+    }
+   },
+   "lineage": [
+    "mirror_buckler"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+2 defense",
+    "20% chance to reflect enemy projectiles"
+   ],
+   "sources": {
+    "craft": "acc_mirror_buckler",
+    "chest": [
+     "crystal"
+    ]
+   }
+  },
+  {
+   "id": "crystal_aegis",
+   "name": "Crystal Aegis",
+   "tier": 3,
+   "band": "crystal",
+   "category": "shields",
+   "effects": {
+    "add": {
+     "defense": 3
+    },
+    "pct": {
+     "damage_taken": -0.04
+    }
+   },
+   "lineage": [
+    "crystal_aegis"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+3 defense",
+    "-4% damage taken"
+   ],
+   "sources": {
+    "craft": "acc_crystal_aegis"
+   }
+  },
+  {
+   "id": "cross_of_lumen",
+   "name": "Cross of Lumen",
+   "tier": 3,
+   "band": "crystal",
+   "category": "shields",
+   "effects": {
+    "on_hurt": [
+     {
+      "do": "iframes",
+      "time": 0.4
+     }
+    ]
+   },
+   "lineage": [
+    "cross_of_lumen"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "When hurt: stay invulnerable 0.4s longer"
+   ],
+   "sources": {
+    "craft": "acc_cross_of_lumen",
+    "chest": [
+     "crystal"
+    ]
+   }
+  },
+  {
+   "id": "sporeshell_shield",
+   "name": "Sporeshell Shield",
+   "tier": 4,
+   "band": "fungal",
+   "category": "shields",
+   "effects": {
+    "add": {
+     "defense": 4
+    },
+    "pct": {
+     "poison_taken": -0.5
+    }
+   },
+   "lineage": [
+    "sporeshell_shield"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+4 defense",
+    "-50% poison damage taken"
+   ],
+   "sources": {
+    "craft": "acc_sporeshell_shield"
+   }
+  },
+  {
+   "id": "bulwark_of_roots",
+   "name": "Bulwark of Roots",
+   "tier": 4,
+   "band": "fungal",
+   "category": "shields",
+   "effects": {
+    "add": {
+     "defense": 3
+    },
+    "pct": {
+     "knockback_taken": -0.5
+    }
+   },
+   "lineage": [
+    "bulwark_of_roots"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+3 defense",
+    "-50% knockback taken"
+   ],
+   "sources": {
+    "craft": "acc_bulwark_of_roots"
+   }
+  },
+  {
+   "id": "charging_shield",
+   "name": "Charging Shield",
+   "tier": 4,
+   "band": "fungal",
+   "category": "shields",
+   "effects": {
+    "add": {
+     "defense": 2
+    },
+    "abilities": {
+     "dash": {
+      "distance": 136,
+      "cooldown": 0.9,
+      "air": true,
+      "iframes": 0.3,
+      "damage": 30
+     }
+    }
+   },
+   "lineage": [
+    "charging_shield"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+2 defense",
+    "Dodge roll: 8 tiles, 0.9s cooldown, works in mid-air, bashes for 30"
+   ],
+   "sources": {
+    "craft": "acc_charging_shield",
+    "chest": [
+     "fungal"
+    ],
+    "arena": "arena_fungal"
+   }
+  },
+  {
+   "id": "thornback_shield",
+   "name": "Thornback Shield",
+   "tier": 4,
+   "band": "fungal",
+   "category": "shields",
+   "effects": {
+    "add": {
+     "defense": 2,
+     "thorns": 0.5
+    }
+   },
+   "lineage": [
+    "thornback_shield"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+2 defense",
+    "50% of melee damage taken returned to the attacker"
+   ],
+   "sources": {
+    "craft": "acc_thornback_shield"
+   }
+  },
+  {
+   "id": "adamant_bracers",
+   "name": "Adamant Bracers",
+   "tier": 4,
+   "band": "fungal",
+   "category": "shields",
+   "effects": {
+    "add": {
+     "defense": 4,
+     "block_chance": 0.06
+    }
+   },
+   "lineage": [
+    "adamant_bracers"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+4 defense",
+    "6% chance to block a hit"
+   ],
+   "sources": {
+    "craft": "acc_adamant_bracers"
+   }
+  },
+  {
+   "id": "obsidian_tower",
+   "name": "Obsidian Tower",
+   "tier": 5,
+   "band": "ash",
+   "category": "shields",
+   "effects": {
+    "add": {
+     "defense": 6
+    },
+    "pct": {
+     "damage_taken": -0.06,
+     "move_speed": -0.05
+    }
+   },
+   "lineage": [
+    "obsidian_tower"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+6 defense",
+    "-6% damage taken",
+    "-5% movement speed"
+   ],
+   "sources": {
+    "craft": "acc_obsidian_tower"
+   }
+  },
+  {
+   "id": "emberward_shield",
+   "name": "Emberward Shield",
+   "tier": 5,
+   "band": "ash",
+   "category": "shields",
+   "effects": {
+    "add": {
+     "defense": 4
+    },
+    "pct": {
+     "fire_taken": -0.5
+    },
+    "flags": [
+     "immune_burn"
+    ]
+   },
+   "lineage": [
+    "emberward_shield"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+4 defense",
+    "-50% fire damage taken",
+    "Immune to burning"
+   ],
+   "sources": {
+    "craft": "acc_emberward_shield"
+   }
+  },
+  {
+   "id": "aether_parma",
+   "name": "Aether Parma",
+   "tier": 5,
+   "band": "ash",
+   "category": "shields",
+   "effects": {
+    "add": {
+     "defense": 3,
+     "block_chance": 0.1
+    }
+   },
+   "lineage": [
+    "aether_parma"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+3 defense",
+    "10% chance to block a hit"
+   ],
+   "sources": {
+    "craft": "acc_aether_parma"
+   }
+  },
+  {
+   "id": "brimstone_barbs",
+   "name": "Brimstone Barbs",
+   "tier": 5,
+   "band": "ash",
+   "category": "shields",
+   "effects": {
+    "add": {
+     "thorns": 0.75,
+     "defense": 2
+    },
+    "on_hurt": [
+     {
+      "do": "burn",
+      "dps": 6,
+      "time": 3.0,
+      "radius": 2
+     }
+    ]
+   },
+   "lineage": [
+    "brimstone_barbs"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "75% of melee damage taken returned to the attacker",
+    "+2 defense",
+    "When hurt: burn for 6/s over 3s within 2 tiles"
+   ],
+   "sources": {
+    "craft": "acc_brimstone_barbs",
+    "chest": [
+     "ash"
+    ]
+   }
+  },
+  {
+   "id": "maw_bulwark",
+   "name": "Maw Bulwark",
+   "tier": 6,
+   "band": "mouth",
+   "category": "shields",
+   "effects": {
+    "add": {
+     "defense": 8
+    },
+    "pct": {
+     "damage_taken": -0.08
+    },
+    "flags": [
+     "immune_knockback"
+    ]
+   },
+   "lineage": [
+    "maw_bulwark"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+8 defense",
+    "-8% damage taken",
+    "Immune to knockback"
+   ],
+   "sources": {
+    "craft": "acc_maw_bulwark"
+   }
+  },
+  {
+   "id": "event_horizon",
+   "name": "Event Horizon",
+   "tier": 6,
+   "band": "mouth",
+   "category": "shields",
+   "effects": {
+    "add": {
+     "block_chance": 0.14,
+     "defense": 4
+    },
+    "abilities": {
+     "reflect": {
+      "chance": 0.3
+     }
+    }
+   },
+   "lineage": [
+    "event_horizon"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "14% chance to block a hit",
+    "+4 defense",
+    "30% chance to reflect enemy projectiles"
+   ],
+   "sources": {
+    "craft": "acc_event_horizon",
+    "arena": "arena_mouth"
+   }
+  },
+  {
+   "id": "wardens_oath",
+   "name": "Warden's Oath",
+   "tier": 6,
+   "band": "mouth",
+   "category": "shields",
+   "effects": {
+    "add": {
+     "defense": 4
+    },
+    "when": [
+     {
+      "if": {
+       "hp_above": 0.25
+      },
+      "pct": {
+       "damage_taken": -0.12
+      }
+     }
+    ]
+   },
+   "lineage": [
+    "wardens_oath"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+4 defense",
+    "-12% damage taken above 25% life"
+   ],
+   "sources": {
+    "craft": "acc_wardens_oath"
+   }
+  },
+  {
+   "id": "starfall_aegis",
+   "name": "Starfall Aegis",
+   "tier": 6,
+   "band": "mouth",
+   "category": "shields",
+   "effects": {
+    "add": {
+     "defense": 6
+    },
+    "on_hurt": [
+     {
+      "do": "star_fall",
+      "count": 3,
+      "damage": 45,
+      "cooldown": 1.0
+     }
+    ]
+   },
+   "lineage": [
+    "starfall_aegis"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+6 defense",
+    "When hurt: call down 3 stars (45 damage) (1s cooldown)"
+   ],
+   "sources": {
+    "craft": "acc_starfall_aegis"
+   }
+  },
+  {
+   "id": "sapling_locket",
+   "name": "Sapling Locket",
+   "tier": 1,
+   "band": "topsoil",
+   "category": "amulets",
+   "effects": {
+    "add": {
+     "max_life": 10
+    }
+   },
+   "lineage": [
+    "sapling_locket"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+10 max life"
+   ],
+   "sources": {
+    "craft": "acc_sapling_locket"
+   }
+  },
+  {
+   "id": "gel_heart",
+   "name": "Gel Heart",
+   "tier": 1,
+   "band": "topsoil",
+   "category": "amulets",
+   "effects": {
+    "pct": {
+     "life_regen": 0.5
+    }
+   },
+   "lineage": [
+    "gel_heart"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+50% life regeneration"
+   ],
+   "sources": {
+    "craft": "acc_gel_heart"
+   }
+  },
+  {
+   "id": "salt_charm",
+   "name": "Salt Charm",
+   "tier": 1,
+   "band": "topsoil",
+   "category": "amulets",
+   "effects": {
+    "add": {
+     "max_life": 5
+    },
+    "pct": {
+     "poison_taken": -0.25
+    }
+   },
+   "lineage": [
+    "salt_charm"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+5 max life",
+    "-25% poison damage taken"
+   ],
+   "sources": {
+    "craft": "acc_salt_charm"
+   }
+  },
+  {
+   "id": "copper_torc",
+   "name": "Copper Torc",
+   "tier": 1,
+   "band": "topsoil",
+   "category": "amulets",
+   "effects": {
+    "add": {
+     "max_mana": 20
+    }
+   },
+   "lineage": [
+    "copper_torc"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+20 max mana"
+   ],
+   "sources": {
+    "craft": "acc_copper_torc"
+   }
+  },
+  {
+   "id": "ember_bead_string",
+   "name": "Ember Bead String",
+   "tier": 1,
+   "band": "topsoil",
+   "category": "amulets",
+   "effects": {
+    "add": {
+     "max_life": 5
+    },
+    "pct": {
+     "fire_taken": -0.15
+    }
+   },
+   "lineage": [
+    "ember_bead_string"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+5 max life",
+    "-15% fire damage taken"
+   ],
+   "sources": {
+    "craft": "acc_ember_bead_string"
+   }
+  },
+  {
+   "id": "amulet_of_warmth",
+   "name": "Amulet of Warmth",
+   "tier": 2,
+   "band": "stonebeds",
+   "category": "amulets",
+   "effects": {
+    "immune": [
+     "frostbite",
+     "long_night"
+    ],
+    "when": [
+     {
+      "if": {
+       "on_tile": [
+        "snow",
+        "ice",
+        "ice_stone"
+       ]
+      },
+      "pct": {
+       "life_regen": 0.75
+      }
+     }
+    ]
+   },
+   "lineage": [
+    "amulet_of_warmth"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": true,
+   "text": [
+    "Immune to Frostbite, Long Night",
+    "+75% life regeneration on snow or ice or ice stone"
+   ],
+   "sources": {
+    "craft": "acc_amulet_of_warmth",
+    "chest": [
+     "stonebeds"
+    ]
+   }
+  },
+  {
+   "id": "iron_heart_locket",
+   "name": "Iron Heart Locket",
+   "tier": 2,
+   "band": "stonebeds",
+   "category": "amulets",
+   "effects": {
+    "add": {
+     "max_life": 20
+    }
+   },
+   "lineage": [
+    "iron_heart_locket"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+20 max life"
+   ],
+   "sources": {
+    "craft": "acc_iron_heart_locket"
+   }
+  },
+  {
+   "id": "quartz_focus",
+   "name": "Quartz Focus",
+   "tier": 2,
+   "band": "stonebeds",
+   "category": "amulets",
+   "effects": {
+    "add": {
+     "max_mana": 30
+    },
+    "pct": {
+     "mana_regen": 0.2
+    }
+   },
+   "lineage": [
+    "quartz_focus"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+30 max mana",
+    "+20% mana regeneration"
+   ],
+   "sources": {
+    "craft": "acc_quartz_focus"
+   }
+  },
+  {
+   "id": "bloodstone_pendant",
+   "name": "Bloodstone Pendant",
+   "tier": 2,
+   "band": "stonebeds",
+   "category": "amulets",
+   "effects": {
+    "pct": {
+     "life_regen": 0.75
+    }
+   },
+   "lineage": [
+    "bloodstone_pendant"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+75% life regeneration"
+   ],
+   "sources": {
+    "craft": "acc_bloodstone_pendant"
+   }
+  },
+  {
+   "id": "silver_moon_charm",
+   "name": "Silver Moon Charm",
+   "tier": 2,
+   "band": "stonebeds",
+   "category": "amulets",
+   "effects": {
+    "add": {
+     "max_life": 10
+    },
+    "when": [
+     {
+      "if": {
+       "night": true
+      },
+      "pct": {
+       "life_regen": 1.0
+      }
+     }
+    ]
+   },
+   "lineage": [
+    "silver_moon_charm"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+10 max life",
+    "+100% life regeneration at night"
+   ],
+   "sources": {
+    "craft": "acc_silver_moon_charm"
+   }
+  },
+  {
+   "id": "sapphire_ring",
+   "name": "Sapphire Ring",
+   "tier": 3,
+   "band": "crystal",
+   "category": "amulets",
+   "effects": {
+    "add": {
+     "max_mana": 40
+    }
+   },
+   "lineage": [
+    "sapphire_ring"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": true,
+   "text": [
+    "+40 max mana"
+   ],
+   "sources": {
+    "craft": "acc_sapphire_ring",
+    "chest": [
+     "crystal"
+    ]
+   }
+  },
+  {
+   "id": "crystal_heart",
+   "name": "Crystal Heart",
+   "tier": 3,
+   "band": "crystal",
+   "category": "amulets",
+   "effects": {
+    "add": {
+     "max_life": 30
+    }
+   },
+   "lineage": [
+    "crystal_heart"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+30 max life"
+   ],
+   "sources": {
+    "craft": "acc_crystal_heart"
+   }
+  },
+  {
+   "id": "amethyst_rosary",
+   "name": "Amethyst Rosary",
+   "tier": 3,
+   "band": "crystal",
+   "category": "amulets",
+   "effects": {
+    "pct": {
+     "mana_regen": 0.5,
+     "mana_cost": -0.05
+    }
+   },
+   "lineage": [
+    "amethyst_rosary"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+50% mana regeneration",
+    "-5% mana cost"
+   ],
+   "sources": {
+    "craft": "acc_amethyst_rosary",
+    "chest": [
+     "crystal"
+    ]
+   }
+  },
+  {
+   "id": "vampire_tooth",
+   "name": "Vampire Tooth",
+   "tier": 3,
+   "band": "crystal",
+   "category": "amulets",
+   "effects": {
+    "add": {
+     "life_steal": 0.01
+    }
+   },
+   "lineage": [
+    "vampire_tooth"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "1% of damage dealt returned as life"
+   ],
+   "sources": {
+    "craft": "acc_vampire_tooth",
+    "chest": [
+     "crystal"
+    ]
+   }
+  },
+  {
+   "id": "moonwell_locket",
+   "name": "Moonwell Locket",
+   "tier": 3,
+   "band": "crystal",
+   "category": "amulets",
+   "effects": {
+    "pct": {
+     "life_regen": 1.0
+    },
+    "when": [
+     {
+      "if": {
+       "still": true
+      },
+      "pct": {
+       "life_regen": 1.0
+      }
+     }
+    ]
+   },
+   "lineage": [
+    "moonwell_locket"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+100% life regeneration",
+    "+100% life regeneration while standing still"
+   ],
+   "sources": {
+    "craft": "acc_moonwell_locket"
+   }
+  },
+  {
+   "id": "emerald_ring",
+   "name": "Emerald Ring",
+   "tier": 4,
+   "band": "fungal",
+   "category": "amulets",
+   "effects": {
+    "pct": {
+     "life_regen": 1.5
+    }
+   },
+   "lineage": [
+    "emerald_ring"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": true,
+   "text": [
+    "+150% life regeneration"
+   ],
+   "sources": {
+    "craft": "acc_emerald_ring",
+    "chest": [
+     "fungal"
+    ]
+   }
+  },
+  {
+   "id": "honey_locket",
+   "name": "Honey Locket",
+   "tier": 4,
+   "band": "fungal",
+   "category": "amulets",
+   "effects": {
+    "immune": [
+     "honeyed",
+     "venom"
+    ],
+    "when": [
+     {
+      "if": {
+       "on_tile": [
+        "honey"
+       ]
+      },
+      "pct": {
+       "life_regen": 2.0
+      }
+     }
+    ]
+   },
+   "lineage": [
+    "honey_locket"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": true,
+   "text": [
+    "Immune to Honeyed, Venom",
+    "+200% life regeneration on honey"
+   ],
+   "sources": {
+    "boss": {
+     "boss": "hive_mother",
+     "chance": 0.1
+    }
+   }
+  },
+  {
+   "id": "sporeheart",
+   "name": "Sporeheart",
+   "tier": 4,
+   "band": "fungal",
+   "category": "amulets",
+   "effects": {
+    "add": {
+     "max_life": 40
+    },
+    "flags": [
+     "immune_poison"
+    ]
+   },
+   "lineage": [
+    "sporeheart"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+40 max life",
+    "Immune to poison"
+   ],
+   "sources": {
+    "craft": "acc_sporeheart"
+   }
+  },
+  {
+   "id": "mycelial_torc",
+   "name": "Mycelial Torc",
+   "tier": 4,
+   "band": "fungal",
+   "category": "amulets",
+   "effects": {
+    "add": {
+     "max_mana": 60
+    }
+   },
+   "lineage": [
+    "mycelial_torc"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+60 max mana"
+   ],
+   "sources": {
+    "craft": "acc_mycelial_torc"
+   }
+  },
+  {
+   "id": "ghost_iron_choker",
+   "name": "Ghost Iron Choker",
+   "tier": 4,
+   "band": "fungal",
+   "category": "amulets",
+   "effects": {
+    "add": {
+     "life_steal": 0.02
+    }
+   },
+   "lineage": [
+    "ghost_iron_choker"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "2% of damage dealt returned as life"
+   ],
+   "sources": {
+    "craft": "acc_ghost_iron_choker",
+    "chest": [
+     "fungal"
+    ]
+   }
+  },
+  {
+   "id": "glowcap_pendant",
+   "name": "Glowcap Pendant",
+   "tier": 4,
+   "band": "fungal",
+   "category": "amulets",
+   "effects": {
+    "pct": {
+     "light_radius": 0.2
+    },
+    "when": [
+     {
+      "if": {
+       "underground": true
+      },
+      "pct": {
+       "life_regen": 1.0
+      }
+     }
+    ]
+   },
+   "lineage": [
+    "glowcap_pendant"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+20% light radius",
+    "+100% life regeneration underground"
+   ],
+   "sources": {
+    "craft": "acc_glowcap_pendant"
+   }
+  },
+  {
+   "id": "ruby_ring",
+   "name": "Ruby Ring",
+   "tier": 5,
+   "band": "ash",
+   "category": "amulets",
+   "effects": {
+    "add": {
+     "max_life": 50
+    }
+   },
+   "lineage": [
+    "ruby_ring"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": true,
+   "text": [
+    "+50 max life"
+   ],
+   "sources": {
+    "craft": "acc_ruby_ring",
+    "chest": [
+     "ash"
+    ]
+   }
+  },
+  {
+   "id": "emberheart_locket",
+   "name": "Emberheart Locket",
+   "tier": 5,
+   "band": "ash",
+   "category": "amulets",
+   "effects": {
+    "immune": [
+     "cinderbrand"
+    ],
+    "flags": [
+     "immune_burn"
+    ],
+    "abilities": {
+     "lava_charm": {
+      "time": 7.0
+     }
+    }
+   },
+   "lineage": [
+    "emberheart_locket"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": true,
+   "text": [
+    "7s of lava immunity, recharges out of lava",
+    "Immune to burning",
+    "Immune to Cinderbrand"
+   ],
+   "sources": {
+    "boss": {
+     "boss": "mouths_keeper",
+     "chance": 0.1
+    }
+   }
+  },
+  {
+   "id": "heart_of_embers",
+   "name": "Heart of Embers",
+   "tier": 5,
+   "band": "ash",
+   "category": "amulets",
+   "effects": {
+    "add": {
+     "max_life": 35
+    },
+    "pct": {
+     "life_regen": 1.0
+    }
+   },
+   "lineage": [
+    "heart_of_embers"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+35 max life",
+    "+100% life regeneration"
+   ],
+   "sources": {
+    "craft": "acc_heart_of_embers"
+   }
+  },
+  {
+   "id": "sunstone_torc",
+   "name": "Sunstone Torc",
+   "tier": 5,
+   "band": "ash",
+   "category": "amulets",
+   "effects": {
+    "add": {
+     "max_mana": 80
+    },
+    "pct": {
+     "mana_regen": 0.5
+    }
+   },
+   "lineage": [
+    "sunstone_torc"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+80 max mana",
+    "+50% mana regeneration"
+   ],
+   "sources": {
+    "craft": "acc_sunstone_torc"
+   }
+  },
+  {
+   "id": "bloodthirst_fang",
+   "name": "Bloodthirst Fang",
+   "tier": 5,
+   "band": "ash",
+   "category": "amulets",
+   "effects": {
+    "add": {
+     "life_steal": 0.03
+    }
+   },
+   "lineage": [
+    "bloodthirst_fang"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "3% of damage dealt returned as life"
+   ],
+   "sources": {
+    "craft": "acc_bloodthirst_fang",
+    "chest": [
+     "ash"
+    ]
+   }
+  },
+  {
+   "id": "phoenix_ash_locket",
+   "name": "Phoenix Ash Locket",
+   "tier": 5,
+   "band": "ash",
+   "category": "amulets",
+   "effects": {
+    "when": [
+     {
+      "if": {
+       "hp_below": 0.3
+      },
+      "pct": {
+       "life_regen": 4.0
+      }
+     }
+    ]
+   },
+   "lineage": [
+    "phoenix_ash_locket"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+400% life regeneration below 30% life"
+   ],
+   "sources": {
+    "craft": "acc_phoenix_ash_locket",
+    "chest": [
+     "ash"
+    ]
+   }
+  },
+  {
+   "id": "voidheart_amulet",
+   "name": "Voidheart Amulet",
+   "tier": 6,
+   "band": "mouth",
+   "category": "amulets",
+   "effects": {
+    "add": {
+     "max_life": 80
+    },
+    "pct": {
+     "life_regen": 1.5
+    }
+   },
+   "lineage": [
+    "voidheart_amulet"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+80 max life",
+    "+150% life regeneration"
+   ],
+   "sources": {
+    "craft": "acc_voidheart_amulet"
+   }
+  },
+  {
+   "id": "abyssal_chalice",
+   "name": "Abyssal Chalice",
+   "tier": 6,
+   "band": "mouth",
+   "category": "amulets",
+   "effects": {
+    "add": {
+     "max_mana": 100
+    },
+    "pct": {
+     "mana_regen": 1.0,
+     "mana_cost": -0.1
+    }
+   },
+   "lineage": [
+    "abyssal_chalice"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+100 max mana",
+    "+100% mana regeneration",
+    "-10% mana cost"
+   ],
+   "sources": {
+    "craft": "acc_abyssal_chalice"
+   }
+  },
+  {
+   "id": "crimson_maw_fang",
+   "name": "Crimson Maw Fang",
+   "tier": 6,
+   "band": "mouth",
+   "category": "amulets",
+   "effects": {
+    "add": {
+     "life_steal": 0.04,
+     "max_life": 20
+    }
+   },
+   "lineage": [
+    "crimson_maw_fang"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "4% of damage dealt returned as life",
+    "+20 max life"
+   ],
+   "sources": {
+    "boss": {
+     "boss": "the_mouth",
+     "chance": 0.25
+    }
+   }
+  },
+  {
+   "id": "stillwater_pendant",
+   "name": "Stillwater Pendant",
+   "tier": 6,
+   "band": "mouth",
+   "category": "amulets",
+   "effects": {
+    "pct": {
+     "life_regen": 1.0
+    },
+    "when": [
+     {
+      "if": {
+       "still": true
+      },
+      "pct": {
+       "life_regen": 3.0,
+       "damage_taken": -0.06
+      }
+     }
+    ]
+   },
+   "lineage": [
+    "stillwater_pendant"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+100% life regeneration",
+    "+300% life regeneration while standing still",
+    "-6% damage taken while standing still"
+   ],
+   "sources": {
+    "craft": "acc_stillwater_pendant"
+   }
+  },
+  {
+   "id": "last_city_ward",
+   "name": "Last City Ward",
+   "tier": 6,
+   "band": "mouth",
+   "category": "amulets",
+   "effects": {
+    "add": {
+     "max_life": 50,
+     "max_mana": 50
+    }
+   },
+   "lineage": [
+    "last_city_ward"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+50 max life",
+    "+50 max mana"
+   ],
+   "sources": {
+    "craft": "acc_last_city_ward"
+   }
+  },
+  {
+   "id": "knuckle_band",
+   "name": "Knuckle Band",
+   "tier": 1,
+   "band": "topsoil",
+   "category": "rings",
+   "effects": {
+    "add": {
+     "melee_damage": 0.04
+    }
+   },
+   "lineage": [
+    "knuckle_band"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+4% melee damage"
+   ],
+   "sources": {
+    "craft": "acc_knuckle_band"
+   }
+  },
+  {
+   "id": "fletchers_ring",
+   "name": "Fletcher's Ring",
+   "tier": 1,
+   "band": "topsoil",
+   "category": "rings",
+   "effects": {
+    "add": {
+     "ranged_damage": 0.04
+    }
+   },
+   "lineage": [
+    "fletchers_ring"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+4% ranged damage"
+   ],
+   "sources": {
+    "craft": "acc_fletchers_ring"
+   }
+  },
+  {
+   "id": "hedge_witch_ring",
+   "name": "Hedge Witch Ring",
+   "tier": 1,
+   "band": "topsoil",
+   "category": "rings",
+   "effects": {
+    "add": {
+     "magic_damage": 0.04
+    }
+   },
+   "lineage": [
+    "hedge_witch_ring"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+4% magic damage"
+   ],
+   "sources": {
+    "craft": "acc_hedge_witch_ring"
+   }
+  },
+  {
+   "id": "bone_whistle_ring",
+   "name": "Bone Whistle Ring",
+   "tier": 1,
+   "band": "topsoil",
+   "category": "rings",
+   "effects": {
+    "add": {
+     "summon_damage": 0.04
+    }
+   },
+   "lineage": [
+    "bone_whistle_ring"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+4% summon damage"
+   ],
+   "sources": {
+    "craft": "acc_bone_whistle_ring"
+   }
+  },
+  {
+   "id": "lucky_copper",
+   "name": "Lucky Copper",
+   "tier": 1,
+   "band": "topsoil",
+   "category": "rings",
+   "effects": {
+    "add": {
+     "crit": 0.02
+    }
+   },
+   "lineage": [
+    "lucky_copper"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+2% critical strike chance"
+   ],
+   "sources": {
+    "craft": "acc_lucky_copper"
+   }
+  },
+  {
+   "id": "iron_signet",
+   "name": "Iron Signet",
+   "tier": 2,
+   "band": "stonebeds",
+   "category": "rings",
+   "effects": {
+    "pct": {
+     "damage": 0.04
+    }
+   },
+   "lineage": [
+    "iron_signet"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+4% damage"
+   ],
+   "sources": {
+    "craft": "acc_iron_signet"
+   }
+  },
+  {
+   "id": "silver_thumb_ring",
+   "name": "Silver Thumb Ring",
+   "tier": 2,
+   "band": "stonebeds",
+   "category": "rings",
+   "effects": {
+    "add": {
+     "ranged_damage": 0.06,
+     "crit": 0.01
+    }
+   },
+   "lineage": [
+    "silver_thumb_ring"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+6% ranged damage",
+    "+1% critical strike chance"
+   ],
+   "sources": {
+    "craft": "acc_silver_thumb_ring"
+   }
+  },
+  {
+   "id": "warriors_band",
+   "name": "Warrior's Band",
+   "tier": 2,
+   "band": "stonebeds",
+   "category": "rings",
+   "effects": {
+    "add": {
+     "melee_damage": 0.06
+    },
+    "pct": {
+     "knockback_dealt": 0.1
+    }
+   },
+   "lineage": [
+    "warriors_band"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+6% melee damage",
+    "+10% knockback"
+   ],
+   "sources": {
+    "craft": "acc_warriors_band"
+   }
+  },
+  {
+   "id": "spellwire_coil",
+   "name": "Spellwire Coil",
+   "tier": 2,
+   "band": "stonebeds",
+   "category": "rings",
+   "effects": {
+    "add": {
+     "magic_damage": 0.06
+    },
+    "pct": {
+     "mana_cost": -0.03
+    }
+   },
+   "lineage": [
+    "spellwire_coil"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+6% magic damage",
+    "-3% mana cost"
+   ],
+   "sources": {
+    "craft": "acc_spellwire_coil"
+   }
+  },
+  {
+   "id": "meteor_shard_ring",
+   "name": "Meteor Shard Ring",
+   "tier": 2,
+   "band": "stonebeds",
+   "category": "rings",
+   "effects": {
+    "pct": {
+     "attack_speed": 0.06
+    }
+   },
+   "lineage": [
+    "meteor_shard_ring"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+6% attack speed"
+   ],
+   "sources": {
+    "craft": "acc_meteor_shard_ring"
+   }
+  },
+  {
+   "id": "amethyst_ring",
+   "name": "Amethyst Ring",
+   "tier": 3,
+   "band": "crystal",
+   "category": "rings",
+   "effects": {
+    "add": {
+     "magic_damage": 0.08
+    }
+   },
+   "lineage": [
+    "amethyst_ring"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": true,
+   "text": [
+    "+8% magic damage"
+   ],
+   "sources": {
+    "craft": "acc_amethyst_ring",
+    "chest": [
+     "crystal"
+    ]
+   }
+  },
+  {
+   "id": "tuning_fork_pendant",
+   "name": "Tuning-Fork Pendant",
+   "tier": 3,
+   "band": "crystal",
+   "category": "rings",
+   "effects": {
+    "add": {
+     "magic_damage": 0.08
+    },
+    "immune": [
+     "resonance",
+     "dissonance"
+    ]
+   },
+   "lineage": [
+    "tuning_fork_pendant"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": true,
+   "text": [
+    "+8% magic damage",
+    "Immune to Resonance, Dissonance"
+   ],
+   "sources": {
+    "boss": {
+     "boss": "choir",
+     "chance": 0.1
+    }
+   }
+  },
+  {
+   "id": "forgotten_signet",
+   "name": "Forgotten Signet",
+   "tier": 3,
+   "band": "crystal",
+   "category": "rings",
+   "effects": {
+    "add": {
+     "magic_damage": 0.1
+    },
+    "immune": [
+     "crystallized",
+     "forgotten"
+    ]
+   },
+   "lineage": [
+    "forgotten_signet"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": true,
+   "text": [
+    "+10% magic damage",
+    "Immune to Crystallized, Forgotten"
+   ],
+   "sources": {
+    "boss": {
+     "boss": "forgotten_king",
+     "chance": 0.1
+    }
+   }
+  },
+  {
+   "id": "pressure_valve",
+   "name": "Pressure Valve",
+   "tier": 3,
+   "band": "crystal",
+   "category": "rings",
+   "effects": {
+    "immune": [
+     "scalded",
+     "magnetized"
+    ],
+    "when": [
+     {
+      "if": {
+       "hp_below": 0.5
+      },
+      "pct": {
+       "attack_speed": 0.15
+      }
+     }
+    ]
+   },
+   "lineage": [
+    "pressure_valve"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": true,
+   "text": [
+    "Immune to Scalded, Magnetized",
+    "+15% attack speed below 50% life"
+   ],
+   "sources": {
+    "boss": {
+     "boss": "iron_congregation",
+     "chance": 0.1
+    }
+   }
+  },
+  {
+   "id": "prismatic_band",
+   "name": "Prismatic Band",
+   "tier": 3,
+   "band": "crystal",
+   "category": "rings",
+   "effects": {
+    "add": {
+     "crit": 0.04
+    }
+   },
+   "lineage": [
+    "prismatic_band"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+4% critical strike chance"
+   ],
+   "sources": {
+    "craft": "acc_prismatic_band"
+   }
+  },
+  {
+   "id": "stormglass_ring",
+   "name": "Stormglass Ring",
+   "tier": 3,
+   "band": "crystal",
+   "category": "rings",
+   "effects": {
+    "add": {
+     "storm_damage": 0.15
+    }
+   },
+   "lineage": [
+    "stormglass_ring"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+15% storm damage"
+   ],
+   "sources": {
+    "craft": "acc_stormglass_ring",
+    "chest": [
+     "crystal"
+    ]
+   }
+  },
+  {
+   "id": "smiling_mask",
+   "name": "The Smiling Mask",
+   "tier": 4,
+   "band": "fungal",
+   "category": "rings",
+   "effects": {
+    "add": {
+     "crit": 0.15,
+     "max_life": -10
+    },
+    "immune": [
+     "indebted"
+    ]
+   },
+   "lineage": [
+    "smiling_mask"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": true,
+   "text": [
+    "+15% critical strike chance",
+    "-10 max life",
+    "Immune to Indebted"
+   ],
+   "sources": {
+    "boss": {
+     "boss": "grinning_trader",
+     "chance": 0.1
+    }
+   }
+  },
+  {
+   "id": "mycelium_crown_ring",
+   "name": "Mycelium Crown Ring",
+   "tier": 4,
+   "band": "fungal",
+   "category": "rings",
+   "effects": {
+    "add": {
+     "minion_slots": 1
+    }
+   },
+   "lineage": [
+    "mycelium_crown_ring"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+1 minion slot"
+   ],
+   "sources": {
+    "craft": "acc_mycelium_crown_ring",
+    "chest": [
+     "fungal"
+    ]
+   }
+  },
+  {
+   "id": "sporefang_ring",
+   "name": "Sporefang Ring",
+   "tier": 4,
+   "band": "fungal",
+   "category": "rings",
+   "effects": {
+    "add": {
+     "spore_damage": 0.2
+    }
+   },
+   "lineage": [
+    "sporefang_ring"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+20% spore damage"
+   ],
+   "sources": {
+    "craft": "acc_sporefang_ring"
+   }
+  },
+  {
+   "id": "adamant_emblem",
+   "name": "Adamant Emblem",
+   "tier": 4,
+   "band": "fungal",
+   "category": "rings",
+   "effects": {
+    "add": {
+     "melee_damage": 0.1
+    }
+   },
+   "lineage": [
+    "adamant_emblem"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+10% melee damage"
+   ],
+   "sources": {
+    "craft": "acc_adamant_emblem"
+   }
+  },
+  {
+   "id": "deadeye_lens",
+   "name": "Deadeye Lens",
+   "tier": 4,
+   "band": "fungal",
+   "category": "rings",
+   "effects": {
+    "add": {
+     "ranged_damage": 0.1,
+     "crit": 0.02
+    }
+   },
+   "lineage": [
+    "deadeye_lens"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+10% ranged damage",
+    "+2% critical strike chance"
+   ],
+   "sources": {
+    "craft": "acc_deadeye_lens",
+    "chest": [
+     "fungal"
+    ]
+   }
+  },
+  {
+   "id": "mycelial_sigil",
+   "name": "Mycelial Sigil",
+   "tier": 4,
+   "band": "fungal",
+   "category": "rings",
+   "effects": {
+    "add": {
+     "magic_damage": 0.1
+    }
+   },
+   "lineage": [
+    "mycelial_sigil"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+10% magic damage"
+   ],
+   "sources": {
+    "craft": "acc_mycelial_sigil"
+   }
+  },
+  {
+   "id": "written_name",
+   "name": "A Name, Written Down",
+   "tier": 5,
+   "band": "ash",
+   "category": "rings",
+   "effects": {
+    "add": {
+     "crit": 0.08
+    },
+    "immune": [
+     "silenced",
+     "unremembered",
+     "erased_step"
+    ]
+   },
+   "lineage": [
+    "written_name"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": true,
+   "text": [
+    "+8% critical strike chance",
+    "Immune to Silenced, Unremembered, Erased Step"
+   ],
+   "sources": {
+    "boss": {
+     "boss": "the_silence",
+     "chance": 0.1
+    }
+   }
+  },
+  {
+   "id": "inferno_band",
+   "name": "Inferno Band",
+   "tier": 5,
+   "band": "ash",
+   "category": "rings",
+   "effects": {
+    "add": {
+     "fire_damage": 0.25
+    },
+    "pct": {
+     "damage": 0.03
+    }
+   },
+   "lineage": [
+    "inferno_band"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+25% fire damage",
+    "+3% damage"
+   ],
+   "sources": {
+    "craft": "acc_inferno_band",
+    "chest": [
+     "ash"
+    ]
+   }
+  },
+  {
+   "id": "ashen_grip",
+   "name": "Ashen Grip",
+   "tier": 5,
+   "band": "ash",
+   "category": "rings",
+   "effects": {
+    "add": {
+     "melee_damage": 0.12
+    },
+    "pct": {
+     "attack_speed": 0.08
+    }
+   },
+   "lineage": [
+    "ashen_grip"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+12% melee damage",
+    "+8% attack speed"
+   ],
+   "sources": {
+    "craft": "acc_ashen_grip"
+   }
+  },
+  {
+   "id": "emberstring_quiver",
+   "name": "Emberstring Quiver",
+   "tier": 5,
+   "band": "ash",
+   "category": "rings",
+   "effects": {
+    "add": {
+     "ranged_damage": 0.12
+    },
+    "pct": {
+     "attack_speed": 0.05
+    }
+   },
+   "lineage": [
+    "emberstring_quiver"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+12% ranged damage",
+    "+5% attack speed"
+   ],
+   "sources": {
+    "craft": "acc_emberstring_quiver",
+    "chest": [
+     "ash"
+    ]
+   }
+  },
+  {
+   "id": "sunfire_focus",
+   "name": "Sunfire Focus",
+   "tier": 5,
+   "band": "ash",
+   "category": "rings",
+   "effects": {
+    "add": {
+     "magic_damage": 0.12
+    },
+    "pct": {
+     "mana_cost": -0.06
+    }
+   },
+   "lineage": [
+    "sunfire_focus"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+12% magic damage",
+    "-6% mana cost"
+   ],
+   "sources": {
+    "craft": "acc_sunfire_focus"
+   }
+  },
+  {
+   "id": "warhorn_signet",
+   "name": "Warhorn Signet",
+   "tier": 5,
+   "band": "ash",
+   "category": "rings",
+   "effects": {
+    "add": {
+     "summon_damage": 0.12
+    }
+   },
+   "lineage": [
+    "warhorn_signet"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+12% summon damage"
+   ],
+   "sources": {
+    "craft": "acc_warhorn_signet",
+    "chest": [
+     "ash"
+    ]
+   }
+  },
+  {
+   "id": "rimebound_ring",
+   "name": "Rimebound Ring",
+   "tier": 5,
+   "band": "ash",
+   "category": "rings",
+   "effects": {
+    "add": {
+     "frost_damage": 0.25
+    },
+    "pct": {
+     "damage": 0.03
+    }
+   },
+   "lineage": [
+    "rimebound_ring"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+25% frost damage",
+    "+3% damage"
+   ],
+   "sources": {
+    "craft": "acc_rimebound_ring"
+   }
+  },
+  {
+   "id": "onyx_ring",
+   "name": "Onyx Ring",
+   "tier": 6,
+   "band": "mouth",
+   "category": "rings",
+   "effects": {
+    "when": [
+     {
+      "if": {
+       "night": true
+      },
+      "pct": {
+       "damage": 0.15
+      }
+     }
+    ],
+    "pct": {
+     "damage": 0.04
+    }
+   },
+   "lineage": [
+    "onyx_ring"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": true,
+   "text": [
+    "+4% damage",
+    "+15% damage at night"
+   ],
+   "sources": {
+    "craft": "acc_onyx_ring"
+   }
+  },
+  {
+   "id": "blank_name_tag",
+   "name": "Blank Name Tag",
+   "tier": 6,
+   "band": "mouth",
+   "category": "rings",
+   "effects": {
+    "pct": {
+     "damage": 0.1
+    },
+    "immune": [
+     "forgotten_slot",
+     "hollowing"
+    ]
+   },
+   "lineage": [
+    "blank_name_tag"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": true,
+   "text": [
+    "+10% damage",
+    "Immune to Forgotten Slot, Hollowing"
+   ],
+   "sources": {
+    "boss": {
+     "boss": "first_visitor",
+     "chance": 0.1
+    }
+   }
+  },
+  {
+   "id": "seal_fragment",
+   "name": "Seal Fragment",
+   "tier": 6,
+   "band": "mouth",
+   "category": "rings",
+   "effects": {
+    "pct": {
+     "damage": 0.12
+    },
+    "immune": [
+     "unmade",
+     "the_pull",
+     "magnetized",
+     "undertow"
+    ]
+   },
+   "lineage": [
+    "seal_fragment"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": true,
+   "text": [
+    "+12% damage",
+    "Immune to Unmade, The Pull, Magnetized, Undertow"
+   ],
+   "sources": {
+    "boss": {
+     "boss": "the_mouth",
+     "chance": 0.1
+    }
+   }
+  },
+  {
+   "id": "destroyers_signet",
+   "name": "Destroyer's Signet",
+   "tier": 6,
+   "band": "mouth",
+   "category": "rings",
+   "effects": {
+    "pct": {
+     "damage": 0.1
+    },
+    "add": {
+     "crit": 0.08
+    }
+   },
+   "lineage": [
+    "destroyers_signet"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+8% critical strike chance",
+    "+10% damage"
+   ],
+   "sources": {
+    "craft": "acc_destroyers_signet"
+   }
+  },
+  {
+   "id": "voidfang_ring",
+   "name": "Voidfang Ring",
+   "tier": 6,
+   "band": "mouth",
+   "category": "rings",
+   "effects": {
+    "add": {
+     "void_damage": 0.3
+    },
+    "pct": {
+     "damage": 0.05
+    }
+   },
+   "lineage": [
+    "voidfang_ring"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+30% void damage",
+    "+5% damage"
+   ],
+   "sources": {
+    "craft": "acc_voidfang_ring"
+   }
+  },
+  {
+   "id": "eclipse_band",
+   "name": "Eclipse Band",
+   "tier": 6,
+   "band": "mouth",
+   "category": "rings",
+   "effects": {
+    "add": {
+     "crit": 0.08
+    },
+    "pct": {
+     "attack_speed": 0.1
+    }
+   },
+   "lineage": [
+    "eclipse_band"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+8% critical strike chance",
+    "+10% attack speed"
+   ],
+   "sources": {
+    "craft": "acc_eclipse_band"
+   }
+  },
+  {
+   "id": "miners_charm",
+   "name": "Miner's Charm",
+   "tier": 1,
+   "band": "topsoil",
+   "category": "utility",
+   "effects": {
+    "add": {
+     "reach": 1
+    }
+   },
+   "lineage": [
+    "miners_charm"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": true,
+   "text": [
+    "+1 mining reach"
+   ],
+   "sources": {
+    "craft": "acc_miners_charm"
+   }
+  },
+  {
+   "id": "amulet_of_the_lantern",
+   "name": "Amulet of the Lantern",
+   "tier": 1,
+   "band": "topsoil",
+   "category": "utility",
+   "effects": {
+    "pct": {
+     "light_radius": 0.2
+    }
+   },
+   "lineage": [
+    "amulet_of_the_lantern"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": true,
+   "text": [
+    "+20% light radius"
+   ],
+   "sources": {
+    "craft": "acc_amulet_of_the_lantern"
+   }
+  },
+  {
+   "id": "diggers_thimble",
+   "name": "Digger's Thimble",
+   "tier": 1,
+   "band": "topsoil",
+   "category": "utility",
+   "effects": {
+    "pct": {
+     "mining_speed": 0.15
+    }
+   },
+   "lineage": [
+    "diggers_thimble"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+15% mining speed"
+   ],
+   "sources": {
+    "craft": "acc_diggers_thimble"
+   }
+  },
+  {
+   "id": "magnet_pebble",
+   "name": "Magnet Pebble",
+   "tier": 1,
+   "band": "topsoil",
+   "category": "utility",
+   "effects": {
+    "pct": {
+     "pickup_range": 0.5
+    }
+   },
+   "lineage": [
+    "magnet_pebble"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+50% pickup range"
+   ],
+   "sources": {
+    "craft": "acc_magnet_pebble"
+   }
+  },
+  {
+   "id": "reed_snorkel",
+   "name": "Reed Snorkel",
+   "tier": 1,
+   "band": "topsoil",
+   "category": "utility",
+   "effects": {
+    "pct": {
+     "breath": 0.5
+    }
+   },
+   "lineage": [
+    "reed_snorkel"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+50% breath"
+   ],
+   "sources": {
+    "craft": "acc_reed_snorkel"
+   }
+  },
+  {
+   "id": "amulet_of_breath",
+   "name": "Amulet of Breath",
+   "tier": 2,
+   "band": "stonebeds",
+   "category": "utility",
+   "effects": {
+    "pct": {
+     "breath": 1.0
+    }
+   },
+   "lineage": [
+    "amulet_of_breath"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": true,
+   "text": [
+    "+100% breath"
+   ],
+   "sources": {
+    "craft": "acc_amulet_of_breath",
+    "chest": [
+     "stonebeds"
+    ]
+   }
+  },
+  {
+   "id": "iron_horseshoe",
+   "name": "Iron Horseshoe",
+   "tier": 2,
+   "band": "stonebeds",
+   "category": "utility",
+   "effects": {
+    "flags": [
+     "no_fall_damage"
+    ]
+   },
+   "lineage": [
+    "iron_horseshoe"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "No fall damage"
+   ],
+   "sources": {
+    "craft": "acc_iron_horseshoe",
+    "chest": [
+     "stonebeds"
+    ]
+   }
+  },
+  {
+   "id": "miners_headlamp",
+   "name": "Miner's Headlamp",
+   "tier": 2,
+   "band": "stonebeds",
+   "category": "utility",
+   "effects": {
+    "pct": {
+     "light_radius": 0.2,
+     "mining_speed": 0.1
+    }
+   },
+   "lineage": [
+    "miners_headlamp"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+20% light radius",
+    "+10% mining speed"
+   ],
+   "sources": {
+    "craft": "acc_miners_headlamp"
+   }
+  },
+  {
+   "id": "unbent_knee",
+   "name": "The Unbent Knee",
+   "tier": 2,
+   "band": "stonebeds",
+   "category": "utility",
+   "effects": {
+    "immune": [
+     "gravebound"
+    ],
+    "pct": {
+     "debuff_duration": -0.25
+    }
+   },
+   "lineage": [
+    "unbent_knee"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": true,
+   "text": [
+    "-25% debuff duration",
+    "Immune to Gravebound"
+   ],
+   "sources": {
+    "boss": {
+     "boss": "buried_king",
+     "chance": 0.1
+    }
+   }
+  },
+  {
+   "id": "cheek_pouch",
+   "name": "Squirrel Cheek Pouch",
+   "tier": 2,
+   "band": "stonebeds",
+   "category": "utility",
+   "effects": {
+    "pct": {
+     "pickup_range": 0.2,
+     "mana_cost": -0.1
+    },
+    "immune": [
+     "entangled"
+    ]
+   },
+   "lineage": [
+    "cheek_pouch"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": true,
+   "text": [
+    "+20% pickup range",
+    "-10% mana cost",
+    "Immune to Entangled"
+   ],
+   "sources": {
+    "boss": {
+     "boss": "warden",
+     "chance": 0.1
+    }
+   }
+  },
+  {
+   "id": "ember_in_a_jar",
+   "name": "Ember in a Jar",
+   "tier": 2,
+   "band": "stonebeds",
+   "category": "utility",
+   "effects": {
+    "immune": [
+     "frostbite",
+     "frozen"
+    ],
+    "when": [
+     {
+      "if": {
+       "on_tile": [
+        "snow",
+        "ice",
+        "ice_stone"
+       ]
+      },
+      "pct": {
+       "move_speed": 0.08
+      }
+     }
+    ]
+   },
+   "lineage": [
+    "ember_in_a_jar"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": true,
+   "text": [
+    "Immune to Frostbite, Frozen Solid",
+    "+8% movement speed on snow or ice or ice stone"
+   ],
+   "sources": {
+    "boss": {
+     "boss": "frozen_vigil",
+     "chance": 0.1
+    }
+   }
+  },
+  {
+   "id": "ship_in_a_bottle",
+   "name": "Ship in a Bottle",
+   "tier": 2,
+   "band": "stonebeds",
+   "category": "utility",
+   "effects": {
+    "immune": [
+     "undertow",
+     "seasick",
+     "brine_soaked"
+    ],
+    "when": [
+     {
+      "if": {
+       "in_water": true
+      },
+      "abilities": {
+       "double_jump": {
+        "jumps": 1,
+        "power": 0.85
+       }
+      }
+     }
+    ]
+   },
+   "lineage": [
+    "ship_in_a_bottle"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": true,
+   "text": [
+    "Immune to Undertow, Seasick, Brine-Soaked",
+    "Double jump in water"
+   ],
+   "sources": {
+    "boss": {
+     "boss": "tides_of_vael",
+     "chance": 0.1
+    }
+   }
+  },
+  {
+   "id": "topaz_ring",
+   "name": "Topaz Ring",
+   "tier": 3,
+   "band": "crystal",
+   "category": "utility",
+   "effects": {
+    "pct": {
+     "mining_speed": 0.3
+    }
+   },
+   "lineage": [
+    "topaz_ring"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": true,
+   "text": [
+    "+30% mining speed"
+   ],
+   "sources": {
+    "craft": "acc_topaz_ring",
+    "chest": [
+     "crystal"
+    ]
+   }
+  },
+  {
+   "id": "feather_charm",
+   "name": "Feather Charm",
+   "tier": 3,
+   "band": "crystal",
+   "category": "utility",
+   "effects": {
+    "abilities": {
+     "slow_fall": {
+      "fall": 140
+     }
+    },
+    "flags": [
+     "no_fall_damage"
+    ]
+   },
+   "lineage": [
+    "feather_charm"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": true,
+   "text": [
+    "Fall slowly (hold down to drop)",
+    "No fall damage"
+   ],
+   "sources": {
+    "craft": "acc_feather_charm",
+    "chest": [
+     "crystal"
+    ]
+   }
+  },
+  {
+   "id": "gill_charm",
+   "name": "Gill Charm",
+   "tier": 3,
+   "band": "crystal",
+   "category": "utility",
+   "effects": {
+    "flags": [
+     "water_breathing"
+    ]
+   },
+   "lineage": [
+    "gill_charm"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "Breathe underwater"
+   ],
+   "sources": {
+    "craft": "acc_gill_charm",
+    "chest": [
+     "crystal"
+    ]
+   }
+  },
+  {
+   "id": "armor_polish",
+   "name": "Armor Polish",
+   "tier": 3,
+   "band": "crystal",
+   "category": "utility",
+   "effects": {
+    "immune": [
+     "corroded"
+    ]
+   },
+   "lineage": [
+    "armor_polish"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "Immune to Corroded"
+   ],
+   "sources": {
+    "craft": "acc_armor_polish",
+    "chest": [
+     "crystal"
+    ]
+   }
+  },
+  {
+   "id": "blindfold",
+   "name": "Blindfold",
+   "tier": 3,
+   "band": "crystal",
+   "category": "utility",
+   "effects": {
+    "immune": [
+     "smoke_blind",
+     "long_night"
+    ]
+   },
+   "lineage": [
+    "blindfold"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "Immune to Smoke Blind, Long Night"
+   ],
+   "sources": {
+    "craft": "acc_blindfold",
+    "chest": [
+     "crystal"
+    ]
+   }
+  },
+  {
+   "id": "trifold_map",
+   "name": "Trifold Map",
+   "tier": 3,
+   "band": "crystal",
+   "category": "utility",
+   "effects": {
+    "immune": [
+     "dissonance",
+     "seasick"
+    ]
+   },
+   "lineage": [
+    "trifold_map"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "Immune to Dissonance, Seasick"
+   ],
+   "sources": {
+    "craft": "acc_trifold_map",
+    "chest": [
+     "crystal"
+    ]
+   }
+  },
+  {
+   "id": "spore_ward",
+   "name": "Spore Ward",
+   "tier": 4,
+   "band": "fungal",
+   "category": "utility",
+   "effects": {
+    "flags": [
+     "immune_poison"
+    ],
+    "immune": [
+     "rot_bloom",
+     "bloomed"
+    ]
+   },
+   "lineage": [
+    "spore_ward"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": true,
+   "text": [
+    "Immune to poison",
+    "Immune to Rot Bloom, Bloomed"
+   ],
+   "sources": {
+    "craft": "acc_spore_ward",
+    "chest": [
+     "fungal"
+    ]
+   }
+  },
+  {
+   "id": "ember_ward",
+   "name": "Ember Ward",
+   "tier": 4,
+   "band": "fungal",
+   "category": "utility",
+   "effects": {
+    "pct": {
+     "lava_taken": -0.5
+    }
+   },
+   "lineage": [
+    "ember_ward"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": true,
+   "text": [
+    "-50% lava damage taken"
+   ],
+   "sources": {
+    "craft": "acc_ember_ward",
+    "chest": [
+     "fungal"
+    ]
+   }
+  },
+  {
+   "id": "clean_lungs",
+   "name": "Clean Lungs",
+   "tier": 4,
+   "band": "fungal",
+   "category": "utility",
+   "effects": {
+    "immune": [
+     "rot_bloom",
+     "spore_sleep"
+    ],
+    "flags": [
+     "immune_poison"
+    ]
+   },
+   "lineage": [
+    "clean_lungs"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": true,
+   "text": [
+    "Immune to poison",
+    "Immune to Rot Bloom, Spore Sleep"
+   ],
+   "sources": {
+    "boss": {
+     "boss": "rotmother",
+     "chance": 0.1
+    }
+   }
+  },
+  {
+   "id": "bezoar",
+   "name": "Bezoar",
+   "tier": 4,
+   "band": "fungal",
+   "category": "utility",
+   "effects": {
+    "flags": [
+     "immune_poison"
+    ],
+    "immune": [
+     "venom"
+    ]
+   },
+   "lineage": [
+    "bezoar"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "Immune to poison",
+    "Immune to Venom"
+   ],
+   "sources": {
+    "craft": "acc_bezoar",
+    "chest": [
+     "fungal"
+    ]
+   }
+  },
+  {
+   "id": "quickening_clock",
+   "name": "Quickening Clock",
+   "tier": 4,
+   "band": "fungal",
+   "category": "utility",
+   "effects": {
+    "immune": [
+     "honeyed",
+     "entangled",
+     "spore_sleep"
+    ]
+   },
+   "lineage": [
+    "quickening_clock"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "Immune to Honeyed, Entangled, Spore Sleep"
+   ],
+   "sources": {
+    "craft": "acc_quickening_clock",
+    "chest": [
+     "fungal"
+    ]
+   }
+  },
+  {
+   "id": "pocket_mirror",
+   "name": "Pocket Mirror",
+   "tier": 4,
+   "band": "fungal",
+   "category": "utility",
+   "effects": {
+    "immune": [
+     "crystallized",
+     "encased"
+    ]
+   },
+   "lineage": [
+    "pocket_mirror"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "Immune to Crystallized, Encased"
+   ],
+   "sources": {
+    "craft": "acc_pocket_mirror",
+    "chest": [
+     "fungal"
+    ]
+   }
+  },
+  {
+   "id": "nazar_charm",
+   "name": "Nazar Charm",
+   "tier": 4,
+   "band": "fungal",
+   "category": "utility",
+   "effects": {
+    "immune": [
+     "forgotten",
+     "unremembered"
+    ]
+   },
+   "lineage": [
+    "nazar_charm"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "Immune to Forgotten, Unremembered"
+   ],
+   "sources": {
+    "craft": "acc_nazar_charm",
+    "chest": [
+     "fungal"
+    ]
+   }
+  },
+  {
+   "id": "ear_of_the_deep",
+   "name": "Ear of the Deep",
+   "tier": 5,
+   "band": "ash",
+   "category": "utility",
+   "effects": {
+    "immune": [
+     "pressure",
+     "waterlogged"
+    ],
+    "pct": {
+     "breath": 1.0
+    }
+   },
+   "lineage": [
+    "ear_of_the_deep"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": true,
+   "text": [
+    "+100% breath",
+    "Immune to Pressure, Waterlogged"
+   ],
+   "sources": {
+    "boss": {
+     "boss": "drowned_choir",
+     "chance": 0.1
+    }
+   }
+  },
+  {
+   "id": "unlit_lamp",
+   "name": "The Unlit Lamp",
+   "tier": 5,
+   "band": "ash",
+   "category": "utility",
+   "effects": {
+    "immune": [
+     "ignited",
+     "smoke_blind"
+    ],
+    "flags": [
+     "unsnuffable"
+    ],
+    "pct": {
+     "light_radius": 0.15
+    }
+   },
+   "lineage": [
+    "unlit_lamp"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": true,
+   "text": [
+    "+15% light radius",
+    "Your light cannot be snuffed out",
+    "Immune to Ignited, Smoke Blind"
+   ],
+   "sources": {
+    "boss": {
+     "boss": "singed_one",
+     "chance": 0.1
+    }
+   }
+  },
+  {
+   "id": "molten_rose",
+   "name": "Molten Rose",
+   "tier": 5,
+   "band": "ash",
+   "category": "utility",
+   "effects": {
+    "pct": {
+     "lava_taken": -0.6,
+     "fire_taken": -0.2
+    }
+   },
+   "lineage": [
+    "molten_rose"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "-60% lava damage taken",
+    "-20% fire damage taken"
+   ],
+   "sources": {
+    "craft": "acc_molten_rose",
+    "chest": [
+     "ash"
+    ]
+   }
+  },
+  {
+   "id": "prospectors_lamp",
+   "name": "Prospector's Lamp",
+   "tier": 5,
+   "band": "ash",
+   "category": "utility",
+   "effects": {
+    "pct": {
+     "mining_speed": 0.5,
+     "light_radius": 0.3
+    }
+   },
+   "lineage": [
+    "prospectors_lamp"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+50% mining speed",
+    "+30% light radius"
+   ],
+   "sources": {
+    "craft": "acc_prospectors_lamp"
+   }
+  },
+  {
+   "id": "reaching_harness",
+   "name": "Reaching Harness",
+   "tier": 5,
+   "band": "ash",
+   "category": "utility",
+   "effects": {
+    "add": {
+     "reach": 3
+    }
+   },
+   "lineage": [
+    "reaching_harness"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+3 mining reach"
+   ],
+   "sources": {
+    "craft": "acc_reaching_harness"
+   }
+  },
+  {
+   "id": "void_lodestone",
+   "name": "Void Lodestone",
+   "tier": 6,
+   "band": "mouth",
+   "category": "utility",
+   "effects": {
+    "pct": {
+     "pickup_range": 3.0
+    }
+   },
+   "lineage": [
+    "void_lodestone"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+300% pickup range"
+   ],
+   "sources": {
+    "craft": "acc_void_lodestone"
+   }
+  },
+  {
+   "id": "worldpiercer_charm",
+   "name": "Worldpiercer Charm",
+   "tier": 6,
+   "band": "mouth",
+   "category": "utility",
+   "effects": {
+    "pct": {
+     "mining_speed": 0.75
+    },
+    "add": {
+     "reach": 3
+    }
+   },
+   "lineage": [
+    "worldpiercer_charm"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+3 mining reach",
+    "+75% mining speed"
+   ],
+   "sources": {
+    "craft": "acc_worldpiercer_charm"
+   }
+  },
+  {
+   "id": "wellspring_lantern",
+   "name": "Wellspring Lantern",
+   "tier": 6,
+   "band": "mouth",
+   "category": "utility",
+   "effects": {
+    "pct": {
+     "light_radius": 0.6
+    },
+    "add": {
+     "dark_floor": 0.3
+    },
+    "flags": [
+     "unsnuffable"
+    ]
+   },
+   "lineage": [
+    "wellspring_lantern"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+30% sight in the dark",
+    "+60% light radius",
+    "Your light cannot be snuffed out"
+   ],
+   "sources": {
+    "craft": "acc_wellspring_lantern"
+   }
+  },
+  {
+   "id": "static_charm",
+   "name": "Static Charm",
+   "tier": 3,
+   "band": "crystal",
+   "category": "triggers",
+   "effects": {
+    "on_hit": [
+     {
+      "do": "shock",
+      "chance": 0.1,
+      "pct": 0.4,
+      "jumps": 2,
+      "radius": 5
+     }
+    ]
+   },
+   "lineage": [
+    "static_charm"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "10% chance on hit to chain lightning for 40% damage to 2 foes"
+   ],
+   "sources": {
+    "craft": "acc_static_charm",
+    "chest": [
+     "crystal"
+    ],
+    "arena": "arena_crystal"
+   }
+  },
+  {
+   "id": "stinging_nettle_band",
+   "name": "Stinging Nettle Band",
+   "tier": 3,
+   "band": "crystal",
+   "category": "triggers",
+   "effects": {
+    "on_hit": [
+     {
+      "do": "poison",
+      "chance": 0.15,
+      "dps": 2,
+      "time": 3.0
+     }
+    ]
+   },
+   "lineage": [
+    "stinging_nettle_band"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "15% chance on hit to poison for 2/s over 3s"
+   ],
+   "sources": {
+    "craft": "acc_stinging_nettle_band",
+    "chest": [
+     "crystal"
+    ]
+   }
+  },
+  {
+   "id": "frost_pin",
+   "name": "Frost Pin",
+   "tier": 3,
+   "band": "crystal",
+   "category": "triggers",
+   "effects": {
+    "on_hit": [
+     {
+      "do": "frost",
+      "chance": 0.15,
+      "slow": 0.3,
+      "time": 2.0
+     }
+    ]
+   },
+   "lineage": [
+    "frost_pin"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "15% chance on hit to slow by 30% for 2s"
+   ],
+   "sources": {
+    "craft": "acc_frost_pin",
+    "chest": [
+     "crystal"
+    ]
+   }
+  },
+  {
+   "id": "serrated_tooth",
+   "name": "Serrated Tooth",
+   "tier": 3,
+   "band": "crystal",
+   "category": "triggers",
+   "effects": {
+    "on_hit": [
+     {
+      "do": "bleed",
+      "chance": 0.2,
+      "dps": 2,
+      "time": 4.0,
+      "stacks": 3,
+      "class": [
+       "melee"
+      ]
+     }
+    ]
+   },
+   "lineage": [
+    "serrated_tooth"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "20% chance on melee hit to bleed for 2/s over 4s (stacks 3)"
+   ],
+   "sources": {
+    "craft": "acc_serrated_tooth",
+    "chest": [
+     "crystal"
+    ]
+   }
+  },
+  {
+   "id": "brood_sac",
+   "name": "Rotmother's Brood Sac",
+   "tier": 4,
+   "band": "fungal",
+   "category": "triggers",
+   "effects": {
+    "on_kill": [
+     {
+      "do": "poison",
+      "dps": 4,
+      "time": 4.0,
+      "radius": 3
+     }
+    ]
+   },
+   "lineage": [
+    "brood_sac"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "On kill: poison for 4/s over 4s within 3 tiles"
+   ],
+   "sources": {
+    "boss": {
+     "boss": "rotmother",
+     "chance": 0.33
+    }
+   }
+  },
+  {
+   "id": "royal_hive_pack",
+   "name": "Royal Hive Pack",
+   "tier": 4,
+   "band": "fungal",
+   "category": "triggers",
+   "effects": {
+    "on_hurt": [
+     {
+      "do": "summon",
+      "kind": "bee",
+      "count": 3,
+      "damage": 12,
+      "cooldown": 1.0
+     }
+    ]
+   },
+   "lineage": [
+    "royal_hive_pack"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "When hurt: release 3 bees (12 damage) (1s cooldown)"
+   ],
+   "sources": {
+    "boss": {
+     "boss": "hive_mother",
+     "chance": 0.33
+    }
+   }
+  },
+  {
+   "id": "wisp_lantern",
+   "name": "Wisp Lantern",
+   "tier": 4,
+   "band": "fungal",
+   "category": "triggers",
+   "effects": {
+    "on_kill": [
+     {
+      "do": "summon",
+      "kind": "wisp",
+      "count": 1,
+      "damage": 15,
+      "chance": 0.5
+     }
+    ]
+   },
+   "lineage": [
+    "wisp_lantern"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "50% chance on kill to release 1 wisp (15 damage)"
+   ],
+   "sources": {
+    "craft": "acc_wisp_lantern",
+    "chest": [
+     "fungal"
+    ]
+   }
+  },
+  {
+   "id": "venom_vial",
+   "name": "Venom Vial",
+   "tier": 4,
+   "band": "fungal",
+   "category": "triggers",
+   "effects": {
+    "on_hit": [
+     {
+      "do": "poison",
+      "chance": 0.25,
+      "dps": 4,
+      "time": 4.0
+     }
+    ]
+   },
+   "lineage": [
+    "venom_vial"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "25% chance on hit to poison for 4/s over 4s"
+   ],
+   "sources": {
+    "craft": "acc_venom_vial",
+    "chest": [
+     "fungal"
+    ]
+   }
+  },
+  {
+   "id": "mana_siphon",
+   "name": "Mana Siphon Crystal",
+   "tier": 4,
+   "band": "fungal",
+   "category": "triggers",
+   "effects": {
+    "on_hit": [
+     {
+      "do": "mana",
+      "amount": 2,
+      "cooldown": 0.3
+     }
+    ]
+   },
+   "lineage": [
+    "mana_siphon"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "On hit: restore 2 mana (0.3s cooldown)"
+   ],
+   "sources": {
+    "craft": "acc_mana_siphon"
+   }
+  },
+  {
+   "id": "shock_collar",
+   "name": "Shock Collar",
+   "tier": 4,
+   "band": "fungal",
+   "category": "triggers",
+   "effects": {
+    "on_hurt": [
+     {
+      "do": "shock",
+      "damage": 30,
+      "jumps": 2,
+      "radius": 5,
+      "cooldown": 1.0
+     }
+    ]
+   },
+   "lineage": [
+    "shock_collar"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "When hurt: shock nearby foes for 30 (1s cooldown)"
+   ],
+   "sources": {
+    "craft": "acc_shock_collar",
+    "chest": [
+     "fungal"
+    ]
+   }
+  },
+  {
+   "id": "puffball_bomb",
+   "name": "Puffball Bomb Charm",
+   "tier": 4,
+   "band": "fungal",
+   "category": "triggers",
+   "effects": {
+    "on_kill": [
+     {
+      "do": "explode",
+      "pct": 0.5,
+      "radius": 2.5
+     }
+    ]
+   },
+   "lineage": [
+    "puffball_bomb"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "On kill: explode for 50% of the killing blow within 2.5 tiles"
+   ],
+   "sources": {
+    "craft": "acc_puffball_bomb",
+    "chest": [
+     "fungal"
+    ]
+   }
+  },
+  {
+   "id": "keepers_cinder_brand",
+   "name": "Keeper's Cinder Brand",
+   "tier": 5,
+   "band": "ash",
+   "category": "triggers",
+   "effects": {
+    "add": {
+     "fire_damage": 0.1
+    },
+    "on_hit": [
+     {
+      "do": "burn",
+      "chance": 0.3,
+      "dps": 8,
+      "time": 4.0
+     }
+    ]
+   },
+   "lineage": [
+    "keepers_cinder_brand"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+10% fire damage",
+    "30% chance on hit to burn for 8/s over 4s"
+   ],
+   "sources": {
+    "boss": {
+     "boss": "mouths_keeper",
+     "chance": 0.33
+    }
+   }
+  },
+  {
+   "id": "singed_wick",
+   "name": "Singed Wick",
+   "tier": 5,
+   "band": "ash",
+   "category": "triggers",
+   "effects": {
+    "on_hurt": [
+     {
+      "do": "nova",
+      "damage": 40,
+      "radius": 4,
+      "element": "fire",
+      "cooldown": 3.0
+     }
+    ]
+   },
+   "lineage": [
+    "singed_wick"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "When hurt: release a 40-damage nova (3s cooldown)"
+   ],
+   "sources": {
+    "boss": {
+     "boss": "singed_one",
+     "chance": 0.33
+    }
+   }
+  },
+  {
+   "id": "choirmasters_conch",
+   "name": "Choirmaster's Conch",
+   "tier": 5,
+   "band": "ash",
+   "category": "triggers",
+   "effects": {
+    "on_hurt": [
+     {
+      "do": "slow_time",
+      "slow": 0.5,
+      "time": 4.0,
+      "radius": 10,
+      "cooldown": 30.0
+     }
+    ]
+   },
+   "lineage": [
+    "choirmasters_conch"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "When hurt: slow every foe within 10 tiles by 50% for 4s (30s cooldown)"
+   ],
+   "sources": {
+    "boss": {
+     "boss": "drowned_choir",
+     "chance": 0.33
+    }
+   }
+  },
+  {
+   "id": "magma_stone",
+   "name": "Magma Stone",
+   "tier": 5,
+   "band": "ash",
+   "category": "triggers",
+   "effects": {
+    "on_hit": [
+     {
+      "do": "burn",
+      "chance": 0.33,
+      "dps": 6,
+      "time": 3.0,
+      "class": [
+       "melee"
+      ]
+     }
+    ]
+   },
+   "lineage": [
+    "magma_stone"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "33% chance on melee hit to burn for 6/s over 3s"
+   ],
+   "sources": {
+    "craft": "acc_magma_stone",
+    "chest": [
+     "ash"
+    ]
+   }
+  },
+  {
+   "id": "thunder_knuckle",
+   "name": "Thunder Knuckle",
+   "tier": 5,
+   "band": "ash",
+   "category": "triggers",
+   "effects": {
+    "on_hit": [
+     {
+      "do": "shock",
+      "chance": 0.15,
+      "pct": 0.6,
+      "jumps": 3,
+      "radius": 6
+     }
+    ]
+   },
+   "lineage": [
+    "thunder_knuckle"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "15% chance on hit to chain lightning for 60% damage to 3 foes"
+   ],
+   "sources": {
+    "craft": "acc_thunder_knuckle",
+    "chest": [
+     "ash"
+    ]
+   }
+  },
+  {
+   "id": "frostburn_brand",
+   "name": "Frostburn Brand",
+   "tier": 5,
+   "band": "ash",
+   "category": "triggers",
+   "effects": {
+    "on_hit": [
+     {
+      "do": "frost",
+      "chance": 0.25,
+      "slow": 0.4,
+      "time": 3.0
+     },
+     {
+      "do": "burn",
+      "chance": 0.15,
+      "dps": 5,
+      "time": 3.0
+     }
+    ]
+   },
+   "lineage": [
+    "frostburn_brand"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "25% chance on hit to slow by 40% for 3s",
+    "15% chance on hit to burn for 5/s over 3s"
+   ],
+   "sources": {
+    "craft": "acc_frostburn_brand"
+   }
+  },
+  {
+   "id": "bloodletters_hook",
+   "name": "Bloodletter's Hook",
+   "tier": 5,
+   "band": "ash",
+   "category": "triggers",
+   "effects": {
+    "on_hit": [
+     {
+      "do": "bleed",
+      "chance": 0.3,
+      "dps": 4,
+      "time": 5.0,
+      "stacks": 4
+     }
+    ]
+   },
+   "lineage": [
+    "bloodletters_hook"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "30% chance on hit to bleed for 4/s over 5s (stacks 4)"
+   ],
+   "sources": {
+    "craft": "acc_bloodletters_hook",
+    "chest": [
+     "ash"
+    ]
+   }
+  },
+  {
+   "id": "detonator_skull",
+   "name": "Detonator Skull",
+   "tier": 5,
+   "band": "ash",
+   "category": "triggers",
+   "effects": {
+    "on_kill": [
+     {
+      "do": "explode",
+      "pct": 0.8,
+      "radius": 3
+     }
+    ]
+   },
+   "lineage": [
+    "detonator_skull"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "On kill: explode for 80% of the killing blow within 3 tiles"
+   ],
+   "sources": {
+    "craft": "acc_detonator_skull"
+   }
+  },
+  {
+   "id": "ember_wisp_censer",
+   "name": "Ember Wisp Censer",
+   "tier": 5,
+   "band": "ash",
+   "category": "triggers",
+   "effects": {
+    "on_kill": [
+     {
+      "do": "summon",
+      "kind": "ember",
+      "count": 2,
+      "damage": 25
+     }
+    ]
+   },
+   "lineage": [
+    "ember_wisp_censer"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "On kill: release 2 embers (25 damage)"
+   ],
+   "sources": {
+    "craft": "acc_ember_wisp_censer",
+    "chest": [
+     "ash"
+    ]
+   }
+  },
+  {
+   "id": "ashen_armorbreaker",
+   "name": "Ashen Armorbreaker",
+   "tier": 5,
+   "band": "ash",
+   "category": "triggers",
+   "effects": {
+    "on_hit": [
+     {
+      "do": "armor_break",
+      "chance": 0.2,
+      "defense": 8,
+      "time": 5.0
+     }
+    ]
+   },
+   "lineage": [
+    "ashen_armorbreaker"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "20% chance on hit to strip 8 defense for 5s"
+   ],
+   "sources": {
+    "craft": "acc_ashen_armorbreaker"
+   }
+  },
+  {
+   "id": "hearthfang",
+   "name": "Hearthfang",
+   "tier": 5,
+   "band": "ash",
+   "category": "triggers",
+   "effects": {
+    "on_kill": [
+     {
+      "do": "heal",
+      "amount": 6
+     }
+    ]
+   },
+   "lineage": [
+    "hearthfang"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "On kill: heal 6 life"
+   ],
+   "sources": {
+    "craft": "acc_hearthfang",
+    "chest": [
+     "ash"
+    ]
+   }
+  },
+  {
+   "id": "maw_shard",
+   "name": "Maw Shard",
+   "tier": 6,
+   "band": "mouth",
+   "category": "triggers",
+   "effects": {
+    "on_kill": [
+     {
+      "do": "explode",
+      "pct": 1.5,
+      "radius": 4,
+      "element": "void"
+     }
+    ]
+   },
+   "lineage": [
+    "maw_shard"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "On kill: explode for 150% of the killing blow within 4 tiles"
+   ],
+   "sources": {
+    "boss": {
+     "boss": "the_mouth",
+     "chance": 0.33
+    }
+   }
+  },
+  {
+   "id": "stormcallers_coil",
+   "name": "Stormcaller's Coil",
+   "tier": 6,
+   "band": "mouth",
+   "category": "triggers",
+   "effects": {
+    "on_hit": [
+     {
+      "do": "shock",
+      "chance": 0.25,
+      "pct": 0.8,
+      "jumps": 4,
+      "radius": 7
+     }
+    ]
+   },
+   "lineage": [
+    "stormcallers_coil"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "25% chance on hit to chain lightning for 80% damage to 4 foes"
+   ],
+   "sources": {
+    "craft": "acc_stormcallers_coil"
+   }
+  },
+  {
+   "id": "hellfire_signet",
+   "name": "Hellfire Signet",
+   "tier": 6,
+   "band": "mouth",
+   "category": "triggers",
+   "effects": {
+    "on_hit": [
+     {
+      "do": "burn",
+      "chance": 0.4,
+      "dps": 14,
+      "time": 4.0
+     }
+    ],
+    "on_kill": [
+     {
+      "do": "burn",
+      "dps": 10,
+      "time": 3.0,
+      "radius": 3
+     }
+    ]
+   },
+   "lineage": [
+    "hellfire_signet"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "40% chance on hit to burn for 14/s over 4s",
+    "On kill: burn for 10/s over 3s within 3 tiles"
+   ],
+   "sources": {
+    "craft": "acc_hellfire_signet"
+   }
+  },
+  {
+   "id": "absolute_zero_pin",
+   "name": "Absolute Zero Pin",
+   "tier": 6,
+   "band": "mouth",
+   "category": "triggers",
+   "effects": {
+    "on_hit": [
+     {
+      "do": "frost",
+      "chance": 0.3,
+      "slow": 0.6,
+      "time": 3.0
+     },
+     {
+      "do": "frost",
+      "crit_only": true,
+      "slow": 0.95,
+      "time": 1.0
+     }
+    ]
+   },
+   "lineage": [
+    "absolute_zero_pin"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "30% chance on hit to slow by 60% for 3s",
+    "On a critical hit: slow by 95% for 1s"
+   ],
+   "sources": {
+    "craft": "acc_absolute_zero_pin"
+   }
+  },
+  {
+   "id": "plague_censer",
+   "name": "Plague Censer",
+   "tier": 6,
+   "band": "mouth",
+   "category": "triggers",
+   "effects": {
+    "on_hit": [
+     {
+      "do": "poison",
+      "chance": 0.3,
+      "dps": 10,
+      "time": 5.0
+     }
+    ],
+    "on_kill": [
+     {
+      "do": "poison",
+      "dps": 8,
+      "time": 4.0,
+      "radius": 3
+     }
+    ]
+   },
+   "lineage": [
+    "plague_censer"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "30% chance on hit to poison for 10/s over 5s",
+    "On kill: poison for 8/s over 4s within 3 tiles"
+   ],
+   "sources": {
+    "craft": "acc_plague_censer"
+   }
+  },
+  {
+   "id": "starfury_pendant",
+   "name": "Starfury Pendant",
+   "tier": 6,
+   "band": "mouth",
+   "category": "triggers",
+   "effects": {
+    "on_hit": [
+     {
+      "do": "star_fall",
+      "crit_only": true,
+      "count": 2,
+      "damage": 50,
+      "cooldown": 0.5
+     }
+    ]
+   },
+   "lineage": [
+    "starfury_pendant"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "On a critical hit: call down 2 stars (50 damage) (0.5s cooldown)"
+   ],
+   "sources": {
+    "craft": "acc_starfury_pendant"
+   }
+  },
+  {
+   "id": "soul_lantern",
+   "name": "Soul Lantern",
+   "tier": 6,
+   "band": "mouth",
+   "category": "triggers",
+   "effects": {
+    "on_kill": [
+     {
+      "do": "summon",
+      "kind": "spirit",
+      "count": 3,
+      "damage": 40,
+      "chance": 0.5
+     }
+    ]
+   },
+   "lineage": [
+    "soul_lantern"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "50% chance on kill to release 3 spirits (40 damage)"
+   ],
+   "sources": {
+    "craft": "acc_soul_lantern"
+   }
+  },
+  {
+   "id": "bloodbound_chalice",
+   "name": "Bloodbound Chalice",
+   "tier": 6,
+   "band": "mouth",
+   "category": "triggers",
+   "effects": {
+    "on_kill": [
+     {
+      "do": "heal",
+      "amount": 12
+     },
+     {
+      "do": "buff",
+      "pct": {
+       "life_regen": 2.0
+      },
+      "time": 3.0,
+      "source": "bloodbound"
+     }
+    ]
+   },
+   "lineage": [
+    "bloodbound_chalice"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "On kill: heal 12 life",
+    "On kill: gain +200% life regeneration for 3s"
+   ],
+   "sources": {
+    "craft": "acc_bloodbound_chalice"
+   }
+  },
+  {
+   "id": "void_harrower",
+   "name": "Void Harrower",
+   "tier": 6,
+   "band": "mouth",
+   "category": "triggers",
+   "effects": {
+    "add": {
+     "void_damage": 0.1
+    },
+    "on_hit": [
+     {
+      "do": "armor_break",
+      "chance": 0.2,
+      "defense": 15,
+      "time": 5.0
+     }
+    ]
+   },
+   "lineage": [
+    "void_harrower"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+10% void damage",
+    "20% chance on hit to strip 15 defense for 5s"
+   ],
+   "sources": {
+    "craft": "acc_void_harrower"
+   }
+  },
+  {
+   "id": "echoing_bell",
+   "name": "Echoing Bell",
+   "tier": 6,
+   "band": "mouth",
+   "category": "triggers",
+   "effects": {
+    "on_hit": [
+     {
+      "do": "echo",
+      "chance": 0.1,
+      "pct": 1.0
+     }
+    ]
+   },
+   "lineage": [
+    "echoing_bell"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "10% chance on hit to strike again for 100%"
+   ],
+   "sources": {
+    "craft": "acc_echoing_bell"
+   }
+  },
+  {
+   "id": "depth_meter",
+   "name": "Depth Meter",
+   "tier": 1,
+   "band": "topsoil",
+   "category": "info",
+   "effects": {
+    "info": [
+     "depth"
+    ]
+   },
+   "lineage": [
+    "depth_meter"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "Shows your depth and band"
+   ],
+   "sources": {
+    "craft": "acc_depth_meter"
+   }
+  },
+  {
+   "id": "pocket_compass",
+   "name": "Pocket Compass",
+   "tier": 1,
+   "band": "topsoil",
+   "category": "info",
+   "effects": {
+    "info": [
+     "compass"
+    ]
+   },
+   "lineage": [
+    "pocket_compass"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "Shows how far east or west you are"
+   ],
+   "sources": {
+    "craft": "acc_pocket_compass"
+   }
+  },
+  {
+   "id": "brass_watch",
+   "name": "Brass Watch",
+   "tier": 1,
+   "band": "topsoil",
+   "category": "info",
+   "effects": {
+    "info": [
+     "clock"
+    ]
+   },
+   "lineage": [
+    "brass_watch"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "Shows the time"
+   ],
+   "sources": {
+    "craft": "acc_brass_watch"
+   }
+  },
+  {
+   "id": "chroniclers_locket",
+   "name": "Chronicler's Locket",
+   "tier": 2,
+   "band": "stonebeds",
+   "category": "info",
+   "effects": {
+    "info": [
+     "radar"
+    ]
+   },
+   "lineage": [
+    "chroniclers_locket"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": true,
+   "text": [
+    "Counts hostile creatures nearby"
+   ],
+   "sources": {
+    "craft": "acc_chroniclers_locket",
+    "chest": [
+     "stonebeds"
+    ]
+   }
+  },
+  {
+   "id": "prospectors_rod",
+   "name": "Prospector's Rod",
+   "tier": 2,
+   "band": "stonebeds",
+   "category": "info",
+   "effects": {
+    "info": [
+     "ore_finder"
+    ],
+    "flags": [
+     "ore_sense"
+    ],
+    "add": {
+     "ore_sense_radius": 8
+    }
+   },
+   "lineage": [
+    "prospectors_rod"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "Ore sense reaches 8 tiles",
+    "Ore glints through walls",
+    "Names the nearest ore"
+   ],
+   "sources": {
+    "craft": "acc_prospectors_rod",
+    "chest": [
+     "stonebeds"
+    ]
+   }
+  },
+  {
+   "id": "stopwatch",
+   "name": "Stopwatch",
+   "tier": 2,
+   "band": "stonebeds",
+   "category": "info",
+   "effects": {
+    "info": [
+     "speed"
+    ]
+   },
+   "lineage": [
+    "stopwatch"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "Shows your speed"
+   ],
+   "sources": {
+    "craft": "acc_stopwatch"
+   }
+  },
+  {
+   "id": "battle_tally",
+   "name": "Battle Tally",
+   "tier": 3,
+   "band": "crystal",
+   "category": "info",
+   "effects": {
+    "info": [
+     "dps"
+    ]
+   },
+   "lineage": [
+    "battle_tally"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "Shows your damage per second"
+   ],
+   "sources": {
+    "craft": "acc_battle_tally"
+   }
+  },
+  {
+   "id": "lifeform_lens",
+   "name": "Lifeform Lens",
+   "tier": 3,
+   "band": "crystal",
+   "category": "info",
+   "effects": {
+    "info": [
+     "lifeform"
+    ]
+   },
+   "lineage": [
+    "lifeform_lens"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "Names the most dangerous creature nearby"
+   ],
+   "sources": {
+    "craft": "acc_lifeform_lens",
+    "chest": [
+     "crystal"
+    ]
+   }
+  },
+  {
+   "id": "void_compass_charm",
+   "name": "Void Charm",
+   "tier": 3,
+   "band": "crystal",
+   "category": "info",
+   "effects": {
+    "info": [
+     "well_finder"
+    ]
+   },
+   "lineage": [
+    "void_compass_charm"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": true,
+   "text": [
+    "Points to the nearest Well"
+   ],
+   "sources": {
+    "craft": "acc_void_compass_charm",
+    "chest": [
+     "crystal"
+    ]
+   }
+  },
+  {
+   "id": "band_of_the_ninth_well",
+   "name": "Band of the Ninth Well",
+   "tier": 4,
+   "band": "fungal",
+   "category": "info",
+   "effects": {
+    "info": [
+     "well_finder",
+     "depth"
+    ],
+    "pct": {
+     "light_radius": 0.1
+    }
+   },
+   "lineage": [
+    "band_of_the_ninth_well"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": true,
+   "text": [
+    "+10% light radius",
+    "Points to the nearest Well",
+    "Shows your depth and band"
+   ],
+   "sources": {
+    "craft": "acc_band_of_the_ninth_well",
+    "chest": [
+     "fungal"
+    ]
+   }
+  },
+  {
+   "id": "blink_stone",
+   "name": "Blink Stone",
+   "tier": 4,
+   "band": "fungal",
+   "category": "special",
+   "effects": {
+    "on_hurt": [
+     {
+      "do": "teleport",
+      "tiles": 6,
+      "cooldown": 8.0
+     }
+    ]
+   },
+   "lineage": [
+    "blink_stone"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "When hurt: blink 6 tiles away from the attacker (8s cooldown)"
+   ],
+   "sources": {
+    "craft": "acc_blink_stone",
+    "chest": [
+     "fungal"
+    ]
+   }
+  },
+  {
+   "id": "gravity_lens",
+   "name": "Gravity Lens",
+   "tier": 4,
+   "band": "fungal",
+   "category": "special",
+   "effects": {
+    "abilities": {
+     "low_gravity": {
+      "mult": 0.55
+     }
+    }
+   },
+   "lineage": [
+    "gravity_lens"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "Hold jump: 55% gravity"
+   ],
+   "sources": {
+    "craft": "acc_gravity_lens"
+   }
+  },
+  {
+   "id": "grave_marker",
+   "name": "Grave Marker Charm",
+   "tier": 4,
+   "band": "fungal",
+   "category": "special",
+   "effects": {
+    "abilities": {
+     "respawn_at_death": {}
+    }
+   },
+   "lineage": [
+    "grave_marker"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "Respawn where you died"
+   ],
+   "sources": {
+    "craft": "acc_grave_marker",
+    "chest": [
+     "fungal"
+    ]
+   }
+  },
+  {
+   "id": "hush_veil",
+   "name": "Hush Veil",
+   "tier": 5,
+   "band": "ash",
+   "category": "special",
+   "effects": {
+    "add": {
+     "dodge_chance": 0.08
+    },
+    "pct": {
+     "notice_range": -0.4
+    }
+   },
+   "lineage": [
+    "hush_veil"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "8% chance to dodge a hit",
+    "-40% enemy notice range"
+   ],
+   "sources": {
+    "boss": {
+     "boss": "the_silence",
+     "chance": 0.33
+    }
+   }
+  },
+  {
+   "id": "hourglass_of_stillness",
+   "name": "Hourglass of Stillness",
+   "tier": 5,
+   "band": "ash",
+   "category": "special",
+   "effects": {
+    "on_hurt": [
+     {
+      "do": "slow_time",
+      "slow": 0.6,
+      "time": 5.0,
+      "radius": 14,
+      "cooldown": 60.0,
+      "hp_below": 0.3
+     }
+    ]
+   },
+   "lineage": [
+    "hourglass_of_stillness"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "When hurt below 30% life: slow every foe within 14 tiles by 60% for 5s (60s cooldown)"
+   ],
+   "sources": {
+    "craft": "acc_hourglass_of_stillness"
+   }
+  },
+  {
+   "id": "phase_veil",
+   "name": "Phase Veil",
+   "tier": 5,
+   "band": "ash",
+   "category": "special",
+   "effects": {
+    "add": {
+     "dodge_chance": 0.06
+    },
+    "on_hurt": [
+     {
+      "do": "iframes",
+      "time": 0.5
+     }
+    ]
+   },
+   "lineage": [
+    "phase_veil"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "6% chance to dodge a hit",
+    "When hurt: stay invulnerable 0.5s longer"
+   ],
+   "sources": {
+    "craft": "acc_phase_veil",
+    "chest": [
+     "ash"
+    ],
+    "arena": "arena_ash"
+   }
+  },
+  {
+   "id": "heart_of_vael",
+   "name": "Heart of Vael",
+   "tier": 6,
+   "band": "mouth",
+   "category": "special",
+   "effects": {
+    "add": {
+     "max_life": 40
+    },
+    "abilities": {
+     "second_wind": {
+      "cooldown": 300.0,
+      "heal": 0.3
+     }
+    }
+   },
+   "lineage": [
+    "heart_of_vael"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": true,
+   "text": [
+    "+40 max life",
+    "Once every 300s, a killing blow leaves you at 1 life and heals 30%"
+   ],
+   "sources": {
+    "craft": "acc_heart_of_vael"
+   }
+  },
+  {
+   "id": "visitors_lens",
+   "name": "Visitor's Lens",
+   "tier": 6,
+   "band": "mouth",
+   "category": "special",
+   "effects": {
+    "add": {
+     "crit": 0.06,
+     "ore_sense_radius": 12
+    },
+    "flags": [
+     "ore_sense"
+    ],
+    "info": [
+     "radar",
+     "ore_finder",
+     "lifeform"
+    ]
+   },
+   "lineage": [
+    "visitors_lens"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "+6% critical strike chance",
+    "Ore sense reaches 12 tiles",
+    "Ore glints through walls",
+    "Counts hostile creatures nearby",
+    "Names the nearest ore",
+    "Names the most dangerous creature nearby"
+   ],
+   "sources": {
+    "boss": {
+     "boss": "first_visitor",
+     "chance": 0.33
+    }
+   }
+  },
+  {
+   "id": "phoenix_plume",
+   "name": "Phoenix Plume",
+   "tier": 6,
+   "band": "mouth",
+   "category": "special",
+   "effects": {
+    "abilities": {
+     "respawn_at_death": {},
+     "quick_respawn": {
+      "time": 1.5
+     }
+    }
+   },
+   "lineage": [
+    "phoenix_plume"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "Respawn where you died",
+    "Respawn after 1.5s"
+   ],
+   "sources": {
+    "craft": "acc_phoenix_plume"
+   }
+  },
+  {
+   "id": "void_anchor",
+   "name": "Void Anchor",
+   "tier": 6,
+   "band": "mouth",
+   "category": "special",
+   "effects": {
+    "flags": [
+     "immune_knockback",
+     "no_fall_damage"
+    ],
+    "immune": [
+     "the_pull",
+     "magnetized",
+     "undertow"
+    ]
+   },
+   "lineage": [
+    "void_anchor"
+   ],
+   "tinkered": false,
+   "components": [],
+   "existing": false,
+   "text": [
+    "Immune to knockback",
+    "No fall damage",
+    "Immune to The Pull, Magnetized, Undertow"
+   ],
+   "sources": {
+    "craft": "acc_void_anchor"
+   }
+  },
+  {
+   "id": "gale_treads",
+   "name": "Gale Treads",
+   "tier": 1,
+   "band": "topsoil",
+   "category": "tinkered",
+   "effects": {
+    "pct": {
+     "move_speed": 0.06,
+     "jump": 0.08
+    }
+   },
+   "lineage": [
+    "running_shoes",
+    "springheel_sandals"
+   ],
+   "tinkered": true,
+   "components": [
+    "running_shoes",
+    "springheel_sandals"
+   ],
+   "existing": false,
+   "text": [
+    "+6% movement speed",
+    "+8% jump height"
+   ],
+   "sources": {
+    "craft": "tinker_gale_treads"
+   }
+  },
+  {
+   "id": "pathfinder_boots",
+   "name": "Pathfinder Boots",
+   "tier": 1,
+   "band": "topsoil",
+   "category": "tinkered",
+   "effects": {
+    "pct": {
+     "move_speed": 0.03,
+     "knockback_taken": -0.15
+    },
+    "when": [
+     {
+      "if": {
+       "on_tile": [
+        "grass",
+        "moss",
+        "mud"
+       ]
+      },
+      "pct": {
+       "move_speed": 0.07
+      }
+     }
+    ],
+    "add": {
+     "defense": 1.0
+    }
+   },
+   "lineage": [
+    "dewstep_wraps",
+    "surefoot_treads"
+   ],
+   "tinkered": true,
+   "components": [
+    "dewstep_wraps",
+    "surefoot_treads"
+   ],
+   "existing": false,
+   "text": [
+    "+1 defense",
+    "+3% movement speed",
+    "-15% knockback taken",
+    "+7% movement speed on grass or moss or mud"
+   ],
+   "sources": {
+    "craft": "tinker_pathfinder_boots"
+   }
+  },
+  {
+   "id": "couriers_boots",
+   "name": "Courier's Boots",
+   "tier": 2,
+   "band": "stonebeds",
+   "category": "tinkered",
+   "effects": {
+    "pct": {
+     "move_speed": 0.14
+    },
+    "when": [
+     {
+      "if": {
+       "sprinting": true
+      },
+      "pct": {
+       "move_speed": 0.12
+      }
+     }
+    ]
+   },
+   "lineage": [
+    "sprinters_spats",
+    "meteor_spurs"
+   ],
+   "tinkered": true,
+   "components": [
+    "sprinters_spats",
+    "meteor_spurs"
+   ],
+   "existing": false,
+   "text": [
+    "+14% movement speed",
+    "+12% movement speed while sprinting"
+   ],
+   "sources": {
+    "craft": "tinker_couriers_boots"
+   }
+  },
+  {
+   "id": "ironclad_striders",
+   "name": "Ironclad Striders",
+   "tier": 2,
+   "band": "stonebeds",
+   "category": "tinkered",
+   "effects": {
+    "pct": {
+     "move_speed": 0.06,
+     "knockback_taken": -0.2,
+     "jump": 0.12
+    },
+    "add": {
+     "defense": 1.0
+    }
+   },
+   "lineage": [
+    "ironshod_boots",
+    "bounding_greaves"
+   ],
+   "tinkered": true,
+   "components": [
+    "ironshod_boots",
+    "bounding_greaves"
+   ],
+   "existing": false,
+   "text": [
+    "+1 defense",
+    "+6% movement speed",
+    "-20% knockback taken",
+    "+12% jump height"
+   ],
+   "sources": {
+    "craft": "tinker_ironclad_striders"
+   }
+  },
+  {
+   "id": "tempest_bottle",
+   "name": "Tempest Bottle",
+   "tier": 4,
+   "band": "fungal",
+   "category": "tinkered",
+   "effects": {
+    "abilities": {
+     "double_jump": {
+      "jumps": 2,
+      "power": 0.9
+     },
+     "slow_fall": {
+      "fall": 160
+     }
+    }
+   },
+   "lineage": [
+    "bottled_gust",
+    "bottled_spores"
+   ],
+   "tinkered": true,
+   "components": [
+    "bottled_gust",
+    "bottled_spores"
+   ],
+   "existing": false,
+   "text": [
+    "2 extra jumps",
+    "Fall slowly (hold down to drop)"
+   ],
+   "sources": {
+    "craft": "tinker_tempest_bottle"
+   }
+  },
+  {
+   "id": "storm_bundle",
+   "name": "Storm Bundle",
+   "tier": 5,
+   "band": "ash",
+   "category": "tinkered",
+   "effects": {
+    "abilities": {
+     "double_jump": {
+      "jumps": 3,
+      "power": 1.05
+     },
+     "slow_fall": {
+      "fall": 160
+     }
+    }
+   },
+   "lineage": [
+    "bottled_gust",
+    "bottled_spores",
+    "bottled_firestorm"
+   ],
+   "tinkered": true,
+   "components": [
+    "tempest_bottle",
+    "bottled_firestorm"
+   ],
+   "existing": false,
+   "text": [
+    "3 extra jumps",
+    "Fall slowly (hold down to drop)"
+   ],
+   "sources": {
+    "craft": "tinker_storm_bundle"
+   }
+  },
+  {
+   "id": "frostspark_skates",
+   "name": "Frostspark Skates",
+   "tier": 3,
+   "band": "crystal",
+   "category": "tinkered",
+   "effects": {
+    "pct": {
+     "move_speed": 0.1,
+     "jump": 0.16
+    },
+    "when": [
+     {
+      "if": {
+       "on_tile": [
+        "ice",
+        "snow",
+        "ice_stone"
+       ]
+      },
+      "pct": {
+       "move_speed": 0.35
+      }
+     }
+    ]
+   },
+   "lineage": [
+    "crystal_skates",
+    "prism_springs"
+   ],
+   "tinkered": true,
+   "components": [
+    "crystal_skates",
+    "prism_springs"
+   ],
+   "existing": false,
+   "text": [
+    "+10% movement speed",
+    "+16% jump height",
+    "+35% movement speed on ice or snow or ice stone"
+   ],
+   "sources": {
+    "craft": "tinker_frostspark_skates"
+   }
+  },
+  {
+   "id": "wavedancer_boots",
+   "name": "Wavedancer Boots",
+   "tier": 5,
+   "band": "ash",
+   "category": "tinkered",
+   "effects": {
+    "abilities": {
+     "water_walk": {},
+     "lava_walk": {}
+    },
+    "pct": {
+     "lava_taken": -0.3
+    },
+    "flags": [
+     "immune_burn"
+    ]
+   },
+   "lineage": [
+    "skimmer_boots",
+    "cinderwalk_boots"
+   ],
+   "tinkered": true,
+   "components": [
+    "skimmer_boots",
+    "cinderwalk_boots"
+   ],
+   "existing": false,
+   "text": [
+    "-30% lava damage taken",
+    "Walk on water",
+    "Walk on lava",
+    "Immune to burning"
+   ],
+   "sources": {
+    "craft": "tinker_wavedancer_boots"
+   }
+  },
+  {
+   "id": "terrastep_boots",
+   "name": "Terrastep Boots",
+   "tier": 5,
+   "band": "ash",
+   "category": "tinkered",
+   "effects": {
+    "pct": {
+     "move_speed": 0.1,
+     "jump": 0.16,
+     "lava_taken": -0.3
+    },
+    "when": [
+     {
+      "if": {
+       "on_tile": [
+        "ice",
+        "snow",
+        "ice_stone"
+       ]
+      },
+      "pct": {
+       "move_speed": 0.35
+      }
+     }
+    ],
+    "abilities": {
+     "water_walk": {},
+     "lava_walk": {}
+    },
+    "flags": [
+     "immune_burn"
+    ]
+   },
+   "lineage": [
+    "crystal_skates",
+    "prism_springs",
+    "skimmer_boots",
+    "cinderwalk_boots"
+   ],
+   "tinkered": true,
+   "components": [
+    "frostspark_skates",
+    "wavedancer_boots"
+   ],
+   "existing": false,
+   "text": [
+    "+10% movement speed",
+    "+16% jump height",
+    "-30% lava damage taken",
+    "Walk on water",
+    "Walk on lava",
+    "Immune to burning",
+    "+35% movement speed on ice or snow or ice stone"
+   ],
+   "sources": {
+    "craft": "tinker_terrastep_boots"
+   }
+  },
+  {
+   "id": "shadow_climbers_kit",
+   "name": "Shadow Climber's Kit",
+   "tier": 3,
+   "band": "crystal",
+   "category": "tinkered",
+   "effects": {
+    "abilities": {
+     "dash": {
+      "distance": 112,
+      "cooldown": 0.9,
+      "air": false,
+      "iframes": 0.26
+     },
+     "wall_cling": {
+      "slide": 80,
+      "jump": true
+     }
+    },
+    "pct": {
+     "move_speed": 0.04
+    }
+   },
+   "lineage": [
+    "shadow_tabi",
+    "climbers_charm"
+   ],
+   "tinkered": true,
+   "components": [
+    "shadow_tabi",
+    "climbers_charm"
+   ],
+   "existing": false,
+   "text": [
+    "+4% movement speed",
+    "Dodge roll: 7 tiles, 0.9s cooldown",
+    "Slide down walls and jump off them"
+   ],
+   "sources": {
+    "craft": "tinker_shadow_climbers_kit"
+   }
+  },
+  {
+   "id": "wall_runners_kit",
+   "name": "Wall Runner's Kit",
+   "tier": 4,
+   "band": "fungal",
+   "category": "tinkered",
+   "effects": {
+    "abilities": {
+     "dash": {
+      "distance": 112,
+      "cooldown": 0.9,
+      "air": false,
+      "iframes": 0.26
+     },
+     "wall_cling": {
+      "slide": 55,
+      "jump": true
+     }
+    },
+    "pct": {
+     "move_speed": 0.12
+    }
+   },
+   "lineage": [
+    "shadow_tabi",
+    "climbers_charm",
+    "sticky_soles"
+   ],
+   "tinkered": true,
+   "components": [
+    "shadow_climbers_kit",
+    "sticky_soles"
+   ],
+   "existing": false,
+   "text": [
+    "+12% movement speed",
+    "Dodge roll: 7 tiles, 0.9s cooldown",
+    "Slide down walls and jump off them"
+   ],
+   "sources": {
+    "craft": "tinker_wall_runners_kit"
+   }
+  },
+  {
+   "id": "horizon_striders",
+   "name": "Horizon Striders",
+   "tier": 6,
+   "band": "mouth",
+   "category": "tinkered",
+   "effects": {
+    "pct": {
+     "move_speed": 0.34,
+     "jump": 0.15
+    },
+    "abilities": {
+     "dash": {
+      "distance": 160,
+      "cooldown": 0.6,
+      "air": true,
+      "iframes": 0.36
+     }
+    },
+    "when": [
+     {
+      "if": {
+       "sprinting": true
+      },
+      "pct": {
+       "move_speed": 0.18
+      }
+     }
+    ]
+   },
+   "lineage": [
+    "voidstride_boots",
+    "horizon_anklets"
+   ],
+   "tinkered": true,
+   "components": [
+    "voidstride_boots",
+    "horizon_anklets"
+   ],
+   "existing": false,
+   "text": [
+    "+34% movement speed",
+    "+15% jump height",
+    "Dodge roll: 10 tiles, 0.6s cooldown, works in mid-air",
+    "+18% movement speed while sprinting"
+   ],
+   "sources": {
+    "craft": "tinker_horizon_striders"
+   }
+  },
+  {
+   "id": "iron_bulwark_bracers",
+   "name": "Iron Bulwark Bracers",
+   "tier": 2,
+   "band": "stonebeds",
+   "category": "tinkered",
+   "effects": {
+    "add": {
+     "defense": 3.0
+    },
+    "pct": {
+     "knockback_taken": -0.3
+    }
+   },
+   "lineage": [
+    "copper_bracer",
+    "studded_bracers"
+   ],
+   "tinkered": true,
+   "components": [
+    "copper_bracer",
+    "studded_bracers"
+   ],
+   "existing": false,
+   "text": [
+    "+3 defense",
+    "-30% knockback taken"
+   ],
+   "sources": {
+    "craft": "tinker_iron_bulwark_bracers"
+   }
+  },
+  {
+   "id": "thornbone_buckler",
+   "name": "Thornbone Buckler",
+   "tier": 2,
+   "band": "stonebeds",
+   "category": "tinkered",
+   "effects": {
+    "add": {
+     "defense": 2.0,
+     "thorns": 0.3
+    }
+   },
+   "lineage": [
+    "fossil_buckler",
+    "bone_ward"
+   ],
+   "tinkered": true,
+   "components": [
+    "fossil_buckler",
+    "bone_ward"
+   ],
+   "existing": false,
+   "text": [
+    "+2 defense",
+    "30% of melee damage taken returned to the attacker"
+   ],
+   "sources": {
+    "craft": "tinker_thornbone_buckler"
+   }
+  },
+  {
+   "id": "lumen_mirror",
+   "name": "Lumen Mirror",
+   "tier": 3,
+   "band": "crystal",
+   "category": "tinkered",
+   "effects": {
+    "add": {
+     "defense": 2.0
+    },
+    "abilities": {
+     "reflect": {
+      "chance": 0.2
+     }
+    },
+    "on_hurt": [
+     {
+      "do": "iframes",
+      "time": 0.4
+     }
+    ]
+   },
+   "lineage": [
+    "mirror_buckler",
+    "cross_of_lumen"
+   ],
+   "tinkered": true,
+   "components": [
+    "mirror_buckler",
+    "cross_of_lumen"
+   ],
+   "existing": false,
+   "text": [
+    "+2 defense",
+    "20% chance to reflect enemy projectiles",
+    "When hurt: stay invulnerable 0.4s longer"
+   ],
+   "sources": {
+    "craft": "tinker_lumen_mirror"
+   }
+  },
+  {
+   "id": "crystal_paladins_shield",
+   "name": "Crystal Paladin's Shield",
+   "tier": 3,
+   "band": "crystal",
+   "category": "tinkered",
+   "effects": {
+    "add": {
+     "defense": 7.0
+    },
+    "pct": {
+     "damage_taken": -0.04
+    }
+   },
+   "lineage": [
+    "crystal_aegis",
+    "diamond_ring"
+   ],
+   "tinkered": true,
+   "components": [
+    "crystal_aegis",
+    "diamond_ring"
+   ],
+   "existing": false,
+   "text": [
+    "+7 defense",
+    "-4% damage taken"
+   ],
+   "sources": {
+    "craft": "tinker_crystal_paladins_shield"
+   }
+  },
+  {
+   "id": "rootwall",
+   "name": "Rootwall",
+   "tier": 4,
+   "band": "fungal",
+   "category": "tinkered",
+   "effects": {
+    "add": {
+     "defense": 7.0
+    },
+    "pct": {
+     "knockback_taken": -0.5,
+     "poison_taken": -0.5
+    }
+   },
+   "lineage": [
+    "bulwark_of_roots",
+    "sporeshell_shield"
+   ],
+   "tinkered": true,
+   "components": [
+    "bulwark_of_roots",
+    "sporeshell_shield"
+   ],
+   "existing": false,
+   "text": [
+    "+7 defense",
+    "-50% knockback taken",
+    "-50% poison damage taken"
+   ],
+   "sources": {
+    "craft": "tinker_rootwall"
+   }
+  },
+  {
+   "id": "ram_shield",
+   "name": "Ram Shield",
+   "tier": 4,
+   "band": "fungal",
+   "category": "tinkered",
+   "effects": {
+    "add": {
+     "defense": 4.0,
+     "thorns": 0.5
+    },
+    "abilities": {
+     "dash": {
+      "distance": 136,
+      "cooldown": 0.9,
+      "air": true,
+      "iframes": 0.3,
+      "damage": 30
+     }
+    }
+   },
+   "lineage": [
+    "charging_shield",
+    "thornback_shield"
+   ],
+   "tinkered": true,
+   "components": [
+    "charging_shield",
+    "thornback_shield"
+   ],
+   "existing": false,
+   "text": [
+    "+4 defense",
+    "50% of melee damage taken returned to the attacker",
+    "Dodge roll: 8 tiles, 0.9s cooldown, works in mid-air, bashes for 30"
+   ],
+   "sources": {
+    "craft": "tinker_ram_shield"
+   }
+  },
+  {
+   "id": "obsidian_ward",
+   "name": "Obsidian Ward",
+   "tier": 5,
+   "band": "ash",
+   "category": "tinkered",
+   "effects": {
+    "add": {
+     "defense": 10.0
+    },
+    "pct": {
+     "damage_taken": -0.06,
+     "move_speed": -0.05,
+     "fire_taken": -0.5
+    },
+    "flags": [
+     "immune_burn"
+    ]
+   },
+   "lineage": [
+    "obsidian_tower",
+    "emberward_shield"
+   ],
+   "tinkered": true,
+   "components": [
+    "obsidian_tower",
+    "emberward_shield"
+   ],
+   "existing": false,
+   "text": [
+    "+10 defense",
+    "-6% damage taken",
+    "-5% movement speed",
+    "-50% fire damage taken",
+    "Immune to burning"
+   ],
+   "sources": {
+    "craft": "tinker_obsidian_ward"
+   }
+  },
+  {
+   "id": "brimstone_bulwark",
+   "name": "Brimstone Bulwark",
+   "tier": 5,
+   "band": "ash",
+   "category": "tinkered",
+   "effects": {
+    "add": {
+     "thorns": 1.25,
+     "defense": 4.0
+    },
+    "on_hurt": [
+     {
+      "do": "burn",
+      "dps": 6,
+      "time": 3.0,
+      "radius": 2
+     }
+    ]
+   },
+   "lineage": [
+    "brimstone_barbs",
+    "thornback_shield"
+   ],
+   "tinkered": true,
+   "components": [
+    "brimstone_barbs",
+    "thornback_shield"
+   ],
+   "existing": false,
+   "text": [
+    "125% of melee damage taken returned to the attacker",
+    "+4 defense",
+    "When hurt: burn for 6/s over 3s within 2 tiles"
+   ],
+   "sources": {
+    "craft": "tinker_brimstone_bulwark"
+   }
+  },
+  {
+   "id": "aegis_of_the_last_star",
+   "name": "Aegis of the Last Star",
+   "tier": 6,
+   "band": "mouth",
+   "category": "tinkered",
+   "effects": {
+    "add": {
+     "defense": 9.0,
+     "block_chance": 0.1
+    },
+    "on_hurt": [
+     {
+      "do": "star_fall",
+      "count": 3,
+      "damage": 45,
+      "cooldown": 1.0
+     }
+    ]
+   },
+   "lineage": [
+    "starfall_aegis",
+    "aether_parma"
+   ],
+   "tinkered": true,
+   "components": [
+    "starfall_aegis",
+    "aether_parma"
+   ],
+   "existing": false,
+   "text": [
+    "+9 defense",
+    "10% chance to block a hit",
+    "When hurt: call down 3 stars (45 damage) (1s cooldown)"
+   ],
+   "sources": {
+    "craft": "tinker_aegis_of_the_last_star"
+   }
+  },
+  {
+   "id": "horizon_bulwark",
+   "name": "Horizon Bulwark",
+   "tier": 6,
+   "band": "mouth",
+   "category": "tinkered",
+   "effects": {
+    "add": {
+     "block_chance": 0.14,
+     "defense": 12.0
+    },
+    "abilities": {
+     "reflect": {
+      "chance": 0.3
+     }
+    },
+    "pct": {
+     "damage_taken": -0.08
+    },
+    "flags": [
+     "immune_knockback"
+    ]
+   },
+   "lineage": [
+    "event_horizon",
+    "maw_bulwark"
+   ],
+   "tinkered": true,
+   "components": [
+    "event_horizon",
+    "maw_bulwark"
+   ],
+   "existing": false,
+   "text": [
+    "14% chance to block a hit",
+    "+12 defense",
+    "-8% damage taken",
+    "30% chance to reflect enemy projectiles",
+    "Immune to knockback"
+   ],
+   "sources": {
+    "craft": "tinker_horizon_bulwark"
+   }
+  },
+  {
+   "id": "oathkeeper",
+   "name": "Oathkeeper",
+   "tier": 6,
+   "band": "mouth",
+   "category": "tinkered",
+   "effects": {
+    "add": {
+     "defense": 11.0
+    },
+    "when": [
+     {
+      "if": {
+       "hp_above": 0.25
+      },
+      "pct": {
+       "damage_taken": -0.12
+      }
+     }
+    ],
+    "pct": {
+     "damage_taken": -0.04
+    }
+   },
+   "lineage": [
+    "wardens_oath",
+    "crystal_aegis",
+    "diamond_ring"
+   ],
+   "tinkered": true,
+   "components": [
+    "wardens_oath",
+    "crystal_paladins_shield"
+   ],
+   "existing": false,
+   "text": [
+    "+11 defense",
+    "-4% damage taken",
+    "-12% damage taken above 25% life"
+   ],
+   "sources": {
+    "craft": "tinker_oathkeeper"
+   }
+  },
+  {
+   "id": "living_heart",
+   "name": "Living Heart",
+   "tier": 1,
+   "band": "topsoil",
+   "category": "tinkered",
+   "effects": {
+    "add": {
+     "max_life": 10.0
+    },
+    "pct": {
+     "life_regen": 0.5
+    }
+   },
+   "lineage": [
+    "sapling_locket",
+    "gel_heart"
+   ],
+   "tinkered": true,
+   "components": [
+    "sapling_locket",
+    "gel_heart"
+   ],
+   "existing": false,
+   "text": [
+    "+10 max life",
+    "+50% life regeneration"
+   ],
+   "sources": {
+    "craft": "tinker_living_heart"
+   }
+  },
+  {
+   "id": "bloodmoon_pendant",
+   "name": "Bloodmoon Pendant",
+   "tier": 3,
+   "band": "crystal",
+   "category": "tinkered",
+   "effects": {
+    "pct": {
+     "life_regen": 0.75
+    },
+    "add": {
+     "life_steal": 0.01
+    }
+   },
+   "lineage": [
+    "bloodstone_pendant",
+    "vampire_tooth"
+   ],
+   "tinkered": true,
+   "components": [
+    "bloodstone_pendant",
+    "vampire_tooth"
+   ],
+   "existing": false,
+   "text": [
+    "1% of damage dealt returned as life",
+    "+75% life regeneration"
+   ],
+   "sources": {
+    "craft": "tinker_bloodmoon_pendant"
+   }
+  },
+  {
+   "id": "moonwell_rosary",
+   "name": "Moonwell Rosary",
+   "tier": 3,
+   "band": "crystal",
+   "category": "tinkered",
+   "effects": {
+    "pct": {
+     "life_regen": 1.0,
+     "mana_regen": 0.5,
+     "mana_cost": -0.05
+    },
+    "when": [
+     {
+      "if": {
+       "still": true
+      },
+      "pct": {
+       "life_regen": 1.0
+      }
+     }
+    ]
+   },
+   "lineage": [
+    "moonwell_locket",
+    "amethyst_rosary"
+   ],
+   "tinkered": true,
+   "components": [
+    "moonwell_locket",
+    "amethyst_rosary"
+   ],
+   "existing": false,
+   "text": [
+    "+100% life regeneration",
+    "+50% mana regeneration",
+    "-5% mana cost",
+    "+100% life regeneration while standing still"
+   ],
+   "sources": {
+    "craft": "tinker_moonwell_rosary"
+   }
+  },
+  {
+   "id": "heartroot_amulet",
+   "name": "Heartroot Amulet",
+   "tier": 4,
+   "band": "fungal",
+   "category": "tinkered",
+   "effects": {
+    "add": {
+     "max_life": 70.0
+    },
+    "flags": [
+     "immune_poison"
+    ]
+   },
+   "lineage": [
+    "crystal_heart",
+    "sporeheart"
+   ],
+   "tinkered": true,
+   "components": [
+    "crystal_heart",
+    "sporeheart"
+   ],
+   "existing": false,
+   "text": [
+    "+70 max life",
+    "Immune to poison"
+   ],
+   "sources": {
+    "craft": "tinker_heartroot_amulet"
+   }
+  },
+  {
+   "id": "sporemind_torc",
+   "name": "Sporemind Torc",
+   "tier": 4,
+   "band": "fungal",
+   "category": "tinkered",
+   "effects": {
+    "add": {
+     "max_mana": 100.0
+    }
+   },
+   "lineage": [
+    "sapphire_ring",
+    "mycelial_torc"
+   ],
+   "tinkered": true,
+   "components": [
+    "sapphire_ring",
+    "mycelial_torc"
+   ],
+   "existing": false,
+   "text": [
+    "+100 max mana"
+   ],
+   "sources": {
+    "craft": "tinker_sporemind_torc"
+   }
+  },
+  {
+   "id": "ghost_fang",
+   "name": "Ghost Fang",
+   "tier": 4,
+   "band": "fungal",
+   "category": "tinkered",
+   "effects": {
+    "add": {
+     "life_steal": 0.03
+    }
+   },
+   "lineage": [
+    "ghost_iron_choker",
+    "vampire_tooth"
+   ],
+   "tinkered": true,
+   "components": [
+    "ghost_iron_choker",
+    "vampire_tooth"
+   ],
+   "existing": false,
+   "text": [
+    "3% of damage dealt returned as life"
+   ],
+   "sources": {
+    "craft": "tinker_ghost_fang"
+   }
+  },
+  {
+   "id": "phoenix_heart",
+   "name": "Phoenix Heart",
+   "tier": 5,
+   "band": "ash",
+   "category": "tinkered",
+   "effects": {
+    "add": {
+     "max_life": 35.0
+    },
+    "pct": {
+     "life_regen": 1.0
+    },
+    "when": [
+     {
+      "if": {
+       "hp_below": 0.3
+      },
+      "pct": {
+       "life_regen": 4.0
+      }
+     }
+    ]
+   },
+   "lineage": [
+    "heart_of_embers",
+    "phoenix_ash_locket"
+   ],
+   "tinkered": true,
+   "components": [
+    "heart_of_embers",
+    "phoenix_ash_locket"
+   ],
+   "existing": false,
+   "text": [
+    "+35 max life",
+    "+100% life regeneration",
+    "+400% life regeneration below 30% life"
+   ],
+   "sources": {
+    "craft": "tinker_phoenix_heart"
+   }
+  },
+  {
+   "id": "abyssal_wellspring",
+   "name": "Abyssal Wellspring",
+   "tier": 6,
+   "band": "mouth",
+   "category": "tinkered",
+   "effects": {
+    "add": {
+     "max_mana": 180.0
+    },
+    "pct": {
+     "mana_regen": 1.5,
+     "mana_cost": -0.1
+    }
+   },
+   "lineage": [
+    "abyssal_chalice",
+    "sunstone_torc"
+   ],
+   "tinkered": true,
+   "components": [
+    "abyssal_chalice",
+    "sunstone_torc"
+   ],
+   "existing": false,
+   "text": [
+    "+180 max mana",
+    "+150% mana regeneration",
+    "-10% mana cost"
+   ],
+   "sources": {
+    "craft": "tinker_abyssal_wellspring"
+   }
+  },
+  {
+   "id": "undying_heart",
+   "name": "Undying Heart",
+   "tier": 6,
+   "band": "mouth",
+   "category": "tinkered",
+   "effects": {
+    "add": {
+     "max_life": 80.0
+    },
+    "pct": {
+     "life_regen": 2.5
+    },
+    "when": [
+     {
+      "if": {
+       "still": true
+      },
+      "pct": {
+       "life_regen": 3.0,
+       "damage_taken": -0.06
+      }
+     }
+    ]
+   },
+   "lineage": [
+    "voidheart_amulet",
+    "stillwater_pendant"
+   ],
+   "tinkered": true,
+   "components": [
+    "voidheart_amulet",
+    "stillwater_pendant"
+   ],
+   "existing": false,
+   "text": [
+    "+80 max life",
+    "+250% life regeneration",
+    "+300% life regeneration while standing still",
+    "-6% damage taken while standing still"
+   ],
+   "sources": {
+    "craft": "tinker_undying_heart"
+   }
+  },
+  {
+   "id": "brawlers_knuckles",
+   "name": "Brawler's Knuckles",
+   "tier": 2,
+   "band": "stonebeds",
+   "category": "tinkered",
+   "effects": {
+    "add": {
+     "melee_damage": 0.1
+    },
+    "pct": {
+     "knockback_dealt": 0.1
+    }
+   },
+   "lineage": [
+    "knuckle_band",
+    "warriors_band"
+   ],
+   "tinkered": true,
+   "components": [
+    "knuckle_band",
+    "warriors_band"
+   ],
+   "existing": false,
+   "text": [
+    "+10% melee damage",
+    "+10% knockback"
+   ],
+   "sources": {
+    "craft": "tinker_brawlers_knuckles"
+   }
+  },
+  {
+   "id": "hunters_loop",
+   "name": "Hunter's Loop",
+   "tier": 2,
+   "band": "stonebeds",
+   "category": "tinkered",
+   "effects": {
+    "add": {
+     "ranged_damage": 0.1,
+     "crit": 0.01
+    }
+   },
+   "lineage": [
+    "fletchers_ring",
+    "silver_thumb_ring"
+   ],
+   "tinkered": true,
+   "components": [
+    "fletchers_ring",
+    "silver_thumb_ring"
+   ],
+   "existing": false,
+   "text": [
+    "+10% ranged damage",
+    "+1% critical strike chance"
+   ],
+   "sources": {
+    "craft": "tinker_hunters_loop"
+   }
+  },
+  {
+   "id": "witchwire_band",
+   "name": "Witchwire Band",
+   "tier": 2,
+   "band": "stonebeds",
+   "category": "tinkered",
+   "effects": {
+    "add": {
+     "magic_damage": 0.1
+    },
+    "pct": {
+     "mana_cost": -0.03
+    }
+   },
+   "lineage": [
+    "hedge_witch_ring",
+    "spellwire_coil"
+   ],
+   "tinkered": true,
+   "components": [
+    "hedge_witch_ring",
+    "spellwire_coil"
+   ],
+   "existing": false,
+   "text": [
+    "+10% magic damage",
+    "-3% mana cost"
+   ],
+   "sources": {
+    "craft": "tinker_witchwire_band"
+   }
+  },
+  {
+   "id": "prism_of_storms",
+   "name": "Prism of Storms",
+   "tier": 3,
+   "band": "crystal",
+   "category": "tinkered",
+   "effects": {
+    "add": {
+     "crit": 0.04,
+     "storm_damage": 0.15
+    }
+   },
+   "lineage": [
+    "prismatic_band",
+    "stormglass_ring"
+   ],
+   "tinkered": true,
+   "components": [
+    "prismatic_band",
+    "stormglass_ring"
+   ],
+   "existing": false,
+   "text": [
+    "+4% critical strike chance",
+    "+15% storm damage"
+   ],
+   "sources": {
+    "craft": "tinker_prism_of_storms"
+   }
+  },
+  {
+   "id": "choir_signet",
+   "name": "Choir Signet",
+   "tier": 3,
+   "band": "crystal",
+   "category": "tinkered",
+   "effects": {
+    "add": {
+     "magic_damage": 0.18
+    },
+    "immune": [
+     "resonance",
+     "dissonance",
+     "crystallized",
+     "forgotten"
+    ]
+   },
+   "lineage": [
+    "tuning_fork_pendant",
+    "forgotten_signet"
+   ],
+   "tinkered": true,
+   "components": [
+    "tuning_fork_pendant",
+    "forgotten_signet"
+   ],
+   "existing": false,
+   "text": [
+    "+18% magic damage",
+    "Immune to Resonance, Dissonance, Crystallized, Forgotten"
+   ],
+   "sources": {
+    "craft": "tinker_choir_signet"
+   }
+  },
+  {
+   "id": "warlords_emblem",
+   "name": "Warlord's Emblem",
+   "tier": 5,
+   "band": "ash",
+   "category": "tinkered",
+   "effects": {
+    "add": {
+     "melee_damage": 0.22
+    },
+    "pct": {
+     "attack_speed": 0.08
+    }
+   },
+   "lineage": [
+    "adamant_emblem",
+    "ashen_grip"
+   ],
+   "tinkered": true,
+   "components": [
+    "adamant_emblem",
+    "ashen_grip"
+   ],
+   "existing": false,
+   "text": [
+    "+22% melee damage",
+    "+8% attack speed"
+   ],
+   "sources": {
+    "craft": "tinker_warlords_emblem"
+   }
+  },
+  {
+   "id": "marksmans_quiver",
+   "name": "Marksman's Quiver",
+   "tier": 5,
+   "band": "ash",
+   "category": "tinkered",
+   "effects": {
+    "add": {
+     "ranged_damage": 0.22,
+     "crit": 0.02
+    },
+    "pct": {
+     "attack_speed": 0.05
+    }
+   },
+   "lineage": [
+    "deadeye_lens",
+    "emberstring_quiver"
+   ],
+   "tinkered": true,
+   "components": [
+    "deadeye_lens",
+    "emberstring_quiver"
+   ],
+   "existing": false,
+   "text": [
+    "+22% ranged damage",
+    "+2% critical strike chance",
+    "+5% attack speed"
+   ],
+   "sources": {
+    "craft": "tinker_marksmans_quiver"
+   }
+  },
+  {
+   "id": "archmages_focus",
+   "name": "Archmage's Focus",
+   "tier": 5,
+   "band": "ash",
+   "category": "tinkered",
+   "effects": {
+    "add": {
+     "magic_damage": 0.22
+    },
+    "pct": {
+     "mana_cost": -0.06
+    }
+   },
+   "lineage": [
+    "mycelial_sigil",
+    "sunfire_focus"
+   ],
+   "tinkered": true,
+   "components": [
+    "mycelial_sigil",
+    "sunfire_focus"
+   ],
+   "existing": false,
+   "text": [
+    "+22% magic damage",
+    "-6% mana cost"
+   ],
+   "sources": {
+    "craft": "tinker_archmages_focus"
+   }
+  },
+  {
+   "id": "legion_crown",
+   "name": "Legion Crown",
+   "tier": 5,
+   "band": "ash",
+   "category": "tinkered",
+   "effects": {
+    "add": {
+     "minion_slots": 1.0,
+     "summon_damage": 0.12
+    }
+   },
+   "lineage": [
+    "mycelium_crown_ring",
+    "warhorn_signet"
+   ],
+   "tinkered": true,
+   "components": [
+    "mycelium_crown_ring",
+    "warhorn_signet"
+   ],
+   "existing": false,
+   "text": [
+    "+1 minion slot",
+    "+12% summon damage"
+   ],
+   "sources": {
+    "craft": "tinker_legion_crown"
+   }
+  },
+  {
+   "id": "avatars_signet",
+   "name": "Avatar's Signet",
+   "tier": 6,
+   "band": "mouth",
+   "category": "tinkered",
+   "effects": {
+    "pct": {
+     "damage": 0.1,
+     "attack_speed": 0.1
+    },
+    "add": {
+     "crit": 0.16
+    }
+   },
+   "lineage": [
+    "destroyers_signet",
+    "eclipse_band"
+   ],
+   "tinkered": true,
+   "components": [
+    "destroyers_signet",
+    "eclipse_band"
+   ],
+   "existing": false,
+   "text": [
+    "+16% critical strike chance",
+    "+10% damage",
+    "+10% attack speed"
+   ],
+   "sources": {
+    "craft": "tinker_avatars_signet"
+   }
+  },
+  {
+   "id": "miners_kit",
+   "name": "Miner's Kit",
+   "tier": 1,
+   "band": "topsoil",
+   "category": "tinkered",
+   "effects": {
+    "add": {
+     "reach": 1.0
+    },
+    "pct": {
+     "mining_speed": 0.15
+    }
+   },
+   "lineage": [
+    "miners_charm",
+    "diggers_thimble"
+   ],
+   "tinkered": true,
+   "components": [
+    "miners_charm",
+    "diggers_thimble"
+   ],
+   "existing": false,
+   "text": [
+    "+1 mining reach",
+    "+15% mining speed"
+   ],
+   "sources": {
+    "craft": "tinker_miners_kit"
+   }
+  },
+  {
+   "id": "deep_divers_gear",
+   "name": "Deep Diver's Gear",
+   "tier": 2,
+   "band": "stonebeds",
+   "category": "tinkered",
+   "effects": {
+    "pct": {
+     "breath": 1.5
+    }
+   },
+   "lineage": [
+    "reed_snorkel",
+    "amulet_of_breath"
+   ],
+   "tinkered": true,
+   "components": [
+    "reed_snorkel",
+    "amulet_of_breath"
+   ],
+   "existing": false,
+   "text": [
+    "+150% breath"
+   ],
+   "sources": {
+    "craft": "tinker_deep_divers_gear"
+   }
+  },
+  {
+   "id": "featherfall_horseshoe",
+   "name": "Featherfall Horseshoe",
+   "tier": 3,
+   "band": "crystal",
+   "category": "tinkered",
+   "effects": {
+    "flags": [
+     "no_fall_damage"
+    ],
+    "abilities": {
+     "slow_fall": {
+      "fall": 140
+     }
+    }
+   },
+   "lineage": [
+    "iron_horseshoe",
+    "feather_charm"
+   ],
+   "tinkered": true,
+   "components": [
+    "iron_horseshoe",
+    "feather_charm"
+   ],
+   "existing": false,
+   "text": [
+    "Fall slowly (hold down to drop)",
+    "No fall damage"
+   ],
+   "sources": {
+    "craft": "tinker_featherfall_horseshoe"
+   }
+  },
+  {
+   "id": "ward_of_sight",
+   "name": "Ward of Sight",
+   "tier": 3,
+   "band": "crystal",
+   "category": "tinkered",
+   "effects": {
+    "immune": [
+     "smoke_blind",
+     "long_night",
+     "dissonance",
+     "seasick"
+    ]
+   },
+   "lineage": [
+    "blindfold",
+    "trifold_map"
+   ],
+   "tinkered": true,
+   "components": [
+    "blindfold",
+    "trifold_map"
+   ],
+   "existing": false,
+   "text": [
+    "Immune to Smoke Blind, Long Night, Dissonance, Seasick"
+   ],
+   "sources": {
+    "craft": "tinker_ward_of_sight"
+   }
+  },
+  {
+   "id": "mirrored_polish",
+   "name": "Mirrored Polish",
+   "tier": 4,
+   "band": "fungal",
+   "category": "tinkered",
+   "effects": {
+    "immune": [
+     "corroded",
+     "crystallized",
+     "encased"
+    ]
+   },
+   "lineage": [
+    "armor_polish",
+    "pocket_mirror"
+   ],
+   "tinkered": true,
+   "components": [
+    "armor_polish",
+    "pocket_mirror"
+   ],
+   "existing": false,
+   "text": [
+    "Immune to Corroded, Crystallized, Encased"
+   ],
+   "sources": {
+    "craft": "tinker_mirrored_polish"
+   }
+  },
+  {
+   "id": "medicine_bundle",
+   "name": "Medicine Bundle",
+   "tier": 4,
+   "band": "fungal",
+   "category": "tinkered",
+   "effects": {
+    "flags": [
+     "immune_poison"
+    ],
+    "immune": [
+     "venom",
+     "honeyed",
+     "entangled",
+     "spore_sleep"
+    ]
+   },
+   "lineage": [
+    "bezoar",
+    "quickening_clock"
+   ],
+   "tinkered": true,
+   "components": [
+    "bezoar",
+    "quickening_clock"
+   ],
+   "existing": false,
+   "text": [
+    "Immune to poison",
+    "Immune to Venom, Honeyed, Entangled, Spore Sleep"
+   ],
+   "sources": {
+    "craft": "tinker_medicine_bundle"
+   }
+  },
+  {
+   "id": "wardstone_ankh",
+   "name": "Wardstone Ankh",
+   "tier": 4,
+   "band": "fungal",
+   "category": "tinkered",
+   "effects": {
+    "immune": [
+     "smoke_blind",
+     "long_night",
+     "dissonance",
+     "seasick",
+     "corroded",
+     "crystallized",
+     "encased",
+     "venom",
+     "honeyed",
+     "entangled",
+     "spore_sleep",
+     "forgotten",
+     "unremembered"
+    ],
+    "flags": [
+     "immune_poison"
+    ]
+   },
+   "lineage": [
+    "blindfold",
+    "trifold_map",
+    "armor_polish",
+    "pocket_mirror",
+    "bezoar",
+    "quickening_clock",
+    "nazar_charm"
+   ],
+   "tinkered": true,
+   "components": [
+    "ward_of_sight",
+    "mirrored_polish",
+    "medicine_bundle",
+    "nazar_charm"
+   ],
+   "existing": false,
+   "text": [
+    "Immune to poison",
+    "Immune to Smoke Blind, Long Night, Dissonance, Seasick, Corroded, Crystallized, Encased, Venom, Honeyed, Entangled, Spore Sleep, Forgotten, Unremembered"
+   ],
+   "sources": {
+    "craft": "tinker_wardstone_ankh"
+   }
+  },
+  {
+   "id": "warded_bulwark",
+   "name": "Warded Bulwark",
+   "tier": 5,
+   "band": "ash",
+   "category": "tinkered",
+   "effects": {
+    "immune": [
+     "smoke_blind",
+     "long_night",
+     "dissonance",
+     "seasick",
+     "corroded",
+     "crystallized",
+     "encased",
+     "venom",
+     "honeyed",
+     "entangled",
+     "spore_sleep",
+     "forgotten",
+     "unremembered"
+    ],
+    "flags": [
+     "immune_poison",
+     "immune_burn"
+    ],
+    "add": {
+     "defense": 10.0
+    },
+    "pct": {
+     "damage_taken": -0.06,
+     "move_speed": -0.05,
+     "fire_taken": -0.5
+    }
+   },
+   "lineage": [
+    "blindfold",
+    "trifold_map",
+    "armor_polish",
+    "pocket_mirror",
+    "bezoar",
+    "quickening_clock",
+    "nazar_charm",
+    "obsidian_tower",
+    "emberward_shield"
+   ],
+   "tinkered": true,
+   "components": [
+    "wardstone_ankh",
+    "obsidian_ward"
+   ],
+   "existing": false,
+   "text": [
+    "+10 defense",
+    "-6% damage taken",
+    "-5% movement speed",
+    "-50% fire damage taken",
+    "Immune to poison",
+    "Immune to burning",
+    "Immune to Smoke Blind, Long Night, Dissonance, Seasick, Corroded, Crystallized, Encased, Venom, Honeyed, Entangled, Spore Sleep, Forgotten, Unremembered"
+   ],
+   "sources": {
+    "craft": "tinker_warded_bulwark"
+   }
+  },
+  {
+   "id": "magma_divers_rose",
+   "name": "Magma Diver's Rose",
+   "tier": 5,
+   "band": "ash",
+   "category": "tinkered",
+   "effects": {
+    "pct": {
+     "lava_taken": -1.1,
+     "fire_taken": -0.2
+    }
+   },
+   "lineage": [
+    "molten_rose",
+    "ember_ward"
+   ],
+   "tinkered": true,
+   "components": [
+    "molten_rose",
+    "ember_ward"
+   ],
+   "existing": false,
+   "text": [
+    "-110% lava damage taken",
+    "-20% fire damage taken"
+   ],
+   "sources": {
+    "craft": "tinker_magma_divers_rose"
+   }
+  },
+  {
+   "id": "prospectors_toolbelt",
+   "name": "Prospector's Toolbelt",
+   "tier": 5,
+   "band": "ash",
+   "category": "tinkered",
+   "effects": {
+    "add": {
+     "reach": 4.0
+    },
+    "pct": {
+     "mining_speed": 0.45
+    }
+   },
+   "lineage": [
+    "miners_charm",
+    "diggers_thimble",
+    "topaz_ring",
+    "reaching_harness"
+   ],
+   "tinkered": true,
+   "components": [
+    "miners_kit",
+    "topaz_ring",
+    "reaching_harness"
+   ],
+   "existing": false,
+   "text": [
+    "+4 mining reach",
+    "+45% mining speed"
+   ],
+   "sources": {
+    "craft": "tinker_prospectors_toolbelt"
+   }
+  },
+  {
+   "id": "worldshaper_kit",
+   "name": "Worldshaper's Kit",
+   "tier": 6,
+   "band": "mouth",
+   "category": "tinkered",
+   "effects": {
+    "pct": {
+     "mining_speed": 1.2
+    },
+    "add": {
+     "reach": 7.0
+    }
+   },
+   "lineage": [
+    "worldpiercer_charm",
+    "miners_charm",
+    "diggers_thimble",
+    "topaz_ring",
+    "reaching_harness"
+   ],
+   "tinkered": true,
+   "components": [
+    "worldpiercer_charm",
+    "prospectors_toolbelt"
+   ],
+   "existing": false,
+   "text": [
+    "+7 mining reach",
+    "+120% mining speed"
+   ],
+   "sources": {
+    "craft": "tinker_worldshaper_kit"
+   }
+  },
+  {
+   "id": "venom_nettle_ring",
+   "name": "Venom Nettle Ring",
+   "tier": 4,
+   "band": "fungal",
+   "category": "tinkered",
+   "effects": {
+    "on_hit": [
+     {
+      "do": "poison",
+      "chance": 0.15,
+      "dps": 2,
+      "time": 3.0
+     },
+     {
+      "do": "poison",
+      "chance": 0.25,
+      "dps": 4,
+      "time": 4.0
+     }
+    ]
+   },
+   "lineage": [
+    "stinging_nettle_band",
+    "venom_vial"
+   ],
+   "tinkered": true,
+   "components": [
+    "stinging_nettle_band",
+    "venom_vial"
+   ],
+   "existing": false,
+   "text": [
+    "15% chance on hit to poison for 2/s over 3s",
+    "25% chance on hit to poison for 4/s over 4s"
+   ],
+   "sources": {
+    "craft": "tinker_venom_nettle_ring"
+   }
+  },
+  {
+   "id": "hive_lantern",
+   "name": "Hive Lantern",
+   "tier": 4,
+   "band": "fungal",
+   "category": "tinkered",
+   "effects": {
+    "on_kill": [
+     {
+      "do": "summon",
+      "kind": "wisp",
+      "count": 1,
+      "damage": 15,
+      "chance": 0.5
+     }
+    ],
+    "on_hurt": [
+     {
+      "do": "summon",
+      "kind": "bee",
+      "count": 3,
+      "damage": 12,
+      "cooldown": 1.0
+     }
+    ]
+   },
+   "lineage": [
+    "wisp_lantern",
+    "royal_hive_pack"
+   ],
+   "tinkered": true,
+   "components": [
+    "wisp_lantern",
+    "royal_hive_pack"
+   ],
+   "existing": false,
+   "text": [
+    "50% chance on kill to release 1 wisp (15 damage)",
+    "When hurt: release 3 bees (12 damage) (1s cooldown)"
+   ],
+   "sources": {
+    "craft": "tinker_hive_lantern"
+   }
+  },
+  {
+   "id": "inferno_brand",
+   "name": "Inferno Brand",
+   "tier": 5,
+   "band": "ash",
+   "category": "tinkered",
+   "effects": {
+    "add": {
+     "fire_damage": 0.1
+    },
+    "on_hit": [
+     {
+      "do": "burn",
+      "chance": 0.3,
+      "dps": 8,
+      "time": 4.0
+     },
+     {
+      "do": "burn",
+      "chance": 0.33,
+      "dps": 6,
+      "time": 3.0,
+      "class": [
+       "melee"
+      ]
+     }
+    ]
+   },
+   "lineage": [
+    "keepers_cinder_brand",
+    "magma_stone"
+   ],
+   "tinkered": true,
+   "components": [
+    "keepers_cinder_brand",
+    "magma_stone"
+   ],
+   "existing": false,
+   "text": [
+    "+10% fire damage",
+    "30% chance on hit to burn for 8/s over 4s",
+    "33% chance on melee hit to burn for 6/s over 3s"
+   ],
+   "sources": {
+    "craft": "tinker_inferno_brand"
+   }
+  },
+  {
+   "id": "thunderstrike_knuckle",
+   "name": "Thunderstrike Knuckle",
+   "tier": 5,
+   "band": "ash",
+   "category": "tinkered",
+   "effects": {
+    "on_hit": [
+     {
+      "do": "shock",
+      "chance": 0.15,
+      "pct": 0.6,
+      "jumps": 3,
+      "radius": 6
+     }
+    ],
+    "on_hurt": [
+     {
+      "do": "shock",
+      "damage": 30,
+      "jumps": 2,
+      "radius": 5,
+      "cooldown": 1.0
+     }
+    ]
+   },
+   "lineage": [
+    "thunder_knuckle",
+    "shock_collar"
+   ],
+   "tinkered": true,
+   "components": [
+    "thunder_knuckle",
+    "shock_collar"
+   ],
+   "existing": false,
+   "text": [
+    "15% chance on hit to chain lightning for 60% damage to 3 foes",
+    "When hurt: shock nearby foes for 30 (1s cooldown)"
+   ],
+   "sources": {
+    "craft": "tinker_thunderstrike_knuckle"
+   }
+  },
+  {
+   "id": "cataclysm_skull",
+   "name": "Cataclysm Skull",
+   "tier": 5,
+   "band": "ash",
+   "category": "tinkered",
+   "effects": {
+    "on_kill": [
+     {
+      "do": "explode",
+      "pct": 0.8,
+      "radius": 3
+     },
+     {
+      "do": "explode",
+      "pct": 0.5,
+      "radius": 2.5
+     }
+    ]
+   },
+   "lineage": [
+    "detonator_skull",
+    "puffball_bomb"
+   ],
+   "tinkered": true,
+   "components": [
+    "detonator_skull",
+    "puffball_bomb"
+   ],
+   "existing": false,
+   "text": [
+    "On kill: explode for 80% of the killing blow within 3 tiles",
+    "On kill: explode for 50% of the killing blow within 2.5 tiles"
+   ],
+   "sources": {
+    "craft": "tinker_cataclysm_skull"
+   }
+  },
+  {
+   "id": "plaguefire_censer",
+   "name": "Plaguefire Censer",
+   "tier": 6,
+   "band": "mouth",
+   "category": "tinkered",
+   "effects": {
+    "on_hit": [
+     {
+      "do": "poison",
+      "chance": 0.3,
+      "dps": 10,
+      "time": 5.0
+     },
+     {
+      "do": "burn",
+      "chance": 0.4,
+      "dps": 14,
+      "time": 4.0
+     }
+    ],
+    "on_kill": [
+     {
+      "do": "poison",
+      "dps": 8,
+      "time": 4.0,
+      "radius": 3
+     },
+     {
+      "do": "burn",
+      "dps": 10,
+      "time": 3.0,
+      "radius": 3
+     }
+    ]
+   },
+   "lineage": [
+    "plague_censer",
+    "hellfire_signet"
+   ],
+   "tinkered": true,
+   "components": [
+    "plague_censer",
+    "hellfire_signet"
+   ],
+   "existing": false,
+   "text": [
+    "30% chance on hit to poison for 10/s over 5s",
+    "40% chance on hit to burn for 14/s over 4s",
+    "On kill: poison for 8/s over 4s within 3 tiles",
+    "On kill: burn for 10/s over 3s within 3 tiles"
+   ],
+   "sources": {
+    "craft": "tinker_plaguefire_censer"
+   }
+  },
+  {
+   "id": "celestial_reliquary",
+   "name": "Celestial Reliquary",
+   "tier": 6,
+   "band": "mouth",
+   "category": "tinkered",
+   "effects": {
+    "on_hit": [
+     {
+      "do": "star_fall",
+      "crit_only": true,
+      "count": 2,
+      "damage": 50,
+      "cooldown": 0.5
+     }
+    ],
+    "on_kill": [
+     {
+      "do": "summon",
+      "kind": "spirit",
+      "count": 3,
+      "damage": 40,
+      "chance": 0.5
+     }
+    ]
+   },
+   "lineage": [
+    "starfury_pendant",
+    "soul_lantern"
+   ],
+   "tinkered": true,
+   "components": [
+    "starfury_pendant",
+    "soul_lantern"
+   ],
+   "existing": false,
+   "text": [
+    "On a critical hit: call down 2 stars (50 damage) (0.5s cooldown)",
+    "50% chance on kill to release 3 spirits (40 damage)"
+   ],
+   "sources": {
+    "craft": "tinker_celestial_reliquary"
+   }
+  },
+  {
+   "id": "surveyors_kit",
+   "name": "Surveyor's Kit",
+   "tier": 1,
+   "band": "topsoil",
+   "category": "tinkered",
+   "effects": {
+    "info": [
+     "depth",
+     "compass",
+     "clock"
+    ]
+   },
+   "lineage": [
+    "depth_meter",
+    "pocket_compass",
+    "brass_watch"
+   ],
+   "tinkered": true,
+   "components": [
+    "depth_meter",
+    "pocket_compass",
+    "brass_watch"
+   ],
+   "existing": false,
+   "text": [
+    "Shows your depth and band",
+    "Shows how far east or west you are",
+    "Shows the time"
+   ],
+   "sources": {
+    "craft": "tinker_surveyors_kit"
+   }
+  },
+  {
+   "id": "field_journal",
+   "name": "Field Journal",
+   "tier": 3,
+   "band": "crystal",
+   "category": "tinkered",
+   "effects": {
+    "info": [
+     "radar",
+     "speed",
+     "lifeform"
+    ]
+   },
+   "lineage": [
+    "chroniclers_locket",
+    "stopwatch",
+    "lifeform_lens"
+   ],
+   "tinkered": true,
+   "components": [
+    "chroniclers_locket",
+    "stopwatch",
+    "lifeform_lens"
+   ],
+   "existing": false,
+   "text": [
+    "Counts hostile creatures nearby",
+    "Shows your speed",
+    "Names the most dangerous creature nearby"
+   ],
+   "sources": {
+    "craft": "tinker_field_journal"
+   }
+  },
+  {
+   "id": "cartographers_codex",
+   "name": "Cartographer's Codex",
+   "tier": 3,
+   "band": "crystal",
+   "category": "tinkered",
+   "effects": {
+    "info": [
+     "depth",
+     "compass",
+     "clock",
+     "radar",
+     "speed",
+     "lifeform",
+     "dps",
+     "ore_finder"
+    ],
+    "flags": [
+     "ore_sense"
+    ],
+    "add": {
+     "ore_sense_radius": 8.0
+    }
+   },
+   "lineage": [
+    "depth_meter",
+    "pocket_compass",
+    "brass_watch",
+    "chroniclers_locket",
+    "stopwatch",
+    "lifeform_lens",
+    "battle_tally",
+    "prospectors_rod"
+   ],
+   "tinkered": true,
+   "components": [
+    "surveyors_kit",
+    "field_journal",
+    "battle_tally",
+    "prospectors_rod"
+   ],
+   "existing": false,
+   "text": [
+    "Ore sense reaches 8 tiles",
+    "Ore glints through walls",
+    "Shows your depth and band",
+    "Shows how far east or west you are",
+    "Shows the time",
+    "Counts hostile creatures nearby",
+    "Shows your speed",
+    "Names the most dangerous creature nearby",
+    "Shows your damage per second",
+    "Names the nearest ore"
+   ],
+   "sources": {
+    "craft": "tinker_cartographers_codex"
+   }
+  },
+  {
+   "id": "wellseekers_astrolabe",
+   "name": "Wellseeker's Astrolabe",
+   "tier": 4,
+   "band": "fungal",
+   "category": "tinkered",
+   "effects": {
+    "info": [
+     "well_finder",
+     "depth"
+    ],
+    "pct": {
+     "light_radius": 0.1
+    }
+   },
+   "lineage": [
+    "void_compass_charm",
+    "band_of_the_ninth_well"
+   ],
+   "tinkered": true,
+   "components": [
+    "void_compass_charm",
+    "band_of_the_ninth_well"
+   ],
+   "existing": false,
+   "text": [
+    "+10% light radius",
+    "Points to the nearest Well",
+    "Shows your depth and band"
+   ],
+   "sources": {
+    "craft": "tinker_wellseekers_astrolabe"
+   }
+  },
+  {
+   "id": "phase_blink_veil",
+   "name": "Phase-Blink Veil",
+   "tier": 5,
+   "band": "ash",
+   "category": "tinkered",
+   "effects": {
+    "add": {
+     "dodge_chance": 0.06
+    },
+    "on_hurt": [
+     {
+      "do": "iframes",
+      "time": 0.5
+     },
+     {
+      "do": "teleport",
+      "tiles": 6,
+      "cooldown": 8.0
+     }
+    ]
+   },
+   "lineage": [
+    "phase_veil",
+    "blink_stone"
+   ],
+   "tinkered": true,
+   "components": [
+    "phase_veil",
+    "blink_stone"
+   ],
+   "existing": false,
+   "text": [
+    "6% chance to dodge a hit",
+    "When hurt: stay invulnerable 0.5s longer",
+    "When hurt: blink 6 tiles away from the attacker (8s cooldown)"
+   ],
+   "sources": {
+    "craft": "tinker_phase_blink_veil"
+   }
+  },
+  {
+   "id": "eternal_flame",
+   "name": "Eternal Flame",
+   "tier": 6,
+   "band": "mouth",
+   "category": "tinkered",
+   "effects": {
+    "add": {
+     "max_life": 40.0
+    },
+    "abilities": {
+     "second_wind": {
+      "cooldown": 300.0,
+      "heal": 0.3
+     },
+     "respawn_at_death": {},
+     "quick_respawn": {
+      "time": 1.5
+     }
+    }
+   },
+   "lineage": [
+    "heart_of_vael",
+    "phoenix_plume"
+   ],
+   "tinkered": true,
+   "components": [
+    "heart_of_vael",
+    "phoenix_plume"
+   ],
+   "existing": false,
+   "text": [
+    "+40 max life",
+    "Once every 300s, a killing blow leaves you at 1 life and heals 30%",
+    "Respawn where you died",
+    "Respawn after 1.5s"
+   ],
+   "sources": {
+    "craft": "tinker_eternal_flame"
+   }
+  }
+ ]
+}

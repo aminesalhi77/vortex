@@ -1,0 +1,1687 @@
+{
+  "families": {
+    "underground_cabin": {
+      "where": "underground",
+      "frequency": 0.8,
+      "layer": "stonebeds",
+      "min_w": 6,
+      "max_w": 12,
+      "min_h": 6,
+      "max_h": 10,
+      "fit_window": 4,
+      "palettes": [
+        "cabin_coal"
+      ],
+      "enemies": [
+        {
+          "id": "slimeling",
+          "chance": 0.6,
+          "min": 1,
+          "max": 2
+        }
+      ],
+      "loot": "underground_cabin"
+    },
+    "buried_vault": {
+      "where": "underground",
+      "frequency": 0.5,
+      "layer": "stonebeds",
+      "min_w": 8,
+      "max_w": 16,
+      "min_h": 6,
+      "max_h": 10,
+      "fit_window": 4,
+      "palettes": [
+        "vault_coal"
+      ],
+      "enemies": [
+        {
+          "id": "pale_echo",
+          "chance": 0.4,
+          "min": 1,
+          "max": 2
+        }
+      ],
+      "loot": "buried_vault",
+      "lock": "dungeon_key"
+    },
+    "old_mine_shaft": {
+      "where": "underground",
+      "frequency": 1.2,
+      "layer": "stonebeds",
+      "min_w": 10,
+      "max_w": 20,
+      "min_h": 6,
+      "max_h": 12,
+      "fit_window": 4,
+      "palettes": [
+        "mineshaft_coal"
+      ],
+      "enemies": [
+        {
+          "id": "slimeling",
+          "chance": 0.5,
+          "min": 1,
+          "max": 3
+        }
+      ],
+      "loot": "old_mine_shaft"
+    },
+    "ruined_shrine": {
+      "where": "every_layer",
+      "frequency": 0.6,
+      "layer": "surface",
+      "min_w": 12,
+      "max_w": 20,
+      "min_h": 8,
+      "max_h": 12,
+      "fit_window": 4,
+      "palettes": [
+        "shrine_coal"
+      ],
+      "enemies": [
+        {
+          "id": "pale_echo",
+          "chance": 0.3,
+          "min": 1,
+          "max": 1
+        }
+      ],
+      "loot": "ruined_shrine"
+    },
+    "resonance_chapel": {
+      "where": "crystal_caverns",
+      "frequency": 0.4,
+      "layer": "surface",
+      "min_w": 10,
+      "max_w": 16,
+      "min_h": 8,
+      "max_h": 10,
+      "fit_window": 4,
+      "palettes": [
+        "chapel_coal"
+      ],
+      "enemies": [
+        {
+          "id": "void_wisp",
+          "chance": 0.5,
+          "min": 1,
+          "max": 2
+        }
+      ],
+      "loot": "resonance_chapel"
+    },
+    "mushroom_hermitage": {
+      "where": "fungal_deeps",
+      "frequency": 0.5,
+      "layer": "surface",
+      "min_w": 10,
+      "max_w": 16,
+      "min_h": 6,
+      "max_h": 10,
+      "fit_window": 4,
+      "palettes": [
+        "hermitage_coal"
+      ],
+      "enemies": [
+        {
+          "id": "fungal_sprout",
+          "chance": 0.4,
+          "min": 1,
+          "max": 2
+        }
+      ],
+      "loot": "mushroom_hermitage"
+    },
+    "ash_forge": {
+      "where": "ash_halls",
+      "frequency": 0.5,
+      "layer": "surface",
+      "min_w": 12,
+      "max_w": 18,
+      "min_h": 8,
+      "max_h": 10,
+      "fit_window": 4,
+      "palettes": [
+        "forge_coal"
+      ],
+      "enemies": [
+        {
+          "id": "ash_guardian",
+          "chance": 0.6,
+          "min": 1,
+          "max": 2
+        }
+      ],
+      "loot": "ash_forge"
+    },
+    "last_camp": {
+      "where": "the_mouth",
+      "frequency": 0.3,
+      "layer": "surface",
+      "min_w": 10,
+      "max_w": 14,
+      "min_h": 5,
+      "max_h": 7,
+      "fit_window": 4,
+      "palettes": [
+        "last_camp_coal"
+      ],
+      "enemies": [
+        {
+          "id": "void_stalker",
+          "chance": 0.7,
+          "min": 1,
+          "max": 2
+        }
+      ],
+      "loot": "last_camp"
+    },
+    "durn_outskirts": {
+      "where": "stonebeds",
+      "frequency": 1.0,
+      "count": {
+        "small": 2,
+        "medium": 3,
+        "large": 4
+      },
+      "layer": "surface",
+      "min_w": 14,
+      "max_w": 24,
+      "min_h": 8,
+      "max_h": 12,
+      "fit_window": 4,
+      "palettes": [
+        "durn_stone_brick"
+      ],
+      "enemies": [
+        {
+          "id": "durn_guard",
+          "chance": 0.8,
+          "min": 1,
+          "max": 2
+        }
+      ],
+      "loot": "durn_outskirts"
+    },
+    "city_ruin": {
+      "where": "surface",
+      "frequency": 0.15,
+      "count": {
+        "small": 7,
+        "medium": 7,
+        "large": 7
+      },
+      "styles": [
+        "city_aldren",
+        "city_brisk",
+        "city_corvel",
+        "city_esmer",
+        "city_fenn",
+        "city_galt",
+        "city_hesk"
+      ],
+      "layer": "surface",
+      "min_w": 10,
+      "max_w": 14,
+      "min_h": 6,
+      "max_h": 10,
+      "fit_window": 4,
+      "palettes": [
+        "city_aldren",
+        "city_brisk",
+        "city_corvel",
+        "city_esmer",
+        "city_fenn",
+        "city_galt",
+        "city_hesk"
+      ],
+      "enemies": [
+        {
+          "id": "pale_echo",
+          "chance": 0.5,
+          "min": 1,
+          "max": 2
+        }
+      ],
+      "loot": "city_ruin"
+    },
+    "ruined_watchtower": {
+      "where": "surface",
+      "frequency": 0.6,
+      "layer": "surface",
+      "min_w": 6,
+      "max_w": 6,
+      "min_h": 9,
+      "max_h": 9,
+      "fit_window": 4,
+      "palettes": [
+        "tower_coast",
+        "tower_crags",
+        "tower_dunes",
+        "tower_frost",
+        "tower_mire",
+        "tower_verdant",
+        "tower_wildwood"
+      ],
+      "enemies": [
+        {
+          "id": "bramble_archer",
+          "chance": 0.4,
+          "min": 1,
+          "max": 1
+        }
+      ],
+      "loot": "ruined_watchtower"
+    },
+    "standing_stones": {
+      "where": "surface",
+      "frequency": 0.35,
+      "layer": "surface",
+      "min_w": 20,
+      "max_w": 28,
+      "min_h": 1,
+      "max_h": 1,
+      "fit_window": 4,
+      "palettes": [
+        "stones_granite",
+        "stones_limestone"
+      ],
+      "enemies": []
+    },
+    "bandit_camp": {
+      "where": "surface",
+      "frequency": 0.45,
+      "layer": "surface",
+      "min_w": 10,
+      "max_w": 10,
+      "min_h": 5,
+      "max_h": 5,
+      "fit_window": 4,
+      "palettes": [
+        "bandit"
+      ],
+      "enemies": [
+        {
+          "id": "roadside_bandit",
+          "chance": 1.0,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "id": "bandit_chief",
+          "chance": 0.2,
+          "min": 1,
+          "max": 1
+        }
+      ],
+      "loot": "bandit_camp",
+      "spawn_guard": 400
+    },
+    "sky_shrine": {
+      "where": "sky",
+      "frequency": 0.35,
+      "layer": "surface",
+      "min_w": 7,
+      "max_w": 7,
+      "min_h": 5,
+      "max_h": 5,
+      "fit_window": 4,
+      "palettes": [
+        "sky"
+      ],
+      "enemies": [],
+      "loot": "sky_shrine",
+      "sky_min": 55,
+      "sky_max": 110,
+      "spawn_guard": 300
+    },
+    "floating_ruins": {
+      "where": "sky",
+      "frequency": 0.12,
+      "layer": "surface",
+      "min_w": 16,
+      "max_w": 16,
+      "min_h": 10,
+      "max_h": 10,
+      "fit_window": 4,
+      "palettes": [
+        "city_ister_ruin"
+      ],
+      "enemies": [
+        {
+          "id": "afterimage",
+          "chance": 0.7,
+          "min": 1,
+          "max": 2
+        }
+      ],
+      "loot": "floating_ruins",
+      "sky_min": 70,
+      "sky_max": 130,
+      "spawn_guard": 500,
+      "edge_margin": 500
+    },
+    "ister_ascendant": {
+      "where": "sky",
+      "frequency": 0.0,
+      "count": {
+        "small": 1,
+        "medium": 1,
+        "large": 1
+      },
+      "layer": "surface",
+      "min_w": 60,
+      "max_w": 72,
+      "min_h": 24,
+      "max_h": 30,
+      "fit_window": 4,
+      "palettes": [
+        "city_ister"
+      ],
+      "enemies": [
+        {
+          "id": "afterimage",
+          "chance": 1.0,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "id": "pale_echo",
+          "chance": 0.5,
+          "min": 1,
+          "max": 1
+        }
+      ],
+      "loot": "ister_common",
+      "lock": "golden_key",
+      "sky_min": 80,
+      "sky_max": 110,
+      "trigger_boss": "buried_king",
+      "spawn_guard": 1200,
+      "edge_margin": 1200
+    },
+    "fallen_meteorite": {
+      "where": "surface",
+      "frequency": 0.0,
+      "layer": "surface",
+      "min_w": 6,
+      "max_w": 24,
+      "min_h": 4,
+      "max_h": 12,
+      "fit_window": 4,
+      "loot": "fallen_meteorite",
+      "trigger_boss": "buried_king",
+      "radius": [
+        3,
+        5
+      ],
+      "spawn_guard": 400,
+      "edge_margin": 300
+    }
+  },
+  "blueprints": {
+    "cabin": [
+      "#..#.#",
+      "#....#",
+      "#.....",
+      "#C...#",
+      "#==..#",
+      "D....#",
+      "D....#",
+      "D..%.#",
+      "######"
+    ],
+    "vault": [
+      "#######",
+      "#.....#",
+      "#..C..#",
+      "#.....#",
+      "D..D..#",
+      "#.....#",
+      "#######"
+    ],
+    "mineshaft": [
+      "  ########  ",
+      "  #......#  ",
+      "  #..C..#  ",
+      "  #......#  ",
+      "D##########D",
+      "  #......#  ",
+      "  #......#  ",
+      "  ########  "
+    ],
+    "shrine": [
+      "  #########  ",
+      "  #......#  ",
+      "  #...C..#  ",
+      "  #......#  ",
+      "  #......#  ",
+      "D##########D",
+      "  #......#  ",
+      "  #......#  ",
+      "  #########  "
+    ],
+    "chapel": [
+      "  ########  ",
+      "  #......#  ",
+      "  #...C..#  ",
+      "  #......#  ",
+      "  #......#  ",
+      "D##########D",
+      "  #......#  ",
+      "  ########  "
+    ],
+    "hermitage": [
+      "  ########  ",
+      "  #......#  ",
+      "  #..C...#  ",
+      "  #......#  ",
+      "  #......#  ",
+      "D##########D",
+      "  #......#  ",
+      "  ########  "
+    ],
+    "forge": [
+      "  #########  ",
+      "  #......#  ",
+      "  #...C..#  ",
+      "  #......#  ",
+      "  #..f....#  ",
+      "D##########D",
+      "  #......#  ",
+      "  #......#  ",
+      "  #########  "
+    ],
+    "last_camp": [
+      "  ########  ",
+      "  #......#  ",
+      "  #..C...#  ",
+      "  #......#  ",
+      "D##########D",
+      "  ########  "
+    ],
+    "durn_outskirts": [
+      "  ##############  ",
+      "  #..........#  ",
+      "  #..........#  ",
+      "  #....C....#  ",
+      "  #..........#  ",
+      "D##############D",
+      "  #..........#  ",
+      "  #..........#  ",
+      "  #..........#  ",
+      "  ##############  "
+    ],
+    "city_tower": [
+      "  #########  ",
+      "  #......#  ",
+      "  #...C..#  ",
+      "  #......#  ",
+      "  #......#  ",
+      "D##########D",
+      "  #......#  ",
+      "  #......#  ",
+      "  #########  "
+    ],
+    "city_house": [
+      "  ########  ",
+      "  #......#  ",
+      "  #..C...#  ",
+      "  #......#  ",
+      "  #......#  ",
+      "D##########D",
+      "  #......#  ",
+      "  ########  "
+    ],
+    "city_hall": [
+      "  ##############  ",
+      "  #..........#  ",
+      "  #..........#  ",
+      "  #....C....#  ",
+      "  #..........#  ",
+      "D##############D",
+      "  #..........#  ",
+      "  #..........#  ",
+      "  #..........#  ",
+      "  ##############  "
+    ],
+    "city_vault": [
+      "  #########  ",
+      "  #......#  ",
+      "  #...L..#  ",
+      "  #......#  ",
+      "  #......#  ",
+      "D##########D",
+      "  #......#  ",
+      "  #......#  ",
+      "  #########  "
+    ],
+    "watchtower": [
+      "#..#.#",
+      "#....#",
+      "#.....",
+      "#C...#",
+      "#==..#",
+      "D....#",
+      "D....#",
+      "D..%.#",
+      "######"
+    ],
+    "bandit_camp": [
+      "  ------  ",
+      "  ^....^  ",
+      "  ^....^  ",
+      "f.^.C..^.%",
+      "uuu====uuu"
+    ],
+    "sky_shrine": [
+      "%%%%%%%",
+      "^..*..^",
+      "^.....^",
+      "^c.C.c^",
+      "%=====%"
+    ],
+    "floating_ruin": [
+      "   %%%%%%%%%%   ",
+      "  %..........%  ",
+      " %............% ",
+      "%..............%",
+      "%......C.......%",
+      "%....=====.....%",
+      "D..............D",
+      "D..............D",
+      "D.C.%........C.D",
+      "================"
+    ]
+  },
+  "palettes": {
+    "cabin_coal": {
+      "cabin_coal": {
+        "#": "coal_ore",
+        "%": "planks",
+        "=": "planks",
+        "-": "planks",
+        "|": "wood",
+        "t": "torch",
+        "*": "glowing_quartz",
+        "u": "gravel",
+        "x": "bone_block",
+        "o": "coal_ore",
+        "~": "dirt",
+        "aged": [
+          "mossy_brick",
+          "cracked_brick"
+        ]
+      }
+    },
+    "vault_coal": {
+      "vault_coal": {
+        "#": "stone_brick",
+        "%": "planks",
+        "=": "planks",
+        "-": "planks",
+        "|": "wood",
+        "t": "torch",
+        "*": "glowing_quartz",
+        "u": "gravel",
+        "x": "bone_block",
+        "o": "coal_ore",
+        "~": "dirt",
+        "aged": [
+          "mossy_brick",
+          "cracked_brick"
+        ]
+      }
+    },
+    "mineshaft_coal": {
+      "mineshaft_coal": {
+        "#": "planks",
+        "%": "wood",
+        "=": "planks",
+        "-": "planks",
+        "|": "wood",
+        "t": "torch",
+        "*": "glowing_quartz",
+        "u": "gravel",
+        "x": "bone_block",
+        "o": "coal_ore",
+        "~": "dirt"
+      }
+    },
+    "shrine_coal": {
+      "shrine_coal": {
+        "#": "stone_brick",
+        "%": "planks",
+        "=": "planks",
+        "-": "planks",
+        "|": "wood",
+        "t": "torch",
+        "*": "glowing_quartz",
+        "u": "gravel",
+        "x": "bone_block",
+        "o": "coal_ore",
+        "~": "dirt",
+        "aged": [
+          "mossy_brick",
+          "cracked_brick"
+        ]
+      }
+    },
+    "chapel_coal": {
+      "chapel_coal": {
+        "#": "marble",
+        "%": "planks",
+        "=": "planks",
+        "-": "planks",
+        "|": "wood",
+        "t": "torch",
+        "*": "glowing_quartz",
+        "u": "gravel",
+        "x": "bone_block",
+        "o": "coal_ore",
+        "~": "dirt",
+        "aged": [
+          "cracked_brick",
+          "limestone"
+        ]
+      }
+    },
+    "hermitage_coal": {
+      "hermitage_coal": {
+        "#": "planks",
+        "%": "wood",
+        "=": "planks",
+        "-": "planks",
+        "|": "wood",
+        "t": "torch",
+        "*": "glowing_quartz",
+        "u": "gravel",
+        "x": "bone_block",
+        "o": "coal_ore",
+        "~": "dirt"
+      }
+    },
+    "forge_coal": {
+      "forge_coal": {
+        "#": "stone_brick",
+        "%": "wood",
+        "=": "planks",
+        "-": "planks",
+        "|": "wood",
+        "t": "torch",
+        "*": "glowing_quartz",
+        "u": "gravel",
+        "x": "bone_block",
+        "o": "coal_ore",
+        "~": "dirt",
+        "aged": [
+          "cracked_brick"
+        ]
+      }
+    },
+    "last_camp_coal": {
+      "last_camp_coal": {
+        "#": "planks",
+        "%": "wood",
+        "=": "planks",
+        "-": "planks",
+        "|": "wood",
+        "t": "torch",
+        "*": "glowing_quartz",
+        "u": "gravel",
+        "x": "bone_block",
+        "o": "coal_ore",
+        "~": "dirt"
+      }
+    },
+    "durn_stone_brick": {
+      "durn_stone_brick": {
+        "#": "stone_brick",
+        "%": "planks",
+        "=": "planks",
+        "-": "planks",
+        "|": "wood",
+        "t": "torch",
+        "*": "glowing_quartz",
+        "u": "gravel",
+        "x": "bone_block",
+        "o": "coal_ore",
+        "~": "dirt",
+        "aged": [
+          "mossy_brick",
+          "cracked_brick"
+        ]
+      }
+    },
+    "city_aldren": {
+      "city_aldren": {
+        "#": "stone_brick",
+        "%": "planks",
+        "=": "planks",
+        "-": "planks",
+        "|": "wood",
+        "t": "torch",
+        "*": "glowing_quartz",
+        "u": "gravel",
+        "x": "bone_block",
+        "o": "coal_ore",
+        "~": "dirt",
+        "aged": [
+          "mossy_brick",
+          "cracked_brick"
+        ]
+      }
+    },
+    "city_brisk": {
+      "city_brisk": {
+        "#": "granite",
+        "%": "slate",
+        "=": "slate",
+        "-": "planks",
+        "|": "wood",
+        "t": "torch",
+        "*": "glowing_quartz",
+        "u": "gravel",
+        "x": "bone_block",
+        "o": "coal_ore",
+        "~": "dirt",
+        "aged": [
+          "cracked_brick",
+          "slate"
+        ]
+      }
+    },
+    "city_corvel": {
+      "city_corvel": {
+        "#": "limestone",
+        "%": "planks",
+        "=": "planks",
+        "-": "planks",
+        "|": "wood",
+        "t": "torch",
+        "*": "glowing_quartz",
+        "u": "gravel",
+        "x": "bone_block",
+        "o": "coal_ore",
+        "~": "dirt",
+        "aged": [
+          "mossy_brick"
+        ]
+      }
+    },
+    "city_esmer": {
+      "city_esmer": {
+        "#": "planks",
+        "%": "wood",
+        "=": "planks",
+        "-": "planks",
+        "|": "wood",
+        "t": "torch",
+        "*": "glowing_quartz",
+        "u": "gravel",
+        "x": "bone_block",
+        "o": "coal_ore",
+        "~": "dirt"
+      }
+    },
+    "city_fenn": {
+      "city_fenn": {
+        "#": "sandstone",
+        "%": "planks",
+        "=": "planks",
+        "-": "planks",
+        "|": "wood",
+        "t": "torch",
+        "*": "glowing_quartz",
+        "u": "gravel",
+        "x": "bone_block",
+        "o": "coal_ore",
+        "~": "dirt",
+        "aged": [
+          "hardened_sand"
+        ]
+      }
+    },
+    "city_galt": {
+      "city_galt": {
+        "#": "ice_stone",
+        "%": "planks",
+        "=": "planks",
+        "-": "planks",
+        "|": "wood",
+        "t": "torch",
+        "*": "glowing_quartz",
+        "u": "gravel",
+        "x": "bone_block",
+        "o": "coal_ore",
+        "~": "dirt",
+        "aged": [
+          "ice",
+          "cracked_brick"
+        ]
+      }
+    },
+    "city_hesk": {
+      "city_hesk": {
+        "#": "stone_brick",
+        "%": "planks",
+        "=": "planks",
+        "-": "planks",
+        "|": "wood",
+        "t": "torch",
+        "*": "glowing_quartz",
+        "u": "gravel",
+        "x": "bone_block",
+        "o": "coal_ore",
+        "~": "dirt",
+        "aged": [
+          "mossy_brick",
+          "cracked_brick"
+        ]
+      }
+    },
+    "city_ister": {
+      "city_ister": {
+        "#": [
+          "skystone_brick",
+          "marble"
+        ],
+        "%": "voidstone",
+        "=": [
+          "marble",
+          "skystone"
+        ],
+        "-": "planks",
+        "|": "wood",
+        "t": "torch",
+        "*": [
+          "sunglass",
+          "torch"
+        ],
+        "u": "marble",
+        "x": "bone_block",
+        "o": "coal_ore",
+        "~": [
+          "skystone",
+          "stone"
+        ],
+        "aged": [
+          "cracked_brick",
+          "limestone"
+        ]
+      }
+    },
+    "tower_coast": {
+      "tower_coast": {
+        "#": "limestone",
+        "%": "planks",
+        "=": "planks",
+        "-": "planks",
+        "|": "wood",
+        "t": "torch",
+        "*": "glowing_quartz",
+        "u": "gravel",
+        "x": "bone_block",
+        "o": "coal_ore",
+        "~": "dirt",
+        "aged": [
+          "moss_stone"
+        ]
+      }
+    },
+    "tower_crags": {
+      "tower_crags": {
+        "#": "granite",
+        "%": "slate",
+        "=": "slate",
+        "-": "planks",
+        "|": "wood",
+        "t": "torch",
+        "*": "glowing_quartz",
+        "u": "gravel",
+        "x": "bone_block",
+        "o": "coal_ore",
+        "~": "dirt",
+        "aged": [
+          "cracked_brick",
+          "slate"
+        ]
+      }
+    },
+    "tower_dunes": {
+      "tower_dunes": {
+        "#": "sandstone",
+        "%": "planks",
+        "=": "planks",
+        "-": "planks",
+        "|": "wood",
+        "t": "torch",
+        "*": "glowing_quartz",
+        "u": "gravel",
+        "x": "bone_block",
+        "o": "coal_ore",
+        "~": "dirt",
+        "aged": [
+          "hardened_sand"
+        ]
+      }
+    },
+    "tower_frost": {
+      "tower_frost": {
+        "#": "ice_stone",
+        "%": "planks",
+        "=": "planks",
+        "-": "planks",
+        "|": "wood",
+        "t": "torch",
+        "*": "glowing_quartz",
+        "u": "gravel",
+        "x": "bone_block",
+        "o": "coal_ore",
+        "~": "dirt",
+        "aged": [
+          "ice",
+          "cracked_brick"
+        ]
+      }
+    },
+    "tower_mire": {
+      "tower_mire": {
+        "#": "planks",
+        "%": "wood",
+        "=": "planks",
+        "-": "planks",
+        "|": "wood",
+        "t": "torch",
+        "*": "glowing_quartz",
+        "u": "gravel",
+        "x": "bone_block",
+        "o": "coal_ore",
+        "~": "dirt",
+        "aged": [
+          "mud"
+        ]
+      }
+    },
+    "tower_verdant": {
+      "tower_verdant": {
+        "#": "stone_brick",
+        "%": "planks",
+        "=": "planks",
+        "-": "planks",
+        "|": "wood",
+        "t": "torch",
+        "*": "glowing_quartz",
+        "u": "gravel",
+        "x": "bone_block",
+        "o": "coal_ore",
+        "~": "dirt",
+        "aged": [
+          "mossy_brick",
+          "cracked_brick"
+        ]
+      }
+    },
+    "tower_wildwood": {
+      "tower_wildwood": {
+        "#": "planks",
+        "%": "wood",
+        "=": "planks",
+        "-": "planks",
+        "|": "wood",
+        "t": "torch",
+        "*": "glowing_quartz",
+        "u": "gravel",
+        "x": "bone_block",
+        "o": "coal_ore",
+        "~": "dirt",
+        "aged": [
+          "moss_stone"
+        ]
+      }
+    },
+    "stones_granite": {
+      "stones_granite": {
+        "#": "granite",
+        "%": "slate",
+        "=": "planks",
+        "-": "planks",
+        "|": "wood",
+        "t": "torch",
+        "*": "glowing_quartz",
+        "u": "gravel",
+        "x": "bone_block",
+        "o": "coal_ore",
+        "~": "dirt"
+      }
+    },
+    "stones_limestone": {
+      "stones_limestone": {
+        "#": "limestone",
+        "%": "marble",
+        "=": "planks",
+        "-": "planks",
+        "|": "wood",
+        "t": "torch",
+        "*": "glowing_quartz",
+        "u": "gravel",
+        "x": "bone_block",
+        "o": "coal_ore",
+        "~": "dirt"
+      }
+    },
+    "sky": {
+      "sky": {
+        "#": [
+          "skystone_brick",
+          "marble"
+        ],
+        "%": [
+          "skystone_brick",
+          "marble"
+        ],
+        "=": [
+          "skystone",
+          "marble"
+        ],
+        "-": "planks",
+        "|": "wood",
+        "t": "torch",
+        "*": [
+          "sunglass",
+          "torch"
+        ],
+        "u": "gravel",
+        "x": "bone_block",
+        "o": "coal_ore",
+        "~": "dirt",
+        "aged": [
+          "limestone"
+        ]
+      }
+    },
+    "city_ister_ruin": {
+      "city_ister_ruin": {
+        "#": [
+          "skystone_brick",
+          "marble"
+        ],
+        "%": "voidstone",
+        "=": "marble",
+        "-": "planks",
+        "|": "wood",
+        "t": "torch",
+        "*": [
+          "sunglass",
+          "voidstone"
+        ],
+        "u": "marble",
+        "x": "bone_block",
+        "o": "coal_ore",
+        "~": [
+          "skystone",
+          "stone"
+        ],
+        "aged": [
+          "cracked_brick",
+          "limestone"
+        ]
+      }
+    }
+  },
+  "loot": {
+    "underground_cabin": [
+      {
+        "id": "wooden_arrow",
+        "chance": 0.6,
+        "min": 10,
+        "max": 20
+      },
+      {
+        "id": "torch",
+        "chance": 0.5,
+        "min": 2,
+        "max": 5
+      },
+      {
+        "id": "copper_coin",
+        "chance": 0.7,
+        "min": 10,
+        "max": 30
+      },
+      {
+        "id": "lesser_healing_potion",
+        "chance": 0.3,
+        "min": 1,
+        "max": 1
+      }
+    ],
+    "buried_vault": [
+      {
+        "id": "iron_arrow",
+        "chance": 0.5,
+        "min": 10,
+        "max": 20
+      },
+      {
+        "id": "silver_coin",
+        "chance": 0.6,
+        "min": 5,
+        "max": 15
+      },
+      {
+        "id": "dungeon_key",
+        "chance": 0.3,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "id": "lesser_healing_potion",
+        "chance": 0.4,
+        "min": 1,
+        "max": 1
+      }
+    ],
+    "old_mine_shaft": [
+      {
+        "id": "copper_coin",
+        "chance": 0.8,
+        "min": 15,
+        "max": 40
+      },
+      {
+        "id": "wooden_arrow",
+        "chance": 0.5,
+        "min": 5,
+        "max": 15
+      },
+      {
+        "id": "torch",
+        "chance": 0.4,
+        "min": 2,
+        "max": 6
+      }
+    ],
+    "ruined_shrine": [
+      {
+        "id": "silver_coin",
+        "chance": 0.5,
+        "min": 5,
+        "max": 15
+      },
+      {
+        "id": "lesser_healing_potion",
+        "chance": 0.4,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "id": "glowing_quartz",
+        "chance": 0.3,
+        "min": 3,
+        "max": 8
+      }
+    ],
+    "resonance_chapel": [
+      {
+        "id": "mana_star",
+        "chance": 0.4,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "id": "silver_coin",
+        "chance": 0.6,
+        "min": 5,
+        "max": 15
+      },
+      {
+        "id": "ancient_scroll",
+        "chance": 0.2,
+        "min": 1,
+        "max": 1
+      }
+    ],
+    "mushroom_hermitage": [
+      {
+        "id": "cooked_meat",
+        "chance": 0.5,
+        "min": 1,
+        "max": 3
+      },
+      {
+        "id": "copper_coin",
+        "chance": 0.7,
+        "min": 10,
+        "max": 30
+      },
+      {
+        "id": "lesser_healing_potion",
+        "chance": 0.4,
+        "min": 1,
+        "max": 1
+      }
+    ],
+    "ash_forge": [
+      {
+        "id": "iron_arrow",
+        "chance": 0.5,
+        "min": 10,
+        "max": 20
+      },
+      {
+        "id": "bomb",
+        "chance": 0.4,
+        "min": 1,
+        "max": 3
+      },
+      {
+        "id": "copper_coin",
+        "chance": 0.7,
+        "min": 15,
+        "max": 40
+      }
+    ],
+    "last_camp": [
+      {
+        "id": "silver_coin",
+        "chance": 0.6,
+        "min": 5,
+        "max": 15
+      },
+      {
+        "id": "bomb",
+        "chance": 0.3,
+        "min": 1,
+        "max": 3
+      },
+      {
+        "id": "torch",
+        "chance": 0.5,
+        "min": 2,
+        "max": 5
+      }
+    ],
+    "durn_outskirts": [
+      {
+        "id": "copper_coin",
+        "chance": 0.8,
+        "min": 20,
+        "max": 50
+      },
+      {
+        "id": "iron_arrow",
+        "chance": 0.5,
+        "min": 10,
+        "max": 20
+      },
+      {
+        "id": "lesser_healing_potion",
+        "chance": 0.4,
+        "min": 1,
+        "max": 2
+      }
+    ],
+    "city_ruin": [
+      {
+        "id": "copper_coin",
+        "chance": 0.7,
+        "min": 15,
+        "max": 40
+      },
+      {
+        "id": "silver_coin",
+        "chance": 0.5,
+        "min": 5,
+        "max": 15
+      },
+      {
+        "id": "wooden_arrow",
+        "chance": 0.6,
+        "min": 10,
+        "max": 30
+      },
+      {
+        "id": "lesser_healing_potion",
+        "chance": 0.4,
+        "min": 1,
+        "max": 1
+      }
+    ],
+    "ruined_watchtower": [
+      {
+        "id": "wooden_arrow",
+        "chance": 0.8,
+        "min": 15,
+        "max": 40
+      },
+      {
+        "id": "torch",
+        "chance": 0.7,
+        "min": 3,
+        "max": 6
+      },
+      {
+        "id": "copper_coin",
+        "chance": 0.8,
+        "min": 15,
+        "max": 50
+      },
+      {
+        "id": "lesser_healing_potion",
+        "chance": 0.5,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "id": "iron_arrow",
+        "chance": 0.3,
+        "min": 10,
+        "max": 20
+      },
+      {
+        "id": "swiftness_potion",
+        "chance": 0.2,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "id": "silver_coin",
+        "chance": 0.2,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "id": "copper_bow",
+        "chance": 0.12,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "id": "expedition_map",
+        "chance": 0.1,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "id": "surveyors_compass",
+        "chance": 0.06,
+        "min": 1,
+        "max": 1
+      }
+    ],
+    "bandit_camp": [
+      {
+        "id": "copper_coin",
+        "chance": 1.0,
+        "min": 40,
+        "max": 120
+      },
+      {
+        "id": "cooked_meat",
+        "chance": 0.6,
+        "min": 1,
+        "max": 3
+      },
+      {
+        "id": "leather",
+        "chance": 0.6,
+        "min": 2,
+        "max": 5
+      },
+      {
+        "id": "silver_coin",
+        "chance": 0.5,
+        "min": 1,
+        "max": 5
+      },
+      {
+        "id": "bomb",
+        "chance": 0.3,
+        "min": 1,
+        "max": 3
+      },
+      {
+        "id": "dungeon_key",
+        "chance": 0.25,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "id": "loot_bag",
+        "chance": 0.2,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "id": "iron_dagger",
+        "chance": 0.12,
+        "min": 1,
+        "max": 1
+      }
+    ],
+    "sky_shrine": [
+      {
+        "id": "fallen_star",
+        "chance": 1.0,
+        "min": 1,
+        "max": 3
+      },
+      {
+        "id": "feather",
+        "chance": 0.8,
+        "min": 2,
+        "max": 6
+      },
+      {
+        "id": "feather_fall_potion",
+        "chance": 0.6,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "id": "silver_coin",
+        "chance": 0.6,
+        "min": 2,
+        "max": 6
+      },
+      {
+        "id": "mana_star",
+        "chance": 0.2,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "id": "feather_charm",
+        "chance": 0.12,
+        "min": 1,
+        "max": 1
+      }
+    ],
+    "floating_ruins": [
+      {
+        "id": "fallen_star",
+        "chance": 0.8,
+        "min": 2,
+        "max": 5
+      },
+      {
+        "id": "gold_coin",
+        "chance": 0.6,
+        "min": 1,
+        "max": 4
+      },
+      {
+        "id": "well_crown",
+        "chance": 0.4,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "id": "mana_star",
+        "chance": 0.35,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "id": "heart_crystal",
+        "chance": 0.2,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "id": "aether_bar",
+        "chance": 0.2,
+        "min": 1,
+        "max": 3
+      },
+      {
+        "id": "golden_key",
+        "chance": 0.1,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "id": "void_compass_charm",
+        "chance": 0.08,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "id": "tome_of_the_wells",
+        "chance": 0.05,
+        "min": 1,
+        "max": 1
+      }
+    ],
+    "ister_common": [
+      {
+        "id": "fallen_star",
+        "chance": 1.0,
+        "min": 1,
+        "max": 3
+      },
+      {
+        "id": "gold_coin",
+        "chance": 0.6,
+        "min": 1,
+        "max": 3
+      },
+      {
+        "id": "glowing_quartz",
+        "chance": 0.5,
+        "min": 3,
+        "max": 8
+      },
+      {
+        "id": "well_crown",
+        "chance": 0.3,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "id": "greater_mana_potion",
+        "chance": 0.4,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "id": "marble",
+        "chance": 0.4,
+        "min": 6,
+        "max": 12
+      }
+    ],
+    "ister_library": [
+      {
+        "id": "golden_key",
+        "chance": 1.0,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "id": "ancient_scroll",
+        "chance": 1.0,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "id": "tome_of_the_wells",
+        "chance": 0.4,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "id": "chroniclers_journal",
+        "chance": 0.3,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "id": "mana_star",
+        "chance": 0.3,
+        "min": 1,
+        "max": 1
+      }
+    ],
+    "ister_vault": [
+      {
+        "id": "sigil_of_ister",
+        "chance": 1.0,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "id": "well_crown",
+        "chance": 1.0,
+        "min": 4,
+        "max": 8
+      },
+      {
+        "id": "voidpearl",
+        "chance": 0.6,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "id": "band_of_the_ninth_well",
+        "chance": 0.5,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "id": "void_compass_charm",
+        "chance": 0.3,
+        "min": 1,
+        "max": 1
+      }
+    ],
+    "fallen_meteorite": [
+      {
+        "id": "meteorite_ore",
+        "chance": 1.0,
+        "min": 8,
+        "max": 16
+      },
+      {
+        "id": "fallen_star",
+        "chance": 0.8,
+        "min": 1,
+        "max": 3
+      },
+      {
+        "id": "meteorite_bar",
+        "chance": 0.4,
+        "min": 2,
+        "max": 4
+      },
+      {
+        "id": "meteorite_pickaxe",
+        "chance": 0.08,
+        "min": 1,
+        "max": 1
+      }
+    ]
+  }
+}

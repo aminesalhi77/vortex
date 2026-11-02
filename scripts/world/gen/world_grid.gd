@@ -18,6 +18,9 @@ extends RefCounted
 const META_CAVE_MASK := 0x07
 const META_ROOM := 0x08
 const META_CARVED := 0x10
+# Structures pack: a cell written by a structure pass (wall, floor or interior
+# air). Lets later systems tell a built ruin from natural rock.
+const META_STRUCTURE := 0x20
 
 var seed_value: int = 0
 var size_name: String = ""
@@ -56,6 +59,13 @@ var plan_hashes: Dictionary = {}	# pass name -> sha256 hex
 var rooms: Array = []
 var props: Array = []
 var chests: Array[Vector3i] = []
+# Structures pack. chest_tags: Vector3i chest cell -> {"pool": loot pool id in
+# data/structure_loot.json, "lock": item id needed to open, or ""}. A chest
+# without a tag keeps TreasureChest's own pool. structures: one record per
+# placed structure (id, style, rect, enemies...) for probes, StructureGuards
+# and the debug map. Neither is saved: both are regenerated from the seed.
+var chest_tags: Dictionary = {}
+var structures: Array = []
 var spawn: Vector3i = Vector3i.ZERO
 var safe_zone: Rect2i = Rect2i()
 
@@ -71,6 +81,10 @@ var bad_cells: int = 0			# sampled validation result (pass finalize)
 var ore_stats: Dictionary = {}
 # Every placed ore/gem cell as [x, z, tile] triples, for the ore layout hash.
 var ore_layout: PackedInt32Array = PackedInt32Array()
+# World railways (rails pack): every rail cell the railways pass stamped, as
+# [x, z] pairs, so RailLayer can index them without scanning the world. A
+# report like ore_layout: NOT part of the world hash (the rails are, in tiles).
+var rail_cells: PackedInt32Array = PackedInt32Array()
 
 
 func setup(seed_val: int, size: String) -> void:

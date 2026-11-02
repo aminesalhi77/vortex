@@ -65,6 +65,8 @@ var _world = null
 var _width: float = 1152.0
 var _height: float = 648.0
 var _visibility: float = 1.0
+var _process_t: float = 0.0
+var _process_interval: float = 0.05	# 20 Hz is plenty for sky/background updates
 var _last_biome_change_t: float = -BIOME_CHANGE_COOLDOWN_SEC
 
 func set_visibility(v: float) -> void:
@@ -108,6 +110,10 @@ func _load_backgrounds() -> void:
 			print("[SkyLayer] Loaded background '%s'" % name)
 		else:
 			print("[SkyLayer] MISSING background '%s'" % name)
+			# Fallback: create a dark grey ColorRect texture so we don't spam
+			var fb := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+			fb.fill(Color(0.15, 0.15, 0.18))
+			_textures[name] = ImageTexture.create_from_image(fb)
 
 func _build_background_layer() -> void:
 	_bg_root = CanvasLayer.new()
@@ -156,6 +162,12 @@ func _process(delta: float) -> void:
 	if _player == null or _world == null:
 		return
 
+	# Throttle expensive biome lookups to 20 Hz; keep crossfade smooth every frame.
+	_process_t += delta
+	var do_expensive: bool = _process_t >= _process_interval
+	if do_expensive:
+		_process_t = 0.0
+
 	var tile: Vector2 = _player.get_tile_pos()
 	var px: int = int(floor(tile.x))
 	var pz: int = int(_player.get_tile_pos().y)
@@ -163,14 +175,15 @@ func _process(delta: float) -> void:
 	var surface_z: int = int(_world.get_surface_z(px, 0))
 	var depth_blocks: int = surface_z - pz
 
-	var biome: String
-	if depth_blocks < SURFACE_BUFFER_BLOCKS:
-		biome = _world.biome_id_at(px, surface_z)
-	else:
-		biome = _world.biome_id_at(px, pz)
+	var biome: String = ""
+	if do_expensive:
+		if depth_blocks < SURFACE_BUFFER_BLOCKS:
+			biome = _world.biome_id_at(px, surface_z)
+		else:
+			biome = _world.biome_id_at(px, pz)
 
 	var now_sec: float = Time.get_ticks_msec() / 1000.0
-	if biome != _current_biome:
+	if do_expensive and biome != _current_biome:
 		if now_sec - _last_biome_change_t >= BIOME_CHANGE_COOLDOWN_SEC:
 			_last_biome_change_t = now_sec
 			_current_biome = biome

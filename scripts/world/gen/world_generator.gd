@@ -37,7 +37,7 @@ const PASS_WEIGHTS := {
 	"ravines": 4,
 	"big_rooms": 6,
 	"boss_rooms": 4,
-	"wells": 2,
+	"wells": 0,
 	"entrances": 4,
 	"surface_tunnels": 6,
 	"pocket_rocks": 6,
@@ -156,6 +156,32 @@ const PASS_SCRIPTS: Array[Script] = [
 	# Phase 6 — exposed ore. After every carve (exposure depends on the final
 	# cave shape), before finalize (so its ids are validated).
 	preload("res://scripts/world/gen/passes/p26_exposed_ore.gd"),
+	# Phase 7 — structures (structures pack). The planner first (reads only the
+	# frame and the cave plan), then one stamper per family. After every carve
+	# and ore pass, so nothing tunnels through a finished ruin; before finalize,
+	# so the new tile ids are validated.
+	preload("res://scripts/world/gen/passes/p27_structures_plan.gd"),
+	preload("res://scripts/world/gen/passes/p28_structures_cabin.gd"),
+	preload("res://scripts/world/gen/passes/p29_structures_vault.gd"),
+	preload("res://scripts/world/gen/passes/p30_structures_mineshaft.gd"),
+	preload("res://scripts/world/gen/passes/p31_structures_shrine.gd"),
+	preload("res://scripts/world/gen/passes/p32_structures_chapel.gd"),
+	preload("res://scripts/world/gen/passes/p33_structures_hermitage.gd"),
+	preload("res://scripts/world/gen/passes/p34_structures_forge.gd"),
+	preload("res://scripts/world/gen/passes/p35_structures_last_camp.gd"),
+	preload("res://scripts/world/gen/passes/p36_structures_durn.gd"),
+	preload("res://scripts/world/gen/passes/p37_structures_city.gd"),
+	preload("res://scripts/world/gen/passes/p38_structures_watchtower.gd"),
+	preload("res://scripts/world/gen/passes/p38a_structures_stones.gd"),
+	preload("res://scripts/world/gen/passes/p38b_structures_bandit_camp.gd"),
+	preload("res://scripts/world/gen/passes/p39_structures_sky_shrine.gd"),
+	preload("res://scripts/world/gen/passes/p39a_structures_floating_ruins.gd"),
+	preload("res://scripts/world/gen/passes/p39b_structures_ister.gd"),
+	# Phase 7 — world railways (rails pack). After pocket rocks so no blob refills
+	# a rail tunnel; before finalize so top_solid and the validation see them,
+	# and before walls so a rail tunnel through rock gets its backdrop.
+	preload("res://scripts/world/gen/passes/p26_rail_plan.gd"),
+	preload("res://scripts/world/gen/passes/p27_railways.gd"),
 	preload("res://scripts/world/gen/passes/p19_wells.gd"),
 	# Phase 9 — sky islands and space shards (task 14c). Before finalize so its
 	# validation sees them.
@@ -170,6 +196,9 @@ const PASS_SCRIPTS: Array[Script] = [
 	preload("res://scripts/world/gen/passes/p40_finalize.gd"),
 	# Phase 11 — walls (task 44c). Runs last; not a dependency of p40_finalize.
 	preload("res://scripts/world/gen/passes/p41_walls.gd"),
+	# Structures pack: backdrop walls for ruins. Must follow p41_walls, which
+	# rebuilds grid.walls from scratch.
+	preload("res://scripts/world/gen/passes/p42_structures_backdrop.gd"),
 ]
 
 static func create_passes() -> Array[GenPass]:

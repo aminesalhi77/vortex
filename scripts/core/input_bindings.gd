@@ -32,6 +32,7 @@ const DEFAULT_BINDINGS := {
 	"renown": KEY_N,
 	"dodge": KEY_CTRL,           # task 15e (doc §7.3)
 	"speech": KEY_V,             # task 15h: the radial speech menu
+	"minecart": KEY_B,           # rails pack: board / leave a minecart
 	"mount": KEY_R,              # mounts pack
 }
 

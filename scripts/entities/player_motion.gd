@@ -21,6 +21,10 @@ extends RefCounted
 # left/right within 0.25 s. 96 px in 0.32 s (300 px/s), i-frames 0.26 s,
 # cooldown 0.8 s from the start, crawl-height hitbox while rolling (rolls
 # under 2-tile gaps, then crawls). Not while crawling or airborne.
+#
+# Accessories pack: a worn dash accessory (PlayerFlight.dash()) replaces the
+# roll's distance, cooldown and i-frames, can allow it mid-air, and can bash
+# (PlayerFlight._dash_bash). Same 300 px/s speed; the length follows the distance.
 
 const STAND_H := 44.0
 const CRAWL_H := 28.0
@@ -273,6 +277,13 @@ static func update_dodge(p: Node, delta: float) -> void:
 				p.set_meta("tap_" + side, now)
 	if dir != 0.0 and bool(p.get("can_dash")):
 		start_dodge(p, dir)
+		# Accessories pack: dash accessory overrides roll distance / cooldown / i-frames.
+		var dp: Dictionary = dash_params(p)
+		if dp.size() > 0:
+			p.set_meta("dodge_cd", float(dp.get("cooldown", DODGE_COOLDOWN)))
+			p.set("iframes", float(dp.get("iframes", DODGE_IFRAMES)))
+			if dp.has("distance"):
+				p.set_meta("dodge_dist_override", float(dp.get("distance")))
 
 
 static func end_dodge(p: Node) -> void:
@@ -291,8 +302,16 @@ static func end_dodge(p: Node) -> void:
 # Horizontal speed while rolling: 300 px/s, the last step trimmed so the roll is
 # exactly 96 px on open ground. Counts the distance actually covered.
 static func dodge_velocity(p: Node, delta: float) -> float:
+	# Accessories pack: dash accessory can override roll distance (read below).
+	var _dd_unused: float = float(p.get_meta("dodge_dist_override", DODGE_DIST))
 	var dir: float = float(_meta(p, "dodge_dir", 1.0))
 	var done: float = float(_meta(p, "dodge_done", 0.0))
 	var step: float = minf(DODGE_DIST / DODGE_TIME * delta, maxf(DODGE_DIST - done, 0.0))
 	p.set_meta("dodge_done", done + step)
 	return dir * step / maxf(delta, 1e-6)
+
+
+# The worn dash accessory's parameters ({} = the vanilla roll).
+static func dash_params(p: Node) -> Dictionary:
+	var fl: Node = p.get_node_or_null("PlayerFlight")
+	return fl.call("dash") if fl != null else {}

@@ -41,6 +41,12 @@ var opened: bool = false
 var _sprite: Sprite2D = null
 var _frames: Array[ImageTexture] = []
 var _loot_state: int = 1
+# Structures pack: the chest's tag from the world ({"pool", "lock"}), the lock
+# item it needs (if any) and the "Locked" label shown while the player stands
+# at a locked chest without the key.
+var _tag: Dictionary = {}
+var _lock: String = ""
+var _lock_label: Label = null
 
 
 func setup(cell_in: Vector3i, world_ref: WorldData, player_ref: VortexPlayer) -> void:
@@ -48,6 +54,8 @@ func setup(cell_in: Vector3i, world_ref: WorldData, player_ref: VortexPlayer) ->
 	world = world_ref
 	player = player_ref
 	opened = world != null and world.is_chest_opened(cell)
+	_tag = world.chest_tag(cell) if world != null else {}
+	_lock = String(_tag.get("lock", ""))
 	_loot_state = _seed_from_cell()
 	_frames = _build_frames()
 
@@ -70,7 +78,12 @@ func _process(_delta: float) -> void:
 	# A side view has one horizontal axis, so proximity is X plus the Z level
 	# already checked above.
 	if absf(tp.x - float(cell.x)) > OPEN_RANGE:
+		_show_locked(false)
 		return
+	if _lock != "" and not _unlock():
+		_show_locked(true)
+		return
+	_show_locked(false)
 	_open()
 
 
@@ -91,18 +104,63 @@ func _open() -> void:
 	set_process(false)
 
 
+# A locked structure chest opens when the player carries its key. Keys whose
+# family says "lock_consume" (Dungeon Key, Golden Key) are used up; the Signet
+# of Durn is not (it is also the iron-ore key).
+func _unlock() -> bool:
+	var inv: PlayerInventory = player.inventory if player != null else null
+	if inv == null or inv.count_item(_lock) <= 0:
+		return false
+	if not StructureLoot.KEEP_KEYS.has(_lock):
+		inv.remove_item(_lock, 1)
+	return true
+
+
+func _show_locked(on: bool) -> void:
+	if not on:
+		if _lock_label != null:
+			_lock_label.visible = false
+		return
+	if _lock_label == null:
+		_lock_label = Label.new()
+		var def: ItemDef = ItemRegistry.get_item(_lock)
+		_lock_label.text = "Locked · needs %s" % (def.item_name if def != null else _lock)
+		_lock_label.add_theme_font_size_override("font_size", 9)
+		_lock_label.add_theme_color_override("font_outline_color", OUTLINE)
+		_lock_label.add_theme_constant_override("outline_size", 3)
+		_lock_label.position = Vector2(-44.0, -float(CHEST_H) - 16.0)
+		add_child(_lock_label)
+	_lock_label.visible = true
+
+
 func _spawn_loot() -> void:
-	var count := LOOT_MIN + int(_next_roll() * float(LOOT_MAX - LOOT_MIN + 1))
 	var ids: Array[String] = []
-	for i in count:
-		ids.append(LOOT_POOL[int(_next_roll() * float(LOOT_POOL.size()))])
-	if _next_roll() < TOKEN_CHANCE:
-		ids.append("chamber_token")
+	var counts: Array[int] = []
+	var pool: String = String(_tag.get("pool", ""))
+	if pool != "" and StructureLoot.has_pool(pool):
+		# Structures pack: the chest's own pool, rolled with the cell-seeded
+		# stream, so the same chest always holds the same loot.
+		for e: Variant in StructureLoot.roll(pool, _next_roll):
+			ids.append(String((e as Dictionary)["id"]))
+			counts.append(int((e as Dictionary)["count"]))
+	else:
+		var count := LOOT_MIN + int(_next_roll() * float(LOOT_MAX - LOOT_MIN + 1))
+		for i in count:
+			ids.append(LOOT_POOL[int(_next_roll() * float(LOOT_POOL.size()))])
+			counts.append(1)
+		if _next_roll() < TOKEN_CHANCE:
+			ids.append("chamber_token")
+			counts.append(1)
+	# Rails pack: generated chests (railway stations) carry guaranteed loot.
+	var extra: Array = []
+	if world != null and world.grid != null:
+		extra = world.grid.chest_loot.get(cell, [])
 	# Mounts pack: a small chance of a mount from this depth band. Rolled after
 	# every existing roll, so the rest of a chest's loot is unchanged.
 	var mount_id: String = MountRegistry.chest_mount(_mount_tier(), _next_roll(), _next_roll())
 	if not mount_id.is_empty():
 		ids.append(mount_id)
+		counts.append(1)
 
 	var host: Node = get_parent()
 	if host == null:
@@ -112,9 +170,16 @@ func _spawn_loot() -> void:
 	var drop_cell := Vector3i(cell.x, cell.y, cell.z - 1)
 	for i in ids.size():
 		var node: Node2D = DROPPED_ITEM_SCENE.instantiate()
-		node.call("setup", ids[i], 1, drop_cell, world, player)
+		node.call("setup", ids[i], counts[i], drop_cell, world, player)
 		node.position += Vector2(float(i % 4) * 6.0 - 9.0, float(i / 4) * 5.0)
 		host.add_child(node)
+	for j in extra.size():
+		var row: Array = extra[j]
+		var k: int = ids.size() + j
+		var node2: Node2D = DROPPED_ITEM_SCENE.instantiate()
+		node2.call("setup", str(row[0]), int(row[1]), drop_cell, world, player)
+		node2.position += Vector2(float(k % 4) * 6.0 - 9.0, float(k / 4) * 5.0)
+		host.add_child(node2)
 
 
 # ============================================================

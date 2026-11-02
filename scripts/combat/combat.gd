@@ -20,6 +20,11 @@ var world: WorldData = null        # set by main.gd right after WorldData.new()
 var player_combat: Node2D = null   # set by PlayerCombat
 var effects_root: Node = null      # set by main.gd: the world-space node the player lives in
 var rng := RandomNumberGenerator.new()
+## Accessories pack: called in hit() before Health.take_damage. Each is
+## func(target: Node2D, info: DamageInfo) -> bool; it may change info, and
+## false cancels the hit (dodge, block, reflect, second wind). AccessoryTriggers
+## adds its filter on _ready and removes it on _exit_tree.
+var hit_filters: Array[Callable] = []
 
 var _targets: Array[Node2D] = []
 
@@ -195,6 +200,9 @@ func hit(target: Node2D, info: DamageInfo) -> int:
 		var renown: Node = get_node_or_null("/root/Renown")
 		if renown != null:
 			info.amount = roundi(float(info.amount) * (1.0 + float(renown.call("stat_bonus", "damage"))))
+	for f: Callable in hit_filters:
+		if f.is_valid() and not bool(f.call(target, info)):
+			return 0
 	var dealt: int = h.take_damage(info)
 	if dealt > 0:
 		if target.has_method("apply_knockback"):

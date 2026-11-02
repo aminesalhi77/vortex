@@ -26,6 +26,16 @@ const BASE_MANA_REGEN := 12.0       # 11A mana_regen per second at 100%
 const BASE_LIGHT_RADIUS := 0.0      # no free glow: torches and lamps light the way
 const EMBER_FLASK_LIGHT := 0.35     # held Ember Flask: +35% light radius, underwater too
 
+# Accessories pack: hazard constants (06_stats_integration.md)
+const HAZARDS_ENABLED := true
+const LAVA_DPS := 25.0              # x lava_taken; lava_charm gives seconds of immunity
+const BREATH_SECONDS := 12.0        # x breath
+const BREATH_REFILL := 4.0          # breath seconds regained per second out of water
+const DROWN_DPS := 10.0
+const SAFE_FALL_TILES := 14.0       # a fall this high or lower is free
+const FALL_DAMAGE_PER_TILE := 6.0   # x fall_damage_taken, per tile past the safe height
+const LAVA_CHARM_RECHARGE := 1.0    # lava charm seconds regained per second out of lava
+
 var player: Node2D = null
 var character: Dictionary = {}
 var ctx: Dictionary = {}
@@ -33,6 +43,17 @@ var buffs: Array = []               # [{source, add/pct/final, time_left}]
 var stats_ready: bool = false
 var _hazard_acc: float = 0.0
 var _heal_acc: float = 0.0
+
+# Accessories pack: hazard / breath state
+var breath_left: float = BREATH_SECONDS
+var breath_max: float = BREATH_SECONDS
+var lava_charm_left: float = 0.0
+var lava_charm_max: float = 0.0
+var _lava_acc: float = 0.0
+var _drown_acc: float = 0.0
+var _fall_top: float = 0.0
+var _was_floor: bool = true
+var _pushed_once: bool = false
 
 
 func _init() -> void:
@@ -49,7 +70,13 @@ func _ready() -> void:
 		push_warning("[PlayerStatsRuntime] the player has no `stats` var (task 15f edit missing)")
 	var hooked: bool = _renderer() != null and "player_light_radius" in _renderer()
 	PlayerStats.light_hook = hooked if _renderer() != null else PlayerStats.light_hook
+	_fall_top = player.position.y
 	tick(0.0)
+	# Accessories pack: recompute stats immediately when accessories change so
+	# that defense / max_life / damage reach Health on the same frame.
+	var acc: Node = player.get_node_or_null("PlayerAccessories")
+	if acc != null:
+		acc.changed.connect(func(): tick(0.0))
 
 
 func _physics_process(delta: float) -> void:
@@ -70,6 +97,8 @@ func tick(delta: float) -> void:
 	buffs = live
 	var c2: Dictionary = ctx.duplicate()
 	c2["buffs"] = buffs
+	c2["equipment"] = equipment_modsets(ctx)
+	c2["level_mods"] = [renown_modset()]
 	if _holding("ember_flask"):
 		c2["final"] = {"light_radius": 1.0 + EMBER_FLASK_LIGHT}
 	var st: Variant = player.get("stats")
@@ -113,6 +142,51 @@ func _renderer() -> Object:
 	return m.get("world_renderer") if m != null else null
 
 
+# Accessories pack: find PlayerCombat by node name (the old player.get("combat")
+# lookup never matched anything).
+func _combat() -> Node:
+	return player.get_node_or_null("PlayerCombat") if player != null else null
+
+
+# Armor (PlayerEquipment.total_defense) + worn accessories, for ctx["equipment"].
+func equipment_modsets(c: Dictionary) -> Array:
+	var out: Array = []
+	var eq: Node = player.get_node_or_null("PlayerEquipment")
+	if eq != null and eq.has_method("total_defense"):
+		var d: int = int(eq.call("total_defense"))
+		if d != 0:
+			out.append({"source": "armor", "add": {"defense": float(d)}})
+	var acc: Node = player.get_node_or_null("PlayerAccessories")
+	if acc != null:
+		out.append_array(acc.call("modsets", c))
+	return out
+
+
+# Renown rank perks as a mod set (task 16D perks: max_life, max_mana, defense).
+# move_speed and damage perks stay where 16D applies them (player.move_speed(),
+# Combat.hit) so they are not counted twice.
+func renown_modset() -> Dictionary:
+	var renown: Node = player.get_node_or_null("/root/Renown") if player != null else null
+	if renown == null:
+		return {"source": "renown"}
+	var add: Dictionary = {}
+	for s: String in ["max_life", "max_mana", "defense"]:
+		var b: float = float(renown.call("stat_bonus", s))
+		if b != 0.0:
+			add[s] = b
+	return {"source": "renown", "add": add}
+
+
+# Tiles below the local surface (negative above it).
+func depth_tiles() -> int:
+	var world: Variant = player.get("world")
+	if world == null:
+		return 0
+	var tp: Variant = player.get("tile_pos")
+	var x: int = int(floor((tp as Vector2).x)) if tp is Vector2 else 0
+	return int((world as Object).call("get_surface_z", x, 0)) - int(player.get("current_z"))
+
+
 func _push(v: Dictionary, delta: float) -> void:
 	var m: Node = _main()
 	if m != null:
@@ -138,10 +212,29 @@ func _push(v: Dictionary, delta: float) -> void:
 			co.set("hp_regen", BASE_HP_REGEN * float(v.get("life_regen", 1.0)))
 		if "mana_regen" in co:
 			co.set("mana_regen", BASE_MANA_REGEN * float(v.get("mana_regen", 1.0)))
+	# Accessories pack: PlayerCombat by node name (the old player.get("combat")
+	# lookup never matched anything). Write max_hp / max_mana / regen here too.
+	var pc: Node = _combat()
+	if pc != null:
+		if pc.has_method("set_max_hp"):
+			pc.call("set_max_hp", int(round(float(v.get("max_life", 100.0)))))
+		pc.set("max_hp", int(round(float(v.get("max_life", 100.0)))))
+		if pc.has_method("set_max_mana"):
+			pc.call("set_max_mana", int(round(float(v.get("max_mana", 100.0)))))
+		if pc.has_method("set_hp_regen"):
+			pc.call("set_hp_regen", BASE_HP_REGEN * float(v.get("life_regen", 1.0)))
+		if pc.has_method("set_mana_regen"):
+			pc.call("set_mana_regen", BASE_MANA_REGEN * float(v.get("mana_regen", 1.0)))
 	var health: Variant = player.get("health")
 	if health is Object:
 		if "defense" in (health as Object):
 			(health as Object).set("defense", int(round(float(v.get("defense", 0.0)))))
+		# Accessories pack: max_hp from stats (armor + accessories + renown).
+		if "max_hp" in (health as Object):
+			var new_max: int = int(round(float(v.get("max_life", 100.0))))
+			(health as Object).set("max_hp", new_max)
+			var hp: int = int((health as Object).get("hp"))
+			(health as Object).set("hp", clampi(hp, 0, new_max))
 		var dps: float = float(v.get("hazard_dps", 0.0))
 		if dps > 0.0 and (health as Object).has_method("damage"):
 			_hazard_acc += dps * delta
@@ -161,6 +254,12 @@ func _push(v: Dictionary, delta: float) -> void:
 				var h2: int = int(_heal_acc)
 				_heal_acc -= float(h2)
 				(health as Object).call("heal", h2)
+	# Accessories pack: hazards (lava, breath, fall). StatsRuntime applies
+	# damage through Health; nothing else touches these hazards during play.
+	if HAZARDS_ENABLED:
+		_lava_health(health as Object, delta, ctx)
+		_breath_health(health as Object, delta, ctx)
+		_fall_health(health as Object, delta)
 
 
 # ------------------------------------------------------------ for the combat code
@@ -190,3 +289,59 @@ func add_buff(source: String, mods: Dictionary, seconds: float) -> void:
 	b["source"] = source
 	b["time_left"] = seconds
 	buffs.append(b)
+
+
+# Accessories pack: hazard damage through Health.
+func _lava_health(h: Object, delta: float, c: Dictionary) -> void:
+	if h == null or not HAZARDS_ENABLED:
+		return
+	if c.get("in_lava") != true:
+		_lava_acc = 0.0
+		return
+	if lava_charm_left > 0.0:
+		lava_charm_left = maxf(lava_charm_left - delta, 0.0)
+		_lava_acc = 0.0
+		return
+	_lava_acc += LAVA_DPS * delta
+	if _lava_acc >= 1.0:
+		var n: int = int(_lava_acc)
+		_lava_acc -= float(n)
+		if h.has_method("damage"):
+			h.call("damage", n)
+
+
+func _breath_health(h: Object, delta: float, c: Dictionary) -> void:
+	if h == null or not HAZARDS_ENABLED:
+		return
+	var in_water: bool = c.get("in_water") == true
+	if in_water:
+		breath_left = maxf(breath_left - delta, 0.0)
+		if breath_left <= 0.0:
+			_drown_acc += DROWN_DPS * delta
+			if _drown_acc >= 1.0:
+				var n: int = int(_drown_acc)
+				_drown_acc -= float(n)
+				if h.has_method("damage"):
+					h.call("damage", n)
+	else:
+		breath_left = minf(breath_left + BREATH_REFILL * delta, breath_max)
+		_drown_acc = 0.0
+
+
+func _fall_health(h: Object, delta: float) -> void:
+	if h == null or not HAZARDS_ENABLED:
+		return
+	var on_floor: bool = bool(player.call("is_on_floor")) if player.has_method("is_on_floor") else bool(player.get("_on_floor"))
+	if on_floor and not _was_floor:
+		var fell: float = _fall_top - player.position.y
+		if fell > SAFE_FALL_TILES * float(Constants.TILE_W):
+			var dmg: float = (fell - SAFE_FALL_TILES * float(Constants.TILE_W)) * FALL_DAMAGE_PER_TILE / float(Constants.TILE_W)
+			var ft: float = float(player.stats.value("fall_damage_taken", 1.0)) if player.get("stats") != null else 1.0
+			dmg *= ft
+			var flag: bool = bool(player.stats.has_flag("no_fall_damage")) if player.get("stats") != null else false
+			if not flag and dmg > 0.0:
+				var n: int = int(round(dmg))
+				if h.has_method("damage"):
+					h.call("damage", n)
+		_fall_top = player.position.y
+	_was_floor = on_floor

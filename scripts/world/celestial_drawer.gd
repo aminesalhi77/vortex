@@ -1,8 +1,13 @@
 extends Node2D
 
 var moon_tex: Texture2D
+var _redraw_t: float = 0.0
 
 func _process(_delta: float) -> void:
+	_redraw_t += _delta
+	if _redraw_t < 0.05:	# redraw at ~20 Hz instead of every frame
+		return
+	_redraw_t = 0.0
 	queue_redraw()
 
 func _draw() -> void:

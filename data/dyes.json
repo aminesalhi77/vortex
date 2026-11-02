@@ -1,0 +1,86 @@
+{
+ "format": "vortex.dyes",
+ "version": 1,
+ "dyes": [
+  {
+   "id": "crimson_dye",
+   "name": "Crimson Dye",
+   "color": "#c42a3a"
+  },
+  {
+   "id": "ember_dye",
+   "name": "Ember Dye",
+   "color": "#e8601c"
+  },
+  {
+   "id": "amber_dye",
+   "name": "Amber Dye",
+   "color": "#e8a030"
+  },
+  {
+   "id": "sunflower_dye",
+   "name": "Sunflower Dye",
+   "color": "#f0d040"
+  },
+  {
+   "id": "moss_dye",
+   "name": "Moss Dye",
+   "color": "#5aa040"
+  },
+  {
+   "id": "emerald_dye",
+   "name": "Emerald Dye",
+   "color": "#2fbf6a"
+  },
+  {
+   "id": "glowcap_dye",
+   "name": "Glowcap Dye",
+   "color": "#3ad0e8"
+  },
+  {
+   "id": "sapphire_dye",
+   "name": "Sapphire Dye",
+   "color": "#2f5fd0"
+  },
+  {
+   "id": "amethyst_dye",
+   "name": "Amethyst Dye",
+   "color": "#8a5ad0"
+  },
+  {
+   "id": "void_dye",
+   "name": "Void Dye",
+   "color": "#5a22a0"
+  },
+  {
+   "id": "rose_dye",
+   "name": "Rose Dye",
+   "color": "#e86aa0"
+  },
+  {
+   "id": "bone_dye",
+   "name": "Bone Dye",
+   "color": "#e8e0c8"
+  },
+  {
+   "id": "ash_dye",
+   "name": "Ash Dye",
+   "color": "#6a6a72"
+  },
+  {
+   "id": "coal_dye",
+   "name": "Coal Dye",
+   "color": "#22222a"
+  },
+  {
+   "id": "silver_dye",
+   "name": "Silver Dye",
+   "color": "#b4bccb"
+  },
+  {
+   "id": "gold_dye",
+   "name": "Gold Dye",
+   "color": "#d6a42a"
+  }
+ ]
+}

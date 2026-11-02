@@ -47,6 +47,9 @@ var chunk_manager: ChunkManager
 var world_renderer: WorldRenderer
 var tree_layer: TreeLayer
 var decor_layer: DecorLayer
+var structure_layer: StructureLayer		# structures pack: props, guards, meteorite
+# Rails pack: draws every visible rail in HD, lit by the world shader.
+var rail_layer: RailLayer
 var entities_root: Node2D
 var player: VortexPlayer
 var ambience_mixer: AmbienceMixer
@@ -59,6 +62,8 @@ var particles: ParticleBurst
 var ore_sfx: OreSfx
 var audio_manager: AudioManager
 var music_manager: MusicManager
+var ui_router: Node = null
+var ui_root: Control = null
 var sky: SkyLayer
 var inventory_ui: Control
 var crafting_ui: Control
@@ -102,6 +107,12 @@ const TILE_PALETTE := [
 
 
 func _ready() -> void:
+	# Accessories pack: UIRouter owns Escape / inventory / pause and is main's
+	# first child so it sits above everything in the tree.
+	ui_router = UIRouter.new()
+	ui_router.name = "UIRouter"
+	add_child(ui_router)
+
 	RenderingServer.set_default_clear_color(Constants.SKY_COLOR)
 
 	var world_size: String = WorldGenConfig.DEFAULT_SIZE
@@ -119,7 +130,15 @@ func _ready() -> void:
 	# The creation screen usually generated this world already, for its map
 	# preview; take that grid instead of making the same world twice.
 	var pre: WorldGrid = GameSession.take_pregenerated(world_seed, world_size)
-	world = WorldData.new(world_seed, world_size, pre)
+	# Rails pack: a save from before the world railways regenerates without
+	# them, so a base built in that world is never cut through by a tunnel.
+	var legacy: Array[String] = []
+	if not save_folder.is_empty():
+		var saved_meta: Dictionary = SaveManager.read_world(save_folder)
+		if int(saved_meta.get("gen_version", 0)) < WorldGenConfig.RAILWAYS_GEN_VERSION:
+			legacy = WorldData.RAILWAY_PASSES.duplicate()
+			pre = null
+	world = WorldData.new(world_seed, world_size, pre, legacy)
 	Combat.world = world
 	if pre != null:
 		print("[Vortex] using the world generated for the preview")
@@ -171,6 +190,8 @@ func _process(delta: float) -> void:
 	_update_sky()
 	if tree_layer != null:
 		tree_layer.update()
+	if structure_layer != null:
+		structure_layer.update(player)
 	_chest_tick += 1
 	if _chest_tick % CHEST_SCAN_INTERVAL == 0:
 		_spawn_treasure_chests_near_player()
@@ -223,6 +244,13 @@ func _build_renderer() -> void:
 	add_child(world_renderer)
 	world_renderer.setup(world, chunk_manager)
 
+	rail_layer = RailLayer.new()
+	rail_layer.name = "RailLayer"
+	# Above the terrain mesh (-10), behind every entity (0).
+	rail_layer.z_index = -9
+	add_child(rail_layer)
+	rail_layer.setup(world, world_renderer)
+
 
 func _build_entities() -> void:
 	entities_root = Node2D.new()
@@ -240,22 +268,22 @@ func _build_entities() -> void:
 	var spawner: Node = preload("res://scripts/combat/enemy_spawner.gd").new()
 	spawner.name = "EnemySpawner"
 	add_child(spawner)
+	structure_layer = StructureLayer.new()
+	structure_layer.name = "StructureLayer"
+	add_child(structure_layer)
+	structure_layer.setup(world, entities_root, world_renderer)
 	Combat.enemy_killed.connect(_on_enemy_killed)
 
 
 func _build_player() -> void:
-	# find_spawn() reports the stand level, one above the top solid tile. The
-	# player's node origin is at its FEET, so that stand level is the tile the
-	# body occupies — which is exactly what set_tile_pos() expects.
+	# Spawn the player at the world's safe spawn tile, on the surface.
+	# Use world.find_spawn() (returns Vector3i(x, _, z)) and convert with the
+	# same tile_to_screen() the renderer uses, so the player lands exactly on
+	# a tile rather than off-screen.
 	var spawn: Vector3i = world.find_spawn()
 	var spawn_x: int = spawn.x
-	var stand_z: int = spawn.z
-	# The 2D world is the y = 0 slice; if the generator picked another row, walk
-	# to the matching column on this slice and re-resolve its surface.
-	var ground: int = world.get_top_solid_z(spawn_x, 0)
-	print("[Vortex] spawn at x=%d z=%d (ground below: %s)" % [
-		spawn_x, stand_z, Constants.tile_name(world.get_tile(spawn_x, 0, ground)),
-	])
+	var spawn_z: int = spawn.z
+	var screen_pos: Vector2 = Constants.tile_to_screen(spawn_x, spawn_z)
 
 	player = VortexPlayer.new()
 	player.name = "Player"
@@ -267,20 +295,10 @@ func _build_player() -> void:
 		var saved_player: Variant = SaveManager.read_world(save_folder).get("player", {})
 		if saved_player is Dictionary and bool(saved_player.get("starting_items_given", false)):
 			player.starting_items_given = true
-	# current_z is the ground tile: the feet rest on its top edge. get_top_solid_z
-	# only reports the topmost SOLID tile, so a column whose surface is a
-	# non-solid block (leaves, water) — or one with a solid tile directly above
-	# the player — would otherwise bury the body. Walk up to the first level with
-	# two clear tiles so the player always spawns standing in open air.
-	var body_z: int = ground
-	while body_z + 1 < world.depth and not _spawn_column_clear(spawn_x, body_z):
-		body_z += 1
-	player.set_tile_pos(Vector2(float(spawn_x), float(body_z)))
-	print("[Vortex] player body at z=%d (%s above, %s below)" % [
-		body_z,
-		Constants.tile_name(world.get_tile(spawn_x, 0, body_z + 1)),
-		Constants.tile_name(world.get_tile(spawn_x, 0, body_z)),
-	])
+	# Print spawn math for debugging; Y is negated by tile_to_screen() so the
+	# player lands on the surface, not above/below it.
+	print("SPAWN DEBUG: width=", world.width, " TILE_W=", Constants.TILE_W, " spawn_x=", spawn_x, " spawn_z=", spawn_z, " TILE_H=", Constants.TILE_H, " screen_pos=", screen_pos)
+	player.set_tile_pos(Vector2(float(spawn_x) + 0.5, float(spawn_z)))
 	player.crafting_toggle_requested.connect(_on_crafting_toggle_requested)
 	player.drop_requested.connect(_on_drop_requested)
 	player.zoom_changed.connect(_on_zoom_changed)
@@ -293,10 +311,17 @@ func _build_player() -> void:
 	player_combat.name = "PlayerCombat"
 	player_combat.respawn_point = player.position
 	player.add_child(player_combat)
+	# Accessories pack: AccessoryTriggers registers hit filters on Combat and
+	# spawns accessory spirits / enemy afflictions on hits.
+	var acc_triggers: AccessoryTriggers = AccessoryTriggers.new()
+	acc_triggers.name = "AccessoryTriggers"
+	player.add_child(acc_triggers)
 	var renown: Node = _renown()
 	if renown != null:
 		renown.connect("changed", _apply_renown_perks)
 		_apply_renown_perks()
+	if player.minecart != null:
+		player.minecart.light_sink = world_renderer
 
 	# Task 37: connect armor equipment signals to reapply defense/set bonuses
 	var equip: Node = player.get_node_or_null("PlayerEquipment")
@@ -318,19 +343,17 @@ func _build_player() -> void:
 	weapon_fx.setup(player_attack)
 	if ambience_mixer != null:
 		ambience_mixer.setup(player)
-	music_manager = MusicManager.new()
-	music_manager.name = "MusicManager"
-	add_child(music_manager)
+		music_manager = MusicManager
 	# Start menu music (will be overridden by biome music when player spawns)
 	if music_manager != null:
 		music_manager.play_stinger("menu_theme")
 
 	# Phase 1: Spawn the Guide at spawn on a new world
-	print("[GUIDE DEBUG] save_folder empty: ", save_folder.is_empty(), " Town: ", Town != null, " entities_root: ", entities_root != null, " guide present: ", Town != null and Town.is_present("guide"))
+	#print("[GUIDE DEBUG] save_folder empty: ", save_folder.is_empty(), " Town: ", Town != null, " entities_root: ", entities_root != null, " guide present: ", Town != null and Town.is_present("guide"))
 	if Town != null and not Town.is_present("guide"):
 		var gspawn: Vector3i = world.find_spawn()
 		var spawn_pos: Vector2 = Constants.tile_to_screen(gspawn.x, gspawn.z)
-		print("[GUIDE DEBUG] Spawn tile: ", gspawn, " screen pos: ", spawn_pos)
+		#print("[GUIDE DEBUG] Spawn tile: ", gspawn, " screen pos: ", spawn_pos)
 		# Find open air near spawn (within 3 tiles left/right)
 		var found_clear: bool = false
 		for offset in [-3, -2, -1, 0, 1, 2, 3]:
@@ -345,12 +368,12 @@ func _build_player() -> void:
 		var guide := TownNPC.new()
 		guide.npc_id = "guide"
 		guide.def = NpcRegistry.get_def("guide")
-		print("[GUIDE DEBUG] Guide def empty: ", guide.def.is_empty())
-		guide.global_position = spawn_pos
+		#print("[GUIDE DEBUG] Guide def empty: ", guide.def.is_empty())
+		guide.global_position = Vector2(spawn_pos.x, -spawn_pos.y)
 		entities_root.add_child(guide)
 		_town_npcs["guide"] = guide
 		Town.set_present("guide", {"name": "Aldo", "house": null, "pos": Vector2(float(gspawn.x), float(gspawn.z)), "arrived_day": 0})
-		print("[GUIDE DEBUG] Guide spawned at ", spawn_pos, " children count: ", entities_root.get_child_count())
+		#print("[GUIDE DEBUG] Guide spawned at ", spawn_pos, " children count: ", entities_root.get_child_count())
 
 
 func _build_hover_overlay() -> void:
@@ -384,6 +407,14 @@ func _build_hud() -> void:
 	var canvas := CanvasLayer.new()
 	canvas.name = "HUD"
 	add_child(canvas)
+	# ui_root is a Control child of the HUD canvas layer. UI scale is applied by
+	# scaling the canvas layer and resizing ui_root inversely, so the UI keeps
+	# its screen size while the game world scales around it.
+	ui_root = Control.new()
+	ui_root.name = "ui_root"
+	ui_root.anchors_preset = Control.PRESET_FULL_RECT
+	ui_root.set_script(load("res://scripts/ui/ui_root.gd"))
+	canvas.add_child(ui_root)
 
 	# Debug lines sit in the bottom-left corner (Terraria's chat corner): the
 	# top-left belongs to the hotbar now.
@@ -417,6 +448,9 @@ func _build_hud() -> void:
 	# in reach, and its "All" button opens that screen.
 	inventory_ui.set("crafting_source", crafting_ui)
 	inventory_ui.connect("crafting_screen_requested", _on_crafting_toggle_requested)
+	# Configure the UIRouter with the UI nodes it needs to route Escape and the
+	# inventory key. It was added as main's first child in _ready().
+	ui_router.setup(canvas, inventory_ui, crafting_ui)
 
 	var hotbar := Hotbar.new()
 	hotbar.name = "Hotbar"
@@ -535,6 +569,8 @@ func _push_view_band() -> void:
 		tree_layer.set_view_band(world_renderer.view_z_min, world_renderer.view_z_max)
 	if decor_layer != null:
 		decor_layer.set_view_band(world_renderer.view_z_min, world_renderer.view_z_max)
+	if structure_layer != null:
+		structure_layer.set_view_band(world_renderer.view_z_min, world_renderer.view_z_max)
 
 
 func _update_hover() -> void:
@@ -574,7 +610,8 @@ func _update_mining(delta: float) -> void:
 	var dead: bool = player_combat != null and player_combat.dead
 	if player_attack != null:
 		player_attack.held_id = held_id
-		player_attack.ui_blocking = (crafting_ui != null and crafting_ui.visible) \
+		player_attack.ui_blocking = (inventory_ui != null and inventory_ui.visible) \
+				or (crafting_ui != null and crafting_ui.visible) \
 				or not Bosses.player_can_attack() or Bosses.hud.altar_open()
 	# The controller returns true on the frame a tile gives way; the signal it
 	# emits is what actually clears the tile and spawns the debris.
@@ -583,7 +620,9 @@ func _update_mining(delta: float) -> void:
 	if player != null:
 		# PlayerAttack draws the weapon while it attacks, so the hand sprite hides.
 		var attacking: bool = player_attack != null and player_attack.is_attacking()
-		player.set_held("" if attacking else held_id, mining.holding)
+		# Rails pack: the cart you are sitting in is not also in your hand.
+		var riding_it: bool = player.minecart != null and player.minecart.is_riding() and MinecartRider.is_cart(held_id)
+		player.set_held("" if attacking or riding_it else held_id, mining.holding)
 
 
 # The sky only shows while the camera is anywhere near the surface; underground
@@ -612,7 +651,15 @@ func _update_hud() -> void:
 		fps, p.x, player.current_z, chunk_manager.get_stats()
 	]
 
-	if CREATIVE_MODE:
+	if player.minecart != null and player.minecart.is_riding():
+		var mc: MinecartRider = player.minecart
+		var cart_def: ItemDef = ItemRegistry.get_item(mc.cart_id)
+		selector_label.text = "Riding: %s | %d tiles/s | [%s] get out | [Space] jump | hold [Up]/[Down] at a fork" % [
+			cart_def.item_name if cart_def != null else mc.cart_id,
+			int(round(absf(player.velocity.x) / float(Constants.TILE_W))),
+			OS.get_keycode_string(InputBindings.get_binding("minecart")),
+		]
+	elif CREATIVE_MODE:
 		selector_label.text = "CREATIVE | Placing: %s | [R] cycle | [LMB] dig | [RMB] place" % _tile_display_name(selected_tile)
 	else:
 		var held: ItemDef = _hotbar_item()
@@ -858,6 +905,54 @@ func _update_trader_npc() -> void:
 		_town_npcs.erase("trader")
 		Town.remove_npc("trader")
 
+# Debug: spawn all NPCs near the player, ignoring housing/time requirements.
+func debug_spawn_all_npcs() -> void:
+	if player == null or entities_root == null or NpcRegistry == null:
+		return
+	var npc_ids: Array = [
+		"guide", "merchant", "mayor", "cook", "blacksmith", "stonemason",
+		"prospector", "healer", "arcanist", "jeweler", "alchemist",
+		"beastkeeper", "druid", "angler", "tinker", "gunsmith",
+		"tailor", "chronicler", "wellkeeper", "trader",
+	]
+	var base_pos: Vector2 = player.global_position
+	for i in range(npc_ids.size()):
+		var id: String = npc_ids[i]
+		var def: Dictionary = NpcRegistry.get_def(id)
+		if not (def is Dictionary) or def.is_empty():
+			continue
+		# Skip if already spawned
+		if _town_npcs.has(id):
+			continue
+		var spawn_pos: Vector2 = base_pos + Vector2(float(i) * 48.0, 0.0)
+		var npc := TownNPC.new()
+		npc.npc_id = id
+		npc.def = def
+		npc.global_position = spawn_pos
+		entities_root.add_child(npc)
+		_town_npcs[id] = npc
+		# Register as present without housing requirements
+		Town.set_present(id, {"name": str(def.get("name", id)), "house": null, "pos": spawn_pos, "arrived_day": int(Bosses.day) if Bosses != null else 0})
+		print("[DEBUG] Spawned %s the %s at %s" % [str(def.get("name", id)), str(def.get("title", "")), spawn_pos])
+
+# Spawn a single TownNPC by id at a given position (used by TownState.respawn_npc).
+func spawn_npc_by_id(npc_id: String, pos: Vector2) -> void:
+	if entities_root == null or NpcRegistry == null:
+		return
+	if _town_npcs.has(npc_id):
+		return
+	var def: Dictionary = NpcRegistry.get_def(npc_id)
+	if not (def is Dictionary) or def.is_empty():
+		return
+	var npc := TownNPC.new()
+	npc.npc_id = npc_id
+	npc.def = def
+	npc.global_position = pos
+	entities_root.add_child(npc)
+	_town_npcs[npc_id] = npc
+	Town.set_present(npc_id, {"name": str(def.get("name", npc_id)), "house": null, "pos": pos, "arrived_day": int(Bosses.day) if Bosses != null else 0})
+	print("[TOWN] %s the %s respawned at %s" % [str(def.get("name", npc_id)), str(def.get("title", "")), pos])
+
 # Scan for valid house rooms near a tile position.
 func _find_valid_houses(center: Vector2i, radius: int) -> Array:
 	var result: Array = []
@@ -1043,6 +1138,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		# Left click is handled by the hold-to-mine controller in _process, so
 		# it is deliberately absent here. Right click places instantly.
 		if mb.button_index == MOUSE_BUTTON_RIGHT:
+			# Rails pack: right-click a rail in reach to ride it (Terraria's way in).
+			if _try_board_clicked(hover_cell):
+				return
 			# Boss summon items and the Altar of Calling are used, not placed (task 14).
 			var held: ItemDef = _hotbar_item()
 			if held != null and Bosses.try_use_item(held.id):
@@ -1092,6 +1190,19 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 
 
+# Rails pack: right-click on a rail in reach boards it (Terraria's way in).
+func _try_board_clicked(cell: Vector3i) -> bool:
+	if player == null or player.minecart == null or cell.x < -1000:
+		return false
+	if player.minecart.is_riding():
+		return false
+	if not Constants.is_rail(world.get_tile(cell.x, 0, cell.z)):
+		return false
+	if not hover_in_reach:
+		return false
+	return player.minecart.board_at(Vector2i(cell.x, cell.z))
+
+
 # Gives the next `count` special weapons (cycling through all 208).
 func give_next_weapons(count: int) -> void:
 	var ids: Array[String] = ItemRegistry.special_weapon_ids()
@@ -1129,6 +1240,7 @@ func _toggle_debug_menu() -> void:
 		_debug_menu.add_option("Game Speed: x2", _debug_set_speed.bind(2.0))
 		_debug_menu.add_option("Game Speed: x10", _debug_set_speed.bind(10.0))
 		_debug_menu.add_option("Game Speed: x100", _debug_set_speed.bind(100.0))
+		_debug_menu.add_option("Spawn All NPCs", debug_spawn_all_npcs)
 		var dn: Node = get_node_or_null("/root/DayNight")
 		var w: Node = get_node_or_null("/root/Weather")
 		if dn != null:
@@ -1180,11 +1292,7 @@ func _debug_teleport_to_spawn() -> void:
 	if player == null:
 		return
 	var spawn: Vector3i = world.find_spawn()
-	var ground: int = world.get_top_solid_z(spawn.x, 0)
-	var body_z: int = ground
-	while body_z + 1 < world.depth and not _spawn_column_clear(spawn.x, body_z):
-		body_z += 1
-	player.set_tile_pos(Vector2(float(spawn.x), float(body_z)))
+	player.set_tile_pos(Vector2(float(spawn.x) + 0.5, float(spawn.z)))
 
 
 func _debug_renown_add(amount: float) -> void:
@@ -1278,6 +1386,8 @@ func _on_tile_broken(cell: Vector3i, tile: int) -> void:
 	if renown != null:
 		renown.call("on_tile_mined", Constants.tile_name(tile), _depth_at(cell.x, cell.z), was_placed)
 	world_renderer.notify_tile_edited(cell)
+	if rail_layer != null:
+		rail_layer.notify_tile_edited(cell)
 	# The terrain changed but the loaded chunk set did not, so TreeLayer and
 	# DecorLayer would keep their cached props floating over the new hole until
 	# the player crossed a chunk boundary. Nudge them now.
@@ -1364,10 +1474,17 @@ func _place_at(cell: Vector3i) -> void:
 			return
 		if not hover_in_reach:
 			return
-		if _overlaps_player(cell):
-			return
-		if not _has_solid_neighbour(cell):
-			return
+		# Rails pack: track is a prop, so it may go where the player stands, but
+		# it needs ground under it or a rail beside it to join.
+		if Constants.is_rail(tile):
+			if not _rail_supported(cell):
+				return
+			tile = _rail_tile_for_placement(cell, tile)
+		else:
+			if _overlaps_player(cell):
+				return
+			if not _has_solid_neighbour(cell):
+				return
 		# Pylon placement validation
 		if Pylon != null and tile in [Constants.T_PYLON_VERDANT, Constants.T_PYLON_FOREST, Constants.T_PYLON_DESERT,
 				Constants.T_PYLON_TUNDRA, Constants.T_PYLON_CAVERNS, Constants.T_PYLON_CRYSTAL,
@@ -1384,6 +1501,10 @@ func _place_at(cell: Vector3i) -> void:
 			if renown != null:
 				renown.call("on_tile_placed")
 		world_renderer.notify_tile_edited(cell)
+		if rail_layer != null:
+			rail_layer.notify_tile_edited(cell)
+			if Constants.is_rail(tile):
+				_reshape_rails_around(cell)
 		chunk_manager.notify_tile_changed(cell.x, cell.z)
 		# Register pylon in Town state
 		if Pylon != null and tile in [Constants.T_PYLON_VERDANT, Constants.T_PYLON_FOREST, Constants.T_PYLON_DESERT,
@@ -1533,16 +1654,16 @@ func _apply_set_bonuses(equip: Node) -> void:
 # Armor visuals (Task 38): update CharacterRig armor layers from equipped items.
 # Uses real rig sprites from assets/sprites/character/armor/ with set-based palette colors.
 func _update_armor_visuals(_slot: String = "") -> void:
-	print("[ARMOR] called")
+	#print("[ARMOR] called")
 	var equip: Node = player.get_node_or_null("PlayerEquipment")
 	var body: Node = player.get_node_or_null("Body")
-	print("[ARMOR] equip=", equip, " body=", body)
+	#print("[ARMOR] equip=", equip, " body=", body)
 	if equip == null or body == null: return
 	var rig: Node = body.get("rig")
-	print("[ARMOR] rig=", rig, " has_method=", rig != null and rig.has_method("set_armor_piece"))
+	#print("[ARMOR] rig=", rig, " has_method=", rig != null and rig.has_method("set_armor_piece"))
 	if rig == null or not rig.has_method("set_armor_piece"): return
-	for slot in equip.get_all_equipped():
-		print("[ARMOR] slot=", slot, " item=", equip.get_equipped(slot))
+	#for slot in equip.get_all_equipped():
+	#    print("[ARMOR] slot=", slot, " item=", equip.get_equipped(slot))
 	
 	# Get character fit (gender + body type) for rig sprite variants
 	# GDScript's `or` returns a bool, not the first truthy operand, so the
@@ -1571,6 +1692,8 @@ func _update_armor_visuals(_slot: String = "") -> void:
 	
 	# Slot mapping: equipment slot -> rig piece
 	var slot_map: Dictionary = {"head": "helmet", "body": "chest", "legs": "legs", "feet": "boots"}
+	# HD armor pack: per-slot base strings for the six full-frame sprites.
+	var hd_bases: Dictionary = {}
 	
 	# Class affinity -> rig sprite type mapping
 	var class_to_type: Dictionary = {
@@ -1601,6 +1724,21 @@ func _update_armor_visuals(_slot: String = "") -> void:
 		var piece: String = slot_map.get(slot, "")
 		if piece.is_empty():
 			continue
+
+		# HD armor pack: derive the base string for this slot and record it
+		# only when the HD texture actually exists (so missing art never hides
+		# the piece entirely).
+		var hd_base: String = ItemRegistry.armor_hd_base(item_id, slot)
+		if not hd_base.is_empty():
+			var hd_suffixes: Array[String]
+			match slot:
+				"head": hd_suffixes = CharacterRig.HD_HEAD_SUFFIXES
+				"body": hd_suffixes = CharacterRig.HD_BODY_SUFFIXES
+				"legs": hd_suffixes = CharacterRig.HD_LEGS_SUFFIXES
+				"feet": hd_suffixes = CharacterRig.HD_FEET_SUFFIXES
+				_: hd_suffixes = []
+			if not hd_suffixes.is_empty() and not CharacterRig._find_hd(hd_base, hd_suffixes).is_empty():
+				hd_bases[slot] = hd_base
 		
 		# Determine colors: use set colors if piece belongs to a set, else item colors
 		var set_id: String = str(def.raw.get("armor_set_id", ""))
@@ -1663,7 +1801,7 @@ func _update_armor_visuals(_slot: String = "") -> void:
 		
 		# Verify texture exists, fall back to male_average if not
 		var tex_path: String = "res://assets/sprites/character/%s.png" % art_key
-		print("[ARMOR] art_key=", art_key, " tex_path=", tex_path, " exists=", ResourceLoader.exists(tex_path))
+		#print("[ARMOR] art_key=", art_key, " tex_path=", tex_path, " exists=", ResourceLoader.exists(tex_path))
 		if not ResourceLoader.exists(tex_path):
 			var fallback_fit: String = "male_average"
 			if piece == "helmet":
@@ -1672,7 +1810,7 @@ func _update_armor_visuals(_slot: String = "") -> void:
 			else:
 				art_key = "armor/%s_%s_%s" % [armor_type, piece, fallback_fit]
 				tex_path = "res://assets/sprites/character/%s.png" % art_key
-				print("[ARMOR] fallback tex_path=", tex_path, " exists=", ResourceLoader.exists(tex_path))
+				#print("[ARMOR] fallback tex_path=", tex_path, " exists=", ResourceLoader.exists(tex_path))
 				if not ResourceLoader.exists(tex_path):
 					art_key = ""
 		
@@ -1681,6 +1819,16 @@ func _update_armor_visuals(_slot: String = "") -> void:
 			hair_mode = "partial"
 		
 		rig.set_armor_piece(piece, art_key, main_ramp, accent_ramp, hair_mode)
+
+	# Apply the HD armor pack: six full-frame sprites that bypass the palette
+	# shader. When a slot has HD art, hide the matching palette armor node so
+	# the piece is not drawn twice.
+	if rig.has_method("load_hd_armor"):
+		rig.load_hd_armor(hd_bases)
+	for slot: String in hd_bases.keys():
+		var piece: String = slot_map.get(slot, "")
+		if not piece.is_empty():
+			rig.set_armor_piece(piece, "", [], [], "full")
 
 
 # Simple 6-step ramp from a base color (lighter to darker).
@@ -1710,6 +1858,52 @@ func _has_solid_neighbour(cell: Vector3i) -> bool:
 		if world.get_tile(cell.x + d.x, 0, cell.z + d.y) != Constants.T_AIR:
 			return true
 	return false
+
+
+# ============================================================
+#	Rails pack: placing track and boarding carts
+# ============================================================
+
+# Ground under the cell, or a rail in a neighbouring column it can join.
+func _rail_supported(cell: Vector3i) -> bool:
+	if Constants.is_solid(world.get_tile(cell.x, 0, cell.z - 1)):
+		return true
+	for n: Vector2i in RailShapes.neighbours(cell.x, cell.z):
+		if Constants.is_rail(world.get_tile(n.x, 0, n.y)):
+			return true
+	return false
+
+
+func _rail_get() -> Callable:
+	return func(x: int, z: int) -> int: return world.get_tile(x, 0, z)
+
+
+# Booster faces the way the player faces; plain track takes the slope its
+# neighbours ask for.
+func _rail_tile_for_placement(cell: Vector3i, tile: int) -> int:
+	if tile == Constants.T_RAIL_BOOST_E or tile == Constants.T_RAIL_BOOST_W:
+		return RailShapes.boost_for_facing(player.facing.x)
+	return RailShapes.auto_shape(_rail_get(), cell.x, cell.z, tile)
+
+
+# After a rail lands, neighbours that should now ramp up into it (or flatten)
+# are re-laid through the one edit entry point (dig + place), then the new
+# cell is re-checked against them.
+func _reshape_rails_around(cell: Vector3i) -> void:
+	var get_t: Callable = _rail_get()
+	var cells: Array[Vector2i] = RailShapes.neighbours(cell.x, cell.z)
+	cells.append(Vector2i(cell.x, cell.z))
+	for n: Vector2i in cells:
+		var t: int = world.get_tile(n.x, 0, n.y)
+		if RailShapes.family_of(t).is_empty():
+			continue
+		var want: int = RailShapes.auto_shape(get_t, n.x, n.y, t)
+		if want == t:
+			continue
+		if world.dig(n.x, 0, n.y) and world.place(n.x, 0, n.y, want):
+			var c := Vector3i(n.x, 0, n.y)
+			world_renderer.notify_tile_edited(c)
+			rail_layer.notify_tile_edited(c)
 
 
 func _spawn_drop(item_id: String, cell: Vector3i, count: int = 1) -> Node2D:

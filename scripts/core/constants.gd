@@ -173,6 +173,43 @@ const T_SKYSTONE_BRICK := 103
 const T_STARBRASS_PLATE := 104
 const T_SUNGLASS := 105
 const T_RAIN_CLOUD := 106
+
+# --- Structures pack: aged masonry for ruins (task 02). ids 107-108. ---
+# Both blocks already exist in data/blocks_catalog.json with art in
+# assets/tiles/vortex/; this pack gives them tile ids so ruins can age.
+# Mined, they drop stone_brick (no new items).
+const T_MOSSY_BRICK := 107
+const T_CRACKED_BRICK := 108
+
+# --- Minecart rails (rails pack). ids 109-118, append-only. ---
+# A rail is a non-solid prop tile: the player walks through it, light passes it,
+# the terrain mesh never draws it (WorldRenderer aliases it to air) and RailLayer
+# draws it in HD on top. The SHAPE is part of the id, so physics and art never
+# have to guess a slope from the neighbours: FLAT, RAMP_E (rises to the east)
+# and RAMP_W (rises to the west). Only plain and rusted track come in all three
+# shapes; booster, brake and bumper are flat-only.
+const T_RAIL := 109					# Minecart Track, flat
+const T_RAIL_RAMP_E := 110			# Minecart Track, rising east
+const T_RAIL_RAMP_W := 111			# Minecart Track, rising west
+const T_RAIL_RUSTED := 112			# world railways only, flat
+const T_RAIL_RUSTED_RAMP_E := 113
+const T_RAIL_RUSTED_RAMP_W := 114
+const T_RAIL_BOOST_E := 115			# Booster Track, pushes east
+const T_RAIL_BOOST_W := 116			# Booster Track, pushes west
+const T_RAIL_BRAKE := 117			# Brake Track (stations)
+const T_RAIL_BUMPER := 118			# Track Bumper (buffer stop)
+const RAIL_FIRST := T_RAIL
+const RAIL_LAST := T_RAIL_BUMPER
+const RAIL_TILES: Array[int] = [
+	T_RAIL, T_RAIL_RAMP_E, T_RAIL_RAMP_W, T_RAIL_RUSTED, T_RAIL_RUSTED_RAMP_E,
+	T_RAIL_RUSTED_RAMP_W, T_RAIL_BOOST_E, T_RAIL_BOOST_W, T_RAIL_BRAKE, T_RAIL_BUMPER,
+]
+
+
+static func is_rail(tile: int) -> bool:
+	return tile >= RAIL_FIRST and tile <= RAIL_LAST
+
+
 const MAX_BLOCK_ID := 126
 
 # --- Biome walls (tasks 14c/14d). ids 127-146, append-only. ---
@@ -391,6 +428,9 @@ const PALETTES := {
 	T_TOPAZ:		{ "top": Color(0.212, 0.232, 0.352), "side": Color(0.131, 0.144, 0.218) },
 	T_ONYX:			{ "top": Color(0.222, 0.143, 0.373), "side": Color(0.138, 0.088, 0.231) },
 	T_MOONSTONE:	{ "top": Color(0.220, 0.249, 0.407), "side": Color(0.136, 0.155, 0.252) },
+	# Structures pack: the average colour of each tile's art.
+	T_MOSSY_BRICK:	{ "top": Color(0.366, 0.381, 0.412), "side": Color(0.227, 0.236, 0.256) },
+	T_CRACKED_BRICK:	{ "top": Color(0.376, 0.376, 0.430), "side": Color(0.233, 0.233, 0.267) },
 	# Background walls (task 44c). top and side are deliberately distinct: the art
 	# is what draws (assets/tiles/vortex/*_wall_16x16*.png), and this palette is
 	# the procedural fallback and the debug exporter's colour table. p40_finalize
@@ -403,6 +443,18 @@ const PALETTES := {
 	T_FUNGAL_WALL:		{ "top": Color(0.220, 0.200, 0.150), "side": Color(0.132, 0.120, 0.090) },
 	T_ASH_WALL:		{ "top": Color(0.200, 0.170, 0.165), "side": Color(0.120, 0.102, 0.099) },
 	T_VOID_WALL:		{ "top": Color(0.450, 0.330, 0.560), "side": Color(0.270, 0.198, 0.336) },
+	# Minecart rails (rails pack): the average colour of each rail's HD art. Used
+	# by the hover preview, the debug exporter and p40_finalize's known[] table.
+	T_RAIL:				{ "top": Color(0.560, 0.540, 0.520), "side": Color(0.400, 0.290, 0.190) },
+	T_RAIL_RAMP_E:		{ "top": Color(0.560, 0.540, 0.520), "side": Color(0.400, 0.290, 0.190) },
+	T_RAIL_RAMP_W:		{ "top": Color(0.560, 0.540, 0.520), "side": Color(0.400, 0.290, 0.190) },
+	T_RAIL_RUSTED:		{ "top": Color(0.560, 0.360, 0.230), "side": Color(0.330, 0.230, 0.150) },
+	T_RAIL_RUSTED_RAMP_E:	{ "top": Color(0.560, 0.360, 0.230), "side": Color(0.330, 0.230, 0.150) },
+	T_RAIL_RUSTED_RAMP_W:	{ "top": Color(0.560, 0.360, 0.230), "side": Color(0.330, 0.230, 0.150) },
+	T_RAIL_BOOST_E:		{ "top": Color(0.950, 0.720, 0.280), "side": Color(0.400, 0.290, 0.190) },
+	T_RAIL_BOOST_W:		{ "top": Color(0.950, 0.720, 0.280), "side": Color(0.400, 0.290, 0.190) },
+	T_RAIL_BRAKE:		{ "top": Color(0.800, 0.250, 0.220), "side": Color(0.400, 0.290, 0.190) },
+	T_RAIL_BUMPER:		{ "top": Color(0.850, 0.700, 0.200), "side": Color(0.300, 0.300, 0.330) },
 	# Biome blocks (14c/14d): the average colour of each tile's art.
 	T_FLOWER_GRASS:	{ "top": Color(0.373, 0.398, 0.183), "side": Color(0.231, 0.247, 0.113) },
 	T_CRACKED_STONE:	{ "top": Color(0.370, 0.370, 0.430), "side": Color(0.229, 0.229, 0.267) },
@@ -529,6 +581,8 @@ const HARDNESS := {
 	# tool for a plank wall; brick takes a pickaxe like the stone it is cut from.
 	T_PLANKS: 0.50,
 	T_STONE_BRICK: 1.00,
+	T_MOSSY_BRICK: 0.90,
+	T_CRACKED_BRICK: 0.80,
 	# Unbreakable. is_breakable() already reports these as false; the entry
 	# here keeps the mining code from needing a second special case.
 	T_BEDROCK: INF,
@@ -579,6 +633,11 @@ const HARDNESS := {
 	T_RESONANCE_ORE: 1.50, T_GHOST_IRON: 1.50, T_BONE_BLOCK: 0.60, T_SULFUR: 1.00,
 	T_SUNSTONE: 1.80, T_VOIDSTONE_SHARD: 2.40, T_RUBY: 1.80, T_SAPPHIRE: 1.50,
 	T_EMERALD: 1.60, T_TOPAZ: 1.50, T_ONYX: 2.40, T_MOONSTONE: 1.50,
+	# Minecart rails (rails pack): quick to pick up, like a torch, so re-laying
+	# track is never a chore. Tier 0: any hand can lift a rail.
+	T_RAIL: 0.25, T_RAIL_RAMP_E: 0.25, T_RAIL_RAMP_W: 0.25,
+	T_RAIL_RUSTED: 0.25, T_RAIL_RUSTED_RAMP_E: 0.25, T_RAIL_RUSTED_RAMP_W: 0.25,
+	T_RAIL_BOOST_E: 0.30, T_RAIL_BOOST_W: 0.30, T_RAIL_BRAKE: 0.30, T_RAIL_BUMPER: 0.40,
 	# Biome blocks (14c/14d), from data/blocks_catalog.json.
 	T_FLOWER_GRASS: 0.30, T_CRACKED_STONE: 0.70, T_COBBLESTONE: 0.90,
 	T_AETHER_GRASS: 0.40, T_AETHER_SOIL: 0.40, T_SKYSTONE: 1.20, T_SKYSTONE_BRICK: 1.20,
@@ -736,6 +795,8 @@ const TILE_BY_NAME: Dictionary = {
 	"T_TOPAZ": 87,
 	"T_ONYX": 88,
 	"T_MOONSTONE": 89,
+	"T_MOSSY_BRICK": 107,
+	"T_CRACKED_BRICK": 108,
 	"T_DIRT_WALL": 90,
 	"T_STONE_WALL": 91,
 	"T_DARK_STONE_WALL": 92,
@@ -832,6 +893,10 @@ static func is_solid(tile: int) -> bool:
 	# id into tiles then fails visibly instead of quietly growing collidable
 	# backdrop.
 	if is_wall(tile):
+		return false
+	# Rails (rails pack) are props like the torch: a cart rides them, a player
+	# walks through them.
+	if is_rail(tile):
 		return false
 	return true
 
@@ -945,6 +1010,8 @@ static func tile_name(tile: int) -> String:
 		T_TOPAZ: return "Topaz"
 		T_ONYX: return "Onyx"
 		T_MOONSTONE: return "Moonstone"
+		T_MOSSY_BRICK: return "Mossy Brick"
+		T_CRACKED_BRICK: return "Cracked Brick"
 		T_DIRT_WALL: return "Dirt Wall"
 		T_STONE_WALL: return "Stone Wall"
 		T_DARK_STONE_WALL: return "Dark Stone Wall"
@@ -952,6 +1019,16 @@ static func tile_name(tile: int) -> String:
 		T_FUNGAL_WALL: return "Fungal Wall"
 		T_ASH_WALL: return "Ash Wall"
 		T_VOID_WALL: return "Void Wall"
+		T_RAIL: return "Minecart Track"
+		T_RAIL_RAMP_E: return "Minecart Track"
+		T_RAIL_RAMP_W: return "Minecart Track"
+		T_RAIL_RUSTED: return "Rusted Track"
+		T_RAIL_RUSTED_RAMP_E: return "Rusted Track"
+		T_RAIL_RUSTED_RAMP_W: return "Rusted Track"
+		T_RAIL_BOOST_E: return "Booster Track"
+		T_RAIL_BOOST_W: return "Booster Track"
+		T_RAIL_BRAKE: return "Brake Track"
+		T_RAIL_BUMPER: return "Track Bumper"
 		T_FLOWER_GRASS: return "Flowering Grass"
 		T_CRACKED_STONE: return "Cracked Stone"
 		T_COBBLESTONE: return "Cobblestone"

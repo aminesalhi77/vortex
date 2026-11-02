@@ -5847,6 +5847,222 @@
       "icon": "res://assets/items/gnasher_collar.png",
       "icon_color": "#1e1824",
       "source": "mounts"
+    },
+    {
+      "id": "minecart_track",
+      "name": "Minecart Track",
+      "category": "placeable",
+      "desc": "Lay it on the ground or off another rail. It slopes itself to meet the next one.",
+      "stack_size": 999,
+      "tier": 1,
+      "icon": "res://assets/items/minecart_track.png",
+      "icon_color": "#9aa0aa"
+    },
+    {
+      "id": "booster_track",
+      "name": "Booster Track",
+      "category": "placeable",
+      "desc": "Pushes a cart the way you faced when you laid it. Slows anything going the other way.",
+      "stack_size": 999,
+      "tier": 3,
+      "icon": "res://assets/items/booster_track.png",
+      "icon_color": "#ffb347"
+    },
+    {
+      "id": "brake_track",
+      "name": "Brake Track",
+      "category": "placeable",
+      "desc": "Stops a coasting cart. Hold a direction to roll straight through.",
+      "stack_size": 999,
+      "tier": 2,
+      "icon": "res://assets/items/brake_track.png",
+      "icon_color": "#c4372f"
+    },
+    {
+      "id": "track_bumper",
+      "name": "Track Bumper",
+      "category": "placeable",
+      "desc": "A buffer stop. Carts bounce back off its open end.",
+      "stack_size": 99,
+      "tier": 1,
+      "icon": "res://assets/items/track_bumper.png",
+      "icon_color": "#d23a32"
+    },
+    {
+      "id": "rusty_minecart",
+      "name": "Rusty Minecart",
+      "category": "minecart",
+      "desc": "Left at a station by miners nobody remembers. It still rolls.",
+      "stack_size": 1,
+      "tier": 1,
+      "icon": "res://assets/items/rusty_minecart.png",
+      "icon_color": "#7d4a2e",
+      "minecart": {
+        "tier": 1,
+        "max_speed": 300,
+        "accel": 300,
+        "brake": 650,
+        "jump": 360,
+        "air_jumps": 0,
+        "lamp_radius": 4.0,
+        "lamp_color": "#ffb35a",
+        "source": "station chest",
+        "ability": ""
+      }
+    },
+    {
+      "id": "timber_minecart",
+      "name": "Timber Cart",
+      "category": "minecart",
+      "desc": "Planks, copper bands and optimism.",
+      "stack_size": 1,
+      "tier": 1,
+      "icon": "res://assets/items/timber_minecart.png",
+      "icon_color": "#9a6a3a",
+      "minecart": {
+        "tier": 1,
+        "max_speed": 330,
+        "accel": 360,
+        "brake": 700,
+        "jump": 380,
+        "air_jumps": 0,
+        "lamp_radius": 4.5,
+        "lamp_color": "#ffc36a",
+        "source": "crafted",
+        "ability": ""
+      }
+    },
+    {
+      "id": "iron_minecart",
+      "name": "Iron Minecart",
+      "category": "minecart",
+      "desc": "Riveted steel. Built for the Stonebeds lines.",
+      "stack_size": 1,
+      "tier": 2,
+      "icon": "res://assets/items/iron_minecart.png",
+      "icon_color": "#7f8792",
+      "minecart": {
+        "tier": 2,
+        "max_speed": 400,
+        "accel": 430,
+        "brake": 820,
+        "jump": 400,
+        "air_jumps": 0,
+        "lamp_radius": 5.0,
+        "lamp_color": "#ffd27a",
+        "source": "crafted",
+        "ability": ""
+      }
+    },
+    {
+      "id": "steam_minecart",
+      "name": "Steam Cart",
+      "category": "minecart",
+      "desc": "Boiler-driven. Twice the pull, twice the brakes.",
+      "stack_size": 1,
+      "tier": 2,
+      "icon": "res://assets/items/steam_minecart.png",
+      "icon_color": "#b08a3a",
+      "minecart": {
+        "tier": 2,
+        "max_speed": 460,
+        "accel": 860,
+        "brake": 1400,
+        "jump": 400,
+        "air_jumps": 0,
+        "lamp_radius": 5.5,
+        "lamp_color": "#ffe08a",
+        "source": "crafted (Iron Congregation materials)",
+        "ability": "steam_drive"
+      }
+    },
+    {
+      "id": "prospector_minecart",
+      "name": "Prospector Cart",
+      "category": "minecart",
+      "desc": "Gold-trimmed, with a crystal headlamp that throws light far down the tunnel.",
+      "stack_size": 1,
+      "tier": 3,
+      "icon": "res://assets/items/prospector_minecart.png",
+      "icon_color": "#34488a",
+      "minecart": {
+        "tier": 3,
+        "max_speed": 500,
+        "accel": 520,
+        "brake": 900,
+        "jump": 430,
+        "air_jumps": 0,
+        "lamp_radius": 9.0,
+        "lamp_color": "#8fe8ff",
+        "source": "crafted",
+        "ability": "long_lamp"
+      }
+    },
+    {
+      "id": "sporeroot_minecart",
+      "name": "Sporeroot Cart",
+      "category": "minecart",
+      "desc": "Grown more than built. Its springy frame jumps high.",
+      "stack_size": 1,
+      "tier": 4,
+      "icon": "res://assets/items/sporeroot_minecart.png",
+      "icon_color": "#4d6a3a",
+      "minecart": {
+        "tier": 4,
+        "max_speed": 570,
+        "accel": 600,
+        "brake": 950,
+        "jump": 520,
+        "air_jumps": 0,
+        "lamp_radius": 6.0,
+        "lamp_color": "#d8ff7a",
+        "source": "crafted",
+        "ability": "high_jump"
+      }
+    },
+    {
+      "id": "cinder_minecart",
+      "name": "Cinderwheel",
+      "category": "minecart",
+      "desc": "Obsidian and emberite. The cracks glow brighter the faster it goes.",
+      "stack_size": 1,
+      "tier": 5,
+      "icon": "res://assets/items/cinder_minecart.png",
+      "icon_color": "#2a2230",
+      "minecart": {
+        "tier": 5,
+        "max_speed": 650,
+        "accel": 680,
+        "brake": 1000,
+        "jump": 470,
+        "air_jumps": 0,
+        "lamp_radius": 7.0,
+        "lamp_color": "#ff9a3a",
+        "source": "crafted",
+        "ability": ""
+      }
+    },
+    {
+      "id": "vortex_minecart",
+      "name": "Vortex Runner",
+      "category": "minecart",
+      "desc": "Folds a little of the Mouth's pull into its wheels: it can jump once in mid-air.",
+      "stack_size": 1,
+      "tier": 6,
+      "icon": "res://assets/items/vortex_minecart.png",
+      "icon_color": "#3a2268",
+      "minecart": {
+        "tier": 6,
+        "max_speed": 740,
+        "accel": 760,
+        "brake": 1100,
+        "jump": 480,
+        "air_jumps": 1,
+        "lamp_radius": 9.0,
+        "lamp_color": "#c9a0ff",
+        "source": "crafted",
+        "ability": "air_jump"
+      }
     }
   ]
 }

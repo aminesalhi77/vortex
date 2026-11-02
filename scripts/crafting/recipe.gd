@@ -50,4 +50,3 @@ func is_valid() -> bool:
 
 func output_def() -> ItemDef:
 	return ItemRegistry.get_item(output_item_id)
-

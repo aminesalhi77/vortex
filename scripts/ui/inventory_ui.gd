@@ -6,19 +6,19 @@ extends Control
 # There is no backing panel: the slots sit straight over the world, like
 # Terraria's, and their frames follow the "Slot opacity" setting.
 #
-#   Top-left:     "Inventory", then a 10 x 5 grid whose top row IS the hotbar
-#                 (numbered 1-0, selected slot ringed in gold) and whose four
-#                 rows below are the 40 storage slots. The hotbar row sits
-#                 exactly where the HUD hotbar (Hotbar.ORIGIN) is, which main.gd
-#                 hides while the sheet is open.
-#   Right of grid: trash slot, level with the last row.
-#   Right edge:   armor column (head, body, legs, feet) with the total defense
-#                 on a shield beside it.
-#   Bottom-left:  crafting column — the recipes you can make right now. Click
-#                 one to select it (its ingredients appear beside it), click it
-#                 again to craft. Mouse wheel scrolls. "All" opens the full
-#                 crafting screen.
-#   Bottom-right: Settings, which opens the pause menu.
+#	Top-left:	  "Inventory", then a 10 x 5 grid whose top row IS the hotbar
+#				  (numbered 1-0, selected slot ringed in gold) and whose four
+#				  rows below are the 40 storage slots. The hotbar row sits
+#				  exactly where the HUD hotbar (Hotbar.ORIGIN) is, which main.gd
+#				  hides while the sheet is open.
+#	Right of grid: trash slot, level with the last row.
+#	Right edge:	  armor column (head, body, legs, feet) with the total defense
+#				  on a shield beside it.
+#	Bottom-left:  crafting column — the recipes you can make right now. Click
+#				  one to select it (its ingredients appear beside it), click it
+#				  again to craft. Mouse wheel scrolls. "All" opens the full
+#				  crafting screen.
+#	Bottom-right: Settings, which opens the pause menu.
 #
 # Items move Terraria-style: click picks a stack up onto the cursor, click again
 # puts it down (merging or swapping), right click splits, Ctrl+click trashes,
@@ -50,6 +50,11 @@ const EQUIP_TOP := 150.0
 # Faint silhouettes in the empty equipment slots (head, body, legs, feet).
 const EQUIP_GHOSTS := ["iron_helmet", "iron_chestplate", "iron_leggings", "iron_boots"]
 const EQUIP_SLOT_NAMES := ["head", "body", "legs", "feet"]
+# Accessories pack: the equipment grid's slot size and the gap between groups.
+const EQUIP_SLOT := 40.0
+const EQUIP_STEP := EQUIP_SLOT + GAP
+const EQUIP_GROUP_GAP := 8.0
+const EQUIP_COLUMNS := ["dye", "vanity", "equip"]
 
 # Crafting column (bottom-left).
 const CRAFT_MAX_VISIBLE := 5
@@ -59,6 +64,7 @@ const CRAFT_HEADER := 26.0
 # Held-stack origins that are not inventory areas.
 const AREA_EQUIP := -1
 const AREA_TRASH := -2
+const AREA_ACC := -3		# accessories pack: _held_origin_index indexes _acc_keys
 
 const FONT_TITLE := 18
 const FONT_TIP := 16
@@ -80,6 +86,9 @@ var _title: Label
 var _hot_cells: Array[InvCell] = []
 var _grid_cells: Array[InvCell] = []
 var _equip_cells: Array[InvCell] = []
+var _acc_cells: Dictionary = {}		# accessories pack: "column/row" -> InvCell
+var _acc_keys: Array[String] = []
+var _equip_block: Control
 var _trash_cell: InvCell
 var _trash: Variant = null
 var _defense_label: Label
@@ -184,6 +193,11 @@ func _on_cell_pressed(cell: InvCell, button: int) -> void:
 		InvCell.KIND_RECIPE:
 			if button == MOUSE_BUTTON_LEFT:
 				on_recipe_pressed(cell)
+		InvCell.KIND_ACC:
+			if button == MOUSE_BUTTON_LEFT:
+				on_acc_slot_pressed(cell)
+			else:
+				on_acc_slot_right_pressed(cell)
 	if _hover_cell == cell:
 		_show_tooltip_for(cell)
 
@@ -242,6 +256,14 @@ func on_slot_right_pressed(slot: InvCell) -> void:
 	# mount. Mount items stack to 1, so there is no split to lose.
 	if _held == null and _set_active_mount(inv, slot):
 		return
+	# Accessories pack: right-click an accessory or wing in the bag to equip it.
+	if _held == null and slot.kind != InvCell.KIND_ACC:
+		var target: Variant = inv.get_slot(slot.area, slot.index)
+		if target != null:
+			var id: String = str((target as Dictionary).get("item_id", ""))
+			if AccessoryCatalog.is_accessory(id) or AccessoryCatalog.is_wing(id):
+				if quick_equip(slot.area, slot.index):
+					return
 	if _held != null:
 		var stack: Dictionary = _held
 		var have: int = int(stack.get("count", 0))
@@ -548,6 +570,14 @@ func _return_held() -> void:
 		if equip != null and equip.get_equipped(slot_name).is_empty() and _fits_equip_slot(id, slot_name):
 			equip.equip(slot_name, id)
 			rest = null
+	elif _held_origin_area == AREA_ACC:
+		if 0 <= _held_origin_index and _held_origin_index < _acc_keys.size():
+			var key: String = _acc_keys[_held_origin_index]
+			var parts: PackedStringArray = key.split("/")
+			var acc: Node = player.get_node_or_null("PlayerAccessories")
+			if acc != null and acc.call("get_item", parts[0], parts[1]).is_empty():
+				acc.call("place", parts[0], parts[1], str(stack.get("item_id", "")))
+				rest = null
 	elif _held_origin_area == AREA_TRASH:
 		if _trash == null:
 			_trash = stack
@@ -755,36 +785,53 @@ func _make_cell(kind: int, tint: Color) -> InvCell:
 	return cell
 
 
-# Armor column on the right edge, with the defense shield to its left.
+# Accessories pack: equipment grid (head/body/legs/feet/acc0-acc5/wings rows
+# × dye/vanity/equip columns) on the right edge, with the defense shield.
 func _build_equipment() -> void:
+	var rows: Array[String] = PlayerAccessories.all_rows()
+	var width: float = float(EQUIP_COLUMNS.size()) * EQUIP_STEP - GAP
 	var col := Control.new()
 	col.name = "Equipment"
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.anchor_left = 1.0
 	col.anchor_right = 1.0
-	col.offset_left = -(EDGE + SLOT_SIZE)
+	col.offset_left = -(EDGE + width)
 	col.offset_right = -EDGE
 	col.offset_top = EQUIP_TOP
-	col.offset_bottom = EQUIP_TOP + float(EQUIP_SLOT_NAMES.size()) * STEP - GAP
+	col.offset_bottom = EQUIP_TOP + equip_row_y("wings") + EQUIP_SLOT
 	add_child(col)
 	_blocks.append(col)
+	_equip_block = col
 
-	for i in range(EQUIP_SLOT_NAMES.size()):
-		var cell := _make_cell(InvCell.KIND_EQUIP, UITheme.SLOT_TINT_ARMOR)
-		cell.slot_name = EQUIP_SLOT_NAMES[i]
-		cell.set_ghost(ItemRegistry.icon(EQUIP_GHOSTS[i]))
-		cell.position = Vector2(0.0, float(i) * STEP)
-		col.add_child(cell)
-		_equip_cells.append(cell)
+	for c in range(EQUIP_COLUMNS.size()):
+		var column: String = EQUIP_COLUMNS[c]
+		var x: float = float(c) * EQUIP_STEP
+		var head := UITheme.make_label(column.capitalize(), FONT_SMALL, UITheme.TEXT_MUTED)
+		head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		head.position = Vector2(x - 8.0, -20.0)
+		head.size = Vector2(EQUIP_SLOT + 16.0, 18.0)
+		head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		col.add_child(head)
+		for r in range(rows.size()):
+			var row: String = rows[r]
+			var cell: InvCell
+			if column == "equip" and r < EQUIP_SLOT_NAMES.size():
+				cell = _make_cell(InvCell.KIND_EQUIP, UITheme.SLOT_TINT_ARMOR)
+				cell.slot_name = EQUIP_SLOT_NAMES[r]
+				cell.set_ghost(ItemRegistry.icon(EQUIP_GHOSTS[r]))
+				_equip_cells.append(cell)
+			else:
+				cell = _make_equip_cell(column, row, "")
+				cell.slot_name = row
+				cell.column = column
+				var key: String = "%s/%s" % [column, row]
+				cell.name = "Acc_" + key.replace("/", "_")
+				_acc_cells[key] = cell
+				_acc_keys.append(key)
+			cell.position = Vector2(x, equip_row_y(row))
+			col.add_child(cell)
 
-	var label := UITheme.make_label("Equip", FONT_SMALL, UITheme.TEXT_MUTED)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.position = Vector2(-10.0, -20.0)
-	label.size = Vector2(SLOT_SIZE + 20.0, 18.0)
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.add_child(label)
-
-	# Defense: the number on a shield, level with the last armor slot.
+	# Defense: the number on a shield, level with the feet row.
 	var shield := TextureRect.new()
 	shield.name = "Defense"
 	shield.texture = UITheme.ui_texture("icon_defense")
@@ -793,7 +840,7 @@ func _build_equipment() -> void:
 	shield.tooltip_text = "Defense"
 	shield.custom_minimum_size = Vector2(36.0, 36.0)
 	shield.size = Vector2(36.0, 36.0)
-	shield.position = Vector2(-46.0, float(EQUIP_SLOT_NAMES.size() - 1) * STEP + 4.0)
+	shield.position = Vector2(-44.0, equip_row_y("feet") + 2.0)
 	col.add_child(shield)
 	_defense_label = UITheme.make_label("0", FONT_SMALL + 1, UITheme.TEXT)
 	_defense_label.name = "DefenseValue"
@@ -1043,9 +1090,9 @@ func show_item_tooltip(item_id: String, count: int, hint: String = "") -> void:
 	if def == null or _tooltip == null:
 		hide_tooltip()
 		return
-	_tooltip_label.text = def.item_name if count <= 1 else "%s  (%d)" % [def.item_name, count]
+	_tooltip_label.text = def.item_name if count <= 1 else "%s	(%d)" % [def.item_name, count]
 	_tooltip_label.add_theme_color_override("font_color", UITheme.tier_color(def.tier) if def.tier > 0 else UITheme.TEXT)
-	_tooltip_kind.text = def.category.capitalize() + ("  -  Tier %d" % def.tier if def.tier > 0 else "")
+	_tooltip_kind.text = def.category.capitalize() + ("	 -	Tier %d" % def.tier if def.tier > 0 else "")
 	_tooltip_kind.visible = true
 	_tooltip_stats.text = _stat_lines(def)
 	_tooltip_stats.visible = not _tooltip_stats.text.is_empty()
@@ -1107,7 +1154,7 @@ func _mount_lines(def: ItemDef) -> PackedStringArray:
 	var md: MountDef = MountRegistry.get_def(def.id) if def.category == "mount" else null
 	if md == null:
 		return out
-	out.append("%s mount  -  %d speed, %d jump" % [md.archetype.capitalize(), int(md.speed), int(md.jump)])
+	out.append("%s mount  -	 %d speed, %d jump" % [md.archetype.capitalize(), int(md.speed), int(md.jump)])
 	out.append("Survives %d hit%s" % [md.hits, "" if md.hits == 1 else "s"] + ("" if md.absorb <= 0 else ", absorbs %d" % md.absorb))
 	var m: Node = player.get_node_or_null("Mount") if player != null else null
 	var active: bool = m != null and str(m.get("active_id")) == def.id
@@ -1119,3 +1166,147 @@ func _mount_lines(def: ItemDef) -> PackedStringArray:
 func hide_tooltip() -> void:
 	if _tooltip != null:
 		_tooltip.visible = false
+
+
+# Accessories pack: equipment grid slot handlers.
+func on_acc_slot_pressed(cell: InvCell) -> void:
+	var acc: Node = player.get_node_or_null("PlayerAccessories")
+	if acc == null or slot_inventory() == null:
+		return
+	var key: String = "%s/%s" % [cell.column, cell.slot_name]
+	if _held == null:
+		var current: String = acc.call("take", cell.column, cell.slot_name)
+		if current.is_empty():
+			return
+		_set_held({"item_id": current, "count": 1}, AREA_ACC, _acc_keys.find(key))
+		return
+	var stack: Dictionary = _held
+	var item_id: String = str(stack.get("item_id", ""))
+	var why: String = acc.call("can_place", cell.column, cell.slot_name, item_id)
+	if not why.is_empty():
+		_show_text_tooltip("Can't put that here", why)
+		return
+	var prev: Variant = acc.call("place", cell.column, cell.slot_name, item_id)
+	if prev == null:
+		return
+	var n: int = int(stack.get("count", 1))
+	if n <= 1:
+		_held = null
+	else:
+		stack["count"] = n - 1
+		_held = stack
+	if not str(prev).is_empty():
+		if _held == null:
+			_held = {"item_id": str(prev), "count": 1}
+			_held_area = AREA_ACC
+			_held_index = _acc_keys.find(key)
+		else:
+			_give_to_bag(str(prev), 1)
+	_update_cursor()
+	refresh()
+
+
+func on_acc_slot_right_pressed(cell: InvCell) -> void:
+	var acc: Node = player.get_node_or_null("PlayerAccessories")
+	print("DEBUG unequip: column=", cell.column, "row=", cell.slot_name, "acc=", acc != null, "held=", _held != null)
+	if acc == null or _held != null:
+		return
+	var id: String = acc.call("take", cell.column, cell.slot_name)
+	print("DEBUG unequip: took=", id)
+	if not id.is_empty():
+		_give_to_bag(id, 1)
+	refresh()
+
+
+func _refresh_accessories() -> void:
+	var acc: Node = player.get_node_or_null("PlayerAccessories")
+	if acc == null:
+		return
+	if not acc.changed.is_connected(refresh):
+		acc.changed.connect(refresh)
+	for key: String in _acc_cells:
+		var parts: PackedStringArray = key.split("/")
+		(_acc_cells[key] as InvCell).set_item(acc.call("get_item", parts[0], parts[1]))
+
+
+func _get_accessories() -> Node:
+	if player == null:
+		return null
+	return player.get_node_or_null("PlayerAccessories")
+
+
+func _acc_tint(column: String) -> Color:
+	match column:
+		"equip": return UITheme.SLOT_TINT_ACCESSORY
+		"vanity": return UITheme.SLOT_TINT_VANITY
+		"dye": return UITheme.SLOT_TINT_DYE
+	return UITheme.SLOT_TINT_STORAGE
+
+
+func _acc_ghost(row: String) -> String:
+	# Faint silhouette item id for an empty accessory/wing slot.
+	var ghosts: Dictionary = {"head": "iron_helmet", "body": "iron_chestplate", "legs": "iron_leggings", "feet": "iron_boots", "wings": ""}
+	return ghosts.get(row, "")
+
+
+func show_acc_tooltip(cell: InvCell) -> void:
+	# Accessory tooltip via AccessoryCatalog + accessory_info_hud.gd.
+	pass
+
+
+# Right click on an accessory/wing in the bag: equip it to the first free slot.
+func quick_equip(area: int, index: int) -> bool:
+	var inv: PlayerInventory = slot_inventory()
+	var data: Variant = inv.get_slot(area, index) if inv != null else null
+	if data == null:
+		return false
+	var id: String = str((data as Dictionary).get("item_id", ""))
+	var acc: Node = player.get_node_or_null("PlayerAccessories")
+	if acc == null or not (AccessoryCatalog.is_accessory(id) or AccessoryCatalog.is_wing(id)):
+		return false
+	var row: String = acc.call("free_row_for", id)
+	if row.is_empty():
+		var why: String = acc.call("can_place", "equip", "wings" if AccessoryCatalog.is_wing(id) else "acc0", id)
+		_show_text_tooltip("Can't equip", why if not why.is_empty() else "Every accessory slot is full")
+		return true
+	inv.remove_item(id, 1)
+	acc.call("place", "equip", row, id)
+	refresh()
+	return true
+
+
+# Move held or picked-up item back into the bag.
+func _give_to_bag(id: String, count: int) -> void:
+	var inv: PlayerInventory = slot_inventory()
+	if inv == null:
+		return
+	var dropped: int = inv.add_item(id, count)
+	if dropped > 0:
+		item_dropped.emit(id, dropped)
+
+
+func equip_row_y(row: String) -> float:
+	var rows: Array[String] = PlayerAccessories.all_rows()
+	var r: int = rows.find(row)
+	if r < 0:
+		return EQUIP_TOP
+	var y: float = float(r) * EQUIP_STEP
+	if r >= PlayerAccessories.ARMOR_ROWS.size():
+		y += EQUIP_GROUP_GAP
+	if r >= PlayerAccessories.ARMOR_ROWS.size() + PlayerAccessories.ACC_ROWS.size():
+		y += EQUIP_GROUP_GAP
+	return EQUIP_TOP + y
+
+
+func _make_equip_cell(column: String, row: String, item_id: String) -> InvCell:
+	var cell := InvCell.new(EQUIP_SLOT, _acc_tint(column), false)
+	cell.kind = InvCell.KIND_ACC
+	cell.column = column
+	cell.slot_name = row
+	cell.item_id = item_id
+	return cell
+
+
+func _fit_equipment() -> void:
+	# Layout the equipment grid on the right edge.
+	pass

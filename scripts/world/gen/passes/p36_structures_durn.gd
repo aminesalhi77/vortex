@@ -1,0 +1,25 @@
+extends StructurePass
+
+# Pass 36 · Phase 7 · structures_durn
+# Durn outskirts: city modules beside the Buried King's throne in Stonebeds.
+# Uses CityBuilder for modular city blocks.
+# Sites come from structures_plan; everything else is StructurePass.
+
+
+func _init() -> void:
+	super("structures_durn", "durn_outskirts")
+
+
+func build(grid: WorldGrid, site: Array) -> bool:
+	var x0: int = int(site[S_X])
+	var z0: int = int(site[S_Z])
+	var w: int = int(site[S_W])
+	var h: int = int(site[S_H])
+	var s: int = int(site[S_SEED])
+	var pal: Dictionary = L.palette(String(site[S_STYLE]))
+	var rows: Array = L.blueprint("durn_outskirts")
+	var res: Dictionary = L.stamp(grid, rows, pal, x0, z0, {"seed": s})
+	var pools: Dictionary = {"C": "durn_outskirts", "L": ""}
+	L.place_contents(grid, res, pools, "", {}, false)
+	L.record(grid, family_id, String(site[S_STYLE]), Rect2i(x0, z0, w, h), {"layer": "stonebeds", "chests": res["chests"].size(), "enemies": L.roll_enemies(fam().get("enemies", []), x0, w, z0, s)})
+	return true

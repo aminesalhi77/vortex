@@ -296,3 +296,30 @@ static func theme() -> Theme:
 		t.set_stylebox("grabber_pressed", type, box("scroll_grabber_hover", 0.0))
 	_theme = t
 	return t
+
+
+# ---- accessory pack additions ----
+const SLOT_TINT_HOTBAR := Color(0.46, 0.30, 0.74)	# violet: hotbar
+const SLOT_TINT_ACCESSORY := Color(0.70, 0.55, 0.24)	# bronze-gold: accessory + wings
+const SLOT_TINT_VANITY := Color(0.72, 0.36, 0.50)	# rose: vanity
+const SLOT_TINT_DYE := Color(0.30, 0.55, 0.52)	# muted teal: dye
+
+# Accessories pack (brief E2): UI scale, persisted in user://settings.json
+# through InputBindings like the slot opacity. Applied as the HUD canvas
+# layer's scale by UIScaleRoot (scripts/ui/ui_scale_root.gd).
+const UI_SCALE_KEY := "ui_scale"
+const UI_SCALE_DEFAULT := 1.0
+const UI_SCALE_MIN := 0.75
+const UI_SCALE_MAX := 1.5
+
+static func ui_scale() -> float:
+	var loop: SceneTree = Engine.get_main_loop() as SceneTree
+	if loop == null or loop.root == null:
+		return UI_SCALE_DEFAULT
+	var ib: Node = loop.root.get_node_or_null("InputBindings")
+	if ib == null:
+		return UI_SCALE_DEFAULT
+	var v: Variant = ib.call("get_setting", UI_SCALE_KEY, UI_SCALE_DEFAULT)
+	if typeof(v) != TYPE_FLOAT and typeof(v) != TYPE_INT:
+		return UI_SCALE_DEFAULT
+	return clampf(float(v), UI_SCALE_MIN, UI_SCALE_MAX)
