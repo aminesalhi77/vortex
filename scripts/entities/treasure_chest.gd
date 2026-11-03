@@ -16,8 +16,6 @@ const LOOT_MIN := 5
 const LOOT_MAX := 10
 const TOKEN_CHANCE := 0.25
 
-const DROPPED_ITEM_SCENE := preload("res://scenes/entities/dropped_item.tscn")
-
 const OUTLINE := Color(0.10, 0.10, 0.18)
 const WOOD := Color(0.46, 0.32, 0.19)
 const WOOD_LIGHT := Color(0.58, 0.42, 0.26)
@@ -100,7 +98,10 @@ func _open() -> void:
 			renown.call("on_chest_opened", maxi(0, world.get_surface_z(cell.x, 0) - cell.z))
 	if _sprite != null:
 		_sprite.texture = _frames[1]
-	_spawn_loot()
+	# Store loot in the world so it persists across save/load and open/close,
+	# instead of spawning DroppedItems on the ground.
+	if world != null:
+		world.set_chest_contents_at(cell, _roll_loot())
 	set_process(false)
 
 
@@ -133,7 +134,10 @@ func _show_locked(on: bool) -> void:
 	_lock_label.visible = true
 
 
-func _spawn_loot() -> void:
+# Rolls the chest's loot and returns it as an Array of
+# {"item_id": String, "count": int} stacks, without spawning anything in the
+# world. The caller decides where to put it (chest contents, ground drop, etc.).
+func _roll_loot() -> Array:
 	var ids: Array[String] = []
 	var counts: Array[int] = []
 	var pool: String = String(_tag.get("pool", ""))
@@ -162,24 +166,13 @@ func _spawn_loot() -> void:
 		ids.append(mount_id)
 		counts.append(1)
 
-	var host: Node = get_parent()
-	if host == null:
-		host = self
-	# The chest stands in the chamber's lowest air tile, so its loot belongs on
-	# the tile directly beneath it.
-	var drop_cell := Vector3i(cell.x, cell.y, cell.z - 1)
+	var out: Array = []
 	for i in ids.size():
-		var node: Node2D = DROPPED_ITEM_SCENE.instantiate()
-		node.call("setup", ids[i], counts[i], drop_cell, world, player)
-		node.position += Vector2(float(i % 4) * 6.0 - 9.0, float(i / 4) * 5.0)
-		host.add_child(node)
+		out.append({"item_id": ids[i], "count": counts[i]})
 	for j in extra.size():
 		var row: Array = extra[j]
-		var k: int = ids.size() + j
-		var node2: Node2D = DROPPED_ITEM_SCENE.instantiate()
-		node2.call("setup", str(row[0]), int(row[1]), drop_cell, world, player)
-		node2.position += Vector2(float(k % 4) * 6.0 - 9.0, float(k / 4) * 5.0)
-		host.add_child(node2)
+		out.append({"item_id": str(row[0]), "count": int(row[1])})
+	return out
 
 
 # ============================================================

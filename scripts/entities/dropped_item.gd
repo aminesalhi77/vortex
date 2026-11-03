@@ -100,27 +100,32 @@ func _fall(delta: float) -> void:
 		# Cap downward speed
 		toss_velocity.y = minf(toss_velocity.y, FALL_MAX)
 
-	# Land on the first solid tile AT OR BELOW the current level. Walking down to
-	# it is what keeps a deep drop inside the hole it was mined from.
-	var resting: float = float(_support_z())
-	if tile_z >= resting:
-		# At or below the floor. Never nudge it upward here: the resting level is
-		# found by scanning DOWN from the drop's own tile, so a drop spawned
-		# inside rock reports its own tile as the floor and any upward nudge
-		# would ratchet it up through the world one fraction of a tile a frame.
-		tile_z = resting
-		_fall_speed = 0.0
-		toss_velocity.y = 0.0
+	# Land on the first solid tile at or below the current level, then rest one
+	# tile ABOVE it so the item sits on the ground surface instead of inside it.
+	var support: int = _support_z()
+	if support >= 0:
+		var resting: float = float(support) - 1.0
+		if tile_z >= resting:
+			# At or below the floor. Snap to one tile above the solid floor so
+			# the drop rests on the ground, not embedded in it.
+			tile_z = resting
+			_fall_speed = 0.0
+			toss_velocity.y = 0.0
+			_update_position()
+			return
+		_fall_speed = minf(_fall_speed + GRAVITY * delta, FALL_MAX)
+		tile_z = minf(tile_z + _fall_speed * delta, resting)
 		_update_position()
 		return
 
+	# Open column below: no floor to land on, keep falling toward the bottom.
 	_fall_speed = minf(_fall_speed + GRAVITY * delta, FALL_MAX)
-	tile_z = minf(tile_z + _fall_speed * delta, resting)
+	tile_z = minf(tile_z + _fall_speed * delta, float(world.depth) - 1.0)
 	_update_position()
 
 
-# The first solid tile at or below the drop's own tile. Scanning UP to the
-# column surface is what made deep drops rise through the rock to daylight.
+# The first solid tile at or below the drop's own tile. Returns -1 when the
+# column below is open all the way down (no floor to rest on).
 func _support_z() -> int:
 	var x: int = int(floorf(tile_x))
 	var z: int = maxi(int(floorf(tile_z)), 0)
@@ -128,14 +133,17 @@ func _support_z() -> int:
 		if Constants.is_solid(world.get_tile(x, 0, z)):
 			return z
 		z += 1
-	# Open column all the way down: keep falling rather than sticking in mid-air.
-	return int(floorf(tile_z))
+	# Open column all the way down: no floor to rest on, keep falling.
+	return -1
 
 
 # True when the drop has reached the floor _fall() is aiming at, rather than
 # still being in the air above it.
 func _is_resting() -> bool:
-	return tile_z >= float(_support_z()) - 0.001
+	var support: int = _support_z()
+	if support < 0:
+		return false
+	return tile_z >= float(support) - 1.0 - 0.001
 
 
 # Drags a LANDED drop toward the player, but only sideways. Letting a resting

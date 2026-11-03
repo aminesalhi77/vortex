@@ -65,6 +65,7 @@ var chests: Array[Vector3i] = []
 # placed structure (id, style, rect, enemies...) for probes, StructureGuards
 # and the debug map. Neither is saved: both are regenerated from the seed.
 var chest_tags: Dictionary = {}
+var chest_loot: Dictionary = {}
 var structures: Array = []
 var spawn: Vector3i = Vector3i.ZERO
 var safe_zone: Rect2i = Rect2i()

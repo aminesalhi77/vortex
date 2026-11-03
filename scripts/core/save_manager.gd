@@ -304,6 +304,7 @@ static func build_world_data(game: Node) -> Dictionary:
 		"equipment": _equipment_data(game),
 		"felled_trees": _felled_trees_data(world),
 		"object_state": _object_state_data(world),
+		"chest_contents": _chest_contents_data(world),
 	}
 	# Accessories pack: save equipped accessory / wing / vanity / dye slots.
 	data["accessories"] = _accessories_data(game)
@@ -395,6 +396,16 @@ static func _object_state_data(world: WorldData) -> Array:
 	for key: Variant in (world.object_state as Dictionary).keys():
 		var cell: Vector3i = key
 		out.append([cell.x, cell.y, cell.z, int(world.object_state[key])])
+	return out
+
+
+# Chest contents: [{x, y, z, stacks: [{item_id, count}, ...]}, ...]
+static func _chest_contents_data(world: WorldData) -> Array:
+	var out: Array = []
+	for key: Variant in (world.chest_contents as Dictionary).keys():
+		var cell: Vector3i = key
+		var stacks: Array = world.chest_contents[key]
+		out.append([cell.x, cell.y, cell.z, stacks])
 	return out
 
 
@@ -519,6 +530,7 @@ static func load_into(game: Node, folder: String) -> Error:
 	world.load_edits(read_edits(folder))
 	_load_felled_trees(world, meta.get("felled_trees", []))
 	_load_object_state(world, meta.get("object_state", []))
+	_load_chest_contents(world, meta.get("chest_contents", []))
 	_load_renown(game, meta.get("renown", {}))
 	_load_town(game, meta.get("town", {}))
 	return OK
@@ -539,6 +551,18 @@ static func _load_object_state(world: WorldData, data: Variant) -> void:
 		if entry is Array and (entry as Array).size() >= 4:
 			var a: Array = entry
 			world.object_state[Vector3i(int(a[0]), int(a[1]), int(a[2]))] = int(a[3])
+
+
+static func _load_chest_contents(world: WorldData, data: Variant) -> void:
+	if not (data is Array):
+		return
+	for entry: Variant in data:
+		if entry is Array and (entry as Array).size() >= 4:
+			var a: Array = entry
+			var cell: Vector3i = Vector3i(int(a[0]), int(a[1]), int(a[2]))
+			var stacks: Variant = a[3]
+			if stacks is Array:
+				world.chest_contents[cell] = stacks.duplicate()
 
 
 static func _load_renown(game: Node, data: Variant) -> void:

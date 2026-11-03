@@ -331,7 +331,7 @@ uniform float light_radius;
 uniform float light_min;
 uniform float band_top;
 uniform float band_bottom;
-uniform sampler2D light_tex : filter_nearest, repeat_disable;
+uniform sampler2D light_tex : repeat_disable;
 uniform vec2 light_origin;
 uniform vec2 light_size;
 // Dynamic lights (bosses, their lanterns and eyes): xy = tile pos, z = radius
@@ -1663,11 +1663,12 @@ func _mask_for(x: int, z: int, tile: int) -> int:
 func _shade_for(x: int, z: int) -> Color:
 	var base: Color = Constants.tile_shade(z)
 	var d: float = Vector2(float(x), float(z)).distance_to(light_tile)
-	if d >= LIGHT_RADIUS:
-		var far := Color(base.r * LIGHT_MIN, base.g * LIGHT_MIN, base.b * LIGHT_MIN, 1.0)
-		return _max_with_light(far, x, z)
 	var t: float = 1.0 - d / LIGHT_RADIUS
-	var mul: float = LIGHT_MIN + (1.0 - LIGHT_MIN) * t * t
+	t = clampf(t, 0.0, 1.0)
+	# Smooth falloff instead of a hard cutoff at LIGHT_RADIUS, so darkness
+	# transitions smoothly rather than as a squared step at the radius edge.
+	var smooth: float = smoothstep(0.0, 1.0, t)
+	var mul: float = LIGHT_MIN + (1.0 - LIGHT_MIN) * smooth * smooth
 	return _max_with_light(Color(base.r * mul, base.g * mul, base.b * mul, 1.0), x, z)
 
 

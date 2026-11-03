@@ -55,6 +55,11 @@ var wall_edits: Dictionary = {}
 # render as an unknown block.
 var object_state: Dictionary = {}
 
+# Chest contents: keyed by Vector3i cell, value is an Array of
+# {"item_id": String, "count": int} stacks. Lives beside object_state so it is
+# saved/loaded together with the world's per-object data.
+var chest_contents: Dictionary = {}
+
 # Emitted after dig() or place() changes a tile, so the renderer can rebuild
 # only the block that changed instead of the whole screen.
 signal tile_changed(x: int, y: int, z: int)
@@ -392,6 +397,24 @@ func set_chest_opened(cell: Vector3i) -> void:
 
 func is_chest_opened(cell: Vector3i) -> bool:
 	return int(object_state.get(cell, 0)) == Constants.CAVE_CHEST_OPENED
+
+
+# ============================================================
+#	Chest inventory
+# ============================================================
+# Chest contents live here (not on the DroppedItem stack) so a chest keeps its
+# items across save/load and across open/close. Key = chest cell,
+# value = Array of {"item_id": String, "count": int}.
+
+func chest_contents_at(cell: Vector3i) -> Array:
+	return chest_contents.get(cell, [])
+
+
+func set_chest_contents_at(cell: Vector3i, contents: Array) -> void:
+	if contents.is_empty():
+		chest_contents.erase(cell)
+	else:
+		chest_contents[cell] = contents
 
 
 # Trees are placed by a hash of their column, so a chopped tree would grow back

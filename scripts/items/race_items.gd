@@ -37,6 +37,8 @@ static func grant_once(player: Object) -> bool:
 	if inv == null or not (inv as Object).has_method("add_item"):
 		return false
 	(inv as Object).call("add_item", str(si["id"]), int(si["count"]))
+	# Every race also starts with a torch for cave exploration
+	(inv as Object).call("add_item", "torch", 1)
 	return true
 
 

@@ -135,17 +135,9 @@ func _sites_claims(sites: Array) -> Array[Rect2i]:
 	return out
 
 
-func _site_sort_callable(a: Array, b: Array) -> int:
-	if a[S_FAMILY] < b[S_FAMILY]:
-		return -1
-	if a[S_FAMILY] > b[S_FAMILY]:
-		return 1
-	if a[S_X] < b[S_X]:
-		return -1
-	if a[S_X] > b[S_X]:
-		return 1
-	if a[S_Z] < b[S_Z]:
-		return -1
-	if a[S_Z] > b[S_Z]:
-		return 1
-	return 0
+func _site_sort_callable(a: Array, b: Array) -> bool:
+	if a[S_FAMILY] != b[S_FAMILY]:
+		return a[S_FAMILY] < b[S_FAMILY]
+	if a[S_X] != b[S_X]:
+		return a[S_X] < b[S_X]
+	return a[S_Z] < b[S_Z]

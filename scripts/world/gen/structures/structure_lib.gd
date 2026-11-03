@@ -94,8 +94,8 @@ static func family(id: String) -> Dictionary:
 
 
 static func blueprint(id: String) -> Array:
-	var bp: Dictionary = (data().get("blueprints", {}) as Dictionary).get(id, {})
-	return bp.get("rows", [])
+	var bp: Variant = data().get("blueprints", {}).get(id, [])
+	return bp if bp is Array else []
 
 
 # ------------------------------------------------------------

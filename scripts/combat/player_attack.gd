@@ -182,10 +182,10 @@ func _start_attack(w: Dictionary) -> void:
 	_prev_angle = swing_angle(0.0)
 	_face(_atk_dir)
 	attack_started.emit(w, _atk_dir)
-	# Swing sound
-	if AudioManager != null:
-		var swing_sfx: String = "swing_heavy" if bool(w.get("heavy", false)) else "swing_light"
-		AudioManager.play_sfx_2d(swing_sfx)
+	# Muted: player action sound (hurt kept). Swing SFX disabled.
+	# if AudioManager != null:
+	# 	var swing_sfx: String = "swing_heavy" if bool(w.get("heavy", false)) else "swing_light"
+	# 	AudioManager.play_sfx_2d(swing_sfx)
 	match String(w["rig"]):
 		"shoot", "cast":
 			if bool(w["from_sky"]):

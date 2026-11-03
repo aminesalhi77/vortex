@@ -76,6 +76,7 @@ func set_visibility(v: float) -> void:
 	_visibility = clamped
 	queue_redraw()
 
+
 func _ready() -> void:
 	z_index = -100
 	_load_backgrounds()
@@ -86,13 +87,13 @@ func _ready() -> void:
 		vp.size_changed.connect(_on_resize)
 	_on_resize()
 
+
 func _load_backgrounds() -> void:
 	_textures.clear()
 	var base_path: String = "res://assets/sprites/backgrounds/"
 	for key: Variant in BIOME_FILES:
 		var name: String = String(key)
 		var rel_path: String = String(BIOME_FILES[key])
-		# strip any existing extension, try .png then .jpeg
 		var base_name: String = rel_path
 		if base_name.ends_with(".png"):
 			base_name = base_name.substr(0, base_name.length() - 4)
@@ -107,13 +108,12 @@ func _load_backgrounds() -> void:
 			loaded_path = jpeg_path
 		if loaded_path != "":
 			_textures[name] = load(loaded_path) as Texture2D
-			print("[SkyLayer] Loaded background '%s'" % name)
 		else:
-			print("[SkyLayer] MISSING background '%s'" % name)
-			# Fallback: create a dark grey ColorRect texture so we don't spam
+			push_warning("[SkyLayer] missing background for biome '%s': looked for %s or %s" % [name, png_path, jpeg_path])
 			var fb := Image.create(64, 64, false, Image.FORMAT_RGBA8)
 			fb.fill(Color(0.15, 0.15, 0.18))
 			_textures[name] = ImageTexture.create_from_image(fb)
+
 
 func _build_background_layer() -> void:
 	_bg_root = CanvasLayer.new()
@@ -123,6 +123,7 @@ func _build_background_layer() -> void:
 
 	_back = _make_bg_rect("Back")
 	_front = _make_bg_rect("Front")
+
 
 func _make_bg_rect(n: String) -> TextureRect:
 	var r := TextureRect.new()
@@ -135,6 +136,7 @@ func _make_bg_rect(n: String) -> TextureRect:
 	_bg_root.add_child(r)
 	return r
 
+
 func _resolve_owner() -> void:
 	var root := get_parent()
 	if root == null:
@@ -146,6 +148,7 @@ func _resolve_owner() -> void:
 	if w != null:
 		_world = w
 
+
 func _on_resize() -> void:
 	var vp := get_viewport()
 	if vp == null:
@@ -153,6 +156,7 @@ func _on_resize() -> void:
 	_width = vp.get_visible_rect().size.x
 	_height = vp.get_visible_rect().size.y
 	_layout_backgrounds()
+
 
 func _process(delta: float) -> void:
 	if _front == null or _back == null:
@@ -162,7 +166,6 @@ func _process(delta: float) -> void:
 	if _player == null or _world == null:
 		return
 
-	# Throttle expensive biome lookups to 20 Hz; keep crossfade smooth every frame.
 	_process_t += delta
 	var do_expensive: bool = _process_t >= _process_interval
 	if do_expensive:
@@ -187,7 +190,6 @@ func _process(delta: float) -> void:
 		if now_sec - _last_biome_change_t >= BIOME_CHANGE_COOLDOWN_SEC:
 			_last_biome_change_t = now_sec
 			_current_biome = biome
-			print("[SkyLayer] Current Biome: ", biome)
 			_begin_crossfade(biome)
 
 	_biome_strength = move_toward(_biome_strength, 1.0, FADE_SPEED * delta)
@@ -202,7 +204,6 @@ func _process(delta: float) -> void:
 		if _back != null: _back.self_modulate = tint
 		if _front != null: _front.self_modulate = tint
 	else:
-		# apply day/night tint from DayNight if available
 		if DayNight:
 			var s = DayNight.sample()
 			var pt: Color = s.get("plate", Color.WHITE)
@@ -215,13 +216,14 @@ func _process(delta: float) -> void:
 			if _back != null: _back.self_modulate = tint
 			if _front != null: _front.self_modulate = tint
 
+
 func _begin_crossfade(biome: String) -> void:
 	var prev: Texture2D = _front.texture
 	var new_tex: Texture2D = _textures.get(biome, null) as Texture2D
 	if new_tex == null:
-		biome = "verdant"  # fallback if biome ID not in BIOME_FILES
+		biome = "verdant"
 		new_tex = _textures.get(biome, null) as Texture2D
-		
+	
 	_set_tex(_back, prev)
 	_set_tex(_front, new_tex)
 	_fade_t = 0.0
@@ -229,6 +231,7 @@ func _begin_crossfade(biome: String) -> void:
 		_fade_t = 1.0
 	_back.z_index = 0
 	_front.z_index = 1
+
 
 func _apply_crossfade() -> void:
 	var a: float = _biome_strength
@@ -240,9 +243,11 @@ func _apply_crossfade() -> void:
 	_front.modulate = Color(1.0, 1.0, 1.0, a * t)
 	_back.modulate = Color(1.0, 1.0, 1.0, a * (1.0 - t))
 
+
 func _set_tex(r: TextureRect, tex: Texture2D) -> void:
 	r.texture = tex
 	r.visible = tex != null and _biome_strength > 0.001
+
 
 func _layout_backgrounds() -> void:
 	if _front == null or _back == null:
@@ -254,6 +259,7 @@ func _layout_backgrounds() -> void:
 	_fit_rect(_front, cam_x)
 	_fit_rect(_back, cam_x)
 	_apply_crossfade()
+
 
 func _fit_rect(r: TextureRect, cam_x: float) -> void:
 	var tex: Texture2D = r.texture

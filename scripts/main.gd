@@ -67,6 +67,7 @@ var ui_root: Control = null
 var sky: SkyLayer
 var inventory_ui: Control
 var crafting_ui: Control
+var storage_ui: Control
 var hud_label: Label
 var selector_label: Label
 var coord_label: Label
@@ -448,9 +449,17 @@ func _build_hud() -> void:
 	# in reach, and its "All" button opens that screen.
 	inventory_ui.set("crafting_source", crafting_ui)
 	inventory_ui.connect("crafting_screen_requested", _on_crafting_toggle_requested)
+	# Chest storage UI: code-built (no .tscn), opened by interacting with a
+	# chest tile. main.gd owns the node; the sheet reports when it closes.
+	storage_ui = StorageUI.new()
+	storage_ui.name = "StorageUI"
+	storage_ui.visible = false
+	canvas.add_child(storage_ui)
+	storage_ui.connect("closed", _on_storage_closed)
 	# Configure the UIRouter with the UI nodes it needs to route Escape and the
 	# inventory key. It was added as main's first child in _ready().
 	ui_router.setup(canvas, inventory_ui, crafting_ui)
+	ui_router.storage_ui = storage_ui
 
 	var hotbar := Hotbar.new()
 	hotbar.name = "Hotbar"
@@ -612,6 +621,7 @@ func _update_mining(delta: float) -> void:
 		player_attack.held_id = held_id
 		player_attack.ui_blocking = (inventory_ui != null and inventory_ui.visible) \
 				or (crafting_ui != null and crafting_ui.visible) \
+				or (storage_ui != null and storage_ui.visible) \
 				or not Bosses.player_can_attack() or Bosses.hud.altar_open()
 	# The controller returns true on the frame a tile gives way; the signal it
 	# emits is what actually clears the tile and spawns the debris.
@@ -1006,9 +1016,18 @@ func _npc_at_world_pos(pos: Vector2) -> Node:
 				return npc
 	return null
 
-# Stub: chest UI not yet implemented.
-func _open_chest_at(_cell: Vector3i) -> void:
-	print("[CHEST] Chest UI not yet implemented — placeholder")
+# Open the chest storage UI at the given chest cell.
+func _open_chest_at(cell: Vector3i) -> void:
+	if storage_ui == null or world == null or player == null:
+		return
+	# Close the inventory sheet if open so the two UIs don't fight over the
+	# cursor and held stack.
+	if inventory_ui != null and inventory_ui.visible:
+		inventory_ui.call("close")
+	storage_ui.setup(player, world, cell)
+	storage_ui.open()
+	get_tree().paused = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 # Toggle a door between open and closed.
 func _toggle_door_at(cell: Vector3i) -> void:
@@ -1164,30 +1183,33 @@ func _unhandled_input(event: InputEvent) -> void:
 							if not item_id.is_empty():
 								_spawn_drop(item_id, cell)
 							return
-			# Right click now INTERACTS instead of placing blocks.
-			var world_pos: Vector2 = get_global_mouse_position()
-			var cell: Vector3i = hover_cell
-			# 1. NPC under cursor?
-			var npc: Node = _npc_at_world_pos(world_pos)
-			if npc != null and npc is TownNPC:
-				Town.open_talk(npc.npc_id)
-				return
-			# 2. Chest tile?
-			if cell.x >= -1000 and world != null and world.get_tile(cell.x, 0, cell.z) == Constants.T_CHEST:
-				_open_chest_at(cell)
-				return
-			# 3. Door tile?
-			if cell.x >= -1000 and world != null and world.get_tile(cell.x, 0, cell.z) in [Constants.T_DOOR, Constants.T_IRON_DOOR, Constants.T_DOOR_OPEN]:
-				_toggle_door_at(cell)
-				return
-			# 4. Pylon tile?
-			if cell.x >= -1000 and world != null and Pylon != null:
-				var p_tile: int = world.get_tile(cell.x, 0, cell.z)
-				if Pylon.pylon_at(cell.x, cell.z) != null:
-					_open_pylon_menu(cell.x, cell.z)
-					return
-			# 5. Crafting stations / furniture / empty → do nothing.
+		# Right click now INTERACTS instead of placing blocks.
+		# Do not interact with the world while the storage sheet is open.
+		if storage_ui != null and storage_ui.visible:
 			return
+		var world_pos: Vector2 = get_global_mouse_position()
+		var cell: Vector3i = hover_cell
+		# 1. NPC under cursor?
+		var npc: Node = _npc_at_world_pos(world_pos)
+		if npc != null and npc is TownNPC:
+			Town.open_talk(npc.npc_id)
+			return
+		# 2. Chest tile?
+		if cell.x >= -1000 and world != null and world.get_tile(cell.x, 0, cell.z) == Constants.T_CHEST:
+			_open_chest_at(cell)
+			return
+		# 3. Door tile?
+		if cell.x >= -1000 and world != null and world.get_tile(cell.x, 0, cell.z) in [Constants.T_DOOR, Constants.T_IRON_DOOR, Constants.T_DOOR_OPEN]:
+			_toggle_door_at(cell)
+			return
+		# 4. Pylon tile?
+		if cell.x >= -1000 and world != null and Pylon != null:
+			var p_tile: int = world.get_tile(cell.x, 0, cell.z)
+			if Pylon.pylon_at(cell.x, cell.z) != null:
+				_open_pylon_menu(cell.x, cell.z)
+				return
+		# 5. Crafting stations / furniture / empty → do nothing.
+		return
 
 
 # Rails pack: right-click on a rail in reach boards it (Terraria's way in).
@@ -1225,6 +1247,7 @@ func _toggle_debug_menu() -> void:
 		_debug_menu.setup(player)
 		_debug_menu.add_option("Give 10 next weapons", give_next_weapons.bind(10))
 		_debug_menu.add_option("Browse Items...", _debug_menu.show_browse_items)
+		_debug_menu.add_option("Give Item by ID", _debug_menu.show_give_section)
 		_debug_menu.add_option("Toggle god mode", _debug_toggle_god_mode)
 		_debug_menu.add_option("Toggle ghost mode", _debug_toggle_ghost_mode)
 		_debug_menu.add_option("Teleport to spawn", _debug_teleport_to_spawn)
@@ -1975,6 +1998,13 @@ func _on_keybind_back() -> void:
 	get_tree().paused = false
 
 
+func _on_storage_closed() -> void:
+	# The chest sheet closed: unpause and restore mouse visibility so the
+	# player can move and fight again.
+	get_tree().paused = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
 
 
 func _on_save_requested() -> void:
@@ -2113,7 +2143,12 @@ func _update_town_npcs() -> void:
 		if _town_npcs.has(id):
 			continue
 		var data: Dictionary = Town.get_npc(id)
-		var pos: Vector2 = data.get("pos", Vector2.ZERO)
+		var raw_pos: Variant = data.get("pos", null)
+		var pos: Vector2 = Vector2.ZERO
+		if raw_pos is Vector2:
+			pos = raw_pos as Vector2
+		elif raw_pos is String:
+			pos = _parse_vector2(raw_pos as String)
 		if pos == Vector2.ZERO:
 			continue
 		# Stored pos is tile coordinates; convert to screen
@@ -2137,3 +2172,16 @@ func _update_town_npcs() -> void:
 		if absi(npc_tile_x - px) > TOWN_DESPAWN_RADIUS:
 			(node as Node2D).queue_free()
 			_town_npcs.erase(id)
+
+
+# Parse a Vector2 from its string form (e.g. "(x, y)" or "x,y"). Returns null on failure.
+func _parse_vector2(s: String) -> Vector2:
+	var t: String = s.strip_edges()
+	if t.begins_with("(") and t.ends_with(")"):
+		t = t.substr(1, t.length() - 2)
+	var parts: PackedStringArray = t.split(",")
+	if parts.size() < 2:
+		return Vector2.ZERO
+	var x: float = float(parts[0].strip_edges())
+	var y: float = float(parts[1].strip_edges())
+	return Vector2(x, y)

@@ -5,10 +5,11 @@ var _redraw_t: float = 0.0
 
 func _process(_delta: float) -> void:
 	_redraw_t += _delta
-	if _redraw_t < 0.05:	# redraw at ~20 Hz instead of every frame
+	if _redraw_t < 0.05:
 		return
 	_redraw_t = 0.0
 	queue_redraw()
+
 
 func _draw() -> void:
 	if not DayNight:
@@ -45,7 +46,6 @@ func _draw() -> void:
 			draw_circle(Vector2(moon_x, moon_y), 26, Color(1, 1, 1, 0.95))
 			draw_circle(Vector2(moon_x, moon_y), 40, Color(1, 1, 1, 0.2))
 	else:
-		# dusk/dawn - show appropriate
 		if h >= 18.0 and h < 20.0:
 			var night_progress = (h - 18.0) / 2.0
 			var moon_x = lerpf(0.0, screen_w * 0.3, night_progress)
@@ -58,7 +58,7 @@ func _draw() -> void:
 				var dst = Rect2(moon_x - frame_w*0.5, moon_y - frame_h*0.5, frame_w, frame_h)
 				draw_texture_rect_region(moon_tex, dst, src, Color(1, 1, 1, 1))
 		else:
-			var day_progress = (h - 6.0) / 2.0 # dawn 6-8
+			var day_progress = (h - 6.0) / 2.0
 			var sun_x = lerpf(screen_w * 0.7, screen_w, day_progress)
 			var sun_y = screen_h * 0.75 - sin(min(day_progress, 1.0) * PI) * screen_h * 0.5
 			draw_circle(Vector2(sun_x, sun_y), 24, Color(1.0, 0.95, 0.8, 0.95))

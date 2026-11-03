@@ -207,7 +207,7 @@ func _build_item_browser(column: VBoxContainer) -> void:
 	var cat_label := UITheme.make_label("Select Category", 16, UITheme.GOLD_LIGHT)
 	_browser_category.add_child(cat_label)
 	
-	var categories := ["All", "weapon", "armor", "tool", "block", "material", "mount", "consumable", "food", "potion"]
+	var categories := ["All", "weapon", "armor", "tool", "block", "material", "mount", "consumable", "food", "potion", "accessory", "wing", "dye"]
 	for cat in categories:
 		var btn := Button.new()
 		btn.text = cat.capitalize()
@@ -263,15 +263,26 @@ func _show_category_items(category: String) -> void:
 		child.queue_free()
 	
 	ItemRegistry._ensure_loaded()
-	var items_dict = ItemRegistry._items
-	if items_dict == null:
-		items_dict = {}
+	AccessoryCatalog.ensure_loaded()
 	
-	var keys = items_dict.keys()
-	keys.sort()
+	# Gather ids from every item registry so accessories, wings and dyes show too.
+	var ids: Array[String] = []
+	for id in ItemRegistry.all_ids():
+		if id is String and not ids.has(id):
+			ids.append(id)
+	for id in AccessoryCatalog.accessory_ids():
+		if id is String and not ids.has(id):
+			ids.append(id)
+	for id in AccessoryCatalog.wing_ids():
+		if id is String and not ids.has(id):
+			ids.append(id)
+	for id in AccessoryCatalog.dye_ids():
+		if id is String and not ids.has(id):
+			ids.append(id)
+	ids.sort_custom(func(a, b): return a < b)
 	
-	for id in keys:
-		var def = items_dict[id]
+	for id in ids:
+		var def = ItemRegistry.get_item(id)
 		if def == null:
 			continue
 		var cat = str(def.category) if "category" in def else ""

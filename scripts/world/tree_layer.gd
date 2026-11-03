@@ -8,26 +8,108 @@ extends Node2D
 #	Trees outside the unload radius get freed. Since placement is
 #	deterministic (hash of x, y), walking back over the same area
 #	re-creates the same trees.
+#
+#	Surface biomes each get their own unique tree look: trunk color,
+#	trunk dimensions, canopy color and shape. Underground flora
+#	(mushroom/crystal) is unchanged.
 # ============================================================
 
 enum Kind { OAK, PINE, PALM, DEAD, MUSHROOM, CRYSTAL }
 
-const TREE_CHANCE := 0.08
+const TREE_CHANCE := 0.15
 const UNDERGROUND_CHANCE := 0.02
 const SHADOW_COLOR := Color(0, 0, 0, 0.30)
 const UNLOAD_PADDING := 2	# chunks of extra margin before despawning
 
-static var _tex_trunk_oak: Texture2D
-static var _tex_trunk_pine: Texture2D
-static var _tex_trunk_palm: Texture2D
-static var _tex_trunk_dead: Texture2D
-static var _tex_canopy_oak: Texture2D
-static var _tex_canopy_pine: Texture2D
-static var _tex_canopy_palm: Texture2D
-static var _tex_canopy_dead: Texture2D
+# Per-biome tree palettes: surface biomes each get a unique look.
+# trunk_color, canopy_base, canopy_dark: colors
+# trunk_w, trunk_h: trunk pixel dimensions
+# canopy_diameter: canopy pixel size
+# trunk_taper: trunk narrows toward top
+# trunk_lean: 0.0=straight, higher=more lean
+# canopy_clusters: number of leaf clumps (3-5)
+# canopy_spread: horizontal spread of clumps (0.5-1.0)
+const BIOME_TREE_PALETTES: Dictionary = {
+	"verdant": {
+		"trunk_color": Color(0.32, 0.22, 0.14),
+		"canopy_base": Color(0.24, 0.48, 0.20),
+		"canopy_dark": Color(0.16, 0.34, 0.14),
+		"trunk_w": 8, "trunk_h": 40,
+		"canopy_diameter": 56,
+		"trunk_taper": true, "trunk_lean": 0.05,
+		"canopy_clusters": 4, "canopy_spread": 0.6,
+	},
+	"wildwood": {
+		"trunk_color": Color(0.26, 0.18, 0.12),
+		"canopy_base": Color(0.14, 0.42, 0.16),
+		"canopy_dark": Color(0.08, 0.28, 0.10),
+		"trunk_w": 7, "trunk_h": 44,
+		"canopy_diameter": 60,
+		"trunk_taper": true, "trunk_lean": 0.03,
+		"canopy_clusters": 5, "canopy_spread": 0.7,
+	},
+	"dunes": {
+		"trunk_color": Color(0.58, 0.44, 0.28),
+		"canopy_base": Color(0.40, 0.50, 0.26),
+		"canopy_dark": Color(0.28, 0.36, 0.18),
+		"trunk_w": 5, "trunk_h": 48,
+		"canopy_diameter": 60,
+		"trunk_taper": false, "trunk_lean": 0.10,
+		"canopy_clusters": 3, "canopy_spread": 0.9,
+	},
+	"frostreach": {
+		"trunk_color": Color(0.82, 0.86, 0.90),
+		"canopy_base": Color(0.90, 0.94, 0.98),
+		"canopy_dark": Color(0.70, 0.76, 0.82),
+		"trunk_w": 6, "trunk_h": 36,
+		"canopy_diameter": 48,
+		"trunk_taper": false, "trunk_lean": 0.02,
+		"canopy_clusters": 3, "canopy_spread": 0.5,
+	},
+	"mirefen": {
+		"trunk_color": Color(0.34, 0.30, 0.24),
+		"canopy_base": Color(0.38, 0.46, 0.30),
+		"canopy_dark": Color(0.24, 0.30, 0.18),
+		"trunk_w": 7, "trunk_h": 38,
+		"canopy_diameter": 52,
+		"trunk_taper": true, "trunk_lean": 0.08,
+		"canopy_clusters": 4, "canopy_spread": 0.4,
+	},
+	"crag": {
+		"trunk_color": Color(0.42, 0.42, 0.46),
+		"canopy_base": Color(0.36, 0.40, 0.38),
+		"canopy_dark": Color(0.22, 0.26, 0.24),
+		"trunk_w": 6, "trunk_h": 34,
+		"canopy_diameter": 44,
+		"trunk_taper": true, "trunk_lean": 0.04,
+		"canopy_clusters": 3, "canopy_spread": 0.5,
+	},
+	"sky_islands": {
+		"trunk_color": Color(0.46, 0.38, 0.30),
+		"canopy_base": Color(0.34, 0.52, 0.34),
+		"canopy_dark": Color(0.22, 0.38, 0.22),
+		"trunk_w": 7, "trunk_h": 42,
+		"canopy_diameter": 52,
+		"trunk_taper": true, "trunk_lean": 0.06,
+		"canopy_clusters": 4, "canopy_spread": 0.6,
+	},
+	"the_mouth": {
+		"trunk_color": Color(0.30, 0.28, 0.34),
+		"canopy_base": Color(0.26, 0.30, 0.40),
+		"canopy_dark": Color(0.14, 0.16, 0.24),
+		"trunk_w": 6, "trunk_h": 36,
+		"canopy_diameter": 44,
+		"trunk_taper": false, "trunk_lean": 0.15,
+		"canopy_clusters": 2, "canopy_spread": 0.7,
+	},
+}
+
+static var _tex_shadow: Texture2D
+# Per-biome texture caches: biome_id -> Texture2D
+static var _tex_trunk_by_biome: Dictionary = {}
+static var _tex_canopy_by_biome: Dictionary = {}
 static var _tex_mushroom: Texture2D
 static var _tex_crystal: Texture2D
-static var _tex_shadow: Texture2D
 static var _tex_ready := false
 
 var world: WorldData
@@ -46,6 +128,7 @@ var spawned_support_z: Dictionary = {}
 # reaches. Used to decide which cells the cursor can chop.
 var spawned_kind: Dictionary = {}
 var spawned_height: Dictionary = {}
+var spawned_biome: Dictionary = {}
 
 # What a felled tree drops: Kind -> [item_id, min_count, max_count].
 const DROPS := {
@@ -159,8 +242,15 @@ func _spawn_around_player() -> void:
 # placed on. Returns false — after clearing the stale entry — when the surface
 # moved, so the caller falls through and spawns a fresh tree.
 func _revalidate(x: int, y: int, key: Vector2i) -> bool:
-	var stored: int = int(spawned_support_z.get(key, -99999))
-	if stored == world.get_top_solid_z(x, y):
+	var stored_z: int = int(spawned_support_z.get(key, -99999))
+	if stored_z == world.get_top_solid_z(x, y):
+		var stored_biome: String = spawned_biome.get(key, "")
+		var new_biome: String = world.biome_id_at(x, stored_z)
+		if new_biome.is_empty():
+			new_biome = "verdant"
+		if stored_biome != new_biome:
+			_free_cell(key)
+			return false
 		return true
 	_free_cell(key)
 	return false
@@ -181,6 +271,7 @@ func _free_cell(key: Vector2i) -> void:
 	spawned_support_z.erase(key)
 	spawned_kind.erase(key)
 	spawned_height.erase(key)
+	spawned_biome.erase(key)
 
 
 # ============================================================
@@ -243,14 +334,14 @@ func _try_place_at(x: int, y: int, key: Vector2i) -> void:
 	# Deterministic roll
 	var roll := world._hash(x, y, 0, 9001)
 
-	# Surface trees
+	# Surface trees — every surface biome gets its own unique look
 	if top_tile == Constants.T_GRASS or top_tile == Constants.T_SNOW:
 		if roll < TREE_CHANCE:
-			# Skip if adjacent cell also has a tree — avoids clumps
-			if _has_tree_in_neighbors(x, y):
-				return
 			var kind := _pick_kind(x, y, top_tile)
-			_spawn_tree(x, y, top_z, kind, key)
+			var biome_id: String = world.biome_id_at(x, top_z)
+			if biome_id.is_empty():
+				biome_id = "verdant"
+			_spawn_tree(x, y, top_z, kind, key, biome_id)
 		return
 
 	# Underground flora
@@ -275,9 +366,9 @@ func _pick_kind(x: int, y: int, tile: int) -> int:
 	if tile == Constants.T_SNOW:
 		return Kind.PINE
 	var h := world._hash(x, y, 0, 42)
-	if h < 0.25:
+	if h < 0.20:
 		return Kind.DEAD
-	if h < 0.65:
+	if h < 0.60:
 		return Kind.OAK
 	return Kind.PINE
 
@@ -286,7 +377,7 @@ func _pick_kind(x: int, y: int, tile: int) -> int:
 #	Spawn helpers
 # ============================================================
 
-func _spawn_tree(x: int, _y: int, top_z: int, kind: int, key: Vector2i) -> void:
+func _spawn_tree(x: int, _y: int, top_z: int, kind: int, key: Vector2i, biome_id: String = "") -> void:
 	# A tree stands on top of its tile, so it anchors to the tile's top edge and
 	# the trunk grows upward from there in screen space.
 	var base: Vector2 = Constants.tile_to_screen(x, top_z)
@@ -302,7 +393,28 @@ func _spawn_tree(x: int, _y: int, top_z: int, kind: int, key: Vector2i) -> void:
 	shadow.scale = Vector2(_hash01(x, 0, 11) * 0.3 + 0.9, 1.0)
 	node.add_child(shadow)
 
-	var trunk_tex := _trunk_tex_for(kind)
+	# Get biome palette for trunk/canopy dimensions and colors
+	var pal: Dictionary = BIOME_TREE_PALETTES.get(biome_id, {
+		"trunk_color": Color(0.32, 0.22, 0.14),
+		"canopy_base": Color(0.24, 0.48, 0.20),
+		"canopy_dark": Color(0.16, 0.34, 0.14),
+		"trunk_w": 8, "trunk_h": 40,
+		"canopy_diameter": 56,
+		"trunk_taper": true, "trunk_lean": 0.05,
+		"canopy_clusters": 4, "canopy_spread": 0.6,
+	})
+	var trunk_w: int = int(pal.get("trunk_w", 8))
+	var trunk_h: int = int(pal.get("trunk_h", 40))
+	var canopy_dia: int = int(pal.get("canopy_diameter", 56))
+	var trunk_col: Color = pal.get("trunk_color", Color(0.32, 0.22, 0.14))
+	var canopy_base: Color = pal.get("canopy_base", Color(0.24, 0.48, 0.20))
+	var canopy_dark: Color = pal.get("canopy_dark", Color(0.16, 0.34, 0.14))
+	var trunk_taper: bool = bool(pal.get("trunk_taper", true))
+	var trunk_lean: float = float(pal.get("trunk_lean", 0.05))
+	var canopy_clusters: int = int(pal.get("canopy_clusters", 4))
+	var canopy_spread: float = float(pal.get("canopy_spread", 0.6))
+
+	var trunk_tex := _get_trunk_tex(biome_id, trunk_w, trunk_h, trunk_col, trunk_taper, trunk_lean)
 	var trunk := Sprite2D.new()
 	trunk.texture = trunk_tex
 	trunk.position = Vector2(0, -float(trunk_tex.get_height()) * 0.5)
@@ -310,11 +422,11 @@ func _spawn_tree(x: int, _y: int, top_z: int, kind: int, key: Vector2i) -> void:
 	trunk.scale = Vector2(sc, sc)
 	node.add_child(trunk)
 
-	var canopy_tex := _canopy_tex_for(kind)
+	var canopy_tex := _get_canopy_tex(biome_id, canopy_dia, canopy_base, canopy_dark, canopy_clusters, canopy_spread)
 	var canopy := Sprite2D.new()
 	canopy.texture = canopy_tex
-	var trunk_h := float(trunk_tex.get_height()) * sc
-	canopy.position = Vector2(0, -trunk_h - float(canopy_tex.get_height()) * 0.35)
+	var trunk_h_scaled := float(trunk_tex.get_height()) * sc
+	canopy.position = Vector2(0, -trunk_h_scaled - float(canopy_tex.get_height()) * 0.35)
 	var csc := _hash01(x, 0, 13) * 0.3 + 0.85
 	canopy.scale = Vector2(csc, csc)
 	if _hash01(x, 0, 14) < 0.5:
@@ -332,7 +444,8 @@ func _spawn_tree(x: int, _y: int, top_z: int, kind: int, key: Vector2i) -> void:
 	spawned[key] = node
 	spawned_support_z[key] = top_z
 	spawned_kind[key] = kind
-	spawned_height[key] = maxi(1, int(ceil((trunk_h + float(canopy_tex.get_height()) * csc * 0.5) / float(Constants.TILE_H))))
+	spawned_height[key] = maxi(1, int(ceil((trunk_h_scaled + float(canopy_tex.get_height()) * csc * 0.5) / float(Constants.TILE_H))))
+	spawned_biome[key] = biome_id
 
 
 func _spawn_underground(x: int, _y: int, top_z: int, kind: int, key: Vector2i) -> void:
@@ -376,99 +489,104 @@ func _hash01(x: int, y: int, salt: int) -> float:
 
 
 # ============================================================
-#	Textures (unchanged)
+#	Textures — per-biome tree trunks and canopies
 # ============================================================
 
 func _ensure_textures() -> void:
 	if _tex_ready:
 		return
 	_tex_shadow = _make_shadow_texture(48, 18)
-	_tex_trunk_oak = _make_trunk_texture(8, 40, Color(0.32, 0.22, 0.14))
-	_tex_trunk_pine = _make_trunk_texture(6, 56, Color(0.26, 0.18, 0.12))
-	_tex_trunk_palm = _make_trunk_texture(7, 48, Color(0.44, 0.34, 0.22))
-	_tex_trunk_dead = _make_trunk_texture(6, 36, Color(0.30, 0.28, 0.26))
-
-	_tex_canopy_oak = _make_canopy_texture(56, Color(0.24, 0.48, 0.20), Color(0.16, 0.34, 0.14))
-	_tex_canopy_pine = _make_canopy_texture(48, Color(0.16, 0.34, 0.18), Color(0.10, 0.24, 0.12), true)
-	_tex_canopy_palm = _make_canopy_texture(60, Color(0.30, 0.52, 0.22), Color(0.20, 0.38, 0.16), false, true)
-	_tex_canopy_dead = _make_canopy_texture(32, Color(0.40, 0.36, 0.30), Color(0.28, 0.24, 0.20))
-
 	_tex_mushroom = _make_mushroom_texture()
 	_tex_crystal = _make_crystal_texture()
 	_tex_ready = true
 
 
-func _trunk_tex_for(kind: int) -> Texture2D:
-	match kind:
-		Kind.OAK: return _tex_trunk_oak
-		Kind.PINE: return _tex_trunk_pine
-		Kind.PALM: return _tex_trunk_palm
-		_: return _tex_trunk_dead
+# Get (or create) a trunk texture for a biome. Cached by biome id.
+func _get_trunk_tex(biome_id: String, w: int, h: int, base_color: Color, taper: bool = true, lean: float = 0.05) -> Texture2D:
+	var cache_key: String = biome_id
+	if _tex_trunk_by_biome.has(cache_key):
+		return _tex_trunk_by_biome[cache_key]
+	var tex := _make_trunk_texture(w, h, base_color, taper, lean)
+	_tex_trunk_by_biome[cache_key] = tex
+	return tex
 
 
-func _canopy_tex_for(kind: int) -> Texture2D:
-	match kind:
-		Kind.OAK: return _tex_canopy_oak
-		Kind.PINE: return _tex_canopy_pine
-		Kind.PALM: return _tex_canopy_palm
-		_: return _tex_canopy_dead
+# Get (or create) a canopy texture for a biome. Cached by biome id.
+func _get_canopy_tex(biome_id: String, diameter: int, base_color: Color, dark_color: Color, clusters: int = 4, spread: float = 0.6) -> Texture2D:
+	var cache_key: String = biome_id
+	if _tex_canopy_by_biome.has(cache_key):
+		return _tex_canopy_by_biome[cache_key]
+	var tex := _make_canopy_texture(diameter, base_color, dark_color, clusters, spread)
+	_tex_canopy_by_biome[cache_key] = tex
+	return tex
 
 
-func _make_trunk_texture(w: int, h: int, base_color: Color) -> Texture2D:
+func _make_trunk_texture(w: int, h: int, base_color: Color, taper: bool = true, lean: float = 0.05) -> Texture2D:
 	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0, 0, 0, 0))
-	var dark := base_color.darkened(0.25)
-	var light := base_color.lightened(0.15)
+	var dark := base_color.darkened(0.30)
+	var light := base_color.lightened(0.18)
+	var cx := float(w) * 0.5
 	for y in h:
-		var t := float(y) / float(h - 1)
-		var half_w := (1.0 - t * 0.15) * float(w) * 0.5
-		var cx := float(w) * 0.5
+		var t := float(y) / float(maxi(h - 1, 1))
+		# Taper: trunk gets narrower toward the top
+		var taper_factor := 1.0 - (t * 0.25) if taper else 1.0
+		var half_w := taper_factor * float(w) * 0.45
+		# Lean: center shifts as we go up
+		var row_cx := cx + (t * lean * float(w) * 0.5)
+		# Bark noise: irregular left/right edges per row
+		var noise := sin(float(y) * 1.7) * 0.6 + sin(float(y) * 0.9 + 2.0) * 0.4
+		row_cx += noise * 0.8
 		for x in w:
-			var dx := absf(float(x) - cx + 0.5)
-			if dx > half_w:
+			var dx := float(x) - row_cx
+			if absf(dx) > half_w:
 				continue
-			var side := dx / half_w
+			var side_norm := dx / maxi(half_w, 1.0)
 			var c := base_color
-			if side > 0.65:
+			if side_norm > 0.5:
 				c = dark
-			elif side < 0.35:
+			elif side_norm < -0.5:
 				c = light
+			# Add slight vertical grain variation
+			var grain := sin(float(y) * 0.3 + float(x) * 0.2) * 0.08
+			c = Color(c.r * (1.0 + grain), c.g * (1.0 + grain), c.b * (1.0 + grain), c.a)
 			img.set_pixel(x, y, c)
 	return ImageTexture.create_from_image(img)
 
 
-func _make_canopy_texture(diameter: int, base_color: Color, dark_color: Color, conical := false, spiky := false) -> Texture2D:
+func _make_canopy_texture(diameter: int, base_color: Color, dark_color: Color, clusters: int = 4, spread: float = 0.6) -> Texture2D:
 	var size := diameter
 	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0, 0, 0, 0))
 	var cx := float(size) * 0.5
 	var cy := float(size) * 0.5
 	var r := float(size) * 0.5 - 1.0
-
-	for y in size:
-		for x in size:
-			var dx := float(x) - cx + 0.5
-			var dy := float(y) - cy + 0.5
-			var dist := sqrt(dx * dx + dy * dy) / r
-			var inside := false
-			if conical:
-				var ny := (float(y) - cy) / r
-				var width_at_y := (ny + 1.0) * 0.5
-				inside = absf(dx / r) <= width_at_y
-			elif spiky:
-				var ang := atan2(dy, dx)
-				var lobe := 0.65 + 0.35 * cos(ang * 6.0)
-				inside = dist <= lobe
-			else:
-				var wobble := 0.85 + 0.15 * sin(atan2(dy, dx) * 5.0)
-				inside = dist <= wobble
-			if not inside:
-				continue
-			var shade := clampf(0.5 + (dx * -0.35 + dy * -0.55) / r, 0.0, 1.0)
-			var c := dark_color.lerp(base_color, shade)
-			if dy > r * 0.4:
-				c = c.darkened(0.15)
-			img.set_pixel(x, y, c)
+	# Draw multiple overlapping leaf clumps for a natural, irregular silhouette.
+	# Each clump is a slightly irregular oval with gaps between them.
+	for ci in clusters:
+		# Offset each clump from center
+		var angle := float(ci) / float(clusters) * 6.28318 + 0.7
+		var dist := r * 0.25 + float(ci % 3) * r * 0.15
+		var ccx := cx + cos(angle) * dist * spread
+		var ccy := cy - sin(angle) * dist * 0.6 * spread
+		var cr := r * (0.45 + float(ci % 2) * 0.15)
+		# Irregular clump shape: noisy edge
+		for y in size:
+			for x in size:
+				var dx := float(x) - ccx
+				var dy := float(y) - ccy
+				var d: float = sqrt(dx * dx + dy * dy) / cr
+				if d > 1.0:
+					continue
+				# Edge noise makes clump irregular, not a perfect circle
+				var edge_noise := sin(dx * 2.0 + dy * 1.5 + float(ci) * 3.0) * 0.12
+				if d > (0.88 + edge_noise):
+					continue
+				var shade := clampf(0.5 + (dx * -0.35 + dy * -0.55) / cr, 0.0, 1.0)
+				var c := dark_color.lerp(base_color, shade)
+				if dy > cr * 0.35:
+					c = c.darkened(0.12)
+				img.set_pixel(x, y, c)
 	return ImageTexture.create_from_image(img)
 
 

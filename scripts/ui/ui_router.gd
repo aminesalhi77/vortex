@@ -34,6 +34,7 @@ const OVERLAY_LAYER := 60
 
 var inventory_ui: Control = null
 var crafting_ui: Control = null
+var storage_ui: Control = null
 var pause_menu: PauseMenu = null
 var settings_overlay: Control = null
 var _overlay_layer: CanvasLayer = null
@@ -83,6 +84,11 @@ func escape() -> String:
 			return "held"
 		inventory_ui.call("close")
 		return "inventory"
+	if storage_ui != null and storage_ui.visible:
+		if bool(storage_ui.call("cancel_held")):
+			return "held"
+		storage_ui.call("close")
+		return "storage"
 	if crafting_ui != null and crafting_ui.visible:
 		crafting_ui.visible = false
 		return "crafting"

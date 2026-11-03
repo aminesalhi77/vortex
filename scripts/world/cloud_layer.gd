@@ -9,6 +9,7 @@ func _ready() -> void:
 	_spawn_clouds()
 	set_process(true)
 
+
 func _spawn_clouds() -> void:
 	var rng = RandomNumberGenerator.new()
 	rng.randomize()
@@ -20,6 +21,7 @@ func _spawn_clouds() -> void:
 		spr.z_index = -12
 		add_child(spr)
 		_clouds.append(spr)
+
 
 func _process(delta: float) -> void:
 	var cam = get_viewport().get_camera_2d()

@@ -531,8 +531,9 @@ func _vertical(delta: float) -> void:
 				if app is Dictionary:
 					gender = str(app.get("gender", "male"))
 			var jump_sfx: String = "jump_female" if gender == "female" else "jump_male"
-			if _should_play_sound("jump"):
-				AudioManager.play_sfx_2d(jump_sfx)
+			# Muted: player action sound (hurt kept). Jump SFX disabled.
+			# if _should_play_sound("jump"):
+			# 	AudioManager.play_sfx_2d(jump_sfx)
 
 	# Releasing jump early cuts the rise, which is what makes the arc feel
 	# controllable rather than fixed.
@@ -699,8 +700,9 @@ func _resolve_axis_y(was_falling: bool) -> void:
 			var tile: int = world.get_tile(tile_x, 0, tile_z) if world != null else Constants.T_AIR
 			var material: String = AudioManager.get_material_for_tile(tile)
 			var land_sfx: String = AudioManager.get_land_sfx(material, fall_dist_tiles)
-			if land_sfx != "" and _should_play_sound("land"):
-				AudioManager.play_sfx(land_sfx, global_position)
+			# Muted: player action sound (hurt kept). Land SFX disabled.
+			# if land_sfx != "" and _should_play_sound("land"):
+			# 	AudioManager.play_sfx(land_sfx, global_position)
 		_fall_peak_y = global_position.y
 	elif velocity.y < 0.0:
 		# Ran into a ceiling. (This used to be `elif was_falling`, which is never
@@ -800,8 +802,9 @@ func _on_footstep(anim_name: String, frame: int) -> void:
 	var step_sfx: String = AudioManager.get_step_sfx(material)
 	if step_sfx == "":
 		return
-	if _should_play_sound("step"):
-		AudioManager.play_sfx(step_sfx, global_position)
+	# Muted: player action sound (hurt kept). Footstep SFX disabled.
+	# if _should_play_sound("step"):
+	# 	AudioManager.play_sfx(step_sfx, global_position)
 
 
 # The camera is a CHILD of the player, so it would inherit the player's

@@ -218,19 +218,19 @@ static func start_dodge(p: Node, dir: float) -> bool:
 			(h as Object).call("grant_iframes", DODGE_IFRAMES)
 		elif "iframes" in (h as Object):
 			(h as Object).set("iframes", maxf(float((h as Object).get("iframes")), DODGE_IFRAMES))
-	# Dodge roll sound - check player_sounds_mode setting
-	var sounds_mode: String = InputBindings.get_setting("player_sounds_mode", "hurt_only")
-	if AudioManager != null and sounds_mode == "all":
-		AudioManager.play_sfx("dodge_roll", p.global_position)
-		var gender: String = "male"
-		if p.has("character"):
-			var char: Variant = p.get("character")
-			if char is Dictionary:
-				var app: Variant = char.get("appearance", {})
-				if app is Dictionary:
-					gender = str(app.get("gender", "male"))
-		var dodge_voice: String = "dodge_female" if gender == "female" else "dodge_male"
-		AudioManager.play_sfx_2d(dodge_voice)
+	# Muted: player action sound (hurt kept). Dodge-roll SFX disabled.
+	# var sounds_mode: String = InputBindings.get_setting("player_sounds_mode", "hurt_only")
+	# if AudioManager != null and sounds_mode == "all":
+	# 	AudioManager.play_sfx("dodge_roll", p.global_position)
+	# 	var gender: String = "male"
+	# 	if p.has("character"):
+	# 		var char: Variant = p.get("character")
+	# 		if char is Dictionary:
+	# 			var app: Variant = char.get("appearance", {})
+	# 			if app is Dictionary:
+	# 				gender = str(app.get("gender", "male"))
+	# 	var dodge_voice: String = "dodge_female" if gender == "female" else "dodge_male"
+	# 	AudioManager.play_sfx_2d(dodge_voice)
 	return true
 
 

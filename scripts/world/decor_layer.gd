@@ -3,16 +3,14 @@ extends Node2D
 
 # ============================================================
 #	Decor layer — small non-solid props scattered on the surface
+# ============================================================
+#	Props are added to entities_root rather than to this node so they take part
+#	in that container's Y sort. Standing on a tile puts the prop's origin at the
+#	same height as the player's feet, so Y sorting alone would not separate them;
+#	the small negative z_index below is what puts props behind the player.
 #
-# Follows the TreeLayer pattern: props stream in and out with the loaded
-# chunks, and placement is a pure function of the world hash, so walking back
-# over the same ground rebuilds exactly the same scatter. Nothing here is
-# solid, so a prop is purely a visual mark on the terrain.
-#
-# Props are added to entities_root rather than to this node so they take part
-# in that container's Y sort. Standing on a tile puts the prop's origin at the
-# same height as the player's feet, so Y sorting alone would not separate them;
-# the small negative z_index below is what puts props behind the player.
+#	Grass tufts and flowers are colored per surface biome: each biome gets its
+#	own tuft and flower colors.
 # ============================================================
 
 enum Kind { TUFT, FLOWER, PEBBLE, MUSHROOM, ROCK }
@@ -42,8 +40,20 @@ const SALT_ROCK := 7205
 const SALT_PICK := 7210
 const SALT_JITTER := 7211
 
-static var _tex_tuft: Array[Texture2D] = []
-static var _tex_flower: Array[Texture2D] = []
+# Per-biome grass palettes: surface biomes each get unique tuft and flower colors.
+const BIOME_GRASS_PALETTES: Dictionary = {
+	"verdant": {"tuft": Color(0.34, 0.58, 0.24), "flower": Color(0.96, 0.86, 0.30)},
+	"wildwood": {"tuft": Color(0.28, 0.50, 0.20), "flower": Color(0.94, 0.55, 0.22)},
+	"dunes": {"tuft": Color(0.62, 0.56, 0.38), "flower": Color(0.88, 0.70, 0.30)},
+	"frostreach": {"tuft": Color(0.88, 0.92, 0.96), "flower": Color(0.94, 0.96, 1.00)},
+	"mirefen": {"tuft": Color(0.38, 0.42, 0.34), "flower": Color(0.70, 0.60, 0.40)},
+	"crag": {"tuft": Color(0.44, 0.44, 0.48), "flower": Color(0.60, 0.60, 0.66)},
+	"sky_islands": {"tuft": Color(0.38, 0.56, 0.38), "flower": Color(0.80, 0.90, 0.80)},
+	"the_mouth": {"tuft": Color(0.30, 0.28, 0.34), "flower": Color(0.70, 0.50, 0.60)},
+}
+
+static var _tex_tuft_by_biome: Dictionary = {}
+static var _tex_flower_by_biome: Dictionary = {}
 static var _tex_pebble: Texture2D
 static var _tex_mushroom: Texture2D
 static var _tex_rock: Texture2D
@@ -222,11 +232,14 @@ func _try_place_at(x: int, y: int, key: Vector2i) -> void:
 	if world.get_tile(x, y, top_z + 1) != Constants.T_AIR:
 		return
 
+	# Determine biome for grass/flower colors
+	var biome_id: String = world.biome_id_at(x, top_z)
+
 	var nodes: Array = []
 	if _roll(x, y, SALT_TUFT, CHANCE_TUFT):
-		nodes.append(_spawn_tuft(x, y, top_z))
+		nodes.append(_spawn_tuft(x, y, top_z, biome_id))
 	if _roll(x, y, SALT_FLOWER, CHANCE_FLOWER):
-		nodes.append(_spawn_flower(x, y, top_z))
+		nodes.append(_spawn_flower(x, y, top_z, biome_id))
 	if _roll(x, y, SALT_PEBBLE, CHANCE_PEBBLE):
 		nodes.append(_spawn_pebble(x, y, top_z))
 	if _roll(x, y, SALT_MUSHROOM, CHANCE_MUSHROOM):
@@ -277,16 +290,14 @@ func _make_prop(x: int, top_z: int, tex: Texture2D, z_off: float) -> Sprite2D:
 	return sprite
 
 
-func _spawn_tuft(x: int, y: int, top_z: int) -> Sprite2D:
-	var idx: int = int(_hash01(x, y, SALT_PICK) * float(_tex_tuft.size()))
-	idx = clampi(idx, 0, _tex_tuft.size() - 1)
-	return _make_prop(x, top_z, _tex_tuft[idx], 1.0)
+func _spawn_tuft(x: int, y: int, top_z: int, biome_id: String = "") -> Sprite2D:
+	var tex: Texture2D = _get_tuft_tex(biome_id)
+	return _make_prop(x, top_z, tex, 1.0)
 
 
-func _spawn_flower(x: int, y: int, top_z: int) -> Sprite2D:
-	var idx: int = int(_hash01(x, y, SALT_PICK + 1) * float(_tex_flower.size()))
-	idx = clampi(idx, 0, _tex_flower.size() - 1)
-	return _make_prop(x, top_z, _tex_flower[idx], 0.0)
+func _spawn_flower(x: int, y: int, top_z: int, biome_id: String = "") -> Sprite2D:
+	var tex: Texture2D = _get_flower_tex(biome_id)
+	return _make_prop(x, top_z, tex, 0.0)
 
 
 func _spawn_pebble(x: int, y: int, top_z: int) -> Sprite2D:
@@ -302,26 +313,38 @@ func _spawn_rock(x: int, y: int, top_z: int) -> Sprite2D:
 
 
 # ============================================================
-#	Textures
+#	Textures — per-biome tufts and flowers
 # ============================================================
 
 func _ensure_textures() -> void:
 	if _tex_ready:
 		return
-	_tex_tuft = [
-		_make_tuft_texture(0),
-		_make_tuft_texture(1),
-		_make_tuft_texture(2),
-	]
-	_tex_flower = [
-		_make_flower_texture(Color(0.96, 0.86, 0.30)),
-		_make_flower_texture(Color(0.94, 0.55, 0.22)),
-		_make_flower_texture(Color(0.55, 0.72, 0.94)),
-	]
 	_tex_pebble = _make_pebble_texture()
 	_tex_mushroom = _make_mushroom_texture()
 	_tex_rock = _make_rock_texture()
 	_tex_ready = true
+
+
+# Get (or create) a tuft texture for a biome. Cached by biome id.
+func _get_tuft_tex(biome_id: String) -> Texture2D:
+	if _tex_tuft_by_biome.has(biome_id):
+		return _tex_tuft_by_biome[biome_id]
+	var pal: Dictionary = BIOME_GRASS_PALETTES.get(biome_id, {"tuft": Color(0.34, 0.58, 0.24), "flower": Color(0.96, 0.86, 0.30)})
+	var tuft_col: Color = pal.get("tuft", Color(0.34, 0.58, 0.24))
+	var tex := _make_tuft_texture(0, tuft_col)
+	_tex_tuft_by_biome[biome_id] = tex
+	return tex
+
+
+# Get (or create) a flower texture for a biome. Cached by biome id.
+func _get_flower_tex(biome_id: String) -> Texture2D:
+	if _tex_flower_by_biome.has(biome_id):
+		return _tex_flower_by_biome[biome_id]
+	var pal: Dictionary = BIOME_GRASS_PALETTES.get(biome_id, {"tuft": Color(0.34, 0.58, 0.24), "flower": Color(0.96, 0.86, 0.30)})
+	var flower_col: Color = pal.get("flower", Color(0.96, 0.86, 0.30))
+	var tex := _make_flower_texture(flower_col)
+	_tex_flower_by_biome[biome_id] = tex
+	return tex
 
 
 static func _blank(w: int, h: int) -> Image:
@@ -330,25 +353,21 @@ static func _blank(w: int, h: int) -> Image:
 	return img
 
 
-# A handful of blades rising from the tile's top edge. Slightly different
-# blade counts per variant so a run of tufts is not a repeating stamp.
-static func _make_tuft_texture(variant: int) -> Texture2D:
+# A handful of blades rising from the tile's top edge, colored by biome.
+static func _make_tuft_texture(variant: int, base_color: Color) -> Texture2D:
 	var w := 12
 	var h := 10
 	var img := _blank(w, h)
 	var base := h - 1
 	var blades: int = 3 + variant
 	for b in blades:
-		# Spread blades across the canvas by division, so the last blade can
-		# never land on or past the right edge — a fixed stride put the tip
-		# lean one pixel outside the image for the widest variant.
 		var slot: int = w / blades
 		var bx: int = mini(b * slot + variant, w - 2)
 		var bh: int = 4 + (b + variant) % 3
 		var tip: int = base - bh
-		var c := Color(0.34, 0.58, 0.24)
+		var c := base_color
 		if (b + variant) % 2 == 0:
-			c = Color(0.42, 0.66, 0.28)
+			c = base_color.lightened(0.12)
 		for i in bh + 1:
 			var y: int = base - i
 			if y < 0:
@@ -360,7 +379,7 @@ static func _make_tuft_texture(variant: int) -> Texture2D:
 	return ImageTexture.create_from_image(img)
 
 
-# A stem with a small round head on top, in one of three colours.
+# A stem with a small round head on top, colored by biome.
 static func _make_flower_texture(petal: Color) -> Texture2D:
 	var w := 9
 	var h := 12
@@ -462,6 +481,7 @@ static func _make_rock_texture() -> Texture2D:
 			img.set_pixel(x, y, c)
 	img.set_pixel(4, 2, top.lightened(0.10))
 	return ImageTexture.create_from_image(img)
+
 
 func _roll(x: int, y: int, salt: int, chance: float) -> bool:
 	if chance <= 0.0:
