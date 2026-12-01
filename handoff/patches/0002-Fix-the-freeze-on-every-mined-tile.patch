@@ -1,0 +1,354 @@
+From edbfe400d653752bb49080064be59382295e4889 Mon Sep 17 00:00:00 2001
+From: Claude <claude@local>
+Date: Tue, 1 Dec 2026 15:32:24 +0000
+Subject: [PATCH 2/2] Fix the freeze on every mined tile
+
+Breaking one tile rebuilt a fixed 3x3 of terrain meshes plus 3x3 wall meshes
+(~39 ms in WorldRenderer.notify_tile_edited), so each block mined dropped
+3-4 frames.
+
+- Rebuild only the blocks whose tile buffer (interior + one-tile ring) holds
+  the edited cell: 1 block for most cells, 2 on an edge, 4 on a corner.
+- Wall meshes never read tiles, so tile edits no longer rebuild them.
+- Write the edited tile into every buffer whose ring holds it; neighbours
+  used to keep a stale border copy and smooth their edge wrongly.
+- _poll_edits (liquids, bosses, structures) rebuilds each touched block once
+  per frame instead of 18 meshes per edited cell.
+- Listen to WorldData.wall_changed so a wall re-edited at the same cell redraws.
+- ChunkManager.notify_tile_changed emits column_edited instead of bumping the
+  chunk version; TreeLayer/DecorLayer re-check that column +-1 instead of
+  rescanning every loaded column.
+
+Measured headless, mining one tile every 3 frames for 600 frames:
+notify_tile_edited 39 ms -> 3.6 ms per tile; frames over 16.7 ms 114-121 ->
+22-37; worst frame 72-97 ms -> 31-37 ms.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BrSjJhZn5W95siLHHGXWn1
+---
+ scripts/world/chunk_manager.gd  |  15 ++--
+ scripts/world/decor_layer.gd    |  28 +++++++
+ scripts/world/tree_layer.gd     |  28 +++++++
+ scripts/world/world_renderer.gd | 141 ++++++++++++++++++--------------
+ 4 files changed, 146 insertions(+), 66 deletions(-)
+
+diff --git a/scripts/world/chunk_manager.gd b/scripts/world/chunk_manager.gd
+index 8ad0ad9..b7ebed1 100644
+--- a/scripts/world/chunk_manager.gd
++++ b/scripts/world/chunk_manager.gd
+@@ -51,12 +51,15 @@ func get_version() -> int:
+ 	return version
+ 
+ 
+-# A tile edit changed the world without the player having crossed a chunk
+-# boundary. Bump the version so layers that cache geometry from it (trees,
+-# surface decor) re-evaluate immediately instead of drifting out of sync until
+-# the next boundary crossing.
+-func notify_tile_changed(_world_x: int, _world_z: int) -> void:
+-	version += 1
++# A tile edit changed one column without the player crossing a chunk
++# boundary. Layers that cache props per column (trees, surface decor) listen
++# and re-check just that column and its neighbours. Bumping `version` here
++# made both layers rescan every loaded column (~450) on every mined tile.
++signal column_edited(world_x: int)
++
++
++func notify_tile_changed(world_x: int, _world_z: int) -> void:
++	column_edited.emit(world_x)
+ 
+ 
+ func get_stats() -> String:
+diff --git a/scripts/world/decor_layer.gd b/scripts/world/decor_layer.gd
+index c9e3821..8b92895 100644
+--- a/scripts/world/decor_layer.gd
++++ b/scripts/world/decor_layer.gd
+@@ -105,6 +105,31 @@ func setup(world_ref: WorldData, manager_ref: ChunkManager, entities: Node2D, _s
+ 	chunk_manager = manager_ref
+ 	entities_root = entities
+ 	_ensure_textures()
++	if not chunk_manager.column_edited.is_connected(_on_column_edited):
++		chunk_manager.column_edited.connect(_on_column_edited)
++
++
++# Columns touched by a tile edit since the last update(), x -> true.
++var _pending_cols: Dictionary = {}
++
++
++func _on_column_edited(world_x: int) -> void:
++	for wx in range(world_x - 1, world_x + 2):
++		_pending_cols[wx] = true
++
++
++# Re-checks only the edited columns, with the same rule as the full scan.
++func _refresh_pending() -> void:
++	for k: Variant in _pending_cols.keys():
++		var wx: int = k
++		var cx: int = int(floor(float(wx) / float(Constants.CHUNK_X)))
++		if not chunk_manager.is_chunk_loaded(cx, 0):
++			continue
++		var key := Vector2i(wx, 0)
++		if spawned.has(key) and _revalidate(wx, 0, key):
++			continue
++		_try_place_at(wx, 0, key)
++	_pending_cols.clear()
+ 
+ 
+ # Builds a named, set-up layer in one expression, so wiring it into main.gd
+@@ -123,6 +148,9 @@ func update() -> void:
+ 	if chunk_manager.get_version() != _last_version:
+ 		_last_version = chunk_manager.get_version()
+ 		_spawn_around_player()
++		_pending_cols.clear()
++	elif not _pending_cols.is_empty():
++		_refresh_pending()
+ 	# The band moves with the player every frame, independently of the chunk
+ 	# set, so it is applied outside the version check above.
+ 	if _band_dirty:
+diff --git a/scripts/world/tree_layer.gd b/scripts/world/tree_layer.gd
+index 2bf362d..6468c0a 100644
+--- a/scripts/world/tree_layer.gd
++++ b/scripts/world/tree_layer.gd
+@@ -160,6 +160,31 @@ func setup(world_ref: WorldData, manager_ref: ChunkManager, entities: Node2D, se
+ 	chunk_manager = manager_ref
+ 	entities_root = entities
+ 	_ensure_textures()
++	if not chunk_manager.column_edited.is_connected(_on_column_edited):
++		chunk_manager.column_edited.connect(_on_column_edited)
++
++
++# Columns touched by a tile edit since the last update(), x -> true.
++var _pending_cols: Dictionary = {}
++
++
++func _on_column_edited(world_x: int) -> void:
++	for wx in range(world_x - 1, world_x + 2):
++		_pending_cols[wx] = true
++
++
++# Re-checks only the edited columns, with the same rule as the full scan.
++func _refresh_pending() -> void:
++	for k: Variant in _pending_cols.keys():
++		var wx: int = k
++		var cx: int = int(floor(float(wx) / float(Constants.CHUNK_X)))
++		if not chunk_manager.is_chunk_loaded(cx, 0):
++			continue
++		var key := Vector2i(wx, 0)
++		if spawned.has(key) and _revalidate(wx, 0, key):
++			continue
++		_try_place_at(wx, 0, key)
++	_pending_cols.clear()
+ 
+ 
+ # Called every frame from main.gd
+@@ -169,6 +194,9 @@ func update() -> void:
+ 	if chunk_manager.get_version() != _last_version:
+ 		_last_version = chunk_manager.get_version()
+ 		_spawn_around_player()
++		_pending_cols.clear()
++	elif not _pending_cols.is_empty():
++		_refresh_pending()
+ 	# The band moves with the player every frame, independently of the chunk
+ 	# set, so it is applied outside the version check above.
+ 	if _band_dirty:
+diff --git a/scripts/world/world_renderer.gd b/scripts/world/world_renderer.gd
+index 632c8a4..a3e3447 100644
+--- a/scripts/world/world_renderer.gd
++++ b/scripts/world/world_renderer.gd
+@@ -406,6 +406,21 @@ func setup(world_ref: WorldData, manager_ref: ChunkManager) -> void:
+ 	_material.shader = shader
+ 	material = _material
+ 	_update_uniforms()
++	if not world.wall_changed.is_connected(_on_wall_changed):
++		world.wall_changed.connect(_on_wall_changed)
++
++
++# A wall was dug or placed. The poll only sees NEW keys in wall_edits, so a
++# wall re-edited at a cell that already had an edit never redrew before.
++func _on_wall_changed(x: int, y: int, z: int) -> void:
++	if y != 0:
++		return
++	for b: Vector2i in _blocks_holding(x, z):
++		if _wall_blocks.has(b) or _blocks.has(b):
++			_wall_blocks[b] = _build_wall_block(b)
++	_wall_edits_seen = world.wall_edits.size()
++	_light_dirty = true
++	queue_redraw()
+ 
+ 
+ # Kept for callers from before block meshes: there is no full rebuild to ask
+@@ -1046,11 +1061,14 @@ func _evict_far_blocks(screen: Rect2i) -> void:
+ func notify_tile_edited(cell: Vector3i) -> void:
+ 	if cell.y != 0:
+ 		return
+-	var b: Vector2i = _block_of(cell.x, cell.z)
+-	_apply_edit_to_buffer(cell)
+-	# Rebuild this block and its neighbours synchronously. Neighbours need new
+-	# meshes because their autotile masks read the edited tile across the border.
+-	_rebuild_around(cell.x, cell.z)
++	# Only the blocks whose tile buffer (interior + one-tile ring) holds this
++	# cell can draw differently: masks, smoothing and the interior flag all
++	# read at most one tile away. That is 1 block for most cells, 2 on a block
++	# edge and 4 on a corner, instead of the old fixed 3 x 3 (plus 3 x 3 wall
++	# meshes, which never read tiles), which cost ~40 ms per mined tile.
++	for key: Vector2i in _blocks_holding(cell.x, cell.z):
++		_apply_edit_to_block(key, cell)
++		_rebuild_tile_block(key)
+ 	_light_dirty = true
+ 	# Force an immediate redraw so the edit lands on screen on the next frame
+ 	# instead of waiting up to 50 ms for the throttled _draw() in _process().
+@@ -1063,25 +1081,46 @@ func notify_tile_edited(cell: Vector3i) -> void:
+ 	_edits_seen = mini(world.edits.size(), _edits_seen + 1)
+ 
+ 
+-# Writes the current tile for `cell` into its block's tile buffer in place.
+-# No full regeneration, no new array allocation. No-op when the block isn't
+-# cached yet — it will build fresh from world data (which already reflects the
+-# edit) when it scrolls into view.
+-func _apply_edit_to_buffer(cell: Vector3i) -> void:
+-	var b: Vector2i = _block_of(cell.x, cell.z)
+-	if not _tile_blocks.has(b):
++# Every cached-or-not block whose buffer covers (x, z): the block that owns
++# the cell, plus the neighbours whose one-tile ring reaches it.
++func _blocks_holding(x: int, z: int) -> Array[Vector2i]:
++	var out: Array[Vector2i] = []
++	var own: Vector2i = _block_of(x, z)
++	for dz in range(-1, 2):
++		for dx in range(-1, 2):
++			var key := Vector2i(own.x + dx, own.y + dz)
++			var lx: int = x - (key.x * BLOCK - RING)
++			var lz: int = z - (key.y * BLOCK - RING)
++			if lx >= 0 and lx < TILE_STRIDE and lz >= 0 and lz < TILE_STRIDE:
++				out.append(key)
++	return out
++
++
++# Writes the edited tile into one block's buffer, ring included, so a
++# neighbour never keeps a stale copy of a tile on its border.
++func _apply_edit_to_block(key: Vector2i, cell: Vector3i) -> void:
++	if not _tile_blocks.has(key):
++		return
++	var buf: PackedInt32Array = _tile_blocks[key]
++	var dx: int = cell.x - (key.x * BLOCK - RING)
++	var dz: int = cell.z - (key.y * BLOCK - RING)
++	if dx < 0 or dx >= TILE_STRIDE or dz < 0 or dz >= TILE_STRIDE:
++		return
++	var t: int = world.get_tile(cell.x, 0, cell.z)
++	# Rails pack: a rail is drawn by RailLayer, never by the terrain mesh.
++	if t >= Constants.RAIL_FIRST and t <= Constants.RAIL_LAST:
++		t = Constants.T_AIR
++	buf[dz * TILE_STRIDE + dx] = t
++
++
++# Rebuilds one block's TERRAIN mesh. Wall meshes read only the wall grid, so a
++# tile edit never needs them; wall edits rebuild them through _poll_wall_edits.
++func _rebuild_tile_block(key: Vector2i) -> void:
++	_warming.erase(key)
++	_warming_buf.erase(key)
++	if not _blocks.has(key) and not _tile_blocks.has(key):
+ 		return
+-	var buf: PackedInt32Array = _tile_blocks[b]
+-	var dx: int = cell.x - (b.x * BLOCK - RING)
+-	var dz: int = cell.z - (b.y * BLOCK - RING)
+-	if dx >= 0 and dx < TILE_STRIDE and dz >= 0 and dz < TILE_STRIDE:
+-		buf[dz * TILE_STRIDE + dx] = world.get_tile(cell.x, 0, cell.z)
+-		# Rails pack: a rail is drawn by RailLayer, never by the terrain mesh,
+-		# so the mesh, the smooth-block memo and the light scan all see air.
+-		var t: int = world.get_tile(cell.x, 0, cell.z)
+-		if t >= Constants.RAIL_FIRST and t <= Constants.RAIL_LAST:
+-			t = Constants.T_AIR
+-		buf[dz * TILE_STRIDE + dx] = t
++	_blocks[key] = _build_block(key)
+ 
+ 
+ # WorldData keeps every player edit in one dictionary and only ever adds to it,
+@@ -1108,14 +1147,19 @@ func _poll_edits() -> void:
+ 	var keys: Array = world.edits.keys()
+ 	var i: int = mini(_edits_seen, keys.size())
+ 	var found: int = 0
++	# Many edits can land in one frame (liquids, a boss carving an arena):
++	# write every buffer first, then rebuild each touched block once.
++	var dirty: Dictionary = {}
+ 	while i < n:
+ 		var key: Vector3i = keys[i]
+-		# Refresh the block's tile buffer before rebuilding so neighbours'
+-		# masks read the current tile data, not a stale buffer.
+-		_apply_edit_to_buffer(key)
+-		_rebuild_around(key.x, key.z)
++		if key.y == 0:
++			for b: Vector2i in _blocks_holding(key.x, key.z):
++				_apply_edit_to_block(b, key)
++				dirty[b] = true
+ 		i += 1
+ 		found += 1
++	for b2: Variant in dirty.keys():
++		_rebuild_tile_block(b2 as Vector2i)
+ 	_edits_seen = n
+ 	# Only an edit this poll actually discovered dirties the light map;
+ 	# notify_tile_edited() already did it for the ones it handled.
+@@ -1134,45 +1178,22 @@ func _poll_wall_edits() -> void:
+ 		_wall_blocks.clear()
+ 	var keys: Array = world.wall_edits.keys()
+ 	var i: int = mini(_wall_edits_seen, keys.size())
++	# A wall's merge mask reads its four neighbours, so the same "blocks whose
++	# ring holds the cell" set covers it; only wall meshes change.
++	var dirty: Dictionary = {}
+ 	while i < n:
+ 		var key: Vector3i = keys[i]
+-		_rebuild_around(key.x, key.z)
++		for b: Vector2i in _blocks_holding(key.x, key.z):
++			dirty[b] = true
+ 		i += 1
++	for b2: Variant in dirty.keys():
++		var wk: Vector2i = b2
++		if _wall_blocks.has(wk) or _blocks.has(wk):
++			_wall_blocks[wk] = _build_wall_block(wk)
+ 	_wall_edits_seen = n
+ 	_light_dirty = true
+ 
+ 
+-# Rebuild one cached block's mesh and wall mesh atomically. Dictionary
+-# assignment replaces the reference in one step, so _draw() never observes a
+-# missing block — the old mesh stays until the new one is assigned. Skips
+-# blocks that were never cached (off-screen): they build fresh from world data
+-# when they scroll into view.
+-func _rebuild_block(key: Vector2i) -> void:
+-	# Drop any in-flight warming so a partially-filled buffer can't hold stale
+-	# data for the edited cell; warming restarts from world data (which already
+-	# reflects the edit) when the block next comes into range.
+-	_warming.erase(key)
+-	_warming_buf.erase(key)
+-	# Only rebuild blocks that are already cached; off-screen blocks build
+-	# fresh from world data when they scroll into view.
+-	if not _blocks.has(key) and not _tile_blocks.has(key):
+-		return
+-	# Dictionary assignment is atomic, so _draw() never observes a missing
+-	# block — the old mesh stays until the new one is assigned.
+-	_blocks[key] = _build_block(key)
+-	_wall_blocks[key] = _build_wall_block(key)
+-
+-
+-# Rebuild the block holding (x, z) plus its eight neighbours synchronously.
+-# Neighbours need new meshes because their autotile masks read the edited tile
+-# across the block border. Only cached blocks are touched.
+-func _rebuild_around(x: int, z: int) -> void:
+-	var b: Vector2i = _block_of(x, z)
+-	for dz in range(-1, 2):
+-		for dx in range(-1, 2):
+-			_rebuild_block(Vector2i(b.x + dx, b.y + dz))
+-
+-
+ # ============================================================
+ #	Light map placement
+ # ============================================================
+@@ -1648,7 +1669,7 @@ func _tile_color(x: int, z: int) -> Color:
+ #
+ # Recomputed for every tile when its block is built rather than cached per tile:
+ # the block tile buffer holds a one-tile ring, so the four neighbours are always
+-# in the same buffer, and _rebuild_around() drops every block whose ring read
++# in the same buffer, and notify_tile_edited() rebuilds every block whose ring read
+ # an edited tile — which is what keeps this always current.
+ func _mask_for(x: int, z: int, tile: int) -> int:
+ 	# A torch is a prop: it must never fuse with the wall it stands against, or
+-- 
+2.43.0
+

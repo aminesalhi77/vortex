@@ -1,0 +1,398 @@
+From 95808fc343b362a68f6bf194b34e79b2802a3602 Mon Sep 17 00:00:00 2001
+From: Claude <claude@local>
+Date: Tue, 1 Dec 2026 15:21:07 +0000
+Subject: [PATCH 1/2] Remove leftover fog layer and fix startup script/shader
+ errors
+
+- main.tscn: delete WeatherLayer (three raw noise sprites drawn in front of
+  the world on canvas layer 1) and its six unused noise textures.
+- cloud_layer.gd: Sprite2D has no set_shader_parameter; set the shared layer
+  material once per frame instead, so clouds move again.
+- weather_fx.gd: the rain/snow builders set CPUParticles2D properties on
+  GPUParticles2D nodes and aborted before add_child; use CPUParticles2D.
+- cloud_distortion / liquid_water / liquid_lava shaders: '#' comments and
+  Godot 3 'hint_color' -> '//' and 'source_color', so they compile.
+
+Boot now prints no SCRIPT ERROR or SHADER ERROR.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BrSjJhZn5W95siLHHGXWn1
+---
+ assets/shaders/cloud_distortion.gdshader | 14 +++++------
+ assets/shaders/liquid_lava.gdshader      | 18 +++++++-------
+ assets/shaders/liquid_water.gdshader     | 18 +++++++-------
+ assets/textures/cloud_big.tres           |  8 ------
+ assets/textures/cloud_medium.tres        |  9 -------
+ assets/textures/cloud_noise_big.tres     |  7 ------
+ assets/textures/cloud_noise_medium.tres  |  7 ------
+ assets/textures/cloud_noise_small.tres   |  8 ------
+ assets/textures/cloud_small.tres         |  8 ------
+ scenes/main.tscn                         | 25 -------------------
+ scripts/fx/weather_fx.gd                 |  8 +++---
+ scripts/world/cloud_layer.gd             | 31 ++++++++++--------------
+ 12 files changed, 42 insertions(+), 119 deletions(-)
+ delete mode 100644 assets/textures/cloud_big.tres
+ delete mode 100644 assets/textures/cloud_medium.tres
+ delete mode 100644 assets/textures/cloud_noise_big.tres
+ delete mode 100644 assets/textures/cloud_noise_medium.tres
+ delete mode 100644 assets/textures/cloud_noise_small.tres
+ delete mode 100644 assets/textures/cloud_small.tres
+
+diff --git a/assets/shaders/cloud_distortion.gdshader b/assets/shaders/cloud_distortion.gdshader
+index 25cf81d..f85e39d 100644
+--- a/assets/shaders/cloud_distortion.gdshader
++++ b/assets/shaders/cloud_distortion.gdshader
+@@ -1,15 +1,15 @@
+ shader_type canvas_item;
+ 
+-# Cloud distortion shader — animates cloud UVs with a slow drift and a
+-# subtle turbulence noise so clouds look like they're billowing, not just
+-# sliding linearly.
++// Cloud distortion shader — animates cloud UVs with a slow drift and a
++// subtle turbulence noise so clouds look like they're billowing, not just
++// sliding linearly.
+ 
+ uniform float time_scale : hint_range(0.1, 5.0) = 1.0;
+ uniform float drift_x : hint_range(-2.0, 2.0) = 0.5;
+ uniform float drift_y : hint_range(-1.0, 1.0) = 0.1;
+ uniform float turbulence : hint_range(0.0, 2.0) = 0.8;
+ uniform float alpha : hint_range(0.0, 1.0) = 0.7;
+-uniform vec3 tint : hint_color = vec3(1.0, 1.0, 1.0);
++uniform vec3 tint : source_color = vec3(1.0, 1.0, 1.0);
+ 
+ float hash(vec2 p) {
+ 	p = fract(p * vec2(123.34, 345.45));
+@@ -20,7 +20,7 @@ float hash(vec2 p) {
+ void fragment() {
+ 	vec2 uv = UV;
+ 
+-	# Slow drift plus turbulence noise for billowing motion.
++	// Slow drift plus turbulence noise for billowing motion.
+ 	float t = TIME * time_scale;
+ 	float n = hash(uv * 3.0 + vec2(t * 0.3, t * 0.2));
+ 	vec2 offset = vec2(
+@@ -29,10 +29,10 @@ void fragment() {
+ 	);
+ 	vec2 shifted = uv + offset * 0.02;
+ 
+-	# Sample the cloud texture (alpha channel defines cloud shape).
++	// Sample the cloud texture (alpha channel defines cloud shape).
+ 	vec4 tex = texture(TEXTURE, shifted);
+ 
+-	# Tint and apply alpha.
++	// Tint and apply alpha.
+ 	vec3 col = tint * tex.rgb;
+ 	float a = tex.a * alpha;
+ 
+diff --git a/assets/shaders/liquid_lava.gdshader b/assets/shaders/liquid_lava.gdshader
+index 0d4ce05..04bb29c 100644
+--- a/assets/shaders/liquid_lava.gdshader
++++ b/assets/shaders/liquid_lava.gdshader
+@@ -1,31 +1,31 @@
+ shader_type canvas_item;
+ 
+-# Liquid lava surface shader — slow viscous flow with heat glow distortion.
+-# Distorts the lava texture over time and adds an emissive orange glow that
+-# pulses like bubbling magma.
++// Liquid lava surface shader — slow viscous flow with heat glow distortion.
++// Distorts the lava texture over time and adds an emissive orange glow that
++// pulses like bubbling magma.
+ 
+ uniform float time_scale : hint_range(0.1, 5.0) = 1.0;
+ uniform float flow_speed : hint_range(0.0, 3.0) = 0.6;
+ uniform float glow_intensity : hint_range(0.0, 2.0) = 1.2;
+-uniform vec3 base_color : hint_color = vec3(1.0, 0.353, 0.165);
+-uniform vec3 hot_color : hint_color = vec3(1.0, 0.6, 0.2);
+-uniform vec3 dark_color : hint_color = vec3(0.541, 0.125, 0.063);
++uniform vec3 base_color : source_color = vec3(1.0, 0.353, 0.165);
++uniform vec3 hot_color : source_color = vec3(1.0, 0.6, 0.2);
++uniform vec3 dark_color : source_color = vec3(0.541, 0.125, 0.063);
+ uniform float alpha : hint_range(0.0, 1.0) = 0.9;
+ 
+ void fragment() {
+ 	vec2 uv = UV;
+ 
+-	# Slow directional flow (lava creeps left-down).
++	// Slow directional flow (lava creeps left-down).
+ 	vec2 flow = vec2(uv.x + TIME * flow_speed * 0.1, uv.y + TIME * flow_speed * 0.05);
+ 	float heat = sin(flow.x * 6.283 * 1.5 + TIME * flow_speed * 2.0) * 0.5 + 0.5;
+ 	heat += sin(flow.y * 6.283 * 2.0 - TIME * flow_speed * 1.5) * 0.3 + 0.2;
+ 	heat = clamp(heat, 0.0, 1.0);
+ 
+-	# Mix from dark cooled crust to hot molten core based on heat.
++	// Mix from dark cooled crust to hot molten core based on heat.
+ 	vec3 col = mix(dark_color, base_color, heat * 0.6);
+ 	col = mix(col, hot_color, heat * heat * glow_intensity * 0.3);
+ 
+-	# Emissive glow — hottest parts bloom.
++	// Emissive glow — hottest parts bloom.
+ 	float glow = pow(heat, 3.0) * glow_intensity;
+ 	col += vec3(0.6, 0.25, 0.05) * glow;
+ 
+diff --git a/assets/shaders/liquid_water.gdshader b/assets/shaders/liquid_water.gdshader
+index 71d1c97..8b254e1 100644
+--- a/assets/shaders/liquid_water.gdshader
++++ b/assets/shaders/liquid_water.gdshader
+@@ -1,34 +1,34 @@
+ shader_type canvas_item;
+ 
+-# Liquid water surface shader — gentle wave motion via two overlapping sine
+-# waves, vertical displacement of the top edge, and a subtle brightness pulse
+-# that reads as surface shimmer.
++// Liquid water surface shader — gentle wave motion via two overlapping sine
++// waves, vertical displacement of the top edge, and a subtle brightness pulse
++// that reads as surface shimmer.
+ 
+ uniform float time_scale : hint_range(0.1, 5.0) = 1.0;
+ uniform float amplitude : hint_range(0.0, 4.0) = 1.5;
+ uniform float speed_x : hint_range(0.0, 4.0) = 1.2;
+ uniform float speed_y : hint_range(0.0, 4.0) = 0.8;
+-uniform vec3 base_color : hint_color = vec3(0.22, 0.46, 0.80);
+-uniform vec3 crest_color : hint_color = vec3(0.45, 0.70, 0.95);
++uniform vec3 base_color : source_color = vec3(0.22, 0.46, 0.80);
++uniform vec3 crest_color : source_color = vec3(0.45, 0.70, 0.95);
+ uniform float alpha : hint_range(0.0, 1.0) = 0.85;
+ 
+ void fragment() {
+ 	vec2 uv = UV;
+ 	vec2 uv2 = uv * 0.5;
+ 
+-	# Two overlapping wave patterns for natural surface motion.
++	// Two overlapping wave patterns for natural surface motion.
+ 	float wave1 = sin((uv.x * 0.7 + uv.y * 0.3 + TIME * speed_x) * 6.283) * 0.5 + 0.5;
+ 	float wave2 = sin((uv.x * 0.4 - uv.y * 0.6 + TIME * speed_y) * 6.283 + 2.0) * 0.5 + 0.5;
+ 	float combined = (wave1 + wave2) * 0.5;
+ 
+-	# Vertical surface displacement — only affects the top band of the tile.
++	// Vertical surface displacement — only affects the top band of the tile.
+ 	float surface_y = uv.y * combined * amplitude / 16.0;
+ 
+-	# Color mix between base and crest based on wave phase.
++	// Color mix between base and crest based on wave phase.
+ 	vec3 col = mix(base_color, crest_color, combined);
+ 	col *= 0.9 + 0.1 * sin(TIME * 3.0 * time_scale + uv.x * 10.0);
+ 
+-	# Slight darkening toward the bottom edge for depth.
++	// Slight darkening toward the bottom edge for depth.
+ 	float depth_fade = 1.0 - uv.y * 0.25;
+ 	col *= depth_fade;
+ 
+diff --git a/assets/textures/cloud_big.tres b/assets/textures/cloud_big.tres
+deleted file mode 100644
+index e7c0dbe..0000000
+--- a/assets/textures/cloud_big.tres
++++ /dev/null
+@@ -1,8 +0,0 @@
+-[gd_resource type="NoiseTexture2D" format=3 uid="uid://7ef7crbmeinv"]
+-
+-[ext_resource type="FastNoiseLite" uid="uid://dwtoc801ts22s" path="res://assets/textures/cloud_noise_big.tres" id="1_gyw30"]
+-
+-[resource]
+-width = 1024
+-noise = ExtResource("1_gyw30")
+-seamless = true
+diff --git a/assets/textures/cloud_medium.tres b/assets/textures/cloud_medium.tres
+deleted file mode 100644
+index f0ad594..0000000
+--- a/assets/textures/cloud_medium.tres
++++ /dev/null
+@@ -1,9 +0,0 @@
+-[gd_resource type="NoiseTexture2D" format=3 uid="uid://44waknyesk3v"]
+-
+-[ext_resource type="FastNoiseLite" uid="uid://hjlor2d4hmlj" path="res://assets/textures/cloud_noise_medium.tres" id="1_sil4m"]
+-
+-[resource]
+-width = 768
+-height = 384
+-noise = ExtResource("1_sil4m")
+-seamless = true
+diff --git a/assets/textures/cloud_noise_big.tres b/assets/textures/cloud_noise_big.tres
+deleted file mode 100644
+index 1e8aaa4..0000000
+--- a/assets/textures/cloud_noise_big.tres
++++ /dev/null
+@@ -1,7 +0,0 @@
+-[gd_resource type="FastNoiseLite" format=3 uid="uid://dwtoc801ts22s"]
+-
+-[resource]
+-noise_type = 2
+-seed = 12345
+-frequency = 0.008
+-fractal_type = 2
+diff --git a/assets/textures/cloud_noise_medium.tres b/assets/textures/cloud_noise_medium.tres
+deleted file mode 100644
+index 8bfe1d3..0000000
+--- a/assets/textures/cloud_noise_medium.tres
++++ /dev/null
+@@ -1,7 +0,0 @@
+-[gd_resource type="FastNoiseLite" format=3 uid="uid://hjlor2d4hmlj"]
+-
+-[resource]
+-noise_type = 2
+-seed = 67890
+-frequency = 0.015
+-fractal_type = 2
+diff --git a/assets/textures/cloud_noise_small.tres b/assets/textures/cloud_noise_small.tres
+deleted file mode 100644
+index 6d5684c..0000000
+--- a/assets/textures/cloud_noise_small.tres
++++ /dev/null
+@@ -1,8 +0,0 @@
+-[gd_resource type="FastNoiseLite" format=3 uid="uid://ctydda6w8wf2l"]
+-
+-[resource]
+-noise_type = 2
+-seed = 54321
+-frequency = 0.03
+-fractal_type = 2
+-fractal_octaves = 6
+diff --git a/assets/textures/cloud_small.tres b/assets/textures/cloud_small.tres
+deleted file mode 100644
+index 17c63a0..0000000
+--- a/assets/textures/cloud_small.tres
++++ /dev/null
+@@ -1,8 +0,0 @@
+-[gd_resource type="NoiseTexture2D" format=3 uid="uid://drfnh4kow17b8"]
+-
+-[ext_resource type="FastNoiseLite" uid="uid://ctydda6w8wf2l" path="res://assets/textures/cloud_noise_small.tres" id="1_47hy3"]
+-
+-[resource]
+-height = 256
+-noise = ExtResource("1_47hy3")
+-seamless = true
+diff --git a/scenes/main.tscn b/scenes/main.tscn
+index 8a4b2cc..74fb82c 100644
+--- a/scenes/main.tscn
++++ b/scenes/main.tscn
+@@ -1,31 +1,6 @@
+ [gd_scene format=3 uid="uid://dy7i6l50evfjw"]
+ 
+ [ext_resource type="Script" uid="uid://bxob2t6cj053f" path="res://scripts/main.gd" id="1_main"]
+-[ext_resource type="Texture2D" uid="uid://7ef7crbmeinv" path="res://assets/textures/cloud_big.tres" id="2_jyhfs"]
+-[ext_resource type="Texture2D" uid="uid://44waknyesk3v" path="res://assets/textures/cloud_medium.tres" id="3_tbgi4"]
+-[ext_resource type="Texture2D" uid="uid://drfnh4kow17b8" path="res://assets/textures/cloud_small.tres" id="4_tefeu"]
+ 
+ [node name="Main" type="Node2D" unique_id=1775389214]
+ script = ExtResource("1_main")
+-
+-[node name="WeatherLayer" type="CanvasLayer" parent="." unique_id=883216177]
+-
+-[node name="Clouds" type="Node2D" parent="WeatherLayer" unique_id=1102655223]
+-
+-[node name="Cloud1_Big" type="Sprite2D" parent="WeatherLayer/Clouds" unique_id=1874747655]
+-modulate = Color(1, 0.95, 0.95, 0.65)
+-position = Vector2(80, 40)
+-scale = Vector2(2.2, 1.8)
+-texture = ExtResource("2_jyhfs")
+-
+-[node name="Cloud2_Medium" type="Sprite2D" parent="WeatherLayer/Clouds" unique_id=1393212402]
+-modulate = Color(0.98, 0.9, 0.9, 0.6)
+-position = Vector2(520, 70)
+-scale = Vector2(1.6, 1.4)
+-texture = ExtResource("3_tbgi4")
+-
+-[node name="Cloud3_Small" type="Sprite2D" parent="WeatherLayer/Clouds" unique_id=1877994598]
+-modulate = Color(0.95, 0.85, 0.85, 0.5)
+-position = Vector2(1050, 100)
+-scale = Vector2(1.2, 1)
+-texture = ExtResource("4_tefeu")
+diff --git a/scripts/fx/weather_fx.gd b/scripts/fx/weather_fx.gd
+index 6126fe7..6f2ca5a 100644
+--- a/scripts/fx/weather_fx.gd
++++ b/scripts/fx/weather_fx.gd
+@@ -1,8 +1,8 @@
+ extends CanvasLayer
+ class_name WeatherFX
+ 
+-var _rain: GPUParticles2D
+-var _snow: GPUParticles2D
++var _rain: CPUParticles2D
++var _snow: CPUParticles2D
+ 
+ func _ready() -> void:
+ 	layer = 100
+@@ -12,7 +12,7 @@ func _ready() -> void:
+ 
+ 
+ func _build_rain() -> void:
+-	_rain = GPUParticles2D.new()
++	_rain = CPUParticles2D.new()
+ 	_rain.name = "Rain"
+ 	_rain.emitting = false
+ 	_rain.amount = 1200
+@@ -34,7 +34,7 @@ func _build_rain() -> void:
+ 
+ 
+ func _build_snow() -> void:
+-	_snow = GPUParticles2D.new()
++	_snow = CPUParticles2D.new()
+ 	_snow.name = "Snow"
+ 	_snow.emitting = false
+ 	_snow.amount = 400
+diff --git a/scripts/world/cloud_layer.gd b/scripts/world/cloud_layer.gd
+index d97d920..171bce7 100644
+--- a/scripts/world/cloud_layer.gd
++++ b/scripts/world/cloud_layer.gd
+@@ -59,11 +59,6 @@ func _spawn_cirrus() -> void:
+ 		spr.name = "Cirrus%d" % i
+ 		spr.texture = _load_cloud_tex("cirrus")
+ 		spr.material = _cirrus_mat
+-		spr.set_shader_parameter("drift_x", 0.6)
+-		spr.set_shader_parameter("drift_y", 0.15)
+-		spr.set_shader_parameter("turbulence", 1.0)
+-		spr.set_shader_parameter("alpha", 0.5)
+-		spr.set_shader_parameter("tint", Color(1.0, 1.0, 1.0))
+ 		spr.scale = Vector2(randf_range(1.2, 2.2), randf_range(0.3, 0.6))
+ 		spr.z_index = -11
+ 		spr.position = Vector2(
+@@ -81,11 +76,6 @@ func _spawn_cumulus() -> void:
+ 		spr.name = "Cumulus%d" % i
+ 		spr.texture = _load_cloud_tex("cumulus")
+ 		spr.material = _cumulus_mat
+-		spr.set_shader_parameter("drift_x", 0.25)
+-		spr.set_shader_parameter("drift_y", 0.05)
+-		spr.set_shader_parameter("turbulence", 0.6)
+-		spr.set_shader_parameter("alpha", 0.8)
+-		spr.set_shader_parameter("tint", Color(1.0, 1.0, 1.0))
+ 		spr.scale = Vector2(randf_range(1.0, 1.8), randf_range(0.8, 1.4))
+ 		spr.z_index = -11
+ 		spr.position = Vector2(
+@@ -168,15 +158,12 @@ func _process(delta: float) -> void:
+ 
+ 
+ func _update_clouds(clouds: Array[Sprite2D], wind: float, base_mat: ShaderMaterial, tint: Color, cam_x: float, density_mult: float, delta: float) -> void:
+-	var screen_w: float = 1600.0  # viewport width * 2 for wrap margin
++	# One material per layer, shared by every sprite so they batch: set it once.
++	# (Sprite2D has no set_shader_parameter; the old per-sprite call errored and
++	# skipped the rest of the loop, so the clouds never moved.)
++	base_mat.set_shader_parameter("alpha", _layer_alpha(base_mat) * density_mult * tint.a)
++	base_mat.set_shader_parameter("tint", tint)
+ 	for spr in clouds:
+-		# Per-instance shader parameter overrides (no material duplicate needed,
+-		# so all sprites share one material and batch together).
+-		if not spr.has_method("set_shader_parameter"):
+-			continue
+-		spr.set_shader_parameter("alpha", base_mat.get_shader_parameter("alpha") * density_mult * tint.a)
+-		spr.set_shader_parameter("tint", tint * tint.a)
+-
+ 		spr.position.x += wind * delta
+ 
+ 		# Wrap horizontally around the camera.
+@@ -191,6 +178,14 @@ func _update_clouds(clouds: Array[Sprite2D], wind: float, base_mat: ShaderMateri
+ 			spr.position.y += sin(Time.get_ticks_msec() / 1000.0 * 0.5 + phase) * 0.5 * delta
+ 
+ 
++# The layer's base alpha, remembered the first time so the weather multiplier
++# never compounds frame after frame.
++func _layer_alpha(mat: ShaderMaterial) -> float:
++	if not mat.has_meta("base_alpha"):
++		mat.set_meta("base_alpha", float(mat.get_shader_parameter("alpha")))
++	return float(mat.get_meta("base_alpha"))
++
++
+ func _update_shadows(cam_x: float) -> void:
+ 	if not Weather:
+ 		return
+-- 
+2.43.0
+
