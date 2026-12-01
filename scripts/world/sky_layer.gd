@@ -184,6 +184,10 @@ func _process(delta: float) -> void:
 			biome = _world.biome_id_at(px, surface_z)
 		else:
 			biome = _world.biome_id_at(px, pz)
+		# Space override: above sky islands (Z >= 3880), the background is
+		# space regardless of what the biome grid says — black sky with stars.
+		if pz >= 3880:
+			biome = "space"
 
 	var now_sec: float = Time.get_ticks_msec() / 1000.0
 	if do_expensive and biome != _current_biome:
@@ -278,3 +282,7 @@ func _fit_rect(r: TextureRect, cam_x: float) -> void:
 	var offset: float = clampf(cam_x * PARALLAX, 0.0, runway)
 	r.position = Vector2(-offset, (_height - drawn.y) * 0.5)
 	r.visible = _biome_strength > 0.001 and r.modulate.a > 0.001
+
+
+func current_biome() -> String:
+	return _current_biome

@@ -5,6 +5,8 @@ var _stars_rect: ColorRect
 var _stars_mat: ShaderMaterial
 var _drawer: Node2D
 var _moon_tex: Texture2D
+var _player: Node = null
+var _world = null
 
 func _ready() -> void:
 	layer = -15
@@ -12,6 +14,18 @@ func _ready() -> void:
 	_moon_tex = load("res://assets/sky/moon_phases.png") if ResourceLoader.exists("res://assets/sky/moon_phases.png") else null
 	_build_stars()
 	_build_drawer()
+	_resolve_owner()
+
+func _resolve_owner() -> void:
+	var root := get_parent()
+	if root == null:
+		return
+	var p: Variant = root.get("player")
+	if p is Node:
+		_player = p as Node
+	var w: Variant = root.get("world")
+	if w != null:
+		_world = w
 
 func _build_stars() -> void:
 	_stars_rect = ColorRect.new()
@@ -42,6 +56,11 @@ func _process(_delta: float) -> void:
 	if _stars_mat and DayNight:
 		var s = DayNight.sample()
 		var stars_a = float(s.get("stars", 0.0))
+		# Altitude override: stars always visible in space (Z >= 3880).
+		if _player != null:
+			var pz: int = int(_player.get_tile_pos().y)
+			if pz >= 3880:
+				stars_a = 1.0
 		_stars_mat.set_shader_parameter("alpha", stars_a)
 		# get seed safely
 		var seedv = 12345.0

@@ -1,8 +1,8 @@
 extends CanvasLayer
 class_name WeatherFX
 
-var _rain: CPUParticles2D
-var _snow: CPUParticles2D
+var _rain: GPUParticles2D
+var _snow: GPUParticles2D
 
 func _ready() -> void:
 	layer = 100
@@ -12,7 +12,7 @@ func _ready() -> void:
 
 
 func _build_rain() -> void:
-	_rain = CPUParticles2D.new()
+	_rain = GPUParticles2D.new()
 	_rain.name = "Rain"
 	_rain.emitting = false
 	_rain.amount = 1200
@@ -34,7 +34,7 @@ func _build_rain() -> void:
 
 
 func _build_snow() -> void:
-	_snow = CPUParticles2D.new()
+	_snow = GPUParticles2D.new()
 	_snow.name = "Snow"
 	_snow.emitting = false
 	_snow.amount = 400
@@ -61,19 +61,13 @@ func _process(_delta: float) -> void:
 	var t = Weather.current_type
 	if t == "rain":
 		_rain.emitting = true
-		_rain.amount = 800
 		_snow.emitting = false
 	elif t == "storm":
 		_rain.emitting = true
-		_rain.amount = 1600
 		_snow.emitting = false
 	elif t == "snow" or t == "blizzard":
 		_snow.emitting = true
 		_rain.emitting = false
-		if t == "blizzard":
-			_snow.amount = 800
-		else:
-			_snow.amount = 400
 	else:
 		_rain.emitting = false
 		_snow.emitting = false

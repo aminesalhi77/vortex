@@ -225,7 +225,7 @@ func _build_renderer() -> void:
 	sky.name = "SkyLayer"
 	add_child(sky)
 	add_child(SkyGradient.new())
-	add_child(CloudLayer.new())
+	add_child(load("res://scripts/world/cloud_layer.gd").new())
 	# Add celestial layer for sun/moon/stars
 	var cel = CelestialLayer.new()
 	add_child(cel)
@@ -304,6 +304,10 @@ func _build_player() -> void:
 	player.drop_requested.connect(_on_drop_requested)
 	player.zoom_changed.connect(_on_zoom_changed)
 	entities_root.add_child(player)
+	# Wire up the LiquidSystem autoload so it can emit particles around the player.
+	var ls: Node = get_node_or_null("/root/LiquidSystem")
+	if ls != null:
+		ls.call("set_player", player, world)
 	Combat.effects_root = entities_root
 	# Initial biome music
 	if music_manager != null:
@@ -370,7 +374,7 @@ func _build_player() -> void:
 		guide.npc_id = "guide"
 		guide.def = NpcRegistry.get_def("guide")
 		#print("[GUIDE DEBUG] Guide def empty: ", guide.def.is_empty())
-		guide.global_position = Vector2(spawn_pos.x, -spawn_pos.y)
+		guide.global_position = spawn_pos
 		entities_root.add_child(guide)
 		_town_npcs["guide"] = guide
 		Town.set_present("guide", {"name": "Aldo", "house": null, "pos": Vector2(float(gspawn.x), float(gspawn.z)), "arrived_day": 0})

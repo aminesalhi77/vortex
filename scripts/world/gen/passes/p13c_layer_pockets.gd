@@ -72,7 +72,7 @@ static func _clear(grid: WorldGrid, x: int, z: int, hw: int, hh: int, blocked: D
 			Vector2i(hw * 7 / 10, hh * 7 / 10), Vector2i(-hw * 7 / 10, hh * 7 / 10),
 			Vector2i(hw * 7 / 10, -hh * 7 / 10), Vector2i(-hw * 7 / 10, -hh * 7 / 10)]:
 		var n := grid.biome_at(x + p.x, z + p.y)
-		if blocked.has(n) or n == BiomeData.num_of("hum_rifts"):
+		if blocked.has(n):
 			return false
 	return true
 
@@ -81,7 +81,6 @@ static func _clear(grid: WorldGrid, x: int, z: int, hw: int, hh: int, blocked: D
 # rim points missed keeps its cells (and biome_convert only converts cells that
 # hold the pocket's num).
 static func _paint(grid: WorldGrid, x: int, z: int, hw: int, hh: int, num: int, blocked: Dictionary) -> void:
-	var rift := BiomeData.num_of("hum_rifts")
 	var cell := WorldGenConfig.BIOME_CELL
 	for ccx in range(maxi((x - hw - grid.min_x) / cell, 0), mini((x + hw - grid.min_x) / cell + 1, grid.cell_w)):
 		var px := grid.min_x + ccx * cell + cell / 2
@@ -90,5 +89,5 @@ static func _paint(grid: WorldGrid, x: int, z: int, hw: int, hh: int, num: int, 
 			var v := float(ccz * cell + cell / 2 - z) / float(hh)
 			var i := ccx * grid.cell_h + ccz
 			var cur := int(grid.biome_cells[i])
-			if u * u + v * v <= 1.0 and not blocked.has(cur) and cur != rift:
+			if u * u + v * v <= 1.0 and not blocked.has(cur):
 				grid.biome_cells[i] = num

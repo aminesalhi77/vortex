@@ -252,6 +252,21 @@ var _region_size: Vector2i = Vector2i.ZERO
 # in a tile square, not a block of terrain: it must never autotile with the wall
 # behind it, it is not solid, and it gets a single atlas cell instead of 16
 # masks x 3 variants.
+# Furniture tile IDs — drawn as PNG overlays on top of their base tile.
+# Checked first in _draw_furniture_overlay() so we skip the item-registry
+# lookup for the overwhelming majority of non-furniture tiles.
+const FURNITURE_TILES: Array = [
+	Constants.T_DOOR, Constants.T_IRON_DOOR, Constants.T_DOOR_OPEN,
+	Constants.T_CHAIR, Constants.T_TABLE, Constants.T_CAMPFIRE,
+	Constants.T_CANDLE, Constants.T_LANTERN, Constants.T_BED,
+	Constants.T_CHEST, Constants.T_FURNACE, Constants.T_ANVIL,
+	Constants.T_ALCHEMY_TABLE, Constants.T_LOOM, Constants.T_SAWMILL,
+	Constants.T_WORKBENCH,
+	Constants.T_PYLON_VERDANT, Constants.T_PYLON_FOREST, Constants.T_PYLON_DESERT,
+	Constants.T_PYLON_TUNDRA, Constants.T_PYLON_CAVERNS, Constants.T_PYLON_CRYSTAL,
+	Constants.T_PYLON_FUNGAL, Constants.T_PYLON_ASH, Constants.T_PYLON_WELL,
+]
+
 const EXTRA_TILES: Array = [
 	Constants.T_TORCH,
 	Constants.T_DOOR, Constants.T_IRON_DOOR, Constants.T_DOOR_OPEN,
@@ -309,12 +324,18 @@ const LIGHT_MIN := 0.0
 const PLAYER_LIGHT_MIN_MAX := 0.35
 # Task 15f light hook (doc §1.4): the player's own light radius and dark floor
 # (Vessari Inner Light, Hushed Nightsight...). Read-only; the light grid is unchanged.
-var player_light_radius: float = LIGHT_RADIUS:
+var _player_light_radius: float = LIGHT_RADIUS
+var player_light_radius: float:
+	get:
+		return _player_light_radius
 	set(value):
-		player_light_radius = clampf(value, 0.0, 64.0)
-var player_light_min: float = LIGHT_MIN:
+		_player_light_radius = clampf(value, 0.0, 64.0)
+var _player_light_min: float = LIGHT_MIN
+var player_light_min: float:
+	get:
+		return _player_light_min
 	set(value):
-		player_light_min = clampf(value, 0.0, PLAYER_LIGHT_MIN_MAX)
+		_player_light_min = clampf(value, 0.0, PLAYER_LIGHT_MIN_MAX)
 
 # Per-pixel lighting. The two light terms the CPU used to bake into vertex
 # colours (the player's falloff and the tile light grid) are done here instead,
@@ -1957,6 +1978,10 @@ func _draw_furniture_overlay(screen: Rect2i) -> void:
 			var tile: int = _tile_cached(bx, bz)
 			# Air tiles have no furniture; skip before the item lookup.
 			if tile < 0:
+				continue
+			# Most tiles are not furniture: bail out before the item-registry
+			# lookup, which is a Dictionary hit per tile every frame.
+			if not FURNITURE_TILES.has(tile):
 				continue
 			var item_id: String = ItemRegistry.tile_to_item(tile)
 			# door_open (162) isn't in PLACEABLE — map it manually.

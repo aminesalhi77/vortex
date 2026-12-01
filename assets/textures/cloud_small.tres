@@ -1,0 +1,8 @@
+[gd_resource type="NoiseTexture2D" format=3 uid="uid://drfnh4kow17b8"]
+
+[ext_resource type="FastNoiseLite" uid="uid://ctydda6w8wf2l" path="res://assets/textures/cloud_noise_small.tres" id="1_47hy3"]
+
+[resource]
+height = 256
+noise = ExtResource("1_47hy3")
+seamless = true

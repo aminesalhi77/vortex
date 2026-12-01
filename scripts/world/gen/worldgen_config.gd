@@ -299,10 +299,6 @@ const SET_PIECE_HALO := Vector2i(120, 40)
 # a pocket keeps from the edges of its layer.
 const POCKET_TRIES := 40
 const POCKET_LAYER_MARGIN := 12
-# Hum Rifts (14d): they start this far below a Well's bottom and the wobble
-# eases in over this many tiles, so a rift leaves the Well straight down.
-const RIFT_START_GAP := 6
-const RIFT_EASE := 150.0
 # Ore bias (14d): extra clusters a biome's ore_bias asks for land within this
 # many tiles (x, z) of the cluster that triggered them.
 const ORE_BIAS_SPREAD := Vector2i(60, 30)

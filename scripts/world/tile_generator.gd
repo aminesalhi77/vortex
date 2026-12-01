@@ -1042,9 +1042,16 @@ static func _px(img: Image, x: int, y: int, c: Color) -> void:
 
 
 static func _fill_rect(img: Image, x0: int, y0: int, x1: int, y1: int, c: Color) -> void:
-	for y in range(y0, y1 + 1):
-		for x in range(x0, x1 + 1):
-			_px(img, x, y, c)
+	# Opaque fill: skip the per-pixel blend and bounds check in _px; callers
+	# pass valid rects inside the tile, so direct set_pixel is safe and much faster.
+	if c.a >= 1.0:
+		for y in range(y0, y1 + 1):
+			for x in range(x0, x1 + 1):
+				img.set_pixel(x, y, c)
+	else:
+		for y in range(y0, y1 + 1):
+			for x in range(x0, x1 + 1):
+				_px(img, x, y, c)
 
 
 # Filled square blob, clamped to the tile.

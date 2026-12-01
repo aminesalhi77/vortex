@@ -59,6 +59,9 @@ var object_state: Dictionary = {}
 # {"item_id": String, "count": int} stacks. Lives beside object_state so it is
 # saved/loaded together with the world's per-object data.
 var chest_contents: Dictionary = {}
+# Chest spatial index: x -> [Vector3i, ...]. Built lazily by
+# treasure_chests_in_region() and kept current by add_runtime_chest().
+var _chests_by_x: Dictionary = {}
 
 # Emitted after dig() or place() changes a tile, so the renderer can rebuild
 # only the block that changed instead of the whole screen.
@@ -364,9 +367,18 @@ func treasure_chests_in_region(x0: int, y0: int, x1: int, y1: int) -> Array[Vect
 		return found
 	var lo_x := mini(x0, x1)
 	var hi_x := maxi(x0, x1)
-	for c: Vector3i in grid.chests:
-		if c.x >= lo_x and c.x <= hi_x:
-			found.append(c)
+	# Build the per-x index once, then only visit chests whose x is in range
+	# instead of scanning all grid.chests every call.
+	if _chests_by_x.is_empty() and not grid.chests.is_empty():
+		for c: Vector3i in grid.chests:
+			var arr: Array = _chests_by_x.get(c.x, [])
+			arr.append(c)
+			_chests_by_x[c.x] = arr
+	for x in range(lo_x, hi_x + 1):
+		var arr: Variant = _chests_by_x.get(x)
+		if arr != null:
+			for c: Vector3i in arr:
+				found.append(c)
 	return found
 
 
@@ -388,6 +400,10 @@ func add_runtime_chest(cell: Vector3i, pool: String, lock: String = "") -> void:
 	var c := Vector3i(cell.x, 0, cell.z)
 	if not grid.chest_tags.has(c):
 		grid.chests.append(c)
+		# Keep the per-x index current
+		var arr: Array = _chests_by_x.get(cell.x, [])
+		arr.append(c)
+		_chests_by_x[cell.x] = arr
 	grid.chest_tags[c] = {"pool": pool, "lock": lock}
 
 

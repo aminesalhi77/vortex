@@ -194,8 +194,20 @@ func _resolve_placeholder(id: String) -> String:
 func _biome_for(tx: int, ty: int) -> String:
 	if Combat.world == null:
 		return "topsoil_caves"
+	var world: WorldData = Combat.world
 	var z: int = -ty
-	return Combat.world.biome_id_at(tx, z)
+	# Task 14l: the biome's own enemy pool (data/biomes.json "enemy_pool"),
+	# when it names a pool this table has. A surface biome only decides in the
+	# open air above its ground; its soil underground keeps the layer's pool.
+	var num: int = world.biome_at(tx, z)
+	if num != WorldGenConfig.BIOME_NONE:
+		var e: Dictionary = BiomeData.by_num(num)
+		var surface_kind: bool = str(e.get("kind", "")) == "surface"
+		if not surface_kind or world.layer_at(tx, z) == WorldGenConfig.LAYER_SKY:
+			var pool_id: String = str(e.get("enemy_pool", ""))
+			if pool_id != "" and BIOME_POOLS.has(pool_id):
+				return pool_id
+	return world.biome_id_at(tx, z)
 
 
 func _cell_in_topsoil(tx: int, ty: int) -> bool:

@@ -503,7 +503,12 @@ func _ensure_textures() -> void:
 
 # Get (or create) a trunk texture for a biome. Cached by biome id.
 func _get_trunk_tex(biome_id: String, w: int, h: int, base_color: Color, taper: bool = true, lean: float = 0.05) -> Texture2D:
-	var cache_key: String = biome_id
+	# Cache key must include every parameter that affects the output, otherwise
+	# different trees in the same biome share one texture and the per-tree
+	# variation (size, color, taper, lean) is lost. Worse, the cache would
+	# return a texture built for one tree's dimensions to another tree with
+	# different dimensions — silent visual corruption.
+	var cache_key: String = "%s_%d_%d_%s_%d_%.2f" % [biome_id, w, h, base_color.to_html(), int(taper), lean]
 	if _tex_trunk_by_biome.has(cache_key):
 		return _tex_trunk_by_biome[cache_key]
 	var tex := _make_trunk_texture(w, h, base_color, taper, lean)
@@ -513,7 +518,7 @@ func _get_trunk_tex(biome_id: String, w: int, h: int, base_color: Color, taper: 
 
 # Get (or create) a canopy texture for a biome. Cached by biome id.
 func _get_canopy_tex(biome_id: String, diameter: int, base_color: Color, dark_color: Color, clusters: int = 4, spread: float = 0.6) -> Texture2D:
-	var cache_key: String = biome_id
+	var cache_key: String = "%s_%d_%s_%s_%d_%.2f" % [biome_id, diameter, base_color.to_html(), dark_color.to_html(), clusters, spread]
 	if _tex_canopy_by_biome.has(cache_key):
 		return _tex_canopy_by_biome[cache_key]
 	var tex := _make_canopy_texture(diameter, base_color, dark_color, clusters, spread)

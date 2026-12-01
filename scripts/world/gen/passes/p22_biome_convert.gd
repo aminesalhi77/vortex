@@ -19,11 +19,6 @@ extends GenPass
 # goes to arrays no thread writes, so threaded == single-threaded.
 
 const REGIONS := preload("res://scripts/world/gen/passes/p08_underground_regions.gd")
-# Hum Rifts removed: stubs so the file still compiles without p13b_hum_rifts.gd.
-static func rift_noise(_rf: Array) -> float:
-	return 0.0
-static func rift_x(_rf: Array, _z: int, _n2: float) -> int:
-	return 0
 const SHELL := 0.72		# ellipse "radius^2" beyond which a pocket cell is shell
 
 var _dither := PackedByteArray()

@@ -1,0 +1,7 @@
+[gd_resource type="FastNoiseLite" format=3 uid="uid://dwtoc801ts22s"]
+
+[resource]
+noise_type = 2
+seed = 12345
+frequency = 0.008
+fractal_type = 2

@@ -275,6 +275,11 @@ func _ready() -> void:
 			_combat.connect("player_died", Callable(self, "_on_player_died"))
 		if _combat.has_signal("player_respawned"):
 			_combat.connect("player_respawned", Callable(self, "_on_player_respawned"))
+	# Task 14l: biome tracking (biome_changed, 1 s hysteresis).
+	var tracker := Node.new()
+	tracker.name = "BiomeTracker"
+	tracker.set_script(load("res://scripts/entities/biome_tracker.gd"))
+	add_child(tracker)
 
 
 func _on_player_died() -> void:
@@ -335,11 +340,12 @@ func _physics_process(delta: float) -> void:
 		PlayerMotion.update_crawl(self)
 		_horizontal(delta)
 		_vertical(delta)
-	# Task 14l: emit biome_changed when crossing into a new biome.
-	var b: String = _get_biome_name()
-	if b != current_biome:
-		current_biome = b
-		biome_changed.emit(current_biome)
+	# Task 14l: emit biome_changed when crossing into a new biome (via tracker).
+	if world != null:
+		var n := world.biome_at(int(floor(tile_pos.x)), current_z)
+		var tracker: Node = get_node_or_null("BiomeTracker")
+		if tracker != null:
+			tracker.call("observe", n, delta)
 	# Boss pulls and pushes (StatusEffects.force, task 14) ride on top of the
 	# player's own velocity for this step only, so they never accumulate.
 	var ext: Vector2 = _status_force()
@@ -466,44 +472,31 @@ func _horizontal(delta: float) -> void:
 		speed *= float(fx.call("move_mult"))
 		if bool(fx.call("rooted")):
 			input = 0.0
-	# Task 14l: mud drags in Mirefen, ice slides in Frostreach.
-	var biome_name: String = _get_biome_name()
-	var accel_val: float = ACCEL
-	var friction_val: float = FRICTION
-	if biome_name == "mirefen":
-		speed *= 0.75
-		accel_val = 700.0
-	if biome_name == "frostreach" and world != null:
-		var tx: int = floori(global_position.x / 16.0)
-		var tz: int = -floori(global_position.y / 16.0)
-		var under: int = world.get_tile(tx, 0, tz)
-		if under == Constants.T_ICE or under == Constants.T_SNOW:
-			friction_val = 200.0
+	# Task 14l: floor effects (ice slides, mud drags; data/biomes.json).
+	var under := _floor_tile()
+	speed *= BiomeEffects.move_mult(under)
 	if absf(input) > 0.01:
-		velocity.x = move_toward(velocity.x, input * speed, accel_val * delta)
+		velocity.x = move_toward(velocity.x, input * speed, ACCEL * BiomeEffects.accel_mult(under) * delta)
 		# Guard the sign: a clamped axis could otherwise produce a zero here,
 		# and dir_from_facing reads a zero X as "facing right", which would snap
 		# the sprite back the instant the axis dipped inside its deadzone.
 		var dir: float = -1.0 if input < 0.0 else 1.0
 		facing = Vector2(dir, 0.0)
 	else:
-		velocity.x = move_toward(velocity.x, 0.0, friction_val * delta)
+		velocity.x = move_toward(velocity.x, 0.0, FRICTION * BiomeEffects.friction_mult(under) * delta)
 
 
 func _vertical(delta: float) -> void:
 	var fx: Node = get_node_or_null("StatusEffects")
 	var jump_k: float = float(fx.call("jump_mult")) if fx != null else 1.0
 	var fall_k: float = float(fx.call("fall_mult")) if fx != null else 1.0
-	# Task 14l: low gravity in Space (Z > 3880).
-	var grav_mult: float = 1.0
+	# Task 14l: low gravity in Space (data/biomes.json "space" effects).
+	var here := _biome_here(delta)
+	var grav_k := BiomeEffects.gravity_mult(here)
 	# Accessories pack: wings / glider / rocket reduce gravity mid-flight.
 	if flight != null and not _on_floor:
-		grav_mult *= flight.gravity_mult()
-	if world != null:
-		var z: int = -floori(global_position.y / 16.0)
-		if z > 3880:
-			grav_mult = 0.4
-	velocity.y = minf(velocity.y + GRAVITY * fall_k * grav_mult * delta, MAX_FALL * fall_k * grav_mult)
+		grav_k *= flight.gravity_mult()
+	velocity.y = minf(velocity.y + GRAVITY * fall_k * grav_k * delta, MAX_FALL * fall_k * BiomeEffects.max_fall_mult(here))
 	# Track fall peak for land sound
 	if not _on_floor:
 		_fall_peak_y = minf(_fall_peak_y, global_position.y)
@@ -567,6 +560,32 @@ func _get_biome_name() -> String:
 	var tx: int = floori(global_position.x / 16.0)
 	var tz: int = -floori(global_position.y / 16.0)
 	return world.biome_id_at(tx, tz)
+
+
+# Task 14l: the solid block the feet rest on, T_AIR in mid-air. current_z is
+# sampled 1 px under the feet, so it is the floor tile when standing; the tile
+# below it is checked too so a step down mid-frame still reads the floor.
+func _floor_tile() -> int:
+	if world == null:
+		return Constants.T_AIR
+	var x := int(floor(tile_pos.x))
+	for z: int in [current_z, current_z - 1]:
+		var t := world.get_tile(x, 0, z)
+		if Constants.is_solid(t):
+			return t
+	return Constants.T_AIR
+
+
+# Task 14l: the biome at the player's body, fed to the BiomeTracker child
+# (biome_changed, 1 s hysteresis). Returns the raw biome num for this step.
+func _biome_here(delta: float) -> int:
+	if world == null:
+		return WorldGenConfig.BIOME_NONE
+	var n := world.biome_at(int(floor(tile_pos.x)), current_z)
+	var tracker: Node = get_node_or_null("BiomeTracker")
+	if tracker != null:
+		tracker.call("observe", n, delta)
+	return n
 
 
 # Sweeps one axis at a time and stops at the first blocking tile. Resolving X

@@ -54,6 +54,8 @@ var _drown_acc: float = 0.0
 var _fall_top: float = 0.0
 var _was_floor: bool = true
 var _pushed_once: bool = false
+var _was_in_water: bool = false
+var _was_in_lava: bool = false
 
 
 func _init() -> void:
@@ -107,6 +109,10 @@ func tick(delta: float) -> void:
 		stats_ready = true
 		_push((st as PlayerStats).values, delta)
 
+	# Liquid entry splash detection.
+	_splash_on_liquid_entry(ctx)
+	_update_liquid_state(ctx)
+
 
 func situational_ctx() -> Dictionary:
 	var world: Variant = player.get("world")
@@ -124,6 +130,31 @@ func situational_ctx() -> Dictionary:
 			elif t == Constants.T_LAVA:
 				c["in_lava"] = true
 	return c
+
+
+# Splash when the player enters water or lava (transition from not-in-liquid to
+# in-liquid). Called by tick() after situational_ctx().
+func _splash_on_liquid_entry(c: Dictionary) -> void:
+	var now_water: bool = c.get("in_water") == true
+	var now_lava: bool = c.get("in_lava") == true
+	var entered_water: bool = now_water and not _was_in_water
+	var entered_lava: bool = now_lava and not _was_in_lava
+	if not entered_water and not entered_lava:
+		return
+	var ls: Node = get_node_or_null("/root/LiquidSystem")
+	if ls == null:
+		return
+	var pos: Vector2 = player.position
+	if entered_water:
+		ls.call("splash", pos, "water")
+	elif entered_lava:
+		ls.call("splash", pos, "lava")
+
+
+# Called by tick() to update hysteresis state for splash detection.
+func _update_liquid_state(c: Dictionary) -> void:
+	_was_in_water = c.get("in_water") == true
+	_was_in_lava = c.get("in_lava") == true
 
 
 func _holding(item_id: String) -> bool:

@@ -112,6 +112,17 @@ func _fall(delta: float) -> void:
 			_fall_speed = 0.0
 			toss_velocity.y = 0.0
 			_update_position()
+			# Splash if we landed in liquid.
+			if world != null:
+				var landed_tile: int = world.get_tile(int(floorf(tile_x)), 0, int(floorf(tile_z)))
+				if landed_tile == Constants.T_WATER:
+					var ls: Node = get_node_or_null("/root/LiquidSystem")
+					if ls != null:
+						ls.call("splash", position, "water")
+				elif landed_tile == Constants.T_LAVA:
+					var ls2: Node = get_node_or_null("/root/LiquidSystem")
+					if ls2 != null:
+						ls2.call("splash", position, "lava")
 			return
 		_fall_speed = minf(_fall_speed + GRAVITY * delta, FALL_MAX)
 		tile_z = minf(tile_z + _fall_speed * delta, resting)
