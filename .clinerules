@@ -7,6 +7,7 @@ VIEW: side-scroller. NOT isometric. NOT top-down.
 ART: hybrid — pixel-art foreground (16×16 tiles) + painterly watercolor backgrounds.
 
 ## Required reads for every task
+0. `AGENTS.md` — read first; it says which skill files in .agents/skills/ to open for each task.
 Always read these before writing any code:
 1. `.clinerules` — this file
 2. `VISION.md` — art direction, block manifest, audio, priorities
