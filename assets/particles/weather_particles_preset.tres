@@ -1,0 +1,36 @@
+[process material]
+render_mode blend_mix
+shading_origin global
+draw_offset (0, 0, 0)
+
+# Rain particle settings
+amount 1200
+lifetime 0.8
+one_shot false
+emitting false
+direction -0.2, 1.0
+spread 15.0
+gravity 100.0, 1200.0
+scale_amount_min 1.0
+scale_amount_max 1.5
+color 0.7, 0.8, 1.0, 0.5
+z_index 200
+emission_shape rectangle
+emission_rect_extents 1400, 900
+position 640, -200
+
+# Snow particle settings
+amount 400
+lifetime 2.5
+one_shot false
+emitting false
+direction 0.0, 1.0
+spread 30.0
+gravity 20.0, 60.0
+scale_amount_min 1.0
+scale_amount_max 2.5
+color 1.0, 1.0, 1.0, 0.8
+z_index 200
+emission_shape rectangle
+emission_rect_extents 1400, 900
+position 640, -200

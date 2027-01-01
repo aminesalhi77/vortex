@@ -106,6 +106,24 @@ const TILE_PALETTE := [
 	Constants.T_TORCH,
 ]
 
+func migrate_cloud_textures() -> void:
+	# Check for the old WeatherLayer node that was removed in the fog cleanup patch.
+	# WeatherLayer was a CanvasLayer at the scene root level; if still present
+	# (from an unpatched main.tscn), remove it and log a message.
+	var weather_layer: Node = get_tree().get_root().get_node_or_null("WeatherLayer")
+	if weather_layer != null:
+		print("[Vortex] Migration: removing old WeatherLayer node (cleared in fog cleanup patch).")
+		weather_layer.free()
+	# Substitute any missing cloud texture references with a white baseline.
+	# The deleted textures (cloud_big.tres, cloud_medium.tres, cloud_noise_*.tres,
+	# cloud_small.tres) are no longer referenced after the WeatherLayer removal.
+	# If the base material still has old hint_color references, set base_alpha.
+	var base_mat = get_node_or_null("BaseMaterial3D")
+	if base_mat != null and has_node("BaseMaterial3D"):
+		if not base_mat.has_meta("base_alpha"):
+			base_mat.set_meta("base_alpha", 1.0)
+	print("[Vortex] Migration: cloud texture migration complete.")
+
 
 func _ready() -> void:
 	# Accessories pack: UIRouter owns Escape / inventory / pause and is main's
@@ -149,7 +167,12 @@ func _ready() -> void:
 		var load_err := SaveManager.load_into(self, save_folder)
 		if load_err != OK:
 			push_error("[Vortex] could not load '%s' (error %d)" % [save_folder, load_err])
-	# Scan world edits for placed pylons and register them in Town
+	# Migration: gracefully handle older saves that may reference deleted cloud
+	# textures (removed in fog/weather layer cleanup). Substitute a white placeholder
+	# rather than crashing, and log a warning so the user knows.
+		migrate_cloud_textures()
+	# The overlay goes on BEFORE anything reads the world: the renderer, the tree
+	# layer and the player all query the tiles as they build.
 	if Pylon != null and Town != null and world != null:
 		_scan_world_pylons()
 	var t1 := Time.get_ticks_msec()

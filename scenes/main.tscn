@@ -1,31 +1,6 @@
 [gd_scene format=3 uid="uid://dy7i6l50evfjw"]
 
 [ext_resource type="Script" uid="uid://bxob2t6cj053f" path="res://scripts/main.gd" id="1_main"]
-[ext_resource type="Texture2D" uid="uid://7ef7crbmeinv" path="res://assets/textures/cloud_big.tres" id="2_jyhfs"]
-[ext_resource type="Texture2D" uid="uid://44waknyesk3v" path="res://assets/textures/cloud_medium.tres" id="3_tbgi4"]
-[ext_resource type="Texture2D" uid="uid://drfnh4kow17b8" path="res://assets/textures/cloud_small.tres" id="4_tefeu"]
 
 [node name="Main" type="Node2D" unique_id=1775389214]
 script = ExtResource("1_main")
-
-[node name="WeatherLayer" type="CanvasLayer" parent="." unique_id=883216177]
-
-[node name="Clouds" type="Node2D" parent="WeatherLayer" unique_id=1102655223]
-
-[node name="Cloud1_Big" type="Sprite2D" parent="WeatherLayer/Clouds" unique_id=1874747655]
-modulate = Color(1, 0.95, 0.95, 0.65)
-position = Vector2(80, 40)
-scale = Vector2(2.2, 1.8)
-texture = ExtResource("2_jyhfs")
-
-[node name="Cloud2_Medium" type="Sprite2D" parent="WeatherLayer/Clouds" unique_id=1393212402]
-modulate = Color(0.98, 0.9, 0.9, 0.6)
-position = Vector2(520, 70)
-scale = Vector2(1.6, 1.4)
-texture = ExtResource("3_tbgi4")
-
-[node name="Cloud3_Small" type="Sprite2D" parent="WeatherLayer/Clouds" unique_id=1877994598]
-modulate = Color(0.95, 0.85, 0.85, 0.5)
-position = Vector2(1050, 100)
-scale = Vector2(1.2, 1)
-texture = ExtResource("4_tefeu")

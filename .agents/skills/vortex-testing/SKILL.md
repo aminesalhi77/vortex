@@ -17,7 +17,7 @@ Without it `class_name` types do not resolve and assets fail to load.
 
 ## Boot check (after every change)
 ```
-godot --headless --path . res://scenes/main.tscn --quit-after 400 2>&1 | grep -E "SCRIPT ERROR|SHADER ERROR|Parse Error"
+godot --headless --path . res://scenes/main.tscn --quit-after 400 2>&1 | grep -E "SCRIPT ERROR|SHADER ERROR|Parse Error|Invalid call|Invalid assignment"
 ```
 Must print nothing. Compare against the count before your change if the baseline is not clean.
 

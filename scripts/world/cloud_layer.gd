@@ -36,20 +36,40 @@ func _ready() -> void:
 
 func _build_shaders() -> void:
 	_cirrus_mat = ShaderMaterial.new()
-	_cirrus_mat.shader = load("res://assets/shaders/cloud_distortion.gdshader")
-	_cirrus_mat.set_shader_parameter("drift_x", 0.6)
-	_cirrus_mat.set_shader_parameter("drift_y", 0.15)
-	_cirrus_mat.set_shader_parameter("turbulence", 1.0)
-	_cirrus_mat.set_shader_parameter("alpha", 0.5)
-	_cirrus_mat.set_shader_parameter("tint", Color(1.0, 1.0, 1.0))
+	_cirrus_mat.shader = load("res://assets/shaders/clouds_improved.gdshader")
+	_cirrus_mat.set_shader_parameter("drift_x", -0.3)
+	_cirrus_mat.set_shader_parameter("drift_y", 0.2)
+	_cirrus_mat.set_shader_parameter("turbulence", 1.5)
+	_cirrus_mat.set_shader_parameter("alpha", 0.8)
+	_cirrus_mat.set_shader_parameter("tint", Color(0.95, 0.97, 1.0))
+	_cirrus_mat.set_shader_parameter("CLOUD_LAYERS", 3)
+	_cirrus_mat.set_shader_parameter("layer_speed_mult[0]", 0.5)
+	_cirrus_mat.set_shader_parameter("layer_speed_mult[1]", 1.0)
+	_cirrus_mat.set_shader_parameter("layer_speed_mult[2]", 1.8)
+	_cirrus_mat.set_shader_parameter("layer_turbulence[0]", 1.0)
+	_cirrus_mat.set_shader_parameter("layer_turbulence[1]", 2.0)
+	_cirrus_mat.set_shader_parameter("layer_turbulence[2]", 3.0)
+	_cirrus_mat.set_shader_parameter("layer_alpha[0]", 0.6)
+	_cirrus_mat.set_shader_parameter("layer_alpha[1]", 0.8)
+	_cirrus_mat.set_shader_parameter("layer_alpha[2]", 0.9)
 
 	_cumulus_mat = ShaderMaterial.new()
-	_cumulus_mat.shader = load("res://assets/shaders/cloud_distortion.gdshader")
-	_cumulus_mat.set_shader_parameter("drift_x", 0.25)
-	_cumulus_mat.set_shader_parameter("drift_y", 0.05)
-	_cumulus_mat.set_shader_parameter("turbulence", 0.6)
+	_cumulus_mat.shader = load("res://assets/shaders/clouds_improved.gdshader")
+	_cumulus_mat.set_shader_parameter("drift_x", -0.3)
+	_cumulus_mat.set_shader_parameter("drift_y", 0.2)
+	_cumulus_mat.set_shader_parameter("turbulence", 1.5)
 	_cumulus_mat.set_shader_parameter("alpha", 0.8)
-	_cumulus_mat.set_shader_parameter("tint", Color(1.0, 1.0, 1.0))
+	_cumulus_mat.set_shader_parameter("tint", Color(0.95, 0.97, 1.0))
+	_cumulus_mat.set_shader_parameter("CLOUD_LAYERS", 3)
+	_cumulus_mat.set_shader_parameter("layer_speed_mult[0]", 0.5)
+	_cumulus_mat.set_shader_parameter("layer_speed_mult[1]", 1.0)
+	_cumulus_mat.set_shader_parameter("layer_speed_mult[2]", 1.8)
+	_cumulus_mat.set_shader_parameter("layer_turbulence[0]", 1.0)
+	_cumulus_mat.set_shader_parameter("layer_turbulence[1]", 2.0)
+	_cumulus_mat.set_shader_parameter("layer_turbulence[2]", 3.0)
+	_cumulus_mat.set_shader_parameter("layer_alpha[0]", 0.6)
+	_cumulus_mat.set_shader_parameter("layer_alpha[1]", 0.8)
+	_cumulus_mat.set_shader_parameter("layer_alpha[2]", 0.9)
 
 
 func _spawn_cirrus() -> void:
@@ -59,11 +79,6 @@ func _spawn_cirrus() -> void:
 		spr.name = "Cirrus%d" % i
 		spr.texture = _load_cloud_tex("cirrus")
 		spr.material = _cirrus_mat
-		spr.set_shader_parameter("drift_x", 0.6)
-		spr.set_shader_parameter("drift_y", 0.15)
-		spr.set_shader_parameter("turbulence", 1.0)
-		spr.set_shader_parameter("alpha", 0.5)
-		spr.set_shader_parameter("tint", Color(1.0, 1.0, 1.0))
 		spr.scale = Vector2(randf_range(1.2, 2.2), randf_range(0.3, 0.6))
 		spr.z_index = -11
 		spr.position = Vector2(
@@ -81,11 +96,6 @@ func _spawn_cumulus() -> void:
 		spr.name = "Cumulus%d" % i
 		spr.texture = _load_cloud_tex("cumulus")
 		spr.material = _cumulus_mat
-		spr.set_shader_parameter("drift_x", 0.25)
-		spr.set_shader_parameter("drift_y", 0.05)
-		spr.set_shader_parameter("turbulence", 0.6)
-		spr.set_shader_parameter("alpha", 0.8)
-		spr.set_shader_parameter("tint", Color(1.0, 1.0, 1.0))
 		spr.scale = Vector2(randf_range(1.0, 1.8), randf_range(0.8, 1.4))
 		spr.z_index = -11
 		spr.position = Vector2(
@@ -168,15 +178,12 @@ func _process(delta: float) -> void:
 
 
 func _update_clouds(clouds: Array[Sprite2D], wind: float, base_mat: ShaderMaterial, tint: Color, cam_x: float, density_mult: float, delta: float) -> void:
-	var screen_w: float = 1600.0  # viewport width * 2 for wrap margin
+	# One material per layer, shared by every sprite so they batch: set it once.
+	# (Sprite2D has no set_shader_parameter; the old per-sprite call errored and
+	# skipped the rest of the loop, so the clouds never moved.)
+	base_mat.set_shader_parameter("alpha", _layer_alpha(base_mat) * density_mult * tint.a)
+	base_mat.set_shader_parameter("tint", tint)
 	for spr in clouds:
-		# Per-instance shader parameter overrides (no material duplicate needed,
-		# so all sprites share one material and batch together).
-		if not spr.has_method("set_shader_parameter"):
-			continue
-		spr.set_shader_parameter("alpha", base_mat.get_shader_parameter("alpha") * density_mult * tint.a)
-		spr.set_shader_parameter("tint", tint * tint.a)
-
 		spr.position.x += wind * delta
 
 		# Wrap horizontally around the camera.
@@ -189,6 +196,14 @@ func _update_clouds(clouds: Array[Sprite2D], wind: float, base_mat: ShaderMateri
 		if clouds == _cumulus:
 			var phase: float = float(spr.get_meta("_cloud_phase", 0.0))
 			spr.position.y += sin(Time.get_ticks_msec() / 1000.0 * 0.5 + phase) * 0.5 * delta
+
+
+# The layer's base alpha, remembered the first time so the weather multiplier
+# never compounds frame after frame.
+func _layer_alpha(mat: ShaderMaterial) -> float:
+	if not mat.has_meta("base_alpha"):
+		mat.set_meta("base_alpha", float(mat.get_shader_parameter("alpha")))
+	return float(mat.get_meta("base_alpha"))
 
 
 func _update_shadows(cam_x: float) -> void:
