@@ -51,6 +51,8 @@ func begin_load(folder: String) -> bool:
 		push_error("[Vortex] could not open the save '%s'" % folder)
 		return false
 	load_folder = folder
+	character = {}
+	character_draft = {}
 	world_draft = {
 		"name": str(fields["name"]),
 		"seed_text": str(fields["seed_text"]),
@@ -60,10 +62,25 @@ func begin_load(folder: String) -> bool:
 	}
 	var saved_character: Variant = fields["character"]
 	if saved_character is Dictionary:
+		var saved_player: Dictionary = saved_character as Dictionary
+		var legacy_class: String = str(saved_player.get("character_class", ""))
+		var legacy_info: Dictionary = CharacterData.class_info(legacy_class)
+		if legacy_info.is_empty():
+			legacy_info = CharacterData.class_info(legacy_class.to_lower())
 		character_draft = {
-			"name": str((saved_character as Dictionary).get("character_name", DEFAULT_CHARACTER_NAME)),
-			"class": str((saved_character as Dictionary).get("character_class", "")),
+			"name": str(saved_player.get("character_name", DEFAULT_CHARACTER_NAME)),
+			"class": str(legacy_info.get("name", legacy_class)),
 		}
+		var saved_block: Variant = saved_player.get("character", {})
+		if saved_block is Dictionary and not (saved_block as Dictionary).is_empty():
+			var normalized: Dictionary = CharacterData.normalize(saved_block)
+			if bool(normalized.get("ok", false)):
+				character = (normalized["character"] as Dictionary).duplicate(true)
+				var class_info: Dictionary = CharacterData.class_info(str(character.get("class", "")))
+				character_draft = {
+					"name": str(character.get("name", DEFAULT_CHARACTER_NAME)),
+					"class": str(class_info.get("name", character.get("class", ""))),
+				}
 	return true
 
 

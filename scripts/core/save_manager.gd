@@ -26,7 +26,7 @@ const EDITS_FILE := "edits.bin"
 
 # Bumped whenever the on-disk layout changes. A save from a NEWER game refuses to
 # load rather than being read with the wrong rules; an older one still loads.
-const FORMAT_VERSION := 1
+const FORMAT_VERSION := 2
 const EDITS_VERSION := 1
 const EDITS_MAGIC := "VXED"
 # "VXED" + uint32 version + uint32 count.
@@ -319,6 +319,12 @@ static func _player_data(game: Node, tp: Vector2) -> Dictionary:
 			hp = int(health.get("hp"))
 			max_hp = int(health.get("max_hp"))
 	var session := _session(game)
+	var character_block: Dictionary = {}
+	var live_character: Variant = player.get("character") if player != null else null
+	if not (live_character is Dictionary) or (live_character as Dictionary).is_empty():
+		live_character = session.get("character") if session != null else null
+	if live_character is Dictionary and not (live_character as Dictionary).is_empty():
+		character_block = (live_character as Dictionary).duplicate(true)
 	return {
 		"x": tp.x,
 		"z": tp.y,
@@ -328,6 +334,7 @@ static func _player_data(game: Node, tp: Vector2) -> Dictionary:
 		"starting_items_given": bool(player.get("starting_items_given")) if player != null else false,
 		"character_name": str(session.call("character_name")) if session != null else "",
 		"character_class": str(session.call("character_class")) if session != null else "",
+		"character": character_block,
 	}
 
 
